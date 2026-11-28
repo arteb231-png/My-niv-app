@@ -39,7 +39,7 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(72, W / H, 0.05, 200);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.18;
+scene.environmentIntensity = 0.45;
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
@@ -63,14 +63,14 @@ const floorTex = canvasTex(256, 256, (g, w, h) => {
 });
 floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(13, 40);
 const wallTex = canvasTex(256, 512, (g, w, h) => {
-  g.fillStyle = '#425064'; g.fillRect(0, 0, w, h);
-  g.fillStyle = '#3a4659'; g.fillRect(0, 0, w, 60); g.fillRect(0, h - 120, w, 120);
-  g.strokeStyle = '#2f3a4a'; g.lineWidth = 5; g.strokeRect(4, 4, w - 8, h - 8);
+  g.fillStyle = '#62738c'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#56667d'; g.fillRect(0, 0, w, 60); g.fillRect(0, h - 120, w, 120);
+  g.strokeStyle = '#47546a'; g.lineWidth = 5; g.strokeRect(4, 4, w - 8, h - 8);
   g.fillStyle = '#e9b934'; for (let i = -4; i < 12; i++) { g.save(); g.translate(i * 40, h - 60); g.rotate(-0.6); g.fillRect(0, 0, 18, 90); g.restore(); }
 });
 wallTex.wrapS = THREE.RepeatWrapping; wallTex.repeat.set(10, 1);
 const metal = new THREE.MeshStandardMaterial({ color: 0xc9d2dc, roughness: 0.35, metalness: 0.6 });
-const darkMetal = new THREE.MeshStandardMaterial({ color: 0x2c3440, roughness: 0.5, metalness: 0.5 });
+const darkMetal = new THREE.MeshStandardMaterial({ color: 0x4d596b, roughness: 0.5, metalness: 0.5 });
 const podWhite = new THREE.MeshStandardMaterial({ color: 0xbfc8d2, roughness: 0.35, metalness: 0.15 });
 
 // soft "cylinder" normal map so flat cards get a lit side and a shadow side (STYLE §2.5)
@@ -144,7 +144,7 @@ counter.position.set(-6.45, 4.2, -4); counter.rotation.y = Math.PI / 2; hall.add
 
 // ceiling panels (some removed later = roof hole)
 const ceiling = new THREE.Group(); hall.add(ceiling);
-const ceilMat = new THREE.MeshStandardMaterial({ color: 0x323b48, roughness: 0.8, metalness: 0.2 });
+const ceilMat = new THREE.MeshStandardMaterial({ color: 0x5e6b82, roughness: 0.8, metalness: 0.2 });
 const holePanels = [];
 for (let ix = 0; ix < 4; ix++) for (let iz = 0; iz < 10; iz++) {
   const x = -4.875 + ix * 3.25, z = 4 - iz * 4;
@@ -346,7 +346,7 @@ function applyState(state) {
   strips.forEach((s, i) => (s.visible = !old || i % 5 === 0));
   stripMat.emissiveIntensity = old ? 0.0 : 2.2;
   key.visible = !old; hallFill.visible = !old; sun.visible = old;
-  hemi.color.set(old ? 0xcde8b0 : 0xcfe0ff); hemi.groundColor.set(old ? 0x34442a : 0x2b2f38); hemi.intensity = old ? 0.55 : 0.35;
+  hemi.color.set(old ? 0xcde8b0 : 0xcfe0ff); hemi.groundColor.set(old ? 0x5a6a48 : 0x4a5262); hemi.intensity = old ? 1.1 : 0.9;
   renderer.toneMappingExposure = old ? 0.9 : 0.95;
   scene.fog = old ? new THREE.Fog(0x9fb890, 14, 55) : new THREE.Fog(0x1c2633, 16, 55);
   pods.forEach(({ pod }) => { pod.userData.moss.visible = old; pod.userData.ledMat.emissiveIntensity = old ? 0.8 : 3; pod.userData.glassMat.opacity = old ? 0.32 : pod.userData.glassMat.opacity; });
