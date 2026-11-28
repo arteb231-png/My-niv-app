@@ -20,8 +20,8 @@ srv.listen(0, async () => {
   await p.waitForFunction('window.ready === true', null, { timeout: 120000 });
   const total = await p.evaluate('window.TOTAL');
   if (stills) {
-    fs.mkdirSync(path.join(root, 'stills'), { recursive: true });
-    for (const n of stills) { const d = await p.evaluate(n => window.renderFrame(n), n); fs.writeFileSync(path.join(root, 'stills', `f${String(n).padStart(4, '0')}.png`), Buffer.from(d.split(',')[1], 'base64')); console.log('still', n); }
+    fs.mkdirSync(path.join(root, process.env.STILLS || 'stills'), { recursive: true });
+    for (const n of stills) { const d = await p.evaluate(n => window.renderFrame(n), n); fs.writeFileSync(path.join(root, process.env.STILLS || 'stills', `f${String(n).padStart(4, '0')}.png`), Buffer.from(d.split(',')[1], 'base64')); console.log('still', n); }
   } else {
     const from = opt('--from') ?? 0, to = opt('--to') ?? total - 1;
     const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'png', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', '-r', '30', out], { stdio: ['pipe', 'inherit', 'inherit'] });

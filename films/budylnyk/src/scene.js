@@ -416,7 +416,7 @@ const skyAfter = canvasTex(16, 256, (g, w, h) => { const gr = g.createLinearGrad
 // --- hall extras: scientist, general, coffee machine, sticky note, deer ---
 const scientist = new Card(SCIENTIST); scientist.group.position.set(-1.5, 0, 0.6); hall.add(scientist.group);
 const general = new Card(GENERAL); general.group.position.set(-0.5, 0, -0.4); hall.add(general.group);
-const coffee = new THREE.Group(); coffee.position.set(-0.35, 0, 1.55); coffee.rotation.y = 0.5; hall.add(coffee);
+const coffee = new THREE.Group(); coffee.position.set(2.55, 0, 2.3); coffee.rotation.y = -0.7; hall.add(coffee); coffee.visible = CUT === 'full';
 { const red = new THREE.MeshStandardMaterial({ color: 0xc8372d, roughness: 0.4, metalness: 0.2 });
   const b = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.15, 0.5), red); b.position.y = 0.575; b.castShadow = b.receiveShadow = true; coffee.add(b);
   const panel = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.04), darkMetal); panel.position.set(0, 0.62, 0.26); coffee.add(panel);
@@ -484,12 +484,12 @@ function setupShot(id, n, t) {
   crowd.forEach((c, k) => { c.group.position.y = 0; c.mesh.scale.set(1, 1, 1); });
   switch (id) {
     case 'S1_wide': {
-      crowdVisible(true); podsAsleep(false); setScreen('s10'); vitalik.group.visible = false;
+      crowdVisible(true); podsAsleep(false); setScreen(CUT === 'full' ? 'blank' : 's10'); vitalik.group.visible = false;
       crowd.forEach((c, k) => { c.mesh.position.y = bob(n, k, 0.025); });
       cam(V(0.9, 0.95, 7.6), V(0.1, 0.8, 5.5), V(0.4, 2.8, -8), V(-0.3, 2.5, -8), t);
       break; }
     case 'S2_trio': {
-      crowdVisible(true); podsAsleep(false); vitalik.group.visible = false;
+      crowdVisible(true); podsAsleep(false); vitalik.group.visible = false; setScreen(CUT === 'full' ? 'blank' : 's10');
       crowd.forEach((c, k) => { c.mesh.position.y = bob(n, k, 0.02); });
       [0, 1, 2].forEach(k => crowd[k].set({ expr: 'determined', arms: k === 1 ? 'hips' : 'down' }));
       cam(V(0.8, 0.75, 4.7), V(-0.1, 0.8, 4.0), V(0.2, 1.3, 2.4), V(-0.1, 1.3, 2.4), t);
@@ -585,7 +585,7 @@ function setupShot(id, n, t) {
     case 'V_coffee': {
       crowdVisible(false); podsAsleep(false); setScreen('blank'); vitalik.set({ expr: 'worried', arms: 'down' });
       const look = Math.sin(t * Math.PI * 3) * 0.15; vitalik.mesh.rotation.z = look * 0.3;
-      cam(V(1.6, 1.0, 4.4), V(0.6, 0.9, 3.9), V(0.9, 1.4, 2.55), V(-0.3, 0.9, 1.55), t); break; }
+      cam(V(0.2, 1.0, 4.6), V(1.3, 0.95, 4.3), V(0.85, 1.4, 2.55), V(2.5, 0.9, 2.3), t); break; }
     case 'C_note': {
       crowdVisible(false); podsAsleep(false); setScreen('blank'); vitalik.group.visible = false;
       const np = consoleG.localToWorld(V(0.5, 1.12, 0.06));
