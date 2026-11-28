@@ -1,0 +1,258 @@
+{
+ "video": "short01",
+ "frames": 1659,
+ "shots": [
+  {
+   "shot": 1,
+   "start": 0,
+   "end": 23,
+   "t0": 0.0,
+   "dur": 0.8,
+   "transition_in": "start",
+   "strength": 0
+  },
+  {
+   "shot": 2,
+   "start": 24,
+   "end": 78,
+   "t0": 0.8,
+   "dur": 1.83,
+   "transition_in": "dissolve~13f",
+   "strength": 0.22
+  },
+  {
+   "shot": 3,
+   "start": 79,
+   "end": 124,
+   "t0": 2.63,
+   "dur": 1.53,
+   "transition_in": "dissolve~9f",
+   "strength": 0.75
+  },
+  {
+   "shot": 4,
+   "start": 125,
+   "end": 173,
+   "t0": 4.17,
+   "dur": 1.63,
+   "transition_in": "dissolve~10f",
+   "strength": 0.77
+  },
+  {
+   "shot": 5,
+   "start": 174,
+   "end": 188,
+   "t0": 5.8,
+   "dur": 0.5,
+   "transition_in": "dissolve~13f",
+   "strength": 0.6
+  },
+  {
+   "shot": 6,
+   "start": 189,
+   "end": 229,
+   "t0": 6.3,
+   "dur": 1.37,
+   "transition_in": "dissolve~13f",
+   "strength": 0.64
+  },
+  {
+   "shot": 7,
+   "start": 230,
+   "end": 338,
+   "t0": 7.67,
+   "dur": 3.63,
+   "transition_in": "dissolve~9f",
+   "strength": 0.8
+  },
+  {
+   "shot": 8,
+   "start": 339,
+   "end": 373,
+   "t0": 11.3,
+   "dur": 1.17,
+   "transition_in": "dissolve~9f",
+   "strength": 0.82
+  },
+  {
+   "shot": 9,
+   "start": 374,
+   "end": 443,
+   "t0": 12.47,
+   "dur": 2.33,
+   "transition_in": "dissolve~8f",
+   "strength": 0.72
+  },
+  {
+   "shot": 10,
+   "start": 444,
+   "end": 540,
+   "t0": 14.8,
+   "dur": 3.23,
+   "transition_in": "dissolve~13f",
+   "strength": 0.73
+  },
+  {
+   "shot": 11,
+   "start": 541,
+   "end": 637,
+   "t0": 18.03,
+   "dur": 3.23,
+   "transition_in": "dissolve~10f",
+   "strength": 0.86
+  },
+  {
+   "shot": 12,
+   "start": 638,
+   "end": 698,
+   "t0": 21.27,
+   "dur": 2.03,
+   "transition_in": "dissolve~11f",
+   "strength": 0.84
+  },
+  {
+   "shot": 13,
+   "start": 699,
+   "end": 796,
+   "t0": 23.3,
+   "dur": 3.27,
+   "transition_in": "dissolve~13f",
+   "strength": 0.22
+  },
+  {
+   "shot": 14,
+   "start": 797,
+   "end": 860,
+   "t0": 26.57,
+   "dur": 2.13,
+   "transition_in": "dissolve~13f",
+   "strength": 0.61
+  },
+  {
+   "shot": 15,
+   "start": 861,
+   "end": 918,
+   "t0": 28.7,
+   "dur": 1.93,
+   "transition_in": "dissolve~10f",
+   "strength": 0.57
+  },
+  {
+   "shot": 16,
+   "start": 919,
+   "end": 957,
+   "t0": 30.63,
+   "dur": 1.3,
+   "transition_in": "dissolve~13f",
+   "strength": 0.84
+  },
+  {
+   "shot": 17,
+   "start": 958,
+   "end": 978,
+   "t0": 31.93,
+   "dur": 0.7,
+   "transition_in": "dissolve~13f",
+   "strength": 0.47
+  },
+  {
+   "shot": 18,
+   "start": 979,
+   "end": 1079,
+   "t0": 32.63,
+   "dur": 3.37,
+   "transition_in": "dissolve~1f",
+   "strength": 0.6
+  },
+  {
+   "shot": 19,
+   "start": 1080,
+   "end": 1135,
+   "t0": 36.0,
+   "dur": 1.87,
+   "transition_in": "dissolve~13f",
+   "strength": 0.33
+  },
+  {
+   "shot": 20,
+   "start": 1136,
+   "end": 1230,
+   "t0": 37.87,
+   "dur": 3.17,
+   "transition_in": "dissolve~13f",
+   "strength": 0.49
+  },
+  {
+   "shot": 21,
+   "start": 1231,
+   "end": 1254,
+   "t0": 41.03,
+   "dur": 0.8,
+   "transition_in": "dissolve~13f",
+   "strength": 0.56
+  },
+  {
+   "shot": 22,
+   "start": 1255,
+   "end": 1309,
+   "t0": 41.83,
+   "dur": 1.83,
+   "transition_in": "dissolve~13f",
+   "strength": 0.72
+  },
+  {
+   "shot": 23,
+   "start": 1310,
+   "end": 1348,
+   "t0": 43.67,
+   "dur": 1.3,
+   "transition_in": "dissolve~9f",
+   "strength": 0.83
+  },
+  {
+   "shot": 24,
+   "start": 1349,
+   "end": 1420,
+   "t0": 44.97,
+   "dur": 2.4,
+   "transition_in": "dissolve~6f",
+   "strength": 0.68
+  },
+  {
+   "shot": 25,
+   "start": 1421,
+   "end": 1476,
+   "t0": 47.37,
+   "dur": 1.87,
+   "transition_in": "dissolve~7f",
+   "strength": 0.77
+  },
+  {
+   "shot": 26,
+   "start": 1477,
+   "end": 1581,
+   "t0": 49.23,
+   "dur": 3.5,
+   "transition_in": "dissolve~9f",
+   "strength": 0.74
+  },
+  {
+   "shot": 27,
+   "start": 1582,
+   "end": 1616,
+   "t0": 52.73,
+   "dur": 1.17,
+   "transition_in": "dissolve~13f",
+   "strength": 0.54
+  },
+  {
+   "shot": 28,
+   "start": 1617,
+   "end": 1658,
+   "t0": 53.9,
+   "dur": 1.4,
+   "transition_in": "dissolve~13f",
+   "strength": 0.25
+  }
+ ]
+}

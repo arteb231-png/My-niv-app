@@ -1,0 +1,285 @@
+{
+ "video": "short02",
+ "frames": 1772,
+ "shots": [
+  {
+   "shot": 1,
+   "start": 0,
+   "end": 18,
+   "t0": 0.0,
+   "dur": 0.63,
+   "transition_in": "start",
+   "strength": 0
+  },
+  {
+   "shot": 2,
+   "start": 19,
+   "end": 68,
+   "t0": 0.63,
+   "dur": 1.67,
+   "transition_in": "dissolve~1f",
+   "strength": 0.64
+  },
+  {
+   "shot": 3,
+   "start": 69,
+   "end": 134,
+   "t0": 2.3,
+   "dur": 2.2,
+   "transition_in": "dissolve~13f",
+   "strength": 0.43
+  },
+  {
+   "shot": 4,
+   "start": 135,
+   "end": 164,
+   "t0": 4.5,
+   "dur": 1.0,
+   "transition_in": "dissolve~13f",
+   "strength": 0.52
+  },
+  {
+   "shot": 5,
+   "start": 165,
+   "end": 194,
+   "t0": 5.5,
+   "dur": 1.0,
+   "transition_in": "dissolve~13f",
+   "strength": 0.42
+  },
+  {
+   "shot": 6,
+   "start": 195,
+   "end": 269,
+   "t0": 6.5,
+   "dur": 2.5,
+   "transition_in": "dissolve~13f",
+   "strength": 0.56
+  },
+  {
+   "shot": 7,
+   "start": 270,
+   "end": 375,
+   "t0": 9.0,
+   "dur": 3.53,
+   "transition_in": "dissolve~12f",
+   "strength": 0.71
+  },
+  {
+   "shot": 8,
+   "start": 376,
+   "end": 468,
+   "t0": 12.53,
+   "dur": 3.1,
+   "transition_in": "dissolve~1f",
+   "strength": 0.4
+  },
+  {
+   "shot": 9,
+   "start": 469,
+   "end": 541,
+   "t0": 15.63,
+   "dur": 2.43,
+   "transition_in": "dissolve~2f",
+   "strength": 0.38
+  },
+  {
+   "shot": 10,
+   "start": 542,
+   "end": 571,
+   "t0": 18.07,
+   "dur": 1.0,
+   "transition_in": "dissolve~13f",
+   "strength": 0.74
+  },
+  {
+   "shot": 11,
+   "start": 572,
+   "end": 601,
+   "t0": 19.07,
+   "dur": 1.0,
+   "transition_in": "dissolve~8f",
+   "strength": 0.86
+  },
+  {
+   "shot": 12,
+   "start": 602,
+   "end": 620,
+   "t0": 20.07,
+   "dur": 0.63,
+   "transition_in": "dissolve~13f",
+   "strength": 0.52
+  },
+  {
+   "shot": 13,
+   "start": 621,
+   "end": 636,
+   "t0": 20.7,
+   "dur": 0.53,
+   "transition_in": "dissolve~13f",
+   "strength": 0.38
+  },
+  {
+   "shot": 14,
+   "start": 637,
+   "end": 963,
+   "t0": 21.23,
+   "dur": 10.9,
+   "transition_in": "dissolve~13f",
+   "strength": 0.25
+  },
+  {
+   "shot": 15,
+   "start": 964,
+   "end": 978,
+   "t0": 32.13,
+   "dur": 0.5,
+   "transition_in": "dissolve~1f",
+   "strength": 0.43
+  },
+  {
+   "shot": 16,
+   "start": 979,
+   "end": 990,
+   "t0": 32.63,
+   "dur": 0.4,
+   "transition_in": "dissolve~7f",
+   "strength": 0.3
+  },
+  {
+   "shot": 17,
+   "start": 991,
+   "end": 1057,
+   "t0": 33.03,
+   "dur": 2.23,
+   "transition_in": "dissolve~12f",
+   "strength": 0.24
+  },
+  {
+   "shot": 18,
+   "start": 1058,
+   "end": 1152,
+   "t0": 35.27,
+   "dur": 3.17,
+   "transition_in": "dissolve~2f",
+   "strength": 0.38
+  },
+  {
+   "shot": 19,
+   "start": 1153,
+   "end": 1177,
+   "t0": 38.43,
+   "dur": 0.83,
+   "transition_in": "dissolve~13f",
+   "strength": 0.28
+  },
+  {
+   "shot": 20,
+   "start": 1178,
+   "end": 1200,
+   "t0": 39.27,
+   "dur": 0.77,
+   "transition_in": "dissolve~1f",
+   "strength": 0.6
+  },
+  {
+   "shot": 21,
+   "start": 1201,
+   "end": 1220,
+   "t0": 40.03,
+   "dur": 0.67,
+   "transition_in": "dissolve~13f",
+   "strength": 0.29
+  },
+  {
+   "shot": 22,
+   "start": 1221,
+   "end": 1320,
+   "t0": 40.7,
+   "dur": 3.33,
+   "transition_in": "dissolve~13f",
+   "strength": 0.26
+  },
+  {
+   "shot": 23,
+   "start": 1321,
+   "end": 1339,
+   "t0": 44.03,
+   "dur": 0.63,
+   "transition_in": "dissolve~12f",
+   "strength": 0.61
+  },
+  {
+   "shot": 24,
+   "start": 1340,
+   "end": 1452,
+   "t0": 44.67,
+   "dur": 3.77,
+   "transition_in": "dissolve~13f",
+   "strength": 0.56
+  },
+  {
+   "shot": 25,
+   "start": 1453,
+   "end": 1480,
+   "t0": 48.43,
+   "dur": 0.93,
+   "transition_in": "dissolve~13f",
+   "strength": 0.39
+  },
+  {
+   "shot": 26,
+   "start": 1481,
+   "end": 1553,
+   "t0": 49.37,
+   "dur": 2.43,
+   "transition_in": "dissolve~11f",
+   "strength": 0.4
+  },
+  {
+   "shot": 27,
+   "start": 1554,
+   "end": 1593,
+   "t0": 51.8,
+   "dur": 1.33,
+   "transition_in": "dissolve~8f",
+   "strength": 0.3
+  },
+  {
+   "shot": 28,
+   "start": 1594,
+   "end": 1624,
+   "t0": 53.13,
+   "dur": 1.03,
+   "transition_in": "dissolve~7f",
+   "strength": 0.64
+  },
+  {
+   "shot": 29,
+   "start": 1625,
+   "end": 1702,
+   "t0": 54.17,
+   "dur": 2.6,
+   "transition_in": "dissolve~1f",
+   "strength": 0.48
+  },
+  {
+   "shot": 30,
+   "start": 1703,
+   "end": 1726,
+   "t0": 56.77,
+   "dur": 0.8,
+   "transition_in": "dissolve~13f",
+   "strength": 0.56
+  },
+  {
+   "shot": 31,
+   "start": 1727,
+   "end": 1771,
+   "t0": 57.57,
+   "dur": 1.5,
+   "transition_in": "dissolve~8f",
+   "strength": 0.95
+  }
+ ]
+}
