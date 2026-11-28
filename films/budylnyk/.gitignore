@@ -1,0 +1,4 @@
+node_modules/
+stills/
+out/video_nosound.mp4
+out/render.log
