@@ -16,7 +16,7 @@ srv.listen(0, async () => {
   const p = await b.newPage({ viewport: { width: 400, height: 400 } });
   p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.error('[page]', m.text()); });
   p.on('pageerror', e => console.error('[pageerror]', e.message));
-  await p.goto(`http://localhost:${port}/index.html?w=${W}&h=${H}`);
+  await p.goto(`http://localhost:${port}/index.html?w=${W}&h=${H}&cut=${process.env.CUT || "demo"}`);
   await p.waitForFunction('window.ready === true', null, { timeout: 120000 });
   const total = await p.evaluate('window.TOTAL');
   if (stills) {
