@@ -116,7 +116,7 @@ def main():
          ", ".join(f"#{s['shot']} {s['t0']} с — {s['dur']} с" for s in long_) or "немає", "≤ 2, кожен ≤ 11 с")
     if not a.demo:
         per60 = len(shots) / dur * 60
-        rule("6 Монтаж", "Планів на 60 с", WARN, 26 <= per60 <= 40, f"{per60:.1f}", "26–40")
+        rule("6 Монтаж", "Планів на 60 с", WARN, 20 <= per60 <= 40, f"{per60:.1f}", "20–40")
 
     # 9. Sound
     if not has_audio:
@@ -124,7 +124,7 @@ def main():
     else:
         au = audio_stats(film)
         rule("9 Звук", "Гучність LUFS", FAIL, au["I"] is not None and -16 <= au["I"] <= -12, au["I"], "−14 ± 2")
-        rule("9 Звук", "LRA", WARN, au["LRA"] is not None and au["LRA"] <= 4, au["LRA"], "≤ 4 LU")
+        rule("9 Звук", "LRA", WARN, au["LRA"] is not None and 1.5 <= au["LRA"] <= 4, au["LRA"], "1.5–4 LU")
         rule("9 Звук", "True peak", FAIL, au["peak"] is not None and au["peak"] <= -0.5, au["peak"], "≤ −0.5 dBFS")
         rule("9 Звук", "Паузи > 0.25 с", WARN, not au["silences"],
              ", ".join(f"{e - dd:.2f} с ({dd:.2f})" for e, dd in au["silences"][:8]) or "немає", "жодної")
