@@ -6,8 +6,8 @@ export const INK = '#2a1d17';
 export const SKIN = '#f4f1ea';
 const LW = 11;
 const W = 512, HGT = 1024;
-const HEAD = { cx: 256, cy: 358, rx: 116, ry: 105 };     // 1H tall, 1.1H wide
-const TORSO = { x: 141, y: 433, w: 230, h: 231, r: 95 }; // 1.1H
+const HEAD = { cx: 256, cy: 300, rx: 120, ry: 108 };     // reference proportions: big head, egg body, long thin legs     // 1H tall, 1.1H wide
+const TORSO = { x: 146, y: 372, w: 220, h: 232, r: 95 }; // egg, ~1.1H; legs ≈ 2H
 const HIP_Y = TORSO.y + TORSO.h - 14;
 const GROUND = 1000;
 
@@ -48,12 +48,12 @@ function legs(ctx, pose) {
     line(ctx, [[rx, HIP_Y], [rx + 30, HIP_Y + 170], [rx + 20, GROUND - 4], [rx + 48, GROUND - 4]]);
     return;
   }
-  line(ctx, [[lx, HIP_Y], [lx - 8, GROUND - 4], [lx - 36, GROUND - 4]]);
-  line(ctx, [[rx, HIP_Y], [rx + 8, GROUND - 4], [rx + 36, GROUND - 4]]);
+  line(ctx, [[lx, HIP_Y], [lx - 8, GROUND - 4], [lx - 36, GROUND - 4]], 10);
+  line(ctx, [[rx, HIP_Y], [rx + 8, GROUND - 4], [rx + 36, GROUND - 4]], 10);
 }
 
 function arms(ctx, pose, o) {
-  const sy = TORSO.y + 62, L = [TORSO.x + 10, sy], R = [TORSO.x + TORSO.w - 10, sy];
+  const sy = TORSO.y + 66, L = [TORSO.x + 24, sy], R = [TORSO.x + TORSO.w - 24, sy];
   const after = [];
   switch (pose) {
     case 'hips':
@@ -145,7 +145,7 @@ function arms(ctx, pose, o) {
       after.push([256 - 20, sy + 100], [256 + 20, sy + 100]);
       break;
     case 'facepalm':
-      line(ctx, [R, [R[0] + 40, sy + 60], [256 + 30, 340]]); after.push([256 + 30, 340]);
+      line(ctx, [R, [R[0] + 40, sy + 60], [256 + 30, HEAD.cy - 18]]); after.push([256 + 30, HEAD.cy - 18]);
       line(ctx, [L, [L[0] - 34, sy + 150]]); after.push([L[0] - 34, sy + 150]);
       break;
     case 'letter': { // holds an open letter in front of the chest with both hands
@@ -183,7 +183,7 @@ function arms(ctx, pose, o) {
       line(ctx, [L, [L[0] - 34, sy + 150]]); after.push([L[0] - 34, sy + 150]);
       break;
     case 'salute':
-      line(ctx, [R, [R[0] + 60, sy - 20], [300, 290]]); after.push([300, 290]);
+      line(ctx, [R, [R[0] + 60, sy - 20], [300, HEAD.cy - 68]]); after.push([300, HEAD.cy - 68]);
       line(ctx, [L, [L[0] - 30, sy + 150]]); after.push([L[0] - 30, sy + 150]);
       break;
     case 'bike': // both hands forward on handlebars
@@ -205,12 +205,18 @@ function spear(ctx, x0, y0, x1, y1) {
 }
 export const UMB_HAND = [395, 300];
 
+function bodyPath(ctx) { // egg: narrow shoulders, round wide bottom
+  const { x, y, w, h } = TORSO, cx = x + w / 2; ctx.beginPath(); ctx.moveTo(cx, y);
+  ctx.bezierCurveTo(cx + w * 0.4, y, cx + w * 0.52, y + h * 0.42, cx + w * 0.5, y + h * 0.66);
+  ctx.bezierCurveTo(cx + w * 0.48, y + h * 1.02, cx - w * 0.48, y + h * 1.02, cx - w * 0.5, y + h * 0.66);
+  ctx.bezierCurveTo(cx - w * 0.52, y + h * 0.42, cx - w * 0.4, y, cx, y); ctx.closePath();
+}
 function torso(ctx, o) {
   const { x, y, w, h, r } = TORSO;
   const g = ctx.createLinearGradient(x, 0, x + w, 0);
-  g.addColorStop(0, shade(o.color, 1.08)); g.addColorStop(1, shade(o.color, 0.88));
-  ctx.fillStyle = g; roundRect(ctx, x, y, w, h, r); ctx.fill();
-  ctx.save(); roundRect(ctx, x, y, w, h, r); ctx.clip();
+  g.addColorStop(0, shade(o.color, 1.1)); g.addColorStop(0.55, o.color); g.addColorStop(1, shade(o.color, 0.8));
+  ctx.fillStyle = g; bodyPath(ctx); ctx.fill();
+  ctx.save(); bodyPath(ctx); ctx.clip();
   if (o.outfit === 'jumpsuit') { // zip + belt
     ctx.fillStyle = shade(o.color, 0.7); ctx.fillRect(x, y + h * 0.62, w, 18);
     line(ctx, [[256, y + 10], [256, y + h * 0.6]], 6);
@@ -260,7 +266,7 @@ function torso(ctx, o) {
     for (let i = 0; i < 5; i++) ctx.fillRect(x, y + 30 + i * 46, w, 18);
   }
   ctx.restore();
-  ctx.lineWidth = LW; ctx.strokeStyle = INK; roundRect(ctx, x, y, w, h, r); ctx.stroke();
+  ctx.lineWidth = LW; ctx.strokeStyle = INK; bodyPath(ctx); ctx.stroke();
   if (o.necklace) { // teeth necklace
     curve(ctx, [190, y + 12], [256, y + 90], [322, y + 12], 4);
     ctx.fillStyle = '#fbf6e6'; for (let i = 0; i < 7; i++) { const t = i / 6, px = 196 + t * 120, py = y + 16 + Math.sin(t * Math.PI) * 52;
