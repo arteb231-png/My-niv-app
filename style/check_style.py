@@ -5,7 +5,7 @@ Runs the same every-frame analysis that was used on the reference shorts
 (analysis/analyze.py + analysis/cuts2.py), measures the audio with ffmpeg,
 and prints PASS / WARN / FAIL for each measurable rule plus the offending shots.
 
-usage: python3 style/check_style.py FILM.mp4 [--demo] [--json out.json]
+usage: python3 style/check_style.py FILM.mp4 [--demo] [--void] [--json out.json]
 """
 import argparse, csv, json, os, re, subprocess, sys, tempfile
 import numpy as np
@@ -40,6 +40,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("film")
     ap.add_argument("--demo", action="store_true", help="short demo: skip duration/shot-count rules")
+    ap.add_argument("--void", action="store_true", help="film with space/void backgrounds (STYLE §4.1): relaxed dark limits, WARN only")
     ap.add_argument("--json")
     a = ap.parse_args()
     film = os.path.abspath(a.film)
@@ -71,20 +72,34 @@ def main():
 
     # 4. Light & tone
     L = F("luma")
-    checks4 = [
-        ("Середня яскравість L*", FAIL, L.mean(), 30, 52),
-        ("Контраст σL*", WARN, F("contrast").mean(), 15, 25),
-        ("Тіні p5 L*", FAIL, F("p05").mean(), 10, 100),
-        ("Світла p95 L*", WARN, F("p95").mean(), 62, 90),
-        ("Провалені пікселі %", FAIL, F("crush").mean() * 100, 0, 3),
-        ("Вибиті пікселі %", FAIL, F("clip").mean() * 100, 0, 2.5),
-        ("Насиченість", WARN, F("sat").mean(), 0.25, 0.60),
-    ]
+    crush, clip = F("crush").mean() * 100, F("clip").mean() * 100
+    if a.void:  # space / void film: black is the background (calibrated on original S6)
+        checks4 = [
+            ("Середня яскравість L* (порожнеча)", WARN, L.mean(), 20, 52),
+            ("Контраст σL*", WARN, F("contrast").mean(), 15, 27),
+            ("Світла p95 L*", WARN, F("p95").mean(), 62, 90),
+            ("Провалені пікселі % (порожнеча)", WARN, crush, 0.2, 35),
+            ("Вибиті пікселі %", WARN, clip, 0.8, 3),
+            ("Насиченість", WARN, F("sat").mean(), 0.25, 0.60),
+        ]
+    else:
+        checks4 = [
+            ("Середня яскравість L*", FAIL, L.mean(), 30, 52),
+            ("Контраст σL*", WARN, F("contrast").mean(), 15, 25),
+            ("Тіні p5 L*", FAIL, F("p05").mean(), 10, 100),
+            ("Світла p95 L*", WARN, F("p95").mean(), 62, 90),
+            ("Провалені пікселі %", FAIL, crush, 0, 3),
+            ("Є справжній чорний % (чорна точка не піднята)", WARN, crush, 0.2, 100),
+            ("Вибиті пікселі %", FAIL, clip, 0, 2.5),
+            ("Блики % (вибитих ≥ 0.8)", WARN, clip, 0.8, 100),
+            ("Насиченість", WARN, F("sat").mean(), 0.25, 0.60),
+        ]
     for n, lvl, val, lo, hi in checks4:
         rule("4 Світло", n, lvl, lo <= val <= hi, round(float(val), 2), f"{lo}–{hi}")
     dark = [(round(int(r["frame"]) / fps, 2)) for r in rows if float(r["p05"]) < 4 and float(r["crush"]) > 0.15]
-    rule("4 Світло", "Кадри з великими чорними плямами", WARN, len(dark) < 4 * fps,
-         f"{len(dark)} кадрів" + (f", від {dark[0]} с" if dark else ""), "< 4 с сумарно")
+    if not a.void:
+        rule("4 Світло", "Кадри з великими чорними плямами", WARN, len(dark) < 4 * fps,
+             f"{len(dark)} кадрів" + (f", від {dark[0]} с" if dark else ""), "< 4 с сумарно")
 
     # 5. Camera
     m = np.hypot(F("tx"), F("ty"))
@@ -116,7 +131,8 @@ def main():
          ", ".join(f"#{s['shot']} {s['t0']} с — {s['dur']} с" for s in long_) or "немає", "≤ 2, кожен ≤ 11 с")
     if not a.demo:
         per60 = len(shots) / dur * 60
-        rule("6 Монтаж", "Планів на 60 с", WARN, 20 <= per60 <= 40, f"{per60:.1f}", "20–40")
+        # originals (6 shorts) measure 30–38 here; our over-cut films 42–46 (STYLE §6, rev. 4)
+        rule("6 Монтаж", "Планів на 60 с", WARN, 28 <= per60 <= 40, f"{per60:.1f}", "28–40")
 
     # 9. Sound
     if not has_audio:
