@@ -291,7 +291,7 @@ const gridTex = canvasTex(512, 512, (g, w, h) => { const gr = g.createLinearGrad
 mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: tile(gridTex, 12, 12), roughness: 0.4, metalness: 0.15, color: 0xb0a4c8 }), studio, V(4, 0, -14), { cast: false });
 const titleWall = mesh(new THREE.PlaneGeometry(13, 12), new THREE.MeshStandardMaterial({ map: tile(gridTex, 2.6, 2.4), roughness: 0.8, emissive: 0x30245a, emissiveIntensity: 0.7 }), studio, V(0, 6, -4.2), { cast: false });
 function neonSign(lines, col, w, h, pos, parent = studio) { const d = dyn(1024, 256 * lines.length);
-  const draw = (on) => { const { g } = d; g.fillStyle = '#1e1a30'; g.fillRect(0, 0, d.w, d.h); g.textAlign = 'center'; let fs = 92; g.font = `900 ${fs}px Inter`; while (Math.max(...lines.map(l => g.measureText(l).width)) > d.w * 0.92) { fs -= 4; g.font = `900 ${fs}px Inter`; }
+  const draw = (on) => { const { g } = d; g.fillStyle = '#2c2644'; g.fillRect(0, 0, d.w, d.h); g.textAlign = 'center'; let fs = 92; g.font = `900 ${fs}px Inter`; while (Math.max(...lines.map(l => g.measureText(l).width)) > d.w * 0.92) { fs -= 4; g.font = `900 ${fs}px Inter`; }
     g.shadowColor = on ? col : 'transparent'; g.shadowBlur = on ? 28 : 0; g.fillStyle = on ? '#fff0f6' : '#2e2a34'; lines.forEach((l, i) => g.fillText(l, d.w / 2, 160 + i * 230 - (lines.length - 1) * 20)); g.shadowBlur = 0; d.t.needsUpdate = true; };
   const m = mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: d.t, emissive: 0xffffff, emissiveMap: d.t, emissiveIntensity: 1.5, roughness: 0.6 }), parent, pos, { cast: false }); draw(true); return { m, draw }; }
 const titleNeon = neonSign(['ГІПЕРБОЛІЧНЕ', 'ЗНЕЦІНЕННЯ'], '#ff5ad8', 3.8, 1.9, V(0, 3.6, -4.15));
@@ -303,7 +303,7 @@ const lampRoad = new THREE.Group(); studio.add(lampRoad); lampRoad.position.set(
 mesh(new THREE.PlaneGeometry(2.6, 40).rotateX(-Math.PI / 2), std(0x2a2238, { roughness: 0.6 }), lampRoad, V(0, 0.004, -15), { cast: false });
 const LAMPS = [[-0.95, 0], [0.95, -4.5], [-0.95, -10], [0.95, -16], [-0.95, -19.5]].map(([x, z], i) => {
   const g = new THREE.Group(); lampRoad.add(g); g.position.set(x, 0, z); const s = x < 0 ? 1 : -1;
-  const iron = std(0x4a4658, { metalness: 0.6, roughness: 0.4 });
+  const iron = std(0x5a566a, { metalness: 0.15, roughness: 0.55 });
   mesh(new THREE.CylinderGeometry(0.05, 0.07, 3.3, 12), iron, g, V(0, 1.65, 0)); mesh(box(0.7, 0.05, 0.05), iron, g, V(s * 0.32, 3.25, 0));
   mesh(new THREE.ConeGeometry(0.2, 0.18, 16, 1, true), iron, g, V(s * 0.62, 3.2, 0));
   const bulbM = new THREE.MeshStandardMaterial({ color: 0xfff0c8, emissive: 0xffd890, emissiveIntensity: 4, roughness: 0.3 });
