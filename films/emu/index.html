@@ -1,0 +1,875 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Армія проти ему</title>
+<!-- «Армія проти ему» — шортс за style/STYLE3.md (редакція 5). Сценарій: films/emu/SCRIPT.md.
+     Відкривається подвійним кліком. ?debug=1 — шкала; ?clean=1 — без автозапуску (експорт); ?w=1080&h=1920 — фінальна якість.
+     ВЕСЬ таймінг — у таблиці SENT (початки речень) і WORDS (слова). Під озвучку достатньо замінити ці числа. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&display=block">
+<style>
+  html, body { margin: 0; height: 100%; background: #120d0a; overflow: hidden; }
+  #stage { position: absolute; left: 50%; top: 50%; transform-origin: 0 0; }
+  #stage canvas { position: absolute; left: 0; top: 0; display: block; }
+  #debug { position: fixed; left: 8px; right: 8px; bottom: 8px; display: none; font: 12px monospace; color: #fff; }
+  #debug input { width: 100%; }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="stage"><canvas id="gl"></canvas><canvas id="hud"></canvas></div>
+<div id="debug"><input id="scrub" type="range" min="0" max="60" step="0.0333" value="0"><span id="tc"></span></div>
+<audio id="snd" src="voice.m4a" preload="auto"></audio>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+
+const Q = new URLSearchParams(location.search);
+const W = +(Q.get('w') || 720), H = +(Q.get('h') || 1280);
+const TS = H >= 1600 ? 2 : 1;                 // текстури карток удвічі детальніші для 1080×1920
+const FPS = 30;
+
+// ===================================================================================
+// ТАЙМІНГ. Початок кожного речення (с). Після озвучки — замінити на виміряні.
+// ===================================================================================
+const SENT = [
+  [0.0, 'Майор котить на поле кулемет — проти двадцяти тисяч страусів ему.'],
+  [3.6, 'Бачите, Австралія, тридцять другий рік: ему витоптують усю пшеницю.'],
+  [7.6, 'Фермери благають: «Врятуйте врожай!»'],
+  [9.6, 'Армія присилає одного майора, двох солдатів і десять тисяч набоїв.'],
+  [13.6, 'Майор усміхається: «Це ж просто птахи».'],
+  [15.6, 'Одного дня тисяча ему підходить до ставка — ідеальна мішень.'],
+  [19.6, 'Кулемет стріляє, падає дванадцять птахів — і кулемет клинить.'],
+  [23.2, 'Решта зграї розбігається, ніби її й не було.'],
+  [25.6, 'Тоді майор ставить кулемет на вантажівку і мчить навздогін.'],
+  [29.2, 'Але ему бігають п\'ятдесят кілометрів на годину, а вантажівка по каменях — ні.'],
+  [33.6, 'Кулеметник вилітає з кузова, кулемет стріляє в небо.'],
+  [36.2, 'То як птах перемагає кулемет? Ну, ему не тримаються купою.'],
+  [40.2, 'Зграя розсипається на десятки маленьких груп — і кулемету нема куди цілитись.'],
+  [44.2, 'Щоб звалити одного ему, армії треба десять куль.'],
+  [47.4, 'За місяць солдати витрачають майже десять тисяч набоїв.'],
+  [51.0, 'Майор сам визнає: «Вони стоять під кулями, як танки».'],
+  [54.6, 'Армія відступає. Пшениця — ему.'],
+  [57.0, 'Рахунок війни: птахи — один, армія — нуль.'],
+];
+const DUR = 60.0;
+// Слова: [речення, початок, кінець, текст]. Без озвучки — розподіл за складами; з озвучкою — виміряні часи.
+const VOWELS = /[аеєиіїоуюяё]/gi;
+const WORDS = (() => {
+  const out = [];
+  SENT.forEach(([t0, text], i) => {
+    const t1 = i + 1 < SENT.length ? SENT[i + 1][0] : DUR - 0.4;
+    const toks = text.split(/\s+/).reduce((a, w) => { if (/^[—–-]+$/.test(w) && a.length) a[a.length - 1] += ' ' + w; else a.push(w); return a; }, []);
+    const syl = toks.map((w) => Math.max(1, (w.match(VOWELS) || []).length));
+    const tot = syl.reduce((a, b) => a + b, 0); let acc = t0; const span = (t1 - t0) * 0.96;
+    toks.forEach((w, k) => { const d = span * syl[k] / tot; out.push([i, acc, acc + d, w]); acc += d; });
+  });
+  return out;
+})();
+const S = (i) => SENT[i][0];                                  // початок речення i
+const Wd = (i, k) => WORDS.filter((w) => w[0] === i)[k][1];     // початок k-го слова речення i
+// Субтитри: 1–2 слова; службові слова йдуть з наступним (STYLE3 §8)
+const FUNC = new Set(['і', 'й', 'в', 'у', 'на', 'до', 'з', 'по', 'а', 'ж', 'це', 'як', 'то', 'ну,']);
+const SUBS = (() => {
+  const out = []; let i = 0;
+  while (i < WORDS.length) {
+    let [si, a, b, txt] = WORDS[i]; let j = i + 1;
+    const clean = txt.replace(/[«»,.:!?]/g, '').toLowerCase();
+    if ((FUNC.has(clean) || FUNC.has(txt.toLowerCase()) || b - a < 0.3) && j < WORDS.length && WORDS[j][0] === si) { txt += ' ' + WORDS[j][3]; b = WORDS[j][2]; j++; }
+    out.push([a, txt.replace(/\s—$/, ''), /\d|десят|тисяч|один|нуль|двадцят|дванадцят|п'ятдесят/i.test(txt) ? 1 : 0]);
+    i = j;
+  }
+  return out;
+})();
+
+// ===================================================================================
+// утиліти (детерміновано)
+// ===================================================================================
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+const ease = (u) => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const keyAt = (list, t) => { let v = list[0]; for (const k of list) if (k[0] <= t) v = k; return v; };
+const LINE = '#2a1d17';
+const FONT = (px) => `900 ${px}px Montserrat, Inter, sans-serif`;
+function canvasTex(w, h, draw, srgb = true) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+function liveTex(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return { c, g: c.getContext('2d'), t, v: null }; }
+function shadowAll(o) { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return o; }
+const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.7, ...o });
+
+// ===================================================================================
+// рендерер, небо (по локаціях), світло
+// ===================================================================================
+const glc = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas: glc, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(74, W / H, 0.05, 400);
+
+function skyTexture(kind) {
+  return canvasTex(2048, 1024, (g, w, h) => {
+    const r = rng(kind === 'gold' ? 4 : kind === 'day' ? 7 : 9);
+    const gr = g.createLinearGradient(0, 0, 0, h * 0.55);
+    if (kind === 'gold') { gr.addColorStop(0, '#3f7fd6'); gr.addColorStop(0.6, '#8fbdf0'); gr.addColorStop(1, '#ffd9a8'); }
+    if (kind === 'day') { gr.addColorStop(0, '#2f6fd0'); gr.addColorStop(0.7, '#86b8ee'); gr.addColorStop(1, '#d8e8f5'); }
+    if (kind === 'night') { gr.addColorStop(0, '#060a1c'); gr.addColorStop(0.7, '#14204a'); gr.addColorStop(1, '#2a3a6a'); }
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.fillStyle = kind === 'night' ? '#0c0f18' : kind === 'day' ? '#b0603a' : '#b88a5a'; g.fillRect(0, h * 0.55, w, h * 0.45);
+    if (kind === 'night') {
+      for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,255,240,${0.3 + r() * 0.7})`; g.fillRect(r() * w, r() * h * 0.5, 1 + r() * 2, 1 + r() * 2); }
+      const mg = g.createRadialGradient(w * 0.7, h * 0.18, 0, w * 0.7, h * 0.18, 90); mg.addColorStop(0, 'rgba(255,255,235,1)'); mg.addColorStop(0.3, 'rgba(230,235,255,0.9)'); mg.addColorStop(1, 'rgba(150,170,255,0)'); g.fillStyle = mg; g.fillRect(0, 0, w, h);
+      return;
+    }
+    const n = kind === 'gold' ? 26 : 12;
+    for (let i = 0; i < n; i++) {
+      const cx = r() * w, cy = h * (0.1 + r() * 0.3), s = 40 + r() * 70;
+      for (let k = 0; k < 7; k++) {
+        const x = cx + (k - 3) * s * 0.55, y = cy - Math.sin((k / 6) * Math.PI) * s * 0.45;
+        const cg = g.createRadialGradient(x, y - s * 0.2, 0, x, y, s);
+        cg.addColorStop(0, 'rgba(255,255,255,0.95)'); cg.addColorStop(0.7, kind === 'gold' ? 'rgba(255,236,215,0.85)' : 'rgba(240,245,255,0.85)'); cg.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = cg; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill();
+      }
+    }
+    if (kind === 'gold') { const sg = g.createRadialGradient(w * 0.12, h * 0.47, 0, w * 0.12, h * 0.47, 220); sg.addColorStop(0, 'rgba(255,250,225,1)'); sg.addColorStop(0.15, 'rgba(255,225,160,0.9)'); sg.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = sg; g.fillRect(0, 0, w, h); }
+  });
+}
+const SKY = { gold: skyTexture('gold'), day: skyTexture('day'), night: skyTexture('night') };
+const sky = new THREE.Mesh(new THREE.SphereGeometry(180, 48, 24), new THREE.MeshBasicMaterial({ map: SKY.gold, side: THREE.BackSide, toneMapped: false, fog: false, color: 0xcfcfcf }));
+scene.add(sky);
+const ENV = {}; { const pm = new THREE.PMREMGenerator(renderer); for (const k of ['gold', 'day', 'night']) { const s2 = new THREE.Scene(); const m = sky.clone(); m.material = sky.material.clone(); m.material.map = SKY[k]; s2.add(m); ENV[k] = pm.fromScene(s2, 0.04).texture; } }
+scene.fog = new THREE.Fog(0xf2c99a, 50, 170);
+const hemi = new THREE.HemisphereLight(0x9cc0ff, 0x7a5a3a, 1.0); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffc890, 3.2);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -6, near: 0.5, far: 40 }); sun.shadow.bias = -0.0005; sun.shadow.radius = 3;
+scene.add(sun); scene.add(sun.target);
+
+// ===================================================================================
+// картки-персонажі (STYLE3 §2): контур #2a1d17, 4H, тулуб-яйце, ноги-палички
+// ===================================================================================
+const PXM = 640, CW = 1024, CH = 1280, Y0 = 1250;
+const EX = {
+  calm:    { brow: [0, 0, 0], eyes: 'dot', mouth: { k: 'line', c: 0.1 } },
+  smile:   { brow: [0.1, -0.1, 0.01], eyes: 'dot', mouth: { k: 'line', c: 0.8 } },
+  smug:    { brow: [0.35, -0.1, 0.015], eyes: 'half', mouth: { k: 'smirk' } },
+  laugh:   { brow: [0.2, -0.2, 0.025], eyes: 'arc', mouth: { k: 'open', h: 0.07, teeth: 1, tongue: 1 } },
+  surprise:{ brow: [0.15, -0.15, 0.045], eyes: 'round', mouth: { k: 'o', r: 0.03 } },
+  saucer:  { brow: [0.3, -0.3, 0.06], eyes: 'saucer', mouth: { k: 'o', r: 0.045 } },
+  scared:  { brow: [0.45, -0.45, 0.035], eyes: 'round', mouth: { k: 'wavy' }, sweat: 1, tint: '#eef0f2' },
+  angry:   { brow: [-0.55, 0.55, -0.015], eyes: 'dot', mouth: { k: 'line', c: -0.7 }, tint: '#f4bfae' },
+  rage:    { brow: [-0.6, 0.6, -0.02], eyes: 'dot', mouth: { k: 'teeth' }, tint: '#f2a08c', steam: 1 },
+  tired:   { brow: [0.25, -0.25, -0.02], eyes: 'half', mouth: { k: 'line', c: -0.15 }, sweat: 1 },
+  determ:  { brow: [-0.35, 0.35, -0.01], eyes: 'dot', mouth: { k: 'line', c: -0.2 } },
+  strain:  { brow: [-0.45, 0.45, -0.01], eyes: 'squeeze', mouth: { k: 'teeth' }, tint: '#f2b19c', sweat: 1 },
+  joy:     { brow: [0.25, -0.25, 0.03], eyes: 'arc', mouth: { k: 'open', h: 0.055, teeth: 1, tongue: 0 } },
+  sad:     { brow: [0.4, -0.4, 0.0], eyes: 'dot', mouth: { k: 'line', c: -0.6 } },
+  dizzy:   { brow: [0.2, -0.2, 0.03], eyes: 'spiral', mouth: { k: 'wavy' } },
+  pale:    { brow: [0.3, -0.3, 0.0], eyes: 'half', mouth: { k: 'line', c: -0.3 }, tint: '#e6ebe4', sweat: 1 },
+};
+const POSE = {
+  down:  [[-0.3, 0.88, -0.3, 1.05], [0.3, 0.88, 0.3, 1.05]],
+  hips:  [[-0.25, 0.98, -0.38, 1.12], [0.25, 0.98, 0.38, 1.12]],
+  push:  [[0.34, 1.02, 0.1, 1.05], [0.4, 1.14, 0.3, 1.25]],
+  point: [[-0.29, 0.9, -0.28, 1.1], [0.55, 1.4, 0.38, 1.33]],
+  shock: [[-0.38, 1.66, -0.38, 1.35], [0.38, 1.66, 0.38, 1.35]],
+  head:  [[-0.2, 1.74, -0.4, 1.5], [0.2, 1.74, 0.4, 1.5]],
+  phone: [[-0.3, 0.88, -0.3, 1.05], [0.21, 1.56, 0.36, 1.3]],
+  salute:[[-0.3, 0.88, -0.3, 1.05], [0.17, 1.72, 0.38, 1.5]],
+  aim:   [[0.36, 1.12, 0.1, 1.1], [0.44, 1.2, 0.3, 1.28]],
+  write: [[-0.25, 1.0, -0.3, 1.1], [0.36, 1.02, 0.3, 1.12]],
+  fly:   [[-0.45, 1.75, -0.4, 1.45], [0.45, 1.75, 0.4, 1.45]],
+  run:   [[-0.36, 1.22, -0.3, 1.1], [0.3, 0.86, 0.3, 1.05]],
+  shrug: [[-0.4, 1.32, -0.32, 1.05], [0.4, 1.32, 0.32, 1.05]],
+  cheer: [[-0.3, 0.88, -0.3, 1.05], [0.3, 2.0, 0.34, 1.6]],
+};
+const LEGS = { stand: [[-0.1, 0.03, -0.18], [0.1, 0.03, 0.18]], run1: [[-0.26, 0.06, -0.34], [0.14, 0.16, 0.22]], run2: [[-0.14, 0.16, -0.22], [0.26, 0.06, 0.34]], fly: [[-0.25, 0.25, -0.32], [0.22, 0.12, 0.3]] };
+
+// костюми (§2.4: насичений колір + фактура + деталі з бліком + знак ролі)
+const SPEC = {
+  major: { body: '#2f6b4a', pattern: 'tunic', hat: 'cap', hair: ['#8a8a86', '#c8c8c0'], stache: 'brush', badge: ['МАЙОР', '#c8331e', '#fff'] },
+  gunner:{ body: '#3466b0', pattern: 'stripes', hat: 'slouch', hair: ['#b5521e', '#e8894a'], stache: 'none', badge: ['2', '#f5d23a', LINE] },
+  farmer:{ body: '#c23a2a', pattern: 'plaid', hat: 'straw', hair: ['#6b3f22', '#a8703e'], stache: 'big', badge: ['ФЕРМЕР', '#f5d23a', LINE] },
+};
+function drawPerson(who, exName, poseName, legName, talk) {
+  const sp = SPEC[who];
+  const c = document.createElement('canvas'); c.width = CW * TS; c.height = CH * TS; const g = c.getContext('2d'); g.scale(TS, TS);
+  const P = (x, y) => [CW / 2 + x * PXM, Y0 - y * PXM];
+  const e = { ...EX[exName] }; if (talk) e.mouth = { k: 'open', h: 0.045, teeth: 0, tongue: 1 };
+  const lw = 11, ilw = 6.6; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = LINE;
+  const path = (pts) => { g.beginPath(); g.moveTo(...P(...pts[0])); for (let i = 1; i < pts.length; i++) g.lineTo(...P(...pts[i])); };
+  const lightSide = (x0, x1) => { const [a] = P(x0, 0), [b] = P(x1, 0); const gr = g.createLinearGradient(a, 0, b, 0); gr.addColorStop(0, 'rgba(255,236,200,0.18)'); gr.addColorStop(1, 'rgba(10,10,40,0.2)'); return gr; };
+  g.lineWidth = lw; (LEGS[legName] || LEGS.stand).forEach(([fx, fy, tx], i) => { const hx = i ? 0.08 : -0.08; path([[hx, 0.86], [fx, fy], [tx, fy]]); g.stroke(); });
+  const egg = () => { g.beginPath(); g.moveTo(...P(0, 1.31)); g.bezierCurveTo(...P(0.17, 1.31), ...P(0.235, 1.12), ...P(0.23, 1.0)); g.bezierCurveTo(...P(0.225, 0.87), ...P(0.13, 0.82), ...P(0, 0.82)); g.bezierCurveTo(...P(-0.13, 0.82), ...P(-0.225, 0.87), ...P(-0.23, 1.0)); g.bezierCurveTo(...P(-0.235, 1.12), ...P(-0.17, 1.31), ...P(0, 1.31)); g.closePath(); };
+  egg(); g.fillStyle = sp.body; g.fill();
+  g.save(); egg(); g.clip();
+  if (sp.pattern === 'plaid') { for (let x = -0.3; x < 0.3; x += 0.07) { g.fillStyle = 'rgba(60,0,0,0.3)'; const [a, b] = P(x, 1.4); g.fillRect(a, b, 0.022 * PXM, 0.7 * PXM); } for (let y = 0.8; y < 1.35; y += 0.07) { g.fillStyle = 'rgba(60,0,0,0.25)'; const [a, b] = P(-0.3, y); g.fillRect(a, b, 0.6 * PXM, 0.022 * PXM); } for (let x = -0.265; x < 0.3; x += 0.07) { g.fillStyle = 'rgba(255,230,140,0.45)'; const [a, b] = P(x, 1.4); g.fillRect(a, b, 4, 0.7 * PXM); } }
+  if (sp.pattern === 'stripes') { for (let x = -0.3; x < 0.3; x += 0.05) { g.fillStyle = 'rgba(220,235,255,0.35)'; const [a, b] = P(x, 1.4); g.fillRect(a, b, 0.012 * PXM, 0.7 * PXM); } }
+  if (sp.pattern === 'tunic') { // кишені, ремінь через плече, тканина
+    for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(0,0,0,${0.05 + (i % 7) * 0.01})`; const [a, b] = P(-0.25 + ((i * 37) % 50) / 100, 0.82 + ((i * 53) % 50) / 100); g.fillRect(a, b, 3, 3); }
+    g.lineWidth = 0.035 * PXM; g.strokeStyle = '#6b4320'; path([[-0.16, 1.28], [0.2, 0.9]]); g.stroke();
+    g.lineWidth = 0.04 * PXM; g.strokeStyle = '#5a3818'; path([[-0.25, 0.92], [0.25, 0.92]]); g.stroke();
+    g.strokeStyle = LINE; g.lineWidth = ilw * 0.8; [-1, 1].forEach((s) => { const [x, y] = P(s * 0.11 - 0.05, 1.18); g.strokeRect(x, y, 0.1 * PXM, 0.07 * PXM); });
+  }
+  g.fillStyle = lightSide(-0.25, 0.25); g.fillRect(0, 0, CW, CH);
+  g.restore(); g.strokeStyle = LINE; g.lineWidth = lw; egg(); g.stroke();
+  // ґудзики з бліком
+  [1.06, 0.97].forEach((yy) => { const [x, y] = P(0.02, yy); g.fillStyle = '#e8b830'; g.beginPath(); g.arc(x, y, 12, 0, 7); g.fill(); g.lineWidth = ilw; g.stroke(); g.fillStyle = '#fff8e0'; g.beginPath(); g.arc(x - 4, y - 4, 4, 0, 7); g.fill(); });
+  if (who === 'major') { // медалі з бліком, петлиці
+    [[-0.13, 1.15, '#c8331e'], [-0.07, 1.15, '#2b6fd6']].forEach(([mx, my, rc]) => { const [x, y] = P(mx, my); g.fillStyle = rc; g.fillRect(x - 10, y - 26, 20, 18); g.strokeStyle = LINE; g.lineWidth = 4; g.strokeRect(x - 10, y - 26, 20, 18); g.fillStyle = '#f0c040'; g.beginPath(); g.arc(x, y + 4, 12, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x - 4, y, 4, 0, 7); g.fill(); });
+    [-1, 1].forEach((s) => { const [x, y] = P(s * 0.08, 1.29); g.fillStyle = '#c8331e'; g.fillRect(x - 14, y - 6, 28, 14); });
+  }
+  { const [bt, bc, tc] = sp.badge; const [x, y] = P(0.03, 1.22); const wpx = Math.max(0.09, bt.length * 0.03) * PXM; g.fillStyle = bc; g.beginPath(); g.roundRect(x, y, wpx, 0.062 * PXM, 6); g.fill(); g.lineWidth = ilw * 0.8; g.strokeStyle = LINE; g.stroke(); g.fillStyle = tc; g.font = FONT(26); g.textAlign = 'center'; g.fillText(bt, x + wpx / 2, y + 30); }
+  // руки
+  g.lineWidth = lw; g.strokeStyle = LINE; const pose = POSE[poseName] || POSE.down;
+  pose.forEach(([hx, hy, cx, cy], i) => { const sx = i ? 0.17 : -0.17; g.beginPath(); g.moveTo(...P(sx, 1.23)); g.quadraticCurveTo(...P(cx, cy), ...P(hx, hy)); g.stroke(); });
+  pose.forEach(([hx, hy]) => { const [x, y] = P(hx, hy); g.fillStyle = '#f4f1ea'; g.beginPath(); g.arc(x, y, 0.038 * PXM, 0, 7); g.fill(); g.lineWidth = ilw; g.stroke(); });
+  // голова
+  const [hx, hy] = P(0, 1.52); const rx = 0.235 * PXM, ry = 0.2125 * PXM;
+  g.fillStyle = e.tint || '#f4f1ea'; g.beginPath(); g.ellipse(hx, hy, rx, ry, 0, 0, 7); g.fill();
+  g.save(); g.beginPath(); g.ellipse(hx, hy, rx, ry, 0, 0, 7); g.clip(); g.fillStyle = lightSide(-0.24, 0.24); g.fillRect(0, 0, CW, CH); g.restore();
+  g.lineWidth = lw; g.beginPath(); g.ellipse(hx, hy, rx, ry, 0, 0, 7); g.stroke();
+  // волосся 2 тони + блік
+  [-1, 1].forEach((s) => { const [x, y] = P(s * 0.205, 1.6); g.fillStyle = sp.hair[0]; g.beginPath(); g.ellipse(x, y, 0.06 * PXM, 0.075 * PXM, s * 0.4, 0, 7); g.fill(); g.lineWidth = ilw; g.stroke(); g.fillStyle = sp.hair[1]; g.beginPath(); g.ellipse(x - s * 6, y - 10, 0.022 * PXM, 0.04 * PXM, s * 0.4, 0, 7); g.fill(); g.strokeStyle = 'rgba(255,240,210,0.8)'; g.lineWidth = 4; g.beginPath(); g.arc(x - s * 8, y - 8, 14, -2.4, -1.4); g.stroke(); g.strokeStyle = LINE; });
+  // очі
+  const eyeY = 1.535, ex = 0.082;
+  [-1, 1].forEach((s) => {
+    const [x, y] = P(s * ex, eyeY); g.fillStyle = '#050302'; g.strokeStyle = LINE; g.lineWidth = ilw;
+    switch (e.eyes) {
+      case 'dot': g.beginPath(); g.arc(x, y, 0.022 * PXM, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x - 4, y - 4, 3.5, 0, 7); g.fill(); break;
+      case 'round': g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 0.036 * PXM, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#050302'; g.beginPath(); g.arc(x, y + 2, 0.017 * PXM, 0, 7); g.fill(); break;
+      case 'saucer': g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 0.06 * PXM, 0, 7); g.fill(); g.lineWidth = lw * 0.8; g.stroke(); g.fillStyle = '#050302'; g.beginPath(); g.arc(x, y, 0.024 * PXM, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x + 9, y - 10, 8, 0, 7); g.fill(); break;
+      case 'half': g.beginPath(); g.arc(x, y + 3, 0.02 * PXM, 0, Math.PI); g.fill(); g.lineWidth = ilw; g.beginPath(); g.moveTo(x - 18, y + 2); g.lineTo(x + 18, y + 2); g.stroke(); break;
+      case 'arc': g.lineWidth = ilw * 1.2; g.beginPath(); g.arc(x, y + 10, 16, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); break;
+      case 'squeeze': g.lineWidth = ilw * 1.2; g.beginPath(); g.moveTo(x - s * 16, y - 12); g.lineTo(x + s * 14, y); g.lineTo(x - s * 16, y + 12); g.stroke(); break;
+      case 'spiral': g.lineWidth = ilw * 0.8; g.beginPath(); for (let a = 0; a < 12; a += 0.2) { const rr = a * 2.2; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.stroke(); break;
+    }
+  });
+  g.lineWidth = ilw * 1.4; [-1, 1].forEach((s, i) => { const [x, y] = P(s * ex, 1.6 + e.brow[2]); const a = e.brow[i]; const dx = Math.cos(a) * 24, dy = Math.sin(a) * 24 * s; g.beginPath(); g.moveTo(x - dx, y + dy); g.lineTo(x + dx, y - dy); g.stroke(); });
+  // рот
+  const [mx, my] = P(0, 1.405); const m = e.mouth; g.lineWidth = ilw;
+  if (m.k === 'line') { g.beginPath(); g.moveTo(mx - 30, my - m.c * 10); g.quadraticCurveTo(mx, my + m.c * 14, mx + 30, my - m.c * 10); g.stroke(); }
+  if (m.k === 'smirk') { g.beginPath(); g.moveTo(mx - 26, my); g.quadraticCurveTo(mx + 6, my + 8, mx + 30, my - 12); g.stroke(); }
+  if (m.k === 'wavy') { g.beginPath(); g.moveTo(mx - 30, my); for (let k = 1; k <= 6; k++) g.lineTo(mx - 30 + k * 10, my + (k % 2 ? -6 : 6)); g.stroke(); }
+  if (m.k === 'o') { g.fillStyle = '#3a1010'; g.beginPath(); g.ellipse(mx, my + 6, m.r * PXM * 0.8, m.r * PXM, 0, 0, 7); g.fill(); g.stroke(); }
+  if (m.k === 'teeth') { g.fillStyle = '#fff'; g.beginPath(); g.roundRect(mx - 32, my - 8, 64, 24, 6); g.fill(); g.stroke(); g.beginPath(); g.moveTo(mx - 32, my + 4); g.lineTo(mx + 32, my + 4); for (let k = -2; k <= 2; k++) { g.moveTo(mx + k * 12, my - 8); g.lineTo(mx + k * 12, my + 16); } g.stroke(); }
+  if (m.k === 'open') { const h = m.h * PXM; g.fillStyle = '#3a1010'; g.beginPath(); g.moveTo(mx - 32, my - 6); g.quadraticCurveTo(mx, my + 2, mx + 32, my - 6); g.quadraticCurveTo(mx, my + h * 1.6, mx - 32, my - 6); g.fill(); if (m.tongue) { g.fillStyle = '#ff6f7d'; g.beginPath(); g.ellipse(mx, my + h * 0.75, 16, h * 0.32, 0, 0, 7); g.fill(); } if (m.teeth) { g.fillStyle = '#fff'; g.fillRect(mx - 24, my - 4, 48, 9); } g.beginPath(); g.moveTo(mx - 32, my - 6); g.quadraticCurveTo(mx, my + 2, mx + 32, my - 6); g.quadraticCurveTo(mx, my + h * 1.6, mx - 32, my - 6); g.stroke(); }
+  // вуса
+  if (sp.stache === 'big') [-1, 1].forEach((s) => { const [x, y] = P(s * 0.05, 1.45); g.fillStyle = sp.hair[0]; g.beginPath(); g.ellipse(x, y, 0.06 * PXM, 0.026 * PXM, -s * 0.25, 0, 7); g.fill(); g.lineWidth = ilw; g.stroke(); g.fillStyle = sp.hair[1]; g.beginPath(); g.ellipse(x, y - 5, 0.035 * PXM, 0.009 * PXM, -s * 0.25, 0, 7); g.fill(); });
+  if (sp.stache === 'brush') { const [x, y] = P(0, 1.455); g.fillStyle = '#6a6a66'; g.beginPath(); g.roundRect(x - 26, y - 10, 52, 20, 6); g.fill(); g.lineWidth = ilw; g.stroke(); g.fillStyle = '#b8b8b0'; g.fillRect(x - 18, y - 6, 36, 4); }
+  if (sp.stache === 'none') { g.fillStyle = 'rgba(80,50,30,0.35)'; for (let k = 0; k < 18; k++) { const [x, y] = P(-0.08 + (k % 6) * 0.03, 1.38 + Math.floor(k / 6) * 0.02); g.fillRect(x, y, 3, 3); } }
+  if (e.sweat) { const [x, y] = P(0.27, 1.6); g.fillStyle = '#9fd8ff'; g.beginPath(); g.moveTo(x, y - 28); g.quadraticCurveTo(x + 18, y, x, y + 10); g.quadraticCurveTo(x - 18, y, x, y - 28); g.fill(); g.lineWidth = ilw; g.stroke(); }
+  if (e.steam) [-1, 1].forEach((s) => { const [x, y] = P(s * 0.3, 1.72); g.fillStyle = '#f4f4f4'; [0, 1, 2].forEach((k) => { g.beginPath(); g.arc(x + s * k * 12, y - k * 16, 14 - k * 3, 0, 7); g.fill(); g.lineWidth = 4; g.stroke(); }); });
+  // убори з обсягом (§2.4)
+  g.lineWidth = lw; g.strokeStyle = LINE;
+  if (sp.hat === 'straw') { const [x, y] = P(0, 1.69);
+    g.fillStyle = '#b88a35'; g.beginPath(); g.ellipse(x, y + 6, 0.4 * PXM, 0.07 * PXM, 0, 0, Math.PI); g.fill();
+    g.fillStyle = '#efc85e'; g.beginPath(); g.ellipse(x, y, 0.4 * PXM, 0.07 * PXM, 0, Math.PI, Math.PI * 2); g.lineTo(x + 0.4 * PXM, y + 6); g.ellipse(x, y + 6, 0.4 * PXM, 0.07 * PXM, 0, 0, Math.PI); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(...P(-0.2, 1.7)); g.bezierCurveTo(...P(-0.22, 1.98), ...P(0.22, 1.98), ...P(0.2, 1.7)); g.closePath();
+    const cg = g.createLinearGradient(x - 0.2 * PXM, 0, x + 0.2 * PXM, 0); cg.addColorStop(0, '#ffe08a'); cg.addColorStop(0.55, '#e9bb4c'); cg.addColorStop(1, '#b8862e'); g.fillStyle = cg; g.fill(); g.stroke();
+    g.fillStyle = '#2b6fd6'; g.beginPath(); g.moveTo(...P(-0.205, 1.73)); g.lineTo(...P(0.205, 1.73)); g.lineTo(...P(0.21, 1.79)); g.lineTo(...P(-0.21, 1.79)); g.closePath(); g.fill(); g.lineWidth = ilw; g.stroke();
+  }
+  if (sp.hat === 'cap') { // кашкет: тулія з обсягом, червоний околиш, глянцевий козирок, кокарда з бліком
+    g.beginPath(); g.moveTo(...P(-0.27, 1.79)); g.bezierCurveTo(...P(-0.3, 1.95), ...P(0.3, 1.95), ...P(0.27, 1.79)); g.closePath();
+    const cg = g.createLinearGradient(...P(-0.27, 0), ...P(0.27, 0)); cg.addColorStop(0, '#9a8a58'); cg.addColorStop(0.5, '#7d6e40'); cg.addColorStop(1, '#4f4426'); g.fillStyle = cg; g.fill(); g.stroke();
+    g.fillStyle = '#c8331e'; g.beginPath(); g.moveTo(...P(-0.215, 1.69)); g.lineTo(...P(0.215, 1.69)); g.lineTo(...P(0.25, 1.79)); g.lineTo(...P(-0.25, 1.79)); g.closePath(); g.fill(); g.lineWidth = ilw; g.stroke();
+    g.fillStyle = '#2a1a10'; g.beginPath(); g.moveTo(...P(-0.23, 1.69)); g.quadraticCurveTo(...P(0, 1.6), ...P(0.25, 1.69)); g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 4; g.beginPath(); g.moveTo(...P(-0.12, 1.665)); g.quadraticCurveTo(...P(0, 1.635), ...P(0.12, 1.665)); g.stroke(); g.strokeStyle = LINE;
+    const [bx, by] = P(0, 1.76); g.fillStyle = '#f0c040'; g.beginPath(); g.arc(bx, by, 16, 0, 7); g.fill(); g.lineWidth = 4; g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(bx - 5, by - 5, 5, 0, 7); g.fill();
+  }
+  if (sp.hat === 'slouch') { // капелюх з одним загнутим крисом
+    g.fillStyle = '#7a5a34'; g.beginPath(); g.ellipse(...P(-0.03, 1.69), 0.36 * PXM, 0.06 * PXM, 0, 0, 7); g.fill(); g.lineWidth = lw; g.stroke();
+    g.fillStyle = '#5e4426'; g.beginPath(); g.moveTo(...P(0.18, 1.68)); g.quadraticCurveTo(...P(0.34, 1.8), ...P(0.3, 1.98)); g.quadraticCurveTo(...P(0.2, 1.86), ...P(0.12, 1.72)); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(...P(-0.19, 1.7)); g.bezierCurveTo(...P(-0.2, 1.93), ...P(0.18, 1.93), ...P(0.17, 1.7)); g.closePath(); const cg = g.createLinearGradient(...P(-0.2, 0), ...P(0.2, 0)); cg.addColorStop(0, '#a8834e'); cg.addColorStop(1, '#6b4c28'); g.fillStyle = cg; g.fill(); g.stroke();
+    g.fillStyle = '#3a2a18'; g.fillRect(...P(-0.19, 1.77), 0.36 * PXM, 0.04 * PXM);
+    const [bx, by] = P(0.22, 1.84); g.fillStyle = '#f0c040'; g.beginPath(); g.arc(bx, by, 11, 0, 7); g.fill(); g.lineWidth = 4; g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+
+// ===================================================================================
+// ему: 2D-картка птаха (кудлате пір'я 2 тонами, блакитна шия, три пальці)
+// ===================================================================================
+const EPX = 512, ECW = 1024, ECH = 1152, EY0 = 1120;
+function drawEmu(pose, eye = 'calm', cap = false, tone = 0) {
+  const c = document.createElement('canvas'); c.width = ECW * TS; c.height = ECH * TS; const g = c.getContext('2d'); g.scale(TS, TS);
+  const P = (x, y) => [ECW / 2 + x * EPX, EY0 - y * EPX];
+  const r = rng(77 + tone); g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = LINE;
+  const lw = 9;
+  // пози: шия й ноги
+  const NECK = { stand: [[0.28, 1.15], [0.36, 1.5], [0.42, 1.76]], walk1: [[0.28, 1.15], [0.38, 1.48], [0.45, 1.72]], run: [[0.3, 1.12], [0.5, 1.3], [0.66, 1.42]], drink: [[0.3, 1.1], [0.55, 0.8], [0.62, 0.32]], peck: [[0.3, 1.12], [0.48, 1.25], [0.6, 1.02]] };
+  const LEG = { stand: [[[-0.02, 0.86], [-0.12, 0.5], [-0.04, 0.03]], [[0.1, 0.86], [0.02, 0.5], [0.12, 0.03]]], walk1: [[[-0.02, 0.86], [-0.2, 0.5], [-0.24, 0.05]], [[0.1, 0.86], [0.12, 0.5], [0.3, 0.05]]], run: [[[-0.02, 0.86], [-0.3, 0.55], [-0.42, 0.2]], [[0.1, 0.86], [0.3, 0.55], [0.46, 0.06]]], drink: [[[-0.02, 0.86], [-0.12, 0.5], [-0.04, 0.03]], [[0.1, 0.86], [0.02, 0.5], [0.12, 0.03]]], peck: [[[-0.02, 0.86], [-0.12, 0.5], [-0.04, 0.03]], [[0.1, 0.86], [0.02, 0.5], [0.12, 0.03]]] };
+  const by = pose === 'run' ? 0.95 : 1.0, tilt = pose === 'run' ? -0.18 : pose === 'drink' ? -0.25 : -0.08;
+  // ноги
+  LEG[pose].forEach(([a, b, f]) => { g.lineWidth = lw * 1.3; g.strokeStyle = '#3a3028'; g.beginPath(); g.moveTo(...P(...a)); g.lineTo(...P(...b)); g.lineTo(...P(...f)); g.stroke(); g.strokeStyle = LINE; g.lineWidth = lw * 0.6; [-0.6, 0, 0.6].forEach((d) => { g.beginPath(); g.moveTo(...P(...f)); g.lineTo(...P(f[0] + Math.cos(d) * 0.1, f[1] + Math.sin(d) * 0.03 - 0.01)); g.stroke(); }); });
+  // тулуб: кудлатий овал, 2 тони
+  const base = ['#8c7658', '#7d6a50', '#97805e'][tone % 3];
+  const body = () => { g.beginPath(); for (let k = 0; k <= 48; k++) { const a = (k / 48) * Math.PI * 2; const j = k % 2 ? 1 : 1.06; const x = Math.cos(a) * 0.44 * j, y = Math.sin(a) * 0.3 * (a > Math.PI ? 1.12 : 1) * j; const xr = x * Math.cos(tilt) - y * Math.sin(tilt), yr = x * Math.sin(tilt) + y * Math.cos(tilt); const [px, py] = P(-0.05 + xr, by + yr); k ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); };
+  body(); g.fillStyle = base; g.fill();
+  g.save(); body(); g.clip();
+  for (let i = 0; i < 220; i++) { const x = -0.5 + r() * 0.9, y = by - 0.3 + r() * 0.6; const [px, py] = P(x, y); g.strokeStyle = r() > 0.5 ? 'rgba(40,30,20,0.45)' : 'rgba(170,150,120,0.4)'; g.lineWidth = 2 + r() * 3; g.beginPath(); g.moveTo(px, py); g.lineTo(px - 10 - r() * 20, py + 18 + r() * 22); g.stroke(); }
+  const lg = g.createLinearGradient(...P(-0.5, by + 0.3), ...P(0.4, by - 0.3)); lg.addColorStop(0, 'rgba(255,230,190,0.22)'); lg.addColorStop(1, 'rgba(10,10,30,0.25)'); g.fillStyle = lg; g.fillRect(0, 0, ECW, ECH);
+  g.restore(); g.strokeStyle = LINE; g.lineWidth = lw; body(); g.stroke();
+  // шия
+  const N = NECK[pose]; const [n0, n1, n2] = N;
+  g.lineWidth = 0.085 * EPX + lw * 2; g.strokeStyle = LINE; g.beginPath(); g.moveTo(...P(...n0)); g.quadraticCurveTo(...P(...n1), ...P(...n2)); g.stroke();
+  g.lineWidth = 0.085 * EPX; g.strokeStyle = '#86a8d4'; g.beginPath(); g.moveTo(...P(...n0)); g.quadraticCurveTo(...P(...n1), ...P(...n2)); g.stroke();
+  g.lineWidth = 0.03 * EPX; g.strokeStyle = '#4a6690'; g.beginPath(); g.moveTo(...P(n0[0] - 0.02, n0[1])); g.quadraticCurveTo(...P(n1[0] - 0.025, n1[1]), ...P(n2[0] - 0.02, n2[1])); g.stroke();
+  // голова, дзьоб, око
+  const [hx, hy] = P(...n2); const dir = pose === 'drink' ? 1.25 : pose === 'peck' ? 0.6 : 0;
+  g.save(); g.translate(hx, hy); g.rotate(dir);
+  g.fillStyle = '#3e4c62'; g.beginPath(); g.ellipse(0, 0, 0.075 * EPX, 0.062 * EPX, 0, 0, 7); g.fill(); g.lineWidth = lw; g.stroke();
+  g.fillStyle = '#2a2a2a'; for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(-26 + k * 8, -24); g.lineTo(-22 + k * 8, -42 - (k % 2) * 6); g.lineTo(-18 + k * 8, -24); g.fill(); }
+  g.fillStyle = '#d8c09a'; g.beginPath(); g.moveTo(30, -6); g.lineTo(78, 6); g.lineTo(30, 16); g.closePath(); g.fill(); g.lineWidth = lw * 0.7; g.stroke();
+  if (eye === 'smug') { g.beginPath(); g.moveTo(40, 10); g.quadraticCurveTo(56, 18, 72, 8); g.stroke(); }
+  const ex = 8, ey = -6;
+  if (eye === 'wink') { g.lineWidth = 5; g.beginPath(); g.arc(ex, ey + 6, 11, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); }
+  else { const er = eye === 'surprise' ? 17 : 13; g.fillStyle = '#fff'; g.beginPath(); g.arc(ex, ey, er, 0, 7); g.fill(); g.lineWidth = 4; g.stroke(); g.fillStyle = '#c8331e'; g.beginPath(); g.arc(ex + 2, ey, er * 0.62, 0, 7); g.fill(); g.fillStyle = '#050302'; g.beginPath(); g.arc(ex + 3, ey, er * 0.38, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(ex - 1, ey - 4, 3, 0, 7); g.fill();
+    if (eye === 'sly' || eye === 'smug') { g.fillStyle = '#3e4c62'; g.beginPath(); g.arc(ex, ey, er + 2, Math.PI, Math.PI * 2); g.fill(); g.lineWidth = 4; g.beginPath(); g.moveTo(ex - er - 2, ey); g.lineTo(ex + er + 2, ey); g.stroke(); } }
+  if (cap) { // кашкет майора на ему (гег)
+    g.rotate(-0.25); g.fillStyle = '#7d6e40'; g.beginPath(); g.moveTo(-50, -40); g.bezierCurveTo(-56, -84, 52, -84, 46, -40); g.closePath(); g.fill(); g.lineWidth = 6; g.stroke();
+    g.fillStyle = '#c8331e'; g.fillRect(-46, -46, 90, 14); g.strokeRect(-46, -46, 90, 14); g.fillStyle = '#2a1a10'; g.beginPath(); g.moveTo(40, -36); g.quadraticCurveTo(70, -30, 76, -22); g.lineTo(40, -30); g.fill(); g.stroke();
+    g.fillStyle = '#f0c040'; g.beginPath(); g.arc(0, -58, 9, 0, 7); g.fill(); g.lineWidth = 3; g.stroke();
+  }
+  g.restore();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+
+// кеш текстур карток
+const TEX = new Map();
+const tex = (key, fn) => { if (!TEX.has(key)) TEX.set(key, fn()); return TEX.get(key); };
+const personTex = (who, ex, pose, legs, talk) => tex(`p|${who}|${ex}|${pose}|${legs}|${talk ? 1 : 0}`, () => drawPerson(who, ex, pose, legs, talk));
+const emuTex = (pose, eye, cap, tone = 0) => tex(`e|${pose}|${eye}|${cap ? 1 : 0}|${tone}`, () => drawEmu(pose, eye, cap, tone));
+
+function makeCard(w, h, yOff, initTex) {
+  const geo = new THREE.PlaneGeometry(w, h); geo.translate(0, h / 2 - yOff, 0);
+  const mat = new THREE.MeshStandardMaterial({ map: initTex, alphaTest: 0.5, roughness: 0.62, side: THREE.DoubleSide });
+  const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = true;
+  mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: initTex, alphaTest: 0.5 });
+  const grp = new THREE.Group(); grp.add(mesh); scene.add(grp);
+  const ao = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.5, 0.4), new THREE.MeshBasicMaterial({ map: aoTex, transparent: true, depthWrite: false })); ao.rotation.x = -Math.PI / 2; scene.add(ao);
+  return { grp, mesh, mat, ao, setTex(t) { if (mat.map !== t) { mat.map = t; mesh.customDepthMaterial.map = t; mat.needsUpdate = true; mesh.customDepthMaterial.needsUpdate = true; } } };
+}
+const aoTex = canvasTex(128, 128, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, 'rgba(0,0,0,0.7)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
+const CARD_W = CW / PXM, CARD_H = CH / PXM, CARD_Y = (CH - Y0) / PXM;
+const EMU_W = ECW / EPX, EMU_H = ECH / EPX, EMU_Y = (ECH - EY0) / EPX;
+const major = makeCard(CARD_W, CARD_H, CARD_Y, personTex('major', 'determ', 'push', 'stand'));
+const gunner = makeCard(CARD_W, CARD_H, CARD_Y, personTex('gunner', 'calm', 'down', 'stand'));
+const farmer = makeCard(CARD_W, CARD_H, CARD_Y, personTex('farmer', 'surprise', 'down', 'stand'));
+const leader = makeCard(EMU_W, EMU_H, EMU_Y, emuTex('stand', 'sly', false));
+
+// ===================================================================================
+// світ: локації (кожна має палітру з 2–3 барв)
+// ===================================================================================
+const LOC = { field: new THREE.Group(), desert: new THREE.Group(), tent: new THREE.Group() };
+Object.values(LOC).forEach((g) => scene.add(g));
+const DX = 400, TX = -400;        // зсуви локацій у світі
+LOC.desert.position.x = DX; LOC.tent.position.x = TX;
+const woodTex = canvasTex(256, 256, (g, w, h) => { const r = rng(5); g.fillStyle = '#9a6a3c'; g.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { g.strokeStyle = `rgba(60,35,15,${0.2 + r() * 0.3})`; g.lineWidth = 1 + r() * 2; g.beginPath(); const y = r() * h; g.moveTo(0, y); g.bezierCurveTo(w * 0.3, y + 8, w * 0.6, y - 8, w, y + 3); g.stroke(); } });
+const woodB = woodTex.clone(); woodB.colorSpace = THREE.NoColorSpace;
+const wood = new THREE.MeshStandardMaterial({ map: woodTex, bumpMap: woodB, bumpScale: 2, roughness: 0.75 });
+const metal = std(0x5a6068, { metalness: 0.7, roughness: 0.35 });
+const olive = std(0x5d6b3a, { roughness: 0.55 });
+function textBoard(w, h, draw, pw = 512) { const ph = Math.round(pw * h / w); const t = canvasTex(pw, ph, draw); return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.75 })); }
+function groundMesh(colorA, seed, rep, size = 120) {
+  const t = canvasTex(1024, 1024, (g, w, h) => { const r = rng(seed); g.fillStyle = colorA[0]; g.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { g.fillStyle = colorA[1 + (i % (colorA.length - 1))]; g.globalAlpha = 0.35 + r() * 0.3; g.fillRect(r() * w, r() * h, 2 + r() * 5, 2 + r() * 5); } g.globalAlpha = 1; for (let i = 0; i < 60; i++) { g.fillStyle = 'rgba(60,30,10,0.18)'; g.beginPath(); g.ellipse(r() * w, r() * h, 20 + r() * 60, 10 + r() * 30, r() * 3, 0, 7); g.fill(); } });
+  t.repeat.set(rep, rep); const b = t.clone(); b.colorSpace = THREE.NoColorSpace;
+  const m = new THREE.Mesh(new THREE.CircleGeometry(size, 64), new THREE.MeshStandardMaterial({ map: t, bumpMap: b, bumpScale: 3, roughness: 0.95 })); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; return m;
+}
+
+// ---------- ПОЛЕ + СТАВОК (охра + синє небо) ----------
+LOC.field.add(groundMesh(['#8a7a3a', '#6e7a30', '#a08a48', '#5e5a2a'], 2, 14));
+const wheat = (() => { // пшениця: інстанси
+  const r = rng(31); const N = 7000; const geo = new THREE.ConeGeometry(0.03, 0.9, 4); geo.translate(0, 0.45, 0);
+  const im = new THREE.InstancedMesh(geo, std(0xd9b04a, { roughness: 0.8 }), N); const m = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color();
+  const base = [];
+  for (let i = 0; i < N; i++) { let x, z; do { x = (r() - 0.5) * 40; z = -3.6 - r() * 22; } while (false); if (i < 1600) { x = -9 + r() * 7; z = -0.5 - r() * 3; } base.push([x, z, (r() - 0.5) * 0.3, 0.7 + r() * 0.6, r()]); col.setHSL(0.11 + r() * 0.03, 0.6, 0.45 + r() * 0.15); im.setColorAt(i, col); }
+  im.userData.base = base; im.castShadow = true; im.receiveShadow = true; LOC.field.add(im);
+  im.userData.update = (t) => { base.forEach(([x, z, tl, s, ph], i) => { const trampled = (x < -2 && z > -9 && z < -3.5 && t > 4.6 && t < 15) ? seg(t, 4.6 + ph * 2, 5.2 + ph * 2) * 1.3 : 0; q.setFromEuler(new THREE.Euler(tl + Math.sin(t * 1.5 + ph * 9) * 0.05 + trampled, ph * 6, 0)); m.compose(V(x, 0, z), q, V(1, s, 1)); im.setMatrixAt(i, m); }); im.instanceMatrix.needsUpdate = true; };
+  return im;
+})();
+{ // паркан, знак «20 000», вітряк із табличкою, календар, телефон, дошка рахунку, дорога
+  for (let x = -16; x <= 16; x += 1.4) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.2, 0.1), wood); p.position.set(x, 0.6, -3.3); LOC.field.add(p); }
+  [0.45, 0.95].forEach((y) => { const rl = new THREE.Mesh(new THREE.BoxGeometry(32.4, 0.1, 0.05), wood); rl.position.set(0, y, -3.26); LOC.field.add(rl); });
+  const s20 = textBoard(2.6, 1.0, (g, w, h) => { g.fillStyle = '#f3e2b8'; g.fillRect(0, 0, w, h); g.strokeStyle = LINE; g.lineWidth = 14; g.strokeRect(7, 7, w - 14, h - 14); g.fillStyle = '#c8231a'; g.font = FONT(110); g.textAlign = 'center'; g.fillText('20 000', w / 2, 120); g.fillStyle = LINE; g.font = FONT(60); g.fillText('ЕМУ', w / 2, 180); });
+  s20.position.set(1.8, 1.45, -3.2); LOC.field.add(s20); [-1.1, 1.1].forEach((dx) => { const p = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.5, 0.08), wood); p.position.set(1.8 + dx, 0.75, -3.25); LOC.field.add(p); });
+  // вітряк
+  const wm = new THREE.Group(); wm.position.set(-7.2, 0, -2.6); LOC.field.add(wm);
+  [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 6.2, 6), metal); l.position.set(x * 0.6, 3.0, z * 0.6); l.rotation.set(z * 0.1, 0, -x * 0.1); wm.add(l); });
+  const rotor = new THREE.Group(); rotor.position.set(0, 6.1, 0.3); wm.add(rotor); wm.userData.rotor = rotor;
+  for (let k = 0; k < 12; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.3, 0.02), std(0xd0d4d8, { metalness: 0.6, roughness: 0.4 })); b.position.y = 0.7; const p = new THREE.Group(); p.rotation.z = (k / 12) * Math.PI * 2; p.add(b); rotor.add(p); }
+  const sA = textBoard(2.2, 0.55, (g, w, h) => { g.fillStyle = '#2b6fd6'; g.fillRect(0, 0, w, h); g.strokeStyle = LINE; g.lineWidth = 12; g.strokeRect(6, 6, w - 12, h - 12); g.fillStyle = '#fff'; g.font = FONT(52); g.textAlign = 'center'; g.fillText('ЗАХ. АВСТРАЛІЯ', w / 2, 82); }); sA.position.set(0, 2.4, 0.45); wm.add(sA);
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffb860, emissiveIntensity: 6 })); lamp.position.set(0.5, 3.4, 0.5); wm.add(lamp);
+  const pl = new THREE.PointLight(0xff9a3c, 3, 6, 2); pl.position.set(0.5, 3.3, 0.8); wm.add(pl);
+  // календар 1932 і телефон на стовпі
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 2.8, 8), wood); pole.position.set(-3.6, 1.4, -1.4); LOC.field.add(pole);
+  const cal = textBoard(0.55, 0.7, (g, w, h) => { g.fillStyle = '#fbf3e2'; g.fillRect(0, 0, w, h); g.fillStyle = '#c8231a'; g.fillRect(0, 0, w, 120); g.fillStyle = '#fff'; g.font = FONT(64); g.textAlign = 'center'; g.fillText('ЛИСТОПАД', w / 2, 88); g.fillStyle = LINE; g.font = FONT(200); g.fillText('1932', w / 2, 400); g.strokeStyle = LINE; g.lineWidth = 16; g.strokeRect(8, 8, w - 16, h - 16); });
+  cal.position.set(-3.6, 2.15, -1.3); LOC.field.add(cal);
+  const ph = new THREE.Group(); ph.position.set(-3.6, 1.45, -1.3); LOC.field.add(ph);
+  const box = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.45, 0.14), wood); ph.add(box);
+  [-0.07, 0.07].forEach((x) => { const bell = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8, 0, 7, 0, 1.6), std(0xd0b060, { metalness: 0.9, roughness: 0.2 })); bell.position.set(x, 0.14, 0.08); bell.rotation.x = Math.PI / 2; ph.add(bell); });
+  // ставок (у тому ж світі, x = 30)
+  const pond = new THREE.Mesh(new THREE.CircleGeometry(6, 48), new THREE.MeshStandardMaterial({ color: 0x5a9ac0, roughness: 0.06, metalness: 0.25 })); pond.rotation.x = -Math.PI / 2; pond.position.set(30, 0.02, -2); LOC.field.add(pond);
+  const r = rng(41); const reedG = new THREE.ConeGeometry(0.02, 1.4, 4); reedG.translate(0, 0.7, 0);
+  const reeds = new THREE.InstancedMesh(reedG, std(0x5a7a30), 500); const m = new THREE.Matrix4(), q = new THREE.Quaternion();
+  for (let i = 0; i < 500; i++) { const a = r() * 6.28, d = 6 + r() * 1.5; let x = 30 + Math.cos(a) * d, z = -2 + Math.sin(a) * d; if (i < 160) { x = (r() > 0.5 ? 25.8 + r() * 1.2 : 32.2 + r() * 1.2); z = 3.0 + r() * 1.4; } q.setFromEuler(new THREE.Euler((r() - 0.5) * 0.3, 0, (r() - 0.5) * 0.3)); m.compose(V(x, 0, z), q, V(1, 0.6 + r() * 0.8, 1)); reeds.setMatrixAt(i, m); }
+  reeds.castShadow = true; LOC.field.add(reeds);
+  // дошка рахунку (фінал)
+  shadowAll(LOC.field); wheat.castShadow = true;
+}
+// трава й камінці поля
+{ const r = rng(8); const peb = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.03, 0), std(0x9a8a78, { roughness: 0.9 }), 4000); const m = new THREE.Matrix4(), q = new THREE.Quaternion(); for (let i = 0; i < 4000; i++) { const x = (r() - 0.3) * 50, z = (r() - 0.5) * 10 + 1; const s = 0.4 + r() * 1.6; q.setFromEuler(new THREE.Euler(r() * 6, r() * 6, r() * 6)); m.compose(V(x, 0.005, z), q, V(s, s * 0.6, s)); peb.setMatrixAt(i, m); } peb.receiveShadow = true; LOC.field.add(peb); }
+const board = liveTex(512, 320);
+function drawBoard(a, b) { const k = `${a}:${b}`; if (board.v === k) return; board.v = k; const g = board.g; g.fillStyle = '#1f3a2a'; g.fillRect(0, 0, 512, 320); g.strokeStyle = '#8a5a30'; g.lineWidth = 24; g.strokeRect(12, 12, 488, 296); g.fillStyle = '#f4f1ea'; g.font = FONT(54); g.textAlign = 'center'; g.fillText('ЕМУ      АРМІЯ', 256, 92); g.font = FONT(150); g.fillText(`${a} : ${b}`, 256, 262); board.t.needsUpdate = true; }
+{ const bm = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.0), new THREE.MeshStandardMaterial({ map: board.t, roughness: 0.85 })); bm.position.set(4.4, 1.45, -3.18); LOC.field.add(bm); [-0.7, 0.7].forEach((dx) => { const p = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.5, 0.07), wood); p.position.set(4.4 + dx, 0.75, -3.22); LOC.field.add(p); }); }
+
+// ---------- ПУСТЕЛЯ (червона земля + синє небо) ----------
+LOC.desert.add(groundMesh(['#b5582e', '#9a4a26', '#c86a3a', '#d88a52'], 12, 18, 160));
+{ const r = rng(55); const rocks = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.4, 0), std(0x8a4a30, { roughness: 0.9 }), 260); const bush = new THREE.InstancedMesh(new THREE.SphereGeometry(0.35, 8, 6), std(0x9aa040, { roughness: 0.9 }), 500); const m = new THREE.Matrix4(), q = new THREE.Quaternion();
+  for (let i = 0; i < 260; i++) { const x = -10 + r() * 90, z = (r() > 0.5 ? 1 : -1) * (3 + r() * 30); const s = 0.4 + r() * 2.2; q.setFromEuler(new THREE.Euler(r() * 6, r() * 6, r() * 6)); m.compose(V(x, s * 0.15, z), q, V(s, s * 0.6, s)); rocks.setMatrixAt(i, m); }
+  for (let i = 0; i < 500; i++) { const x = -10 + r() * 90, z = (r() > 0.5 ? 1 : -1) * (2.5 + r() * 35); const s = 0.5 + r() * 1.2; m.compose(V(x, 0.1, z), q.identity(), V(s, s * 0.6, s)); bush.setMatrixAt(i, m); }
+  rocks.castShadow = rocks.receiveShadow = bush.castShadow = true; LOC.desert.add(rocks, bush);
+  for (let i = 0; i < 14; i++) { const h = 1 + r() * 2.5; const mound = new THREE.Mesh(new THREE.ConeGeometry(0.5 + r() * 0.5, h, 9), std(0xb0602e, { roughness: 1 })); mound.position.set(-5 + r() * 80, h / 2, (r() > 0.5 ? 1 : -1) * (6 + r() * 20)); mound.castShadow = true; LOC.desert.add(mound); }
+  const big = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55, 0), std(0x7a3e26, { roughness: 0.9 })); big.position.set(30.5, 0.3, 0.2); big.castShadow = true; LOC.desert.add(big);   // камінь, на якому підстрибує вантажівка
+  const perch = new THREE.Mesh(new THREE.DodecahedronGeometry(0.7, 0), std(0x8a4a30, { roughness: 0.9 })); perch.scale.y = 0.7; perch.position.set(33.6, 0.35, -1.3); perch.castShadow = true; LOC.desert.add(perch);
+}
+
+// ---------- НАМЕТ ШТАБУ, НІЧ (синя ніч + тепла лампа) ----------
+LOC.tent.add(groundMesh(['#4a3a2a', '#3a2e22', '#5a4632'], 19, 10, 60));
+const tentLamp = new THREE.PointLight(0xffb86b, 0, 9, 2); tentLamp.castShadow = true; tentLamp.shadow.mapSize.set(1024, 1024);
+{
+  const canvasM = std(0xc9b48a, { roughness: 0.9, side: THREE.DoubleSide });
+  const tent = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 3.4, 3.2, 3, 1, true, Math.PI / 4, Math.PI * 1.5), canvasM); tent.position.set(0, 1.6, -1.0); tent.rotation.y = Math.PI / 4 * 0; LOC.tent.add(tent);
+  const table = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.06, 0.8), wood); table.position.set(0.3, 0.78, -0.4); LOC.tent.add(table);
+  [[-0.6, -0.3], [0.6, -0.3], [-0.6, 0.3], [0.6, 0.3]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.78, 0.06), wood); l.position.set(0.3 + x, 0.39, -0.4 + z); LOC.tent.add(l); });
+  const lampG = new THREE.Group(); lampG.position.set(-0.3, 0.81, -0.3); LOC.tent.add(lampG);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.1, 16), std(0x8a2a1a, { metalness: 0.5, roughness: 0.4 })); base.position.y = 0.05; lampG.add(base);
+  const glass = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 12), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffc070, emissiveIntensity: 0, transparent: true, opacity: 0.9 })); glass.position.y = 0.2; glass.scale.y = 1.3; lampG.add(glass); LOC.tent.userData.glass = glass;
+  tentLamp.position.set(-0.3, 1.05, -0.25); LOC.tent.add(tentLamp);
+  const paper = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 0.45), std(0xf5efe0)); paper.rotation.x = -Math.PI / 2; paper.position.set(0.45, 0.815, -0.35); LOC.tent.add(paper);
+  const map = textBoard(1.0, 0.7, (g, w, h) => { g.fillStyle = '#e8d8b0'; g.fillRect(0, 0, w, h); g.strokeStyle = '#8a6a40'; g.lineWidth = 6; for (let i = 0; i < 8; i++) { g.beginPath(); g.moveTo(0, 40 + i * 40); g.bezierCurveTo(w * 0.3, 20 + i * 44, w * 0.6, 60 + i * 38, w, 40 + i * 42); g.stroke(); } g.fillStyle = '#c8231a'; g.font = FONT(80); g.textAlign = 'center'; g.fillText('20 000', w / 2, 200); g.strokeStyle = LINE; g.lineWidth = 14; g.strokeRect(7, 7, w - 14, h - 14); });
+  map.position.set(0.8, 1.6, -1.55); map.rotation.y = -0.2; LOC.tent.add(map);
+  shadowAll(LOC.tent);
+}
+
+// ---------- реквізит, що переїжджає між локаціями ----------
+function lewisGun() {
+  const g = new THREE.Group();
+  const shroud = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.75, 16), metal); shroud.rotation.z = Math.PI / 2; shroud.position.x = 0.35; g.add(shroud);
+  const muzzle = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.15, 10), metal); muzzle.rotation.z = Math.PI / 2; muzzle.position.x = 0.8; g.add(muzzle);
+  const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.05, 24), std(0x2a2c30, { metalness: 0.7, roughness: 0.4 })); pan.position.set(0.05, 0.09, 0); g.add(pan);
+  const stock = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.09, 0.05), wood); stock.position.set(-0.28, -0.03, 0); stock.rotation.z = 0.1; g.add(stock);
+  const flash = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffe0a0, transparent: true, opacity: 0, toneMapped: false })); flash.position.x = 0.92; flash.scale.set(1.6, 0.8, 0.8); g.add(flash); g.userData.flash = flash;
+  return shadowAll(g);
+}
+const gunCart = new THREE.Group(); LOC.field.add(gunCart);
+{ const gun = lewisGun(); gun.position.y = 0.75; gunCart.add(gun); [-0.3, 0.3].forEach((z) => { const w = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.04, 8, 20), wood); w.position.set(0, 0.3, z); gunCart.add(w); }); const ax = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.45, 0.6), wood); ax.position.y = 0.52; gunCart.add(ax); shadowAll(gunCart); }
+const pondGun = new THREE.Group(); LOC.field.add(pondGun); pondGun.position.set(30.2, 0, 3.9); pondGun.rotation.y = Math.PI / 2;
+{ const gun = lewisGun(); gun.position.y = 1.25; pondGun.add(gun); pondGun.userData.gun = gun; [0, 2.1, 4.2].forEach((a) => { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.35, 6), metal); l.position.set(Math.cos(a) * 0.25, 0.62, Math.sin(a) * 0.25); l.rotation.set(Math.sin(a) * 0.2, 0, -Math.cos(a) * 0.2); pondGun.add(l); }); shadowAll(pondGun); }
+function truck() {
+  const g = new THREE.Group();
+  const chassis = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.25, 1.7), std(0x2a2a2a)); chassis.position.y = 0.6; g.add(chassis);
+  [[0.6, 1.78, 0, 1.2, 0.06, 1.6], [0.08, 1.2, 0, 0.06, 1.2, 1.6], [1.12, 1.0, 0, 0.08, 0.6, 1.6], [1.12, 1.55, 0.78, 0.06, 0.5, 0.05], [1.12, 1.55, -0.78, 0.06, 0.5, 0.05], [0.6, 0.72, 0, 1.1, 0.1, 1.6]].forEach(([x, y, z, w, h, d]) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), olive); b.position.set(x, y, z); g.add(b); });
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.45), new THREE.MeshStandardMaterial({ color: 0x9ab0c0, roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.25 })); win.position.set(1.12, 1.55, 0); win.rotation.y = Math.PI / 2; g.add(win);
+  const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.025, 8, 20), std(0x1a1a1a)); wheel.position.set(0.95, 1.3, -0.35); wheel.rotation.y = Math.PI / 2; wheel.rotation.x = 0.5; g.add(wheel);
+  const hood = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.7, 1.2), olive); hood.position.set(1.75, 1.05, 0); g.add(hood);
+  const grill = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.6, 1.0), std(0x8a8a8a, { metalness: 0.9, roughness: 0.3 })); grill.position.set(2.36, 1.05, 0); g.add(grill);
+  [-0.55, 0.55].forEach((z) => { const hl = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), new THREE.MeshStandardMaterial({ color: 0xfff4d0, emissive: 0xffe0a0, emissiveIntensity: 1.2 })); hl.position.set(2.4, 1.2, z); g.add(hl); });
+  const bed = new THREE.Group(); bed.position.set(-1.0, 0.75, 0); g.add(bed);
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 1.7), wood); bed.add(floor);
+  [[0, 0.25, 0.83, 2.2, 0.45, 0.05], [0, 0.25, -0.83, 2.2, 0.45, 0.05], [-1.08, 0.25, 0, 0.05, 0.45, 1.7]].forEach(([x, y, z, w, h, d]) => { const s = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wood); s.position.set(x, y, z); bed.add(s); });
+  const sign = textBoard(1.4, 0.3, (gg, w, h) => { gg.fillStyle = '#f4f1ea'; gg.fillRect(0, 0, w, h); gg.fillStyle = LINE; gg.font = FONT(64); gg.textAlign = 'center'; gg.fillText('АРМІЯ', w / 2, 82); }); sign.position.set(0.6, 1.25, 0.81); g.add(sign);
+  const wheels = [];
+  [[1.5, 0.8], [1.5, -0.8], [-1.3, 0.8], [-1.3, -0.8]].forEach(([x, z]) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.25, 20), std(0x1a1a1a, { roughness: 0.9 })); w.rotation.x = Math.PI / 2; w.position.set(x, 0.42, z); g.add(w); wheels.push(w); const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.27, 12), std(0xb0b0b0, { metalness: 0.9, roughness: 0.3 })); hub.rotation.x = Math.PI / 2; hub.position.copy(w.position); g.add(hub); });
+  [[1.5, 0.8], [1.5, -0.8], [-1.3, 0.8], [-1.3, -0.8]].forEach(([x, z]) => { const f = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.32, 16, 1, true, 0, Math.PI), olive); f.rotation.x = Math.PI / 2; f.rotation.z = Math.PI / 2 * 0; f.position.set(x, 0.45, z); f.material = olive.clone(); f.material.side = THREE.DoubleSide; g.add(f); });
+  const gun = lewisGun(); gun.position.set(-1.0, 1.55, 0); gun.rotation.y = Math.PI; g.add(gun); g.userData.gun = gun;
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.75, 8), metal); post.position.set(-1.0, 1.15, 0); g.add(post);
+  g.userData.wheels = wheels; return shadowAll(g);
+}
+const truckF = truck(); LOC.field.add(truckF);
+const truckD = truck(); LOC.desert.add(truckD);
+// ящик набоїв з лічильником (табло №1)
+function crate(label) { const lt = liveTex(512, 256); const g = new THREE.Group(); const box = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.5, 0.5), wood); box.position.y = 0.25; g.add(box);
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.31), new THREE.MeshStandardMaterial({ color: 0, emissive: 0xffffff, emissiveMap: lt.t, emissiveIntensity: 1.6, roughness: 0.3 })); scr.position.set(0, 0.27, 0.252); g.add(scr);
+  g.userData.set = (v) => { const s = v.toLocaleString('uk-UA').replace(/ /g, ' '); if (lt.v === s) return; lt.v = s; const c = lt.g; c.fillStyle = '#2a1a10'; c.fillRect(0, 0, 512, 256); c.fillStyle = '#ffb040'; c.textAlign = 'center'; c.font = FONT(46); c.fillText(label, 256, 62); c.font = FONT(130); c.fillText(s, 256, 210); lt.t.needsUpdate = true; };
+  g.userData.lt = lt; g.userData.set(10000); return shadowAll(g); }
+const crateF = crate('НАБОЇ'); LOC.field.add(crateF);
+const crateP = crate('НАБОЇ'); LOC.field.add(crateP); crateP.position.set(31.3, 0, 4.3); crateP.rotation.y = -0.4;
+const crateT = crate('ВИТРАЧЕНО'); LOC.tent.add(crateT); crateT.position.set(-0.75, 0, -0.1); crateT.rotation.y = 0.35;
+// 2D-інфографіка: спідометри (ему «50» і вантажівка «30»)
+function gauge(val, label, color) { return canvasTex(512, 512, (g, w) => { g.lineWidth = 22; g.strokeStyle = LINE; g.fillStyle = '#fbf3e2'; g.beginPath(); g.arc(256, 256, 220, 0, 7); g.fill(); g.stroke(); g.lineWidth = 10; for (let k = 0; k <= 6; k++) { const a = Math.PI * (0.8 + k * 1.4 / 6); g.beginPath(); g.moveTo(256 + Math.cos(a) * 170, 256 + Math.sin(a) * 170); g.lineTo(256 + Math.cos(a) * 200, 256 + Math.sin(a) * 200); g.stroke(); } const a = Math.PI * (0.8 + (val / 60) * 1.4); g.strokeStyle = color; g.lineWidth = 18; g.beginPath(); g.moveTo(256, 256); g.lineTo(256 + Math.cos(a) * 170, 256 + Math.sin(a) * 170); g.stroke(); g.fillStyle = LINE; g.beginPath(); g.arc(256, 256, 22, 0, 7); g.fill(); g.font = FONT(120); g.textAlign = 'center'; g.fillStyle = color; g.fillText(String(val), 256, 390); g.font = FONT(44); g.fillStyle = LINE; g.fillText(label, 256, 450); }); }
+const g50 = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshStandardMaterial({ map: gauge(50, 'КМ/ГОД', '#c8231a'), transparent: true, roughness: 0.6 })); scene.add(g50);
+const g30 = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.42), new THREE.MeshStandardMaterial({ map: gauge(30, 'КМ/ГОД', '#2b6fd6'), transparent: true, roughness: 0.6, emissive: 0x222222 })); truckD.add(g30); g30.position.set(1.05, 1.42, 0.35); g30.rotation.y = -Math.PI / 2;
+// 10 куль у повітрі (розбірка) + число
+const bullets = new THREE.Group(); LOC.desert.add(bullets);
+for (let k = 0; k < 10; k++) { const b = new THREE.Group(); b.scale.setScalar(2.4); const c1 = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.14, 12), std(0xd9a42a, { metalness: 0.9, roughness: 0.25 })); c1.rotation.z = Math.PI / 2; b.add(c1); const tip = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.08, 12), std(0xb87333, { metalness: 0.9, roughness: 0.3 })); tip.rotation.z = -Math.PI / 2; tip.position.x = 0.11; b.add(tip); bullets.add(b); }
+const ten = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.6), new THREE.MeshStandardMaterial({ map: canvasTex(384, 256, (g, w, h) => { g.font = FONT(200); g.textAlign = 'center'; g.lineWidth = 18; g.strokeStyle = LINE; g.strokeText('×10', w / 2, 200); g.fillStyle = '#f5d23a'; g.fillText('×10', w / 2, 200); }), transparent: true, alphaTest: 0.3 })); LOC.desert.add(ten);
+// стрілки груп і приціл (вид згори)
+const arrowTex = canvasTex(256, 128, (g) => { g.fillStyle = '#f5d23a'; g.strokeStyle = LINE; g.lineWidth = 12; g.beginPath(); g.moveTo(10, 44); g.lineTo(160, 44); g.lineTo(160, 14); g.lineTo(246, 64); g.lineTo(160, 114); g.lineTo(160, 84); g.lineTo(10, 84); g.closePath(); g.fill(); g.stroke(); });
+const arrows = []; for (let k = 0; k < 30; k++) { const a = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.1), new THREE.MeshBasicMaterial({ map: arrowTex, transparent: true, depthWrite: false })); a.rotation.x = -Math.PI / 2; LOC.desert.add(a); arrows.push(a); }
+const reticle = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), new THREE.MeshBasicMaterial({ map: canvasTex(256, 256, (g) => { g.strokeStyle = '#c8231a'; g.lineWidth = 14; g.beginPath(); g.arc(128, 128, 100, 0, 7); g.stroke(); g.beginPath(); g.moveTo(128, 10); g.lineTo(128, 70); g.moveTo(128, 186); g.lineTo(128, 246); g.moveTo(10, 128); g.lineTo(70, 128); g.moveTo(186, 128); g.lineTo(246, 128); g.stroke(); }), transparent: true, depthWrite: false })); reticle.rotation.x = -Math.PI / 2; LOC.desert.add(reticle);
+
+// ===================================================================================
+// натовп ему (інстанси-картки, приймають світло, кидають тінь)
+// ===================================================================================
+function crowd(pose, n) {
+  const t0 = emuTex(pose, 'calm', false, 1);
+  const geo = new THREE.PlaneGeometry(EMU_W, EMU_H); geo.translate(0, EMU_H / 2 - EMU_Y, 0);
+  const mat = new THREE.MeshStandardMaterial({ map: t0, alphaTest: 0.5, roughness: 0.65, side: THREE.DoubleSide });
+  const im = new THREE.InstancedMesh(geo, mat, n); im.castShadow = true; im.receiveShadow = true;
+  im.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t0, alphaTest: 0.5 });
+  im.frustumCulled = false; scene.add(im); return im;
+}
+const CR = { stand: crowd('stand', 900), drink: crowd('drink', 300), run: crowd('run', 700), walk: crowd('walk1', 500) };
+const seeds = (() => { const r = rng(91); return Array.from({ length: 900 }, () => [r(), r(), r(), r()]); })();
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler();
+let camPos = V(0, 0, 0), camPitch = 0;
+function placeCrowd(im, list) {   // list: [x,y,z,scale,flip]
+  for (let i = 0; i < im.count; i++) {
+    const it = list[i];
+    if (!it) { _m.makeScale(0, 0, 0); im.setMatrixAt(i, _m); continue; }
+    const [x, y, z, s, f] = it; const yaw = Math.atan2(camPos.x - x, camPos.z - z) + (f < 0 ? Math.PI : 0);
+    _e.set(f < 0 ? -billTilt() : billTilt(), yaw, 0, 'YXZ'); _q.setFromEuler(_e); _m.compose(V(x, y, z), _q, V(s, s, s)); im.setMatrixAt(i, _m);
+  }
+  im.instanceMatrix.needsUpdate = true;
+}
+const billTilt = () => clamp((-camPitch - 0.6) / 0.6, 0, 1) * (-camPitch);   // згори картки нахиляються до камери: ребро не видно
+
+// ===================================================================================
+// ТАЙМЛАЙН GSAP: стан персонажів, реквізиту й камери
+// ===================================================================================
+const tl = gsap.timeline({ paused: true });
+const MJ = { x: -2.6, y: 0, z: 0.6, sq: 1, rot: 0 }, GN = { x: 0, y: 0, z: 0, sq: 1, rot: 0 }, FM = { x: -4.4, y: 0, z: -0.9, sq: 1, rot: 0 }, LD = { x: 2.6, y: 0, z: -0.2, sq: 1, rot: 0 };
+const CART = { x: -1.95 }, TF = { x: 16, bounce: 0 }, TD = { x: 0, bounce: 0, pitch: 0 }, CRATE = { y: 1.3, x: 2.4, z: 2.8, rot: 0 };
+const FX = { flash: 0, fire: 0, dust: 0, curtain: 0, burst: 0, night: 0, cap: 0 };
+// --- S0: майор котить кулемет
+tl.to(MJ, { x: -1.2, duration: 3.2, ease: 'power1.inOut' }, 0).to(CART, { x: -0.55, duration: 3.2, ease: 'power1.inOut' }, 0);
+// --- S3: вантажівка (проліт), ящик падає
+tl.set(TF, { x: 16 }, S(3)).to(TF, { x: 1.2, duration: 1.6, ease: 'power2.out' }, S(3));
+tl.set(CRATE, { y: 0.8, x: 2.2, z: 0.6, rot: 0 }, S(3)).to(CRATE, { y: 1.3, duration: 0.01 }, S(3) + 1.7)
+  .to(CRATE, { x: 2.3, z: 2.6, duration: 0.5, ease: 'none' }, Wd(3, 7) - 0.55).to(CRATE, { y: 0, rot: 0.25, duration: 0.5, ease: 'bounce.out' }, Wd(3, 7) - 0.55);
+// --- S6: стрілянина на ставку
+tl.set(FX, { flash: 0.85 }, Wd(6, 1)).to(FX, { flash: 0, duration: 0.07 }, Wd(6, 1) + 0.034);
+tl.set(FX, { fire: 1 }, Wd(6, 1)).set(FX, { fire: 0 }, Wd(6, 7) + 0.1);
+// --- S8–S10: пустеля
+tl.set(TD, { x: 0 }, S(8)).to(TD, { x: 30.2, duration: S(10) + 0.5 - S(8), ease: 'none' }, S(8));
+tl.to(TD, { bounce: 1, duration: 0.15, ease: 'power2.out' }, S(10) + 0.45).to(TD, { bounce: 0, duration: 0.5, ease: 'bounce.out' }, S(10) + 0.6);
+tl.to(TD, { x: 33.5, duration: 1.6, ease: 'power2.out' }, S(10) + 0.5);
+// --- спалах перед «стріляє в небо», шторка пилом перед пустелею, наплив часу в наметі
+tl.set(FX, { curtain: 0 }, S(8) - 0.5).to(FX, { curtain: 1, duration: 0.25, ease: 'power2.in' }, S(8) - 0.3).to(FX, { curtain: 0, duration: 0.45, ease: 'power2.out' }, S(8));
+tl.set(FX, { night: 0 }, S(14)).to(FX, { night: 1, duration: 0.35, ease: 'power1.inOut' }, S(14) + 0.15);
+// --- кульмінація S16: стіна пилу
+tl.set(FX, { dust: 0 }, S(16)).to(FX, { dust: 1, duration: 2.2, ease: 'power2.out' }, S(16) + 0.3);
+tl.set(TF, { x: 1.2 }, S(16)).to(TF, { x: -14, duration: 2.4, ease: 'power1.in' }, S(16) + 0.1);
+tl.set(FX, { cap: 0 }, S(16)).to(FX, { cap: 1, duration: 0.6, ease: 'power2.inOut' }, Wd(16, 3) - 0.1);
+
+// камера: стан + плани (STYLE3 §5.3)
+const CAM = { fx: -2.1, fy: 1.2, fz: 0.6, dist: 2.6, yaw: 22, h: 0.35, roll: -2, follow: 0, fl: 0 };
+const shot = (at, dur, o, e = 'power2.inOut') => tl.to(CAM, { ...o, duration: dur, ease: e }, at);
+const cutTo = (at, o) => tl.set(CAM, { follow: 0, ...o }, at);
+const push = (at, dur, o) => tl.to(CAM, { ...o, duration: dur, ease: 'sine.inOut' }, at);
+// S0: наїзд → відліт масштабу (над парканом відкривається море ему)
+shot(0, Wd(0, 5) - 0.2, { fx: -1.5, dist: 2.3, yaw: 12, roll: 1 });
+shot(Wd(0, 5) - 0.2, 1.3, { fx: 0.8, fy: 1.0, fz: -6, dist: 11, h: 5.5, yaw: 4, roll: -1.5 });
+push(Wd(0, 5) + 1.1, S(1) - Wd(0, 5) - 1.1, { dist: 13, h: 7, fz: -10 });
+// S1: фермер біля вітряка; ему топчуть пшеницю (дві площини)
+cutTo(S(1), { fx: -4.7, fy: 1.35, fz: -1.1, dist: 2.7, yaw: 18, h: 0.35, roll: 2 });
+push(S(1), 1.9, { dist: 2.4, yaw: 10 });
+shot(Wd(1, 6) - 0.15, 0.5, { fx: -4.2, fy: 1.2, fz: -2.2, dist: 3.2, yaw: -18, h: 0.4, roll: -1.5 });
+push(Wd(1, 6) + 0.35, S(2) - Wd(1, 6) - 0.35, { dist: 2.9, yaw: -24 });
+// S2: крупний план — фермер кричить у телефон
+cutTo(S(2), { fx: -4.3, fy: 1.55, fz: -0.85, dist: 1.25, yaw: 24, h: 0.08, roll: 2.5 });
+push(S(2), S(3) - S(2), { dist: 1.05, yaw: 14, roll: 1 });
+// S3: проліт вантажівки → ящик «10 000»
+cutTo(S(3), { fx: 2.4, fy: 1.2, fz: 1.4, dist: 4.6, yaw: 6, h: 0.5, roll: -2 });
+push(S(3), 1.6, { fx: 1.4, dist: 4.0, yaw: 0 });
+shot(Wd(3, 7) - 0.2, 0.4, { fx: 2.35, fy: 0.45, fz: 2.6, dist: 1.4, yaw: 10, h: 1.1, roll: 1.5 });
+push(Wd(3, 7) + 0.2, S(4) - Wd(3, 7) - 0.2, { dist: 1.2, yaw: 16 });
+// S4: великий план майора; ему-ватажок за спиною тягнеться до кашкета
+cutTo(S(4), { fx: 1.0, fy: 1.55, fz: 2.0, dist: 1.6, yaw: -22, h: 0.06, roll: -1.5 });
+push(S(4), S(5) - S(4), { dist: 1.35, yaw: -30, roll: 1 });
+// S5: від першої особи — з-за кулемета на ставок
+cutTo(S(5), { fx: 30.4, fy: 1.0, fz: -2, dist: 7.3, yaw: -4, h: 0.75, roll: 0.5 });
+push(S(5), S(6) - S(5), { dist: 6.2, yaw: 2, roll: -0.5 });
+// S6: черга → лічильник → «клинить» (гільза в лоб)
+cutTo(Wd(6, 3) - 0.1, { fx: 31.3, fy: 0.3, fz: 4.3, dist: 1.25, yaw: 30, h: 1.2, roll: 1.5 });
+push(Wd(6, 3), 0.7, { dist: 1.1 });
+cutTo(Wd(6, 6) - 0.15, { fx: 29.6, fy: 1.5, fz: 4.9, dist: 1.5, yaw: -32, h: 0.05, roll: -2 });
+push(Wd(6, 6) - 0.15, S(7) - Wd(6, 6) + 0.15, { dist: 1.3, yaw: -40 });
+// S7: зграя розбігається; майор у «блюдцях» попереду
+cutTo(S(7), { fx: 30.5, fy: 1.3, fz: 0.5, dist: 6.5, yaw: 32, h: 1.6, roll: 2 });
+shot(S(7), S(8) - S(7), { dist: 9, h: 3, yaw: 20 }, 'sine.inOut');
+// S8: подорож — поруч із вантажівкою
+cutTo(S(8), { follow: 1, fl: 0, dist: 6.2, yaw: 72, h: 0.9, roll: -2 });
+shot(S(8), S(9) - S(8), { dist: 5.2, yaw: 55, roll: 2 }, 'sine.inOut');
+// S9: супровід ему, що обганяє; спідометр «50», потім приладова «30»
+cutTo(S(9), { follow: 1, fl: 1, dist: 3.2, yaw: 82, h: 0.15, roll: -2.5 });
+push(S(9), Wd(9, 8) - S(9) - 0.2, { dist: 2.9, yaw: 70 });
+cutTo(Wd(9, 8) - 0.15, { follow: 1, fl: 2, dist: 0.75, yaw: -80, h: 0.1, roll: 1 });
+push(Wd(9, 8) - 0.15, S(10) - Wd(9, 8) + 0.15, { dist: 0.65, yaw: -88 });
+// S10: вантажівка на камені, кулеметник летить; капелюх перекриває кадр
+cutTo(S(10), { follow: 0, fx: DX + 31, fy: 1.4, fz: 0, dist: 7.5, yaw: 40, h: 0.8, roll: 2.5 });
+push(S(10), S(11) - S(10), { dist: 6.6, yaw: 30, fx: DX + 32.5 });
+// S11: шарнір — крупно розгублений майор, ватажок на камені
+cutTo(S(11), { fx: DX + 33.0, fy: 1.5, fz: 0.4, dist: 1.55, yaw: -18, h: 0.08, roll: -1.5 });
+push(S(11), S(12) - S(11), { dist: 1.25, yaw: -28 });
+// S12: відліт угору — вид згори, зграя ділиться на групи
+cutTo(S(12), { fx: DX + 45, fy: 0.5, fz: 0, dist: 7, yaw: 10, h: 4, roll: 0 });
+shot(S(12), 1.4, { dist: 2.5, h: 22, yaw: 0 });
+push(S(12) + 1.4, S(13) - S(12) - 1.4, { h: 25, yaw: 12 });
+// S13: 10 куль висять у повітрі перед ему
+cutTo(S(13), { fx: DX + 40.1, fy: 1.35, fz: 0.2, dist: 3.0, yaw: 0, h: 0.3, roll: 1.5 });
+push(S(13), S(14) - S(13), { dist: 2.3, yaw: 8, roll: -1 });
+// S14: намет; наплив часу (сутінки → ніч, лампа); лічильник «ВИТРАЧЕНО»
+cutTo(S(14), { fx: TX - 0.3, fy: 0.9, fz: -0.3, dist: 2.9, yaw: 14, h: 0.7, roll: -1 });
+push(S(14), 1.4, { dist: 2.6, yaw: 6 });
+shot(Wd(14, 5) - 0.25, 0.4, { fx: TX - 0.75, fy: 0.3, fz: -0.1, dist: 1.25, yaw: 18, h: 1.2, roll: 1.5 });
+push(Wd(14, 5) + 0.15, S(15) - Wd(14, 5) - 0.15, { dist: 1.1 });
+// S15: майор пише рапорт
+cutTo(S(15), { fx: TX + 0.3, fy: 1.5, fz: -1.05, dist: 1.55, yaw: -14, h: 0.06, roll: 1 });
+push(S(15), S(16) - S(15), { dist: 1.3, yaw: -24, roll: -1 });
+// S16: кульмінація — відступ, стіна пилу
+cutTo(S(16), { fx: -0.5, fy: 1.4, fz: 0.4, dist: 4.4, yaw: 14, h: 0.6, roll: -2 });
+shot(S(16) + 0.2, 2.0, { fx: -1.5, dist: 6.5, h: 1.6, yaw: 4, roll: 2 }, 'sine.inOut');
+// S17: дошка рахунку
+cutTo(S(17), { fx: 4.0, fy: 1.45, fz: -3.0, dist: 2.7, yaw: -10, h: 0.1, roll: 1.5 });
+push(S(17), DUR - S(17), { dist: 1.9, yaw: 6, roll: -0.5 });
+tl.set({}, {}, DUR);
+
+// --- біти персонажів: [час, вираз, поза, ноги]
+const KM = [[0, 'determ', 'push', 'stand'], [0.5, 'strain', 'push', 'stand'], [1.0, 'determ', 'push', 'stand'], [1.6, 'smug', 'push', 'stand'], [2.2, 'surprise', 'push', 'stand'], [2.9, 'saucer', 'shock', 'stand'],
+  [S(3) + 1.6, 'smug', 'hips', 'stand'], [S(3) + 2.3, 'smile', 'point', 'stand'], [S(3) + 3.0, 'smug', 'hips', 'stand'],
+  [S(4), 'smug', 'hips', 'stand'], [S(4) + 0.5, 'laugh', 'hips', 'stand'], [S(4) + 1.0, 'smug', 'point', 'stand'], [S(4) + 1.5, 'smile', 'hips', 'stand'],
+  [S(5), 'determ', 'aim', 'stand'], [S(5) + 0.8, 'smug', 'aim', 'stand'], [S(5) + 1.6, 'determ', 'aim', 'stand'], [S(5) + 2.5, 'smile', 'aim', 'stand'], [S(5) + 3.3, 'determ', 'aim', 'stand'],
+  [S(6), 'rage', 'aim', 'stand'], [S(6) + 0.6, 'joy', 'aim', 'stand'], [Wd(6, 6) - 0.1, 'surprise', 'aim', 'stand'], [Wd(6, 6) + 0.15, 'dizzy', 'shock', 'stand'], [S(7) - 0.5, 'angry', 'shrug', 'stand'],
+  [S(7), 'saucer', 'shock', 'stand'], [S(7) + 0.8, 'scared', 'head', 'stand'], [S(7) + 1.6, 'angry', 'hips', 'stand'],
+  [S(8), 'determ', 'down', 'stand'], [S(9), 'angry', 'down', 'stand'],
+  [S(11), 'surprise', 'shrug', 'stand'], [S(11) + 0.5, 'sad', 'shrug', 'stand'], [S(11) + 1.1, 'scared', 'head', 'stand'], [S(11) + 1.7, 'surprise', 'shrug', 'stand'], [S(11) + 2.3, 'pale', 'shrug', 'stand'], [S(11) + 3.0, 'saucer', 'head', 'stand'], [S(11) + 3.5, 'sad', 'down', 'stand'],
+  [S(14), 'tired', 'write', 'stand'], [S(14) + 0.9, 'pale', 'write', 'stand'], [S(14) + 1.8, 'tired', 'head', 'stand'], [S(14) + 2.6, 'sad', 'write', 'stand'],
+  [S(15), 'tired', 'write', 'stand'], [S(15) + 0.7, 'sad', 'write', 'stand'], [S(15) + 1.4, 'pale', 'write', 'stand'], [S(15) + 2.1, 'tired', 'head', 'stand'], [S(15) + 2.8, 'sad', 'write', 'stand'],
+  [S(16), 'sad', 'salute', 'stand'], [S(16) + 0.7, 'pale', 'salute', 'stand'], [Wd(16, 3), 'saucer', 'head', 'stand'], [S(16) + 1.9, 'sad', 'salute', 'stand']];
+const KF = [[0, 'calm', 'down', 'stand'], [S(1), 'surprise', 'down', 'stand'], [S(1) + 0.6, 'scared', 'head', 'stand'], [S(1) + 1.3, 'angry', 'hips', 'stand'], [S(1) + 2.0, 'rage', 'point', 'stand'], [S(1) + 2.8, 'scared', 'head', 'stand'], [S(1) + 3.4, 'sad', 'down', 'stand'],
+  [S(2), 'scared', 'phone', 'stand'], [S(2) + 0.5, 'angry', 'phone', 'stand'], [S(2) + 1.0, 'rage', 'phone', 'stand'], [S(2) + 1.5, 'scared', 'phone', 'stand'],
+  [S(16), 'sad', 'down', 'stand'], [S(16) + 0.8, 'surprise', 'head', 'stand'], [S(16) + 1.6, 'sad', 'down', 'stand']];
+const KG = [[0, 'calm', 'down', 'stand'], [S(3) + 1.6, 'smile', 'hips', 'stand'], [S(3) + 2.4, 'joy', 'down', 'stand'], [S(8), 'joy', 'cheer', 'stand'], [S(9), 'scared', 'shock', 'stand'], [S(10), 'saucer', 'fly', 'fly'], [S(10) + 0.9, 'dizzy', 'fly', 'fly']];
+const KE = [[0, 'stand', 'sly'], [S(4), 'stand', 'sly'], [S(4) + 0.6, 'walk1', 'smug'], [S(4) + 1.3, 'stand', 'wink'], [S(5), 'drink', 'calm'], [S(7), 'run', 'surprise'], [S(9), 'run', 'smug'], [S(9) + 1.4, 'run', 'wink'], [S(11), 'stand', 'smug'], [S(11) + 1.5, 'stand', 'wink'], [S(11) + 2.6, 'stand', 'sly'], [S(13), 'stand', 'smug'], [S(13) + 1.6, 'stand', 'wink'], [S(16), 'run', 'sly'], [Wd(16, 3) + 0.5, 'stand', 'smug'], [S(17), 'peck', 'smug'], [Wd(17, 3) + 0.2, 'stand', 'wink']];
+const TALK = { farmer: [[Wd(2, 2), S(3) - 0.1]], major: [[Wd(4, 2), S(5) - 0.1], [Wd(15, 3), S(16) - 0.1]] };
+const talking = (who, t) => (TALK[who] || []).some(([a, b]) => t >= a && t < b) && Math.floor(t / 0.13) % 2 === 0;
+const loc = (t) => (t < S(5) ? 'field' : t < S(8) ? 'pond' : t < S(14) ? 'desert' : t < S(16) ? 'tent' : 'field');
+
+// ===================================================================================
+// пост: Bokeh (помірно), bloom, градинг, спалах (STYLE3 §4, §11)
+// ===================================================================================
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }));
+composer.addPass(new RenderPass(scene, camera));
+const bokeh = new BokehPass(scene, camera, { focus: 3, aperture: 0.0008, maxblur: 0.0035 }); composer.addPass(bokeh);
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.45, 0.4, 0.86));
+composer.addPass(new OutputPass());
+const grade = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, flash: { value: 0 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float flash; varying vec2 vUv;
+    void main(){ vec3 c=texture2D(tDiffuse,vUv).rgb; float l=dot(c,vec3(0.299,0.587,0.114));
+      c=mix(vec3(l),c,1.18);
+      c=c+vec3(0.03,0.012,-0.02)*smoothstep(0.45,1.0,l)+vec3(-0.02,0.0,0.03)*(1.0-smoothstep(0.0,0.4,l));
+      c=mix(c, c*c*(3.0-2.0*c), 0.2);
+      vec2 d=vUv-0.5; c*=1.0-0.14*smoothstep(0.25,0.75,length(d*vec2(1.0,0.6)));
+      c=mix(c,vec3(1.0,0.98,0.92),flash);
+      gl_FragColor=vec4(clamp(c,0.0,1.0),1.0); }`,
+});
+composer.addPass(grade);
+
+// пил (кульмінація) і шторка
+const puffTex = canvasTex(128, 128, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
+const dust = []; { const r = rng(31); for (let i = 0; i < 70; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, color: 0xb88a5e, transparent: true, depthWrite: false })); s.visible = false; scene.add(s); dust.push({ s, x: r(), y: r(), z: r(), sz: 0.6 + r() }); } }
+const tracers = []; for (let k = 0; k < 8; k++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.2, 6), new THREE.MeshBasicMaterial({ color: 0xffe08a, toneMapped: false })); m.rotation.z = Math.PI / 2; m.visible = false; scene.add(m); tracers.push(m); }
+const feathers = []; { const ft = canvasTex(64, 128, (g) => { g.fillStyle = '#6e5c49'; g.strokeStyle = LINE; g.lineWidth = 5; g.beginPath(); g.ellipse(32, 64, 14, 56, 0.2, 0, 7); g.fill(); g.stroke(); }); for (let k = 0; k < 24; k++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: ft, transparent: true })); s.visible = false; s.scale.set(0.15, 0.3, 1); scene.add(s); feathers.push(s); } }
+const casing = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.07, 10), std(0xd9a42a, { metalness: 0.9, roughness: 0.25 })); scene.add(casing);
+const hatFly = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.9), new THREE.MeshStandardMaterial({ map: canvasTex(512, 330, (g) => { g.fillStyle = '#7a5a34'; g.strokeStyle = LINE; g.lineWidth = 16; g.beginPath(); g.ellipse(256, 250, 230, 60, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#9a7444'; g.beginPath(); g.moveTo(110, 240); g.bezierCurveTo(100, 40, 412, 40, 400, 240); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#3a2a18'; g.fillRect(112, 200, 288, 30); }), transparent: true, alphaTest: 0.4, side: THREE.DoubleSide })); scene.add(hatFly);
+
+// ===================================================================================
+// HUD: субтитри поза ригом камери (STYLE3 §8)
+// ===================================================================================
+const hud = document.getElementById('hud'); hud.width = W; hud.height = H; const hctx = hud.getContext('2d');
+function drawSubs(t) {
+  hctx.clearRect(0, 0, W, H);
+  let i = -1; for (let k = 0; k < SUBS.length; k++) if (SUBS[k][0] <= t) i = k; if (i < 0 || t > DUR - 0.25) return;
+  const [t0, text, punch] = SUBS[i];
+  const fs = Math.round(H * 0.032 * (punch && t - t0 < 6 / FPS ? 1.2 : 1));
+  hctx.font = FONT(fs); hctx.textAlign = 'center'; hctx.lineJoin = 'round';
+  hctx.shadowColor = 'rgba(0,0,0,0.55)'; hctx.shadowBlur = fs * 0.25; hctx.shadowOffsetY = fs * 0.06;
+  hctx.lineWidth = fs * 0.24; hctx.strokeStyle = '#000'; hctx.strokeText(text.toUpperCase(), W / 2, H * 0.7);
+  hctx.shadowColor = 'transparent'; hctx.fillStyle = '#fff'; hctx.fillText(text.toUpperCase(), W / 2, H * 0.7);
+}
+
+// ===================================================================================
+// кадр — чиста функція від t
+// ===================================================================================
+const EYE = 1.5;
+function setLighting(L, t) {
+  if (L === 'field' || L === 'pond') { sky.material.map = SKY.gold; scene.environment = ENV.gold; hemi.color.set(0x9cc0ff); hemi.groundColor.set(0x7a5a3a); hemi.intensity = 1.0; sun.color.set(0xffc890); sun.intensity = 3.2; scene.fog.color.set(0xf2c99a); return V(-7, 4.6, 5.5); }
+  if (L === 'desert') { sky.material.map = SKY.day; scene.environment = ENV.day; hemi.color.set(0xbcd7ff); hemi.groundColor.set(0x8a5a3a); hemi.intensity = 0.95; sun.color.set(0xfff3e0); sun.intensity = 3.0; scene.fog.color.set(0xd8e0e8); return V(-5, 7.5, 4); }
+  const n = FX.night; sky.material.map = n > 0.5 ? SKY.night : SKY.gold; scene.environment = n > 0.5 ? ENV.night : ENV.gold;
+  hemi.color.set(new THREE.Color(0xd09060).lerp(new THREE.Color(0x3b4f8f), n)); hemi.groundColor.set(new THREE.Color(0x4a3020).lerp(new THREE.Color(0x141a2e), n)); hemi.intensity = lerp(0.9, 0.6, n);
+  sun.color.set(new THREE.Color(0xff9a50).lerp(new THREE.Color(0x9fb4ff), n)); sun.intensity = lerp(1.6, 0.9, n); scene.fog.color.set(0x1a2040);
+  tentLamp.intensity = n * 4.5 * (1 + 0.08 * Math.sin(t * 23) + 0.04 * Math.sin(t * 61)); LOC.tent.userData.glass.material.emissiveIntensity = n * 3;
+  return V(5, 6, -4);
+}
+function render() {
+  const t = tl.time(); const L = loc(t); const world = L === 'pond' ? 'field' : L;
+  LOC.field.visible = world === 'field'; LOC.desert.visible = world === 'desert'; LOC.tent.visible = world === 'tent';
+  const sunDir = setLighting(L, t);
+  scene.environmentIntensity = L === 'tent' ? 0.15 : 0.35;
+  wheat.userData.update(t);
+  LOC.field.children.forEach((c) => { if (c.userData.rotor) c.userData.rotor.rotation.z = -t * 1.8; });
+  // --- персонажі
+  const k = keyAt(KM, t), kf = keyAt(KF, t), kg = keyAt(KG, t), ke = keyAt(KE, t);
+  major.setTex(personTex('major', k[1], k[2], k[3], talking('major', t)));
+  farmer.setTex(personTex('farmer', kf[1], kf[2], kf[3], talking('farmer', t)));
+  gunner.setTex(personTex('gunner', kg[1], kg[2], kg[3], false));
+  const capOn = t >= Wd(16, 3) + 0.5 || (t >= S(16) && FX.cap > 0.95);
+  leader.setTex(emuTex(ke[1], ke[2], capOn));
+  // розставляння по локаціях
+  const hide = (c) => { c.grp.visible = false; c.ao.visible = false; };
+  const put = (c, x, y, z, sq = 1, rot = 0, flip = 1) => { c.grp.visible = true; c.ao.visible = y < 0.3; c.grp.position.set(x, y, z); c.mesh.scale.set(flip / Math.sqrt(sq), sq, 1); c.mesh.rotation.z = rot; c.ao.position.set(x, 0.012, z); };
+  [major, farmer, gunner, leader].forEach(hide);
+  const walkBob = (ph) => Math.abs(Math.sin(t * 9 + ph)) * 0.05;
+  if (L === 'field' && t < S(5)) {
+    if (t < S(3) + 1.5) put(major, MJ.x, walkBob(0) * (t < 3.2 ? 1 : 0), MJ.z, t > 0.5 && t < 1.0 ? 0.92 : 1, t < 3.2 ? Math.sin(t * 9) * 0.04 : 0);
+    else put(major, 1.0, 0, 2.0, 1, 0);
+    put(farmer, FM.x, 0, FM.z, 1, 0);
+    if (t > S(3) + 1.5) put(gunner, 2.0, 0, 1.3, 1, 0, -1);
+    if (t >= S(4)) put(leader, 2.6 - seg(t, S(4), S(4) + 1.2) * 0.3, 0, 0.6, 1, 0, -1);
+  }
+  if (L === 'pond') {
+    const jam = t >= Wd(6, 6); if (t >= Wd(6, 6) - 0.2) put(major, 29.6, 0, 4.9, jam && t < Wd(6, 6) + 0.25 ? 0.88 : 1, jam ? Math.sin(t * 30) * 0.03 * (1 - seg(t, Wd(6, 6), Wd(6, 6) + 0.6)) : 0);
+    put(leader, 30.6, 0, -6.6, 1, 0, 1);
+  }
+  if (L === 'desert') {
+    const tx = TD.x, by = TD.bounce * 0.35;
+    if (t < S(11)) put(major, DX + tx + 0.55, 0.78 + by, -0.35, 1, 0, 1);
+    if (t < S(10) + 0.45) put(gunner, DX + tx - 1.0, 0.8 + by + Math.abs(Math.sin(t * 14)) * 0.04, -0.3, 1, Math.sin(t * 7) * 0.06);
+    else if (t < S(11)) { const u = seg(t, S(10) + 0.45, S(10) + 1.6); put(gunner, DX + 30.2 - 1 + u * 4.5, 0.8 + Math.sin(u * Math.PI) * 2.4 - u * 0.8, -0.3 - u * 1.8, 1, u * 6.2); }
+    if (t >= S(11) && t < S(12)) put(major, DX + 33.0, 0, 0.4, 1, 0);
+    if (t < S(11)) { const lx = t < S(9) ? DX + tx - 5 + (t - S(8)) * 0.6 : DX + tx - 2 + (t - S(9)) * 3.2; put(leader, Math.min(lx, DX + 42), Math.abs(Math.sin(t * 11)) * 0.08, 2.0, 1, -0.08); }
+    else if (t < S(12)) put(leader, DX + 33.6, 0.45, -1.3, 1, 0, -1);
+    else if (t >= S(13)) put(leader, DX + 41.1, Math.max(0, Math.sin(seg(t, S(13) + 0.9, S(13) + 3.0) * Math.PI * 10)) * 0.04, 0, 1, 0, -1);
+  }
+  if (L === 'tent') put(major, TX + 0.3, 0, -1.05, 1, 0, 1);
+  if (L === 'field' && t >= S(16)) {
+    const tx = TF.x; put(major, tx + 1.0, 0.8, 0, 1, Math.sin(t * 8) * 0.03);
+    put(farmer, -4.2, 0, -0.9);
+    if (t < S(17)) put(leader, lerp(4.2, 0.6, ease(seg(t, S(16), S(16) + 1.6))), Math.abs(Math.sin(t * 11)) * 0.06, 1.3, 1, 0, -1);
+    else put(leader, 3.25, 0, -2.85, 1, 0, 1);
+  }
+  // кашкет летить з майора на ему (S16)
+  // --- реквізит
+  gunCart.visible = t < S(3); gunCart.position.set(CART.x, 0, 0.6);
+  truckF.visible = (t >= S(3) && t < S(5)) || t >= S(16); truckF.position.set(TF.x, 0, 0); truckF.rotation.y = Math.PI;
+  truckF.userData.wheels.forEach((w) => { w.rotation.y = -TF.x * 2.4; });
+  if (t >= S(16)) truckF.position.x = TF.x;
+  crateF.visible = t >= S(3) + 1.6 && t < S(5); crateF.position.set(CRATE.x, CRATE.y, CRATE.z); crateF.rotation.y = CRATE.rot;
+  crateF.userData.set(10000);
+  crateP.userData.set(t < Wd(6, 1) ? 10000 : 10000 - Math.min(12, Math.round((t - Wd(6, 1)) / 0.12)));
+  crateT.userData.set(Math.round(9860 * ease(seg(t, S(14) + 0.4, Wd(14, 5) + 0.1)) / 10) * 10 >= 9860 ? 9860 : Math.round(9860 * ease(seg(t, S(14) + 0.4, Wd(14, 5) + 0.1))));
+  truckD.position.set(TD.x, TD.bounce * 0.35, 0); truckD.rotation.z = TD.bounce * 0.12 + (L === 'desert' ? Math.sin(t * 13) * 0.012 : 0);
+  truckD.userData.wheels.forEach((w) => { w.rotation.y = -TD.x * 2.4; });
+  drawBoard(t >= Wd(17, 3) ? 1 : 0, 0);
+  // стрілянина: спалах на дулі, трасери, пір'я, гільза
+  const fireOn = FX.fire > 0.5 && t < Wd(6, 6);
+  pondGun.userData.gun.userData.flash.material.opacity = fireOn && Math.floor(t * 20) % 2 === 0 ? 1 : 0;
+  const skyFire = L === 'desert' && t > S(10) + 0.5 && t < S(10) + 1.6;
+  truckD.userData.gun.userData.flash.material.opacity = skyFire && Math.floor(t * 20) % 2 === 0 ? 1 : 0;
+  truckD.userData.gun.rotation.z = skyFire ? 0.9 : 0;
+  tracers.forEach((tr, i) => { tr.visible = false;
+    if (fireOn) { const u = ((t * 6 + i / 8) % 1); tr.visible = true; tr.position.set(30.2 + Math.sin(i) * 0.3, 1.25 - u * 0.2, 3.9 - u * 10); tr.rotation.set(Math.PI / 2, 0, 0); }
+    if (skyFire) { const u = ((t * 6 + i / 8) % 1); tr.visible = true; tr.position.set(DX + TD.x - 1.4 - u * 3, 2.4 + u * 6, 0); tr.rotation.set(0, 0, -0.9 + Math.PI / 2 * 0); } });
+  feathers.forEach((f, i) => { const a = Wd(6, 1) + (i % 12) * 0.12; f.visible = L === 'pond' && t > a && t < a + 2.5; if (!f.visible) return; const u = t - a; f.position.set(29 + (i * 0.37) % 3, 1.0 + u * 0.8 - u * u * 0.4, -5.5 + ((i * 0.53) % 2)); f.material.rotation = u * 3 + i; });
+  { const a = Wd(6, 6) - 0.05; casing.visible = L === 'pond' && t > a && t < a + 0.6; const u = t - a; casing.position.set(30.0 + u * 0.6, 1.3 + u * 2.2 - u * u * 6, 4.9 + u * 0.2); casing.rotation.set(u * 20, u * 13, 0); }
+  // натовпи
+  const lists = { stand: [], drink: [], run: [], walk: [] };
+  if (L === 'field' && t < S(5)) { for (let i = 0; i < 900; i++) { const [a, b, c2, d] = seeds[i]; const x = (a - 0.5) * 60 + Math.sin(t * 0.4 + d * 9) * 0.6, z = -4.5 - b * 55; if (t >= S(1) && t < S(3) && i < 60) { lists.walk.push([-8 + a * 6 + Math.sin(t * 0.8 + d * 7) * 0.8, 0, -4.5 - b * 4, 0.95 + c2 * 0.15, d > 0.5 ? 1 : -1]); continue; } (i % 2 ? lists.stand : lists.walk).push([x, 0, z, 0.9 + c2 * 0.25, d > 0.5 ? 1 : -1]); } }
+  if (L === 'pond') { const scat = seg(t, S(7), S(7) + 2.4); for (let i = 0; i < 300; i++) { const [a, b, c2, d] = seeds[i]; const ang = Math.PI * (1.08 + a * 0.84), rr = 6.6 + b * 6; const x = 30 + Math.cos(ang) * rr * (1 + scat * 3), z = -2 + Math.sin(ang) * rr * (1 + scat * 3) - (Math.sin(ang) > 0.6 ? 4 : 0); if (t >= Wd(6, 1) && i < 12 && t < S(7)) continue; if (scat > 0) lists.run.push([x, 0, z, 0.95 + c2 * 0.2, Math.cos(ang) > 0 ? 1 : -1]); else lists.drink.push([x, 0, z, 0.95 + c2 * 0.2, Math.cos(ang) > 0 ? -1 : 1]); } }
+  if (L === 'desert' && t < S(12)) { const base = DX + TD.x; for (let i = 0; i < 160; i++) { const [a, b, c2, d] = seeds[i]; const spd = t < S(9) ? -1.5 : 2.8; const x = base - 6 + a * 22 + (t - S(8)) * spd * (0.6 + d * 0.4) * 0.3, z = 2.5 + b * 9 * (a > 0.5 ? 1 : -1) * 0.6 + (a > 0.5 ? 0 : -6); lists.run.push([x, Math.abs(Math.sin(t * 11 + d * 9)) * 0.08, z, 0.95 + c2 * 0.2, 1]); } }
+  const GRP = []; for (let gI = 0; gI < 30; gI++) { const r1 = seeds[gI + 300]; GRP.push([DX + 45 + (r1[0] - 0.5) * 34, (r1[1] - 0.5) * 34]); }
+  if (L === 'desert' && t >= S(12) && t < S(13)) { const sp = ease(seg(t, Wd(12, 1), Wd(12, 4))); for (let i = 0; i < 600; i++) { const [a, b, c2, d] = seeds[i]; const g0 = GRP[i % 30]; const bx = DX + 45 + (a - 0.5) * 7, bz = (b - 0.5) * 7; const gx = g0[0] + (a - 0.5) * 2.4, gz = g0[1] + (b - 0.5) * 2.4; lists.run.push([lerp(bx, gx, sp), 0, lerp(bz, gz, sp), 0.95 + c2 * 0.2, d > 0.5 ? 1 : -1]); }
+    arrows.forEach((ar, i) => { const g0 = GRP[i]; const dx = g0[0] - (DX + 45), dz = g0[1]; ar.visible = sp > 0.3; ar.material.opacity = clamp((sp - 0.3) * 3, 0, 1); ar.position.set(lerp(DX + 45, g0[0], 0.55) - DX, 0.05, lerp(0, g0[1], 0.55)); ar.rotation.z = Math.atan2(-dz, dx); ar.scale.setScalar(0.8 + Math.hypot(dx, dz) * 0.03); });
+    const hop = Math.floor(seg(t, Wd(12, 6), S(13)) * 6); const gR = GRP[(hop * 7) % 30]; reticle.visible = t > Wd(12, 6); reticle.position.set(gR[0] - DX, 0.08, gR[1]); reticle.scale.setScalar(1 + 0.15 * Math.sin(t * 20));
+  } else { arrows.forEach((a) => (a.visible = false)); reticle.visible = false; }
+  if (L === 'field' && t >= S(16)) { const back = seg(t, S(16), S(16) + 2.4); for (let i = 0; i < 700; i++) { const [a, b, c2, d] = seeds[i]; const x = (a - 0.5) * 40 + (1 - back) * 6, z = -4 - b * 30 + (1 - back) * 25; (i % 3 ? lists.run : lists.walk).push([x, 0, Math.min(z, -3.8 - b * 0.5), 0.95 + c2 * 0.2, -1]); } }
+  // кулі S13
+  bullets.visible = ten.visible = L === 'desert' && t >= S(13) && t < S(14);
+  if (bullets.visible) { bullets.children.forEach((b, k2) => { const at = S(13) + 0.9 + k2 * 0.2; const u = seg(t, at, at + 0.18); b.position.set(34.2 + k2 * 0.14 - u * 0.5 + 0, 1.3 + Math.sin(t * 3 + k2) * 0.03, 0.05 + (u > 0 ? 0 : 0)); const bx = 39.0 + (k2 % 5) * 0.2, byy = k2 < 5 ? 1.45 : 1.05; b.position.set(lerp(bx, 40.8, u), lerp(byy + Math.sin(t * 3 + k2) * 0.02, 1.05, u), 0.3); b.visible = u < 1; }); ten.position.set(39.4, 2.0, 0.3); }
+  // пил кульмінації та шторка
+  dust.forEach((d, i) => { const u = FX.dust; const cur = FX.curtain;
+    if (L === 'field' && t >= S(16) && t < S(17) && u > 0.001) { d.s.visible = true; d.s.position.set(-12 + d.x * 24, 0.4 + d.y * 3.5 * u, -5 + d.z * 5 + (1 - u) * -6); d.s.scale.setScalar((1.5 + d.sz * 2.5) * (0.5 + u)); d.s.material.opacity = 0.75 * u * (t < DUR - 0.2 ? 1 : 0); d.s.material.color.set(0xc09060); }
+    else if (cur > 0.001) { d.s.visible = true; const f = camera.getWorldDirection(new THREE.Vector3()); d.s.position.copy(camera.position).addScaledVector(f, 1.2 + d.z).add(V((d.x - 0.5) * 2.4, (d.y - 0.5) * 3.4, 0)); d.s.scale.setScalar(1.6 + d.sz); d.s.material.opacity = 0.95 * cur; d.s.material.color.set(0xc07040); }
+    else d.s.visible = false; });
+  // летючий капелюх кулеметника (перехід «предмет вилітає з кадру»)
+  { const a = S(11) - 0.2; hatFly.visible = L === 'desert' && t > a && t < S(11); const u = seg(t, a, S(11)); if (hatFly.visible) { const f = camera.getWorldDirection(new THREE.Vector3()); const right = V(1, 0, 0).applyQuaternion(camera.quaternion); hatFly.position.copy(camera.position).addScaledVector(f, 0.6).addScaledVector(right, lerp(1.2, -1.2, u)); hatFly.quaternion.copy(camera.quaternion); hatFly.rotateZ(u * 3); } }
+  // --- камера
+  let f = V(CAM.fx, CAM.fy, CAM.fz);
+  if (CAM.follow > 0) { const tgt = CAM.fl === 0 ? V(DX + TD.x, 1.3, 0) : CAM.fl === 1 ? leader.grp.position.clone().add(V(0, 1.3, 0)) : V(DX + TD.x + 1.05, 1.42, 0.35); f.lerp(tgt, CAM.follow); }
+  const br = Math.sin(t * 1.3) * 0.02; const yaw = THREE.MathUtils.degToRad(CAM.yaw + Math.sin(t * 0.8) * 1.2);
+  const cp = V(f.x + Math.sin(yaw) * CAM.dist * (1 + br), f.y + CAM.h, f.z + Math.cos(yaw) * CAM.dist * (1 + br));
+  const peopleInFrame = [major, farmer, gunner].some((c) => c.grp.visible);
+  if (peopleInFrame) cp.y = Math.max(cp.y, EYE);       // правило автора: не нижче очей героя
+  camera.position.copy(cp); camera.up.set(0, 1, 0);
+  camera.lookAt(f.x, Math.min(f.y, cp.y), f.z);         // погляд рівний або згори
+  camera.rotateZ(THREE.MathUtils.degToRad(CAM.roll + Math.sin(t * 1.1) * 0.6));
+  sky.position.copy(cp);
+  camPos = cp; camPitch = Math.asin(clamp(camera.getWorldDirection(new THREE.Vector3()).y, -1, 1));
+  // білборди лише навколо Y (+ нахил, коли камера згори)
+  [major, farmer, gunner, leader].forEach((c) => { c.grp.rotation.set(0, 0, 0, 'YXZ'); c.grp.rotation.y = Math.atan2(cp.x - c.grp.position.x, cp.z - c.grp.position.z); c.grp.rotation.x = billTilt(); });
+  g50.visible = L === 'desert' && t >= S(9) && t < S(10); if (g50.visible) { g50.position.copy(leader.grp.position).add(V(0, 2.55, 0)); g50.quaternion.copy(camera.quaternion); }
+  placeCrowd(CR.stand, lists.stand); placeCrowd(CR.drink, lists.drink); placeCrowd(CR.run, lists.run); placeCrowd(CR.walk, lists.walk);
+  sun.target.position.set(f.x, 0, f.z); sun.position.copy(f).add(sunDir);
+  bokeh.uniforms.focus.value = cp.distanceTo(f); bokeh.uniforms.aperture.value = (CAM.dist > 6 || CAM.h > 3) ? 0.0001 : 0.0008;
+  grade.uniforms.flash.value = FX.flash;
+  composer.render();
+  drawSubs(t);
+}
+
+// ===================================================================================
+// відтворення / експорт (інтерфейс Bang Motion: window.OPENER)
+// ===================================================================================
+const stage = document.getElementById('stage');
+function fit() { const s = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = `translate(${-W * s / 2}px,${-H * s / 2}px) scale(${s})`; }
+addEventListener('resize', fit); fit();
+const snd = document.getElementById('snd');
+window.OPENER = { W, H, DURATION: DUR, tl, ready: false, seek(t) { tl.pause(t, false); render(); } };
+const out = document.createElement('canvas'); out.width = W; out.height = H; const octx = out.getContext('2d');
+window.renderFrame = (i) => { window.OPENER.seek(i / FPS); octx.drawImage(glc, 0, 0); octx.drawImage(hud, 0, 0); return out.toDataURL('image/jpeg', 0.93); };
+window.TIMING = { SENT, WORDS, SUBS };
+function start() { tl.play(0); try { snd.currentTime = 0; snd.play().catch(() => {}); } catch (e) {} }
+tl.eventCallback('onComplete', start);
+gsap.ticker.add(() => { if (!tl.paused()) render(); });
+addEventListener('keydown', (e) => { if (e.key === 'r' || e.key === 'R') start(); if (e.code === 'Space') { tl.paused() ? (tl.resume(), snd.play().catch(() => {})) : (tl.pause(), snd.pause()); } });
+if (Q.get('debug')) { const d = document.getElementById('debug'); d.style.display = 'block'; const sc = document.getElementById('scrub'); sc.oninput = () => { window.OPENER.seek(+sc.value); document.getElementById('tc').textContent = (+sc.value).toFixed(2) + ' с'; }; }
+await document.fonts.load('900 40px Montserrat').catch(() => {});
+await document.fonts.ready;
+TEX.clear(); board.v = null; [crateF, crateP, crateT].forEach((c) => { c.userData.lt.v = null; });
+window.OPENER.seek(0); window.OPENER.ready = true; window.ready = true;
+if (!Q.get('clean') && !Q.get('debug')) start();
+</script>
+</body>
+</html>
