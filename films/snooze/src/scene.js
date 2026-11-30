@@ -291,11 +291,11 @@ const gridTex = canvasTex(512, 512, (g, w, h) => { const gr = g.createLinearGrad
 mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: tile(gridTex, 12, 12), roughness: 0.4, metalness: 0.15, color: 0xb0a4c8 }), studio, V(4, 0, -14), { cast: false });
 const titleWall = mesh(new THREE.PlaneGeometry(13, 12), new THREE.MeshStandardMaterial({ map: tile(gridTex, 2.6, 2.4), roughness: 0.8, emissive: 0x30245a, emissiveIntensity: 0.7 }), studio, V(0, 6, -4.2), { cast: false });
 function neonSign(lines, col, w, h, pos, parent = studio) { const d = dyn(1024, 256 * lines.length);
-  const draw = (on) => { const { g } = d; g.fillStyle = '#05060c'; g.fillRect(0, 0, d.w, d.h); g.textAlign = 'center'; let fs = 92; g.font = `900 ${fs}px Inter`; while (Math.max(...lines.map(l => g.measureText(l).width)) > d.w * 0.92) { fs -= 4; g.font = `900 ${fs}px Inter`; }
+  const draw = (on) => { const { g } = d; g.fillStyle = '#1e1a30'; g.fillRect(0, 0, d.w, d.h); g.textAlign = 'center'; let fs = 92; g.font = `900 ${fs}px Inter`; while (Math.max(...lines.map(l => g.measureText(l).width)) > d.w * 0.92) { fs -= 4; g.font = `900 ${fs}px Inter`; }
     g.shadowColor = on ? col : 'transparent'; g.shadowBlur = on ? 28 : 0; g.fillStyle = on ? '#fff0f6' : '#2e2a34'; lines.forEach((l, i) => g.fillText(l, d.w / 2, 160 + i * 230 - (lines.length - 1) * 20)); g.shadowBlur = 0; d.t.needsUpdate = true; };
   const m = mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: d.t, emissive: 0xffffff, emissiveMap: d.t, emissiveIntensity: 1.5, roughness: 0.6 }), parent, pos, { cast: false }); draw(true); return { m, draw }; }
 const titleNeon = neonSign(['ГІПЕРБОЛІЧНЕ', 'ЗНЕЦІНЕННЯ'], '#ff5ad8', 3.8, 1.9, V(0, 3.6, -4.15));
-const pedMat = std(0x2a2440, { roughness: 0.4, metalness: 0.3 });
+const pedMat = std(0x4a4070, { roughness: 0.45, metalness: 0.2 });
 mesh(new THREE.CylinderGeometry(0.7, 0.75, 0.45, 32), pedMat, studio, V(0, 0.225, 0));
 const bigBtn = new Item(drawButton, 1.3, 1.083, studio, V(0, 0.45, 0), { expr: 'smug' });
 // the lamp road in the fog: near lamps blind, far ones barely glow
@@ -303,7 +303,7 @@ const lampRoad = new THREE.Group(); studio.add(lampRoad); lampRoad.position.set(
 mesh(new THREE.PlaneGeometry(2.6, 40).rotateX(-Math.PI / 2), std(0x2a2238, { roughness: 0.6 }), lampRoad, V(0, 0.004, -15), { cast: false });
 const LAMPS = [[-0.95, 0], [0.95, -4.5], [-0.95, -10], [0.95, -16], [-0.95, -19.5]].map(([x, z], i) => {
   const g = new THREE.Group(); lampRoad.add(g); g.position.set(x, 0, z); const s = x < 0 ? 1 : -1;
-  const iron = std(0x1a1622, { metalness: 0.6, roughness: 0.4 });
+  const iron = std(0x4a4658, { metalness: 0.6, roughness: 0.4 });
   mesh(new THREE.CylinderGeometry(0.05, 0.07, 3.3, 12), iron, g, V(0, 1.65, 0)); mesh(box(0.7, 0.05, 0.05), iron, g, V(s * 0.32, 3.25, 0));
   mesh(new THREE.ConeGeometry(0.2, 0.18, 16, 1, true), iron, g, V(s * 0.62, 3.2, 0));
   const bulbM = new THREE.MeshStandardMaterial({ color: 0xfff0c8, emissive: 0xffd890, emissiveIntensity: 4, roughness: 0.3 });
@@ -311,7 +311,7 @@ const LAMPS = [[-0.95, 0], [0.95, -4.5], [-0.95, -10], [0.95, -16], [-0.95, -19.
   const L = new THREE.PointLight(0xffc87a, 0, 9, 1.3); g.add(L); L.position.set(s * 0.62, 2.95, 0.1);
   const d = dyn(512, 256); const signM = new THREE.MeshStandardMaterial({ map: d.t, emissive: 0xffffff, emissiveMap: d.t, emissiveIntensity: 0.55, roughness: 0.6, side: THREE.DoubleSide });
   const sign = mesh(new THREE.PlaneGeometry(1.3, 0.65), signM, g, V(s * 0.05, 2.05, 0.08), { cast: false });
-  const write = (l1, l2, col = '#ffffff', bg = '#141020') => { const { g: q, w, h } = d; sign.visible = !!l1; q.fillStyle = bg; q.fillRect(0, 0, w, h); q.lineWidth = 12; q.strokeStyle = '#d8c8f0'; q.strokeRect(6, 6, w - 12, h - 12); q.textAlign = 'center'; q.fillStyle = col;
+  const write = (l1, l2, col = '#ffffff', bg = '#2c2644') => { const { g: q, w, h } = d; sign.visible = !!l1; q.fillStyle = bg; q.fillRect(0, 0, w, h); q.lineWidth = 12; q.strokeStyle = '#d8c8f0'; q.strokeRect(6, 6, w - 12, h - 12); q.textAlign = 'center'; q.fillStyle = col;
     let fs = 96; q.font = `900 ${fs}px Inter`; while (q.measureText(l1).width > w * 0.88) { fs -= 4; q.font = `900 ${fs}px Inter`; } q.fillText(l1, w / 2, l2 ? 112 : 158);
     if (l2) { let f2 = 54; q.font = `800 ${f2}px Inter`; while (q.measureText(l2).width > w * 0.88) { f2 -= 3; q.font = `800 ${f2}px Inter`; } q.fillStyle = '#d8c8f0'; q.fillText(l2, w / 2, 200); } d.t.needsUpdate = true; };
   return { g, bulbM, L, sign, write, bulbW: () => g.localToWorld(V(s * 0.62, 3.08, 0)), signW: () => g.localToWorld(V(s * 0.05, 2.05, 0.08)) };
@@ -534,8 +534,8 @@ for (const x of [-9, 4.2, 12]) lampPost(street, V(x, 0.12, 1.6));
 const brickTex = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#3a2a32'; g.fillRect(0, 0, w, h); const r = rng(201);
   for (let y = 0; y < h; y += 32) for (let x = -(y / 32 % 2) * 32; x < w; x += 64) { const l = 26 + r() * 14; g.fillStyle = `hsl(${8 + r() * 14},${30 + r() * 15}%,${l}%)`; g.fillRect(x + 3, y + 3, 58, 26); g.fillStyle = 'rgba(255,255,255,0.05)'; g.fillRect(x + 3, y + 3, 58, 4); }
   fbm(g, w, h, 202, ['#2a1a22', '#6a4a4a'], 1500, 1, 4); });
-const cobbleTex = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#1e1a26'; g.fillRect(0, 0, w, h); const r = rng(203);
-  for (let y = 0; y < h; y += 28) for (let x = -(y / 28 % 2) * 20; x < w; x += 40) { const l = 18 + r() * 12; g.fillStyle = `hsl(${250 + r() * 20},${12 + r() * 8}%,${l}%)`; rr(g, x + 3, y + 3, 34, 22, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,0.06)'; rr(g, x + 6, y + 5, 24, 6, 3); g.fill(); } });
+const cobbleTex = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#2e2838'; g.fillRect(0, 0, w, h); const r = rng(203);
+  for (let y = 0; y < h; y += 28) for (let x = -(y / 28 % 2) * 20; x < w; x += 40) { const l = 28 + r() * 12; g.fillStyle = `hsl(${250 + r() * 20},${12 + r() * 8}%,${l}%)`; rr(g, x + 3, y + 3, 34, 22, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,0.06)'; rr(g, x + 6, y + 5, 24, 6, 3); g.fill(); } });
 studio.children[0].material = texMat(tile(cobbleTex, 24, 24), { bumpScale: 2.0, rough: 0.35, extra: { metalness: 0.15 } });
 titleWall.material = texMat(tile(brickTex, 4, 3.6), { bumpScale: 2.0, rough: 0.8 });
 lampRoad.children[0].material = texMat(tile(cobbleTex, 1.5, 22), { bumpScale: 2.0, rough: 0.22, extra: { metalness: 0.2 } });
