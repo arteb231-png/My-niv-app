@@ -316,7 +316,7 @@ const LAMPS = [[-0.95, 0], [0.95, -4.5], [-0.95, -10], [0.95, -16], [-0.95, -19.
     if (l2) { let f2 = 54; q.font = `800 ${f2}px Inter`; while (q.measureText(l2).width > w * 0.88) { f2 -= 3; q.font = `800 ${f2}px Inter`; } q.fillStyle = '#d8c8f0'; q.fillText(l2, w / 2, 200); } d.t.needsUpdate = true; };
   return { g, bulbM, L, sign, write, bulbW: () => g.localToWorld(V(s * 0.62, 3.08, 0)), signW: () => g.localToWorld(V(s * 0.05, 2.05, 0.08)) };
 });
-const studioFog = new THREE.FogExp2(0x2a1f44, 0.075);
+const studioFog = new THREE.FogExp2(0x4a3e70, 0.07);
 
 // ======================= SET DRESSING (STYLE §13: no empty surfaces) =======================
 // Every surface gets a pattern + relief, every wall gets objects, every location gets depth layers.
@@ -546,7 +546,7 @@ lampRoad.children[0].material = texMat(tile(cobbleTex, 1.5, 22), { bumpScale: 2.
   for (const x of [-2.4, 2.4]) { mesh(rbox(0.25, 0.15, 0.2, 0.03), col(0x2a2a30, { metalness: 0.5 }), studio, V(x, 2.6, zf + 0.1)); mesh(new THREE.SphereGeometry(0.08, 12, 8), new THREE.MeshStandardMaterial({ color: 0xffe0a0, emissive: 0xffc060, emissiveIntensity: 3 }), studio, V(x, 2.5, zf + 0.2), { cast: false }); }
   mesh(rbox(1.2, 2.2, 0.1, 0.02), col(0x3a4a5a, { metalness: 0.5, roughness: 0.5 }), studio, V(4.8, 1.1, zf + 0.05)); mesh(rbox(0.9, 0.6, 0.45, 0.04), col(0xd8d8d0, { roughness: 0.5 }), studio, V(-3.8, 4.0, zf + 0.25)); }
 // boulevard facades with warm windows along the lamp road, benches and trees between lamps
-const nightFacade = (seed) => canvasTex(512, 1024, (g, w, h) => { g.fillStyle = '#2a2236'; g.fillRect(0, 0, w, h); fbm(g, w, h, seed, ['#1e1828', '#3a2e48'], 1500, 1, 4); const r = rng(seed + 1);
+const nightFacade = (seed) => canvasTex(512, 1024, (g, w, h) => { g.fillStyle = '#4a3e5e'; g.fillRect(0, 0, w, h); fbm(g, w, h, seed, ['#3a3050', '#5a4c6e'], 1500, 1, 4); const r = rng(seed + 1);
   for (let y = 60; y < h - 120; y += 120) for (let x = 40; x < w - 60; x += 110) { const lit = r() < 0.45; g.fillStyle = '#14101c'; g.fillRect(x - 6, y - 6, 72, 92); g.fillStyle = lit ? (r() < 0.7 ? '#ffc870' : '#8ad8ff') : '#2e2a40'; g.fillRect(x, y, 60, 80); if (lit) { g.fillStyle = 'rgba(120,60,20,0.35)'; g.fillRect(x, y, 26, 80); } g.fillStyle = '#14101c'; g.fillRect(x + 28, y, 4, 80); }
   g.fillStyle = '#ffc870'; g.fillRect(30, h - 100, w - 60, 70); g.fillStyle = '#14101c'; for (let x = 30; x < w - 40; x += 80) g.fillRect(x, h - 100, 6, 70); });
 for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const z = 2 - i * 5.2, hgt = 7 + DR() * 4; const t = nightFacade(300 + i * 7 + (s > 0 ? 50 : 0));
@@ -585,9 +585,9 @@ function applyMood(m) {
   if (m === 'morning') { skyMat.map = daySky; hemi.color.set(0xfff4e8); hemi.groundColor.set(0x8a7060); hemi.intensity = 1.0; sun.color.set(0xffecd0); sun.intensity = 1.7; sun.position.set(-3, 5, 4); sun.target.position.set(0, 0.5, -0.8); winL.color.set(0xffe0b0); winL.intensity = 12; grade.uniforms.warm.value = 0.7; }
   if (m === 'evening') { skyMat.map = eveSky; hemi.color.set(0x6a70b0); hemi.groundColor.set(0x2a2030); hemi.intensity = 0.55; bedLampL.intensity = 3.2; shadeM.emissiveIntensity = 1.6; sun.color.set(0x8a90d0); sun.intensity = 0.35; sun.position.set(-3, 5, 4); sun.target.position.set(0, 0.5, -0.8); grade.uniforms.warm.value = 0.6; grade.uniforms.cold.value = 0.25; renderer.toneMappingExposure = 1.05; }
   if (m === 'street') { hemi.color.set(0xdce8ff); hemi.groundColor.set(0x6a6a70); hemi.intensity = 1.0; sun.color.set(0xfff0e0); sun.intensity = 2.2; sun.position.set(XS - 4, 8, 6); sun.target.position.set(XS, 0, 0); grade.uniforms.cold.value = 0.45; grade.uniforms.warm.value = 0.2; }
-  if (m === 'studio') { hemi.color.set(0x7a5aa8); hemi.groundColor.set(0x1a1626); hemi.intensity = 1.5; stKey.intensity = 60; stKey.position.copy(S2(1.5, 5.5, 4.5)); stKey.target.position.copy(S2(0, 0.8, 0)); scene.environmentIntensity = 0.2; grade.uniforms.warm.value = 0.5; }
+  if (m === 'studio') { hemi.color.set(0x7a5aa8); hemi.groundColor.set(0x30283e); hemi.intensity = 1.8; stKey.intensity = 60; stKey.position.copy(S2(1.5, 5.5, 4.5)); stKey.target.position.copy(S2(0, 0.8, 0)); scene.environmentIntensity = 0.2; grade.uniforms.warm.value = 0.5; }
   dressMood(m);
-  if (m === 'fog') { scene.fog = studioFog; scene.background = studioFog.color; hemi.color.set(0x6a5a98); hemi.groundColor.set(0x1a1626); hemi.intensity = 0.9; scene.environmentIntensity = 0.15; grade.uniforms.warm.value = 0.5;
+  if (m === 'fog') { scene.fog = studioFog; scene.background = studioFog.color; hemi.color.set(0x8a7ac0); hemi.groundColor.set(0x3a3050); hemi.intensity = 1.7; sun.color.set(0x9aa0e0); sun.intensity = 0.7; sun.position.copy(S2(-4, 9, 5)); sun.target.position.copy(S2(0, 0, -6)); scene.environmentIntensity = 0.3; grade.uniforms.warm.value = 0.5;
     LAMPS.forEach(l => { l.L.intensity = 9; l.bulbM.emissiveIntensity = 4; }); }
 }
 const MOOD = id => id[0] === 'S' ? 'street' : id === 'D_title' ? 'studio' : id[0] === 'D' ? 'fog' : ['B_840', 'B_fly', 'B_sock'].includes(id) ? 'late' : ['T_q', 'T_carry'].includes(id) ? 'evening' : id[0] === 'T' || id[0] === 'F' ? 'morning' : 'dawn';
