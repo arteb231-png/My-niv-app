@@ -6,3 +6,4 @@ out/part*.mp4
 out/parts.txt
 out/render*.log
 __pycache__/
+out/
