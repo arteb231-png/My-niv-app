@@ -41,6 +41,7 @@ def main():
     ap.add_argument("film")
     ap.add_argument("--demo", action="store_true", help="short demo: skip duration/shot-count rules")
     ap.add_argument("--void", action="store_true", help="film with space/void backgrounds (STYLE §4.1): relaxed dark limits, WARN only")
+    ap.add_argument("--night", action="store_true", help="whole film is a night film (STYLE §13): detail limits become WARN")
     ap.add_argument("--json")
     a = ap.parse_args()
     film = os.path.abspath(a.film)
@@ -100,6 +101,18 @@ def main():
     if not a.void:
         rule("4 Світло", "Кадри з великими чорними плямами", WARN, len(dark) < 4 * fps,
              f"{len(dark)} кадрів" + (f", від {dark[0]} с" if dark else ""), "< 4 с сумарно")
+
+    # 3 / 13. World detail — the «cheap look» guard (STYLE §13)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from detail_metrics import measure
+    dm = measure(film)
+    lv = WARN if (a.night or a.void) else FAIL
+    worst = ", ".join(f"{t} с ({f} %)" for t, f in dm["worst"][:4])
+    rule("13 Деталізація", "Щільність деталей (контури) %", lv, dm["edge"] >= 15, round(dm["edge"], 2), "≥ 15 (оригінали 19.5–26.4)")
+    rule("13 Деталізація", "Щільність деталей — норма", WARN, dm["edge"] >= 18, round(dm["edge"], 2), "≥ 18")
+    rule("13 Деталізація", "Порожні світлі площі %", lv, dm["flat"] <= 35, round(dm["flat"], 1), "≤ 35 (оригінали 9–29)")
+    rule("13 Деталізація", "Порожні площі — норма", WARN, dm["flat"] <= 28, round(dm["flat"], 1), "≤ 28")
+    rule("13 Деталізація", "Порожні кадри (> 45 % пустоти)", WARN, dm["empty_s"] <= 8, f"{dm['empty_s']:.1f} с; найгірші: {worst}", "≤ 8 с")
 
     # 5. Camera
     m = np.hypot(F("tx"), F("ty"))
