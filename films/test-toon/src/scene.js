@@ -44,7 +44,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffe
 renderer.setPixelRatio(1);
 renderer.setSize(W, H);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 0.72;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
@@ -53,7 +53,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x1a1410);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.28;
+scene.environmentIntensity = 0.2;
 
 const camera = new THREE.PerspectiveCamera(72, W / H, 0.05, 50);
 
@@ -85,7 +85,7 @@ function wallTex(wm, hm) {
   const ppm = 256; // пікселів на метр
   return canvasTex(Math.round(wm * ppm), Math.round(hm * ppm), (g, w, h) => {
     const r = rng(11);
-    g.fillStyle = '#efdcb8'; g.fillRect(0, 0, w, h); // кремова фарба згори
+    g.fillStyle = '#d8bf96'; g.fillRect(0, 0, w, h); // кремова фарба згори
     for (let i = 0; i < 4000; i++) { g.fillStyle = `rgba(150,110,60,${r() * 0.05})`; g.fillRect(r() * w, r() * h, 3, 3); }
     const tileH = 1.25 * ppm, ts = 0.16 * ppm; // м'ятна плитка знизу
     for (let y = h - tileH; y < h; y += ts) for (let x = 0; x < w; x += ts) {
@@ -207,8 +207,8 @@ const keyLight = new THREE.SpotLight(0xffc58a, 11, 0, 1.0, 0.65, 2);
 keyLight.castShadow = true; keyLight.shadow.mapSize.set(2048, 2048); keyLight.shadow.bias = -0.0004; keyLight.shadow.radius = 4; keyLight.shadow.camera.near = 0.1;
 scene.add(keyLight); scene.add(keyLight.target);
 const bounce = new THREE.PointLight(0xffd9a0, 2.2, 4, 2); scene.add(bounce); // підсвітка стелі від лампи
-const hemi = new THREE.HemisphereLight(0xffe2b8, 0x3a2a1a, 0.95); scene.add(hemi);
-const windowLight = new THREE.DirectionalLight(0xbcd7ff, 0.65); windowLight.position.set(-3, 2.2, 0.2); scene.add(windowLight);
+const hemi = new THREE.HemisphereLight(0xffe2b8, 0x3a2a1a, 0.45); scene.add(hemi);
+const windowLight = new THREE.DirectionalLight(0xbcd7ff, 0.5); windowLight.position.set(-3, 2.2, 0.2); scene.add(windowLight);
 
 // ---------- персонаж «Кухар» (м'який пластик, без контуру) ----------
 const SKIN = 0xf3c29a;

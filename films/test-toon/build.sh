@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 node render.mjs --out frames "$@"
 python3 audio.py audio.wav
 ffmpeg -y -loglevel error -framerate 30 -i frames/f%04d.jpg -i audio.wav \
-  -af "loudnorm=I=-14:TP=-1.5:LRA=4" -ar 48000 -c:a aac -b:a 192k \
+  -af "aresample=192000,alimiter=limit=0.6:attack=1:release=30:level=false,volume=1dB,aresample=48000" -c:a aac -b:a 192k \
   -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -movflags +faststart -shortest \
   ../test-toon.mp4
 echo "готово: films/test-toon.mp4"
