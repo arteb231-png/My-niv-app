@@ -455,9 +455,9 @@ LOC.desert.add(groundMesh(['#b5582e', '#9a4a26', '#c86a3a', '#d88a52'], 12, 18, 
 
 // ---------- НАМЕТ ШТАБУ, НІЧ (синя ніч + тепла лампа) ----------
 LOC.tent.add(groundMesh(['#4a3a2a', '#3a2e22', '#5a4632'], 19, 10, 60));
-const tentLamp = new THREE.PointLight(0xffb86b, 0, 9, 2); tentLamp.castShadow = true; tentLamp.shadow.mapSize.set(1024, 1024);
+const tentLamp = new THREE.PointLight(0xffb86b, 0, 9, 2); tentLamp.castShadow = true; tentLamp.shadow.mapSize.set(1024, 1024); tentLamp.shadow.bias = -0.004; tentLamp.shadow.normalBias = 0.06;
 {
-  const canvasM = std(0xc9b48a, { roughness: 0.9, side: THREE.DoubleSide });
+  const canvasM = std(0xc9b48a, { roughness: 0.9, side: THREE.DoubleSide, emissive: 0x3a2410, emissiveIntensity: 0.35 });
   const tent = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 3.4, 3.2, 3, 1, true, Math.PI / 4, Math.PI * 1.5), canvasM); tent.position.set(0, 1.6, -1.0); tent.rotation.y = Math.PI / 4 * 0; LOC.tent.add(tent);
   const table = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.06, 0.8), wood); table.position.set(0.3, 0.78, -0.4); LOC.tent.add(table);
   [[-0.6, -0.3], [0.6, -0.3], [-0.6, 0.3], [0.6, 0.3]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.78, 0.06), wood); l.position.set(0.3 + x, 0.39, -0.4 + z); LOC.tent.add(l); });
@@ -518,7 +518,7 @@ const crateT = crate('ВИТРАЧЕНО'); LOC.tent.add(crateT); crateT.positio
 // 2D-інфографіка: спідометри (ему «50» і вантажівка «30»)
 function gauge(val, label, color) { return canvasTex(512, 512, (g, w) => { g.lineWidth = 22; g.strokeStyle = LINE; g.fillStyle = '#fbf3e2'; g.beginPath(); g.arc(256, 256, 220, 0, 7); g.fill(); g.stroke(); g.lineWidth = 10; for (let k = 0; k <= 6; k++) { const a = Math.PI * (0.8 + k * 1.4 / 6); g.beginPath(); g.moveTo(256 + Math.cos(a) * 170, 256 + Math.sin(a) * 170); g.lineTo(256 + Math.cos(a) * 200, 256 + Math.sin(a) * 200); g.stroke(); } const a = Math.PI * (0.8 + (val / 60) * 1.4); g.strokeStyle = color; g.lineWidth = 18; g.beginPath(); g.moveTo(256, 256); g.lineTo(256 + Math.cos(a) * 170, 256 + Math.sin(a) * 170); g.stroke(); g.fillStyle = LINE; g.beginPath(); g.arc(256, 256, 22, 0, 7); g.fill(); g.font = FONT(120); g.textAlign = 'center'; g.fillStyle = color; g.fillText(String(val), 256, 390); g.font = FONT(44); g.fillStyle = LINE; g.fillText(label, 256, 450); }); }
 const g50 = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshStandardMaterial({ map: gauge(50, 'КМ/ГОД', '#c8231a'), transparent: true, roughness: 0.6 })); scene.add(g50);
-const g30 = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.42), new THREE.MeshStandardMaterial({ map: gauge(30, 'КМ/ГОД', '#2b6fd6'), transparent: true, roughness: 0.6, emissive: 0x222222 })); truckD.add(g30); g30.position.set(1.05, 1.42, 0.35); g30.rotation.y = -Math.PI / 2;
+const g30 = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.42), new THREE.MeshBasicMaterial({ map: gauge(30, 'КМ/ГОД', '#2b6fd6'), transparent: true, color: 0xe8e8e8 })); truckD.add(g30); { const cabL = new THREE.PointLight(0xffe6c0, 1.0, 2.6, 2); cabL.position.set(0.3, 1.65, 0); truckD.add(cabL); } g30.position.set(1.05, 1.42, 0.35); g30.rotation.y = -Math.PI / 2;
 // 10 куль у повітрі (розбірка) + число
 const bullets = new THREE.Group(); LOC.desert.add(bullets);
 for (let k = 0; k < 10; k++) { const b = new THREE.Group(); b.scale.setScalar(2.4); const c1 = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.14, 12), std(0xd9a42a, { metalness: 0.9, roughness: 0.25 })); c1.rotation.z = Math.PI / 2; b.add(c1); const tip = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.08, 12), std(0xb87333, { metalness: 0.9, roughness: 0.3 })); tip.rotation.z = -Math.PI / 2; tip.position.x = 0.11; b.add(tip); bullets.add(b); }
@@ -738,7 +738,7 @@ function render() {
   const t = tl.time(); const L = loc(t); const world = L === 'pond' ? 'field' : L;
   LOC.field.visible = world === 'field'; LOC.desert.visible = world === 'desert'; LOC.tent.visible = world === 'tent';
   const sunDir = setLighting(L, t);
-  scene.environmentIntensity = L === 'tent' ? 0.15 : 0.35;
+  scene.environmentIntensity = L === 'tent' ? 0.24 : 0.35;
   wheat.userData.update(t);
   LOC.field.children.forEach((c) => { if (c.userData.rotor) c.userData.rotor.rotation.z = -t * 1.8; });
   // --- персонажі

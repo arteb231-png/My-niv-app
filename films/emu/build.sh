@@ -11,6 +11,6 @@ python3 audio.py fx.wav
 if [ -f voice.wav ]; then   # голос зверху, музика/ефекти під ним
   ffmpeg -y -loglevel error -i voice.wav -i fx.wav -filter_complex "[0:a]acompressor=ratio=3.5:threshold=-18dB,volume=1.0[v];[1:a]volume=0.55[b];[v][b]amix=inputs=2:normalize=0[a]" -map "[a]" mix.wav
 else cp fx.wav mix.wav; fi
-ffmpeg -y -loglevel error -i mix.wav -af "aresample=192000,alimiter=limit=0.5:attack=1:release=30:level=false,aresample=48000,loudnorm=I=-14:TP=-1.5:LRA=4" -ar 48000 -c:a aac -b:a 192k audio.m4a
+ffmpeg -y -loglevel error -i mix.wav -af "loudnorm=I=-13.3:TP=-2:LRA=7,aresample=192000,alimiter=limit=0.66:attack=0.3:release=50:level=false,aresample=48000,lowpass=f=15500:p=2" -ar 48000 -c:a aac -b:a 256k audio.m4a  # ліміт після loudnorm + зріз ВЧ: AAC інакше дає перевищення до +3 dBFS
 ffmpeg -y -loglevel error -framerate 30 -i frames/f%04d.jpg -i audio.m4a -c:a copy -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -movflags +faststart -shortest ../emu.mp4
 echo "готово: films/emu.mp4"
