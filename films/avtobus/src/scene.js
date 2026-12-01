@@ -222,6 +222,18 @@ function guardExprPop(n) { const seq = _exprN === n - 1; _exprN = n;
     if (seq && e && p && p.e && e !== p.e && !(c.opts.blink >= 1 || p.b >= 1)) console.warn(`GUARD expr-pop f=${n} ${c.base.color} ${p.e}→${e} (swap only under a closed blink)`);
     _exprPrev.set(c, { e, b: c.opts.blink || 0 }); } }
 
+// [р10] physical contact (STYLE §2.5 р10): a seated card sits ON something; a standing card stands with its feet on the floor
+const _ray = new THREE.Raycaster(), _down = new THREE.Vector3(0, -1, 0);
+function solidsOf(root) { const out = []; root.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.userData.card && o.visible && !(o.parent && o.parent.userData.key)) out.push(o); }); return out; }
+function guardSeat(n) { for (const c of cards) { if (!c.group.visible || !c.group.parent.visible) continue;
+  const legs = c.opts.legs || 'stand';
+  if (c.seated) { const p = c.group.parent.localToWorld(V(c.seated.x, c.seated.top + 0.1, c.seated.seatZ)); _ray.set(p, _down); _ray.far = 0.2;
+    const hit = _ray.intersectObjects(solidsOf(c.group.parent), false)[0];
+    if (!hit || Math.abs(hit.distance - 0.1) > 0.04) console.warn(`GUARD seat-missing f=${n} ${c.base.color} (nothing to sit on at y=${c.seated.top})`);
+    if (!c.legs || !c.legs.visible) console.warn(`GUARD seat-legs f=${n} ${c.base.color}`); }
+  else if (legs === 'none' && !c.lie) console.warn(`GUARD legs-none f=${n} ${c.base.color} (not seated → legs vanish into whatever is below)`);
+  else if (legs !== 'jump' && !c.lie && Math.abs(c.group.position.y) > 0.02) console.warn(`GUARD feet-off-floor f=${n} ${c.base.color} y=${c.group.position.y.toFixed(3)}`); } }
+
 function billboard(card, cam) {
   const p = card.group.getWorldPosition(new THREE.Vector3());
   const parentQ = card.group.parent.getWorldQuaternion(new THREE.Quaternion()).multiply(card.group.quaternion);
@@ -742,7 +754,7 @@ function setupShot(id, n, t) {
     case 'C_vasyl': vasyl.set({ expr: 'smile' }); named = [{ c: vasyl, f0: 570, f1: 590 }];
       keyed(n, [[540, V(0.0, 1.58, 0.6), VH().add(V(0, -0.12, 0)), 50], [626, V(0.05, 1.55, 1.8), VH().add(V(0, -0.15, 0)), 48]]); break;
     case 'C_look': vasyl.set({ expr: 'love' }); lyusya.set({ expr: 'smile' });
-      keyed(n, [[627, V(0.05, 1.55, 1.4), passW(), 46], [662, V(0.12, 1.5, -0.9), LH().add(V(0, -0.2, 0)), 48], [690, V(-0.25, 1.25, -2.25), BRAID_MID(), 42]], 0.8); break;
+      keyed(n, [[627, V(0.05, 1.55, 1.4), passW(), 46], [662, V(0.12, 1.64, -0.9), LH().add(V(0, -0.2, 0)), 48], [690, V(-0.25, 1.25, -2.25), BRAID_MID(), 42]], 0.8); break;
     case 'C_braid': { lyusya.set({ expr: 'smile' }); tape.visible = true; tape.scale.y = Math.max(0.02, smooth((n - CUE.WAIST) / 36));
       tagM.visible = n >= CUE.METRE - 2; tagM.scale.setScalar(n >= CUE.METRE - 2 ? Math.min(1, 0.6 + (n - CUE.METRE + 2) * 0.08) : 1); tagCm.visible = n >= CUE.CM; tagTop.visible = n >= CUE.CM + 14; tagMid.visible = n >= CUE.CM + 26; tagTip.visible = n >= CUE.EIGHT - 4;
       tagTip.scale.setScalar(n >= CUE.EIGHT - 4 ? 1 + 0.25 * Math.max(0, Math.sin((n - CUE.EIGHT + 4) * 0.25)) * (n < CUE.EIGHT + 30) : 1);
@@ -753,9 +765,9 @@ function setupShot(id, n, t) {
       keyed(n, [[886, V(-0.05, 1.42, 1.8), VH().add(V(0.24, -0.05, 0)), 54], [924, V(-0.1, 1.42, 2.5), VH().add(V(0.04, -0.04, 0)), 40], [960, V(-0.02, 1.45, 1.82), VH().add(V(0.36, 0.0, 0)), 56], [1007, V(0.05, 1.48, 1.8), VH().add(V(0.38, 0.02, 0)), 56]]); break; }
     case 'C_hinge': vasyl.set({ expr: 'worried' }); granny.set({ expr: 'smug' }); milkman.set({ expr: 'listen' }); aunt.set({ expr: 'eyeroll' }); pass1.set({ expr: 'smug' }); pass2.set({ expr: 'listen' }); driver.set({ expr: 'smug' }); hen.set({ look: 1 }); lyusya.set({ expr: 'smile' });
       qpop = n >= CUE.VILLAGE + 14 ? clamp01((n - CUE.VILLAGE - 14) / 6) : 0;
-      keyed(n, [[1008, V(-0.05, 1.55, 1.9), VH().add(V(0, -0.1, 0)), 48], [1040, V(0.35, 1.6, 2.55), VH().add(V(0, -0.12, 0)), 50], [1072, V(0.2, 1.82, 2.9), V(-0.1, 0.95, -0.6), 50], [1108, V(0.15, 1.8, 2.6), V(-0.2, 0.95, -1.2), 52]]); break;
+      keyed(n, [[1008, V(-0.05, 1.55, 1.9), VH().add(V(0, -0.1, 0)), 48], [1040, V(0.35, 1.6, 2.55), VH().add(V(0, -0.12, 0)), 50], [1072, V(0.2, 1.95, 2.9), V(-0.1, 0.95, -0.6), 50], [1108, V(0.15, 1.95, 2.6), V(-0.2, 0.95, -1.2), 52]]); break;
     case 'C_nu': lyusya.set({ expr: 'smile' }); vasyl.set({ expr: 'determined' }); grade.uniforms.mem.value = 0.28 * smooth((n - CUE.MAYBE) / 25);
-      keyed(n, [[1109, V(0.1, 1.62, 1.5), V(-0.5, 0.85, -1.5), 56], [1160, V(0.0, 1.6, -2.4), LH().add(V(0, -0.1, 0)), 52], [1212, V(-0.2, 1.35, -2.5), LH().add(V(0, -0.15, 0)), 48]]); break;
+      keyed(n, [[1109, V(0.1, 1.85, 1.5), V(-0.5, 0.85, -1.5), 56], [1160, V(0.0, 1.6, -2.4), LH().add(V(0, -0.1, 0)), 52], [1212, V(-0.2, 1.35, -2.5), LH().add(V(0, -0.15, 0)), 48]]); break;
     // ---------------- D: the pothole ----------------
     case 'D_hole': { const z = -8 - (n - 1213) * 0.25, h = n >= CUE.HOLE ? 0.22 * Math.exp(-(n - CUE.HOLE) / 7) * Math.abs(Math.sin((n - CUE.HOLE) * 0.55)) : 0; placeBusX(z, h, h * 0.12); passport.visible = false;
       keyed(n, [[1213, V(XO + 6.0, 2.2, -23), V(XO + 1.6, 0.6, -18.5), 50], [1265, V(XO + 6.4, 2.4, -25), V(XO + 1.4, 0.9, -22), 50]]);
@@ -875,7 +887,7 @@ function drawSub(n) {
 window.renderFrame = (n, { subs = true } = {}) => {
   const s = shotAt(n);
   renderShot(s, n); octx.drawImage(renderer.domElement, 0, 0);
-  guardHeadTone(n, octx); guardCamMove(n, TAKE_CUTS.has(s.id) && n === s.f0); guardExprPop(n);
+  guardHeadTone(n, octx); guardCamMove(n, TAKE_CUTS.has(s.id) && n === s.f0); guardExprPop(n); guardSeat(n);
   overlays(octx, s.id, n);
   if (n > TOTAL - 14) { octx.fillStyle = `rgba(0,0,0,${smooth((n - (TOTAL - 14)) / 13) * 0.85})`; octx.fillRect(0, 0, W, H); }
   const hasSub = subs && drawSub(n);
