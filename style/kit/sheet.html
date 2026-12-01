@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Тестовий аркуш Р6</title>
+<style>html,body{margin:0;background:#fff}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<canvas id="sheet"></canvas>
+<script type="module">
+// Тестовий аркуш STYLE3 [Р6]: конструкція, герої «Армії проти ему», вирази, тони шкіри, тест силуету, кисті, картки в 3D.
+import * as THREE from 'three';
+import { charCanvas, drawCharacter, drawHand, EX, LINE, SKIN, PEOPLE } from './char6.js';
+
+const W = 2400, H = 2560;
+const cv = document.getElementById('sheet'); cv.width = W; cv.height = H;
+const g = cv.getContext('2d');
+g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+const F = (w, px) => `${w} ${px}px Inter, Montserrat, sans-serif`;
+function label(s, x, y, px = 26, col = '#3a2c22', w = 700, align = 'center') { g.font = F(w, px); g.fillStyle = col; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); }
+function rule(y) { g.fillStyle = '#e6ddd2'; g.fillRect(60, y, W - 120, 3); }
+
+// ---- шапка
+label('«Картки у 3D» · редакція 6 · тестовий аркуш персонажів', 60, 62, 44, LINE, 900, 'left');
+label('чібі ≈ 2.7 голови · шкіра замість білої голови · ніс і рум\'янець · cel-тінь від ключового світла · кисті з пальцями · контур #2a1d17 ≈ 2 % зросту', 60, 112, 24, '#7a6a5c', 600, 'left');
+rule(150);
+
+// ---- ряд A: конструкція + 4 герої
+const SA = 190, baseA = 840;
+label('A · Конструкція і герої «Армії проти ему»', 60, 190, 30, LINE, 800, 'left');
+const colA = [260, 720, 1180, 1640, 2100];
+// манекен з розміткою в головах
+drawCharacter(g, 'dummy', { S: SA, ox: colA[0], oy: baseA, ex: 'calm' });
+g.strokeStyle = '#d0473a'; g.lineWidth = 2; g.setLineDash([10, 8]); g.font = F(700, 20); g.fillStyle = '#d0473a'; g.textAlign = 'left';
+[[0, '0'], [-0.9, '0.9 H · стегна'], [-1.76, '1.76 H · плечі'], [-2.09, 'очі · 57 % голови'], [-2.68, '2.68 H · маківка']].forEach(([y, t]) => {
+  g.beginPath(); g.moveTo(colA[0] - 150, baseA + y * SA); g.lineTo(colA[0] + 175, baseA + y * SA); g.stroke(); g.fillText(t, colA[0] + 125, baseA + y * SA - 14);
+});
+g.setLineDash([]);
+label('1 H', colA[0] - 135, baseA - 2.18 * SA, 22, '#d0473a', 800);
+const heroes = [['major', 'smile', 'Майор', 'кашкет · френч · медалі · бінокль'], ['gunner', 'smile', 'Кулеметник', 'капелюх із загнутим крисом · «2» · диск'], ['farmer', 'smile', 'Фермер', 'солом\'яний капелюх · клітинка · сніп'], ['emu', 'sly', 'Ему-ватажок', 'та сама лінія, тінь і очі']];
+heroes.forEach(([n, ex, name, sub], i) => {
+  drawCharacter(g, n, { S: SA, ox: colA[i + 1], oy: baseA, ex });
+  label(name, colA[i + 1], baseA + 60, 32, LINE, 800);
+  label(sub, colA[i + 1], baseA + 98, 21, '#7a6a5c', 600);
+});
+label('Манекен', colA[0], baseA + 60, 32, LINE, 800);
+label('однакова основа для всіх', colA[0], baseA + 98, 21, '#7a6a5c', 600);
+rule(970);
+
+// ---- ряд B: вирази (майор, голова крупно)
+label('B · Вирази: 8 базових + 4 спеціальні (той самий майор)', 60, 1010, 30, LINE, 800, 'left');
+const exs = [['calm', 'спокій'], ['smile', 'усмішка'], ['laugh', 'сміх'], ['angry', 'злість'], ['scared', 'страх'], ['surprise', 'подив'], ['sly', 'хитрість'], ['tired', 'втома'], ['saucer', '«блюдця»'], ['dizzy', 'спіралі'], ['rage', 'лють'], ['pale', 'блідість']];
+const SB = 140;
+exs.forEach(([ex, name], i) => {
+  const c = charCanvas('major', SB, { ex, r: 'down' });
+  const cx = 110 + i * 198, top = 1045;
+  // обрізаємо голову: від -3.0 H до -1.55 H
+  const sy = c.height - (3.45 - 3.3) * SB - 3.05 * SB, sh = 1.5 * SB, sw = 1.45 * SB;
+  g.drawImage(c, c.width / 2 - sw / 2, sy, sw, sh, cx - sw / 2, top, sw, sh);
+  label(name, cx, top + sh + 24, 22, '#5a4a3c', 700);
+});
+rule(1325);
+
+// ---- ряд C: тони шкіри / тест силуету / кисті
+label('C · Тони шкіри', 60, 1365, 30, LINE, 800, 'left');
+const tones = [[SKIN.light, '#5a3a24', 'світлий'], [SKIN.mid, '#7a4f28', 'середній'], [SKIN.tan, '#2e2018', 'смаглявий'], [SKIN.dark, '#1e1610', 'темний']];
+const base = PEOPLE.dummy;
+tones.forEach(([skin, hair, name], i) => {
+  PEOPLE.dummy = { ...base, skin, blushCol: i > 1 ? '#c0605a' : '#f0857c', brow: hair };
+  const c = charCanvas('dummy', 120, { ex: 'smile' });
+  PEOPLE.dummy = base;
+  const cx = 130 + i * 175, top = 1400, sw = 1.45 * 120, sh = 1.4 * 120, sy = 3.3 * 120 - 2.95 * 120;
+  g.drawImage(c, c.width / 2 - sw / 2, sy, sw, sh, cx - sw / 2, top, sw, sh);
+  label(name, cx, top + sh + 22, 22, '#5a4a3c', 700);
+});
+label('C · Тест «закрий обличчя»: роль читається силуетом', 820, 1365, 30, LINE, 800, 'left');
+['major', 'gunner', 'farmer', 'emu'].forEach((n, i) => {
+  const c = charCanvas(n, 105, { ex: 'calm' }); const cx2 = c.getContext('2d');
+  cx2.globalCompositeOperation = 'source-in'; cx2.fillStyle = LINE; cx2.fillRect(0, 0, c.width, c.height);
+  g.drawImage(c, 870 + i * 230 - c.width / 2 + 60, 1395);
+});
+label('C · Кисті', 1820, 1365, 30, LINE, 800, 'left');
+{ // кисті крупно
+  [['fist', 'хват (кулак)'], ['open', 'відкрита'], ['up', 'махає'], ['fist', 'світло справа']].forEach(([t, name], i) => {
+    const cx = 1880 + (i % 2) * 230, top = 1400 + Math.floor(i / 2) * 230;
+    g.fillStyle = '#f7f3ee'; g.beginPath(); g.roundRect(cx - 90, top, 180, 180, 18); g.fill();
+    drawHand(g, t, { S: 560, ox: cx, oy: top + 92, light: i === 3 ? 'right' : 'left', skin: i === 1 ? SKIN.tan : SKIN.light });
+    label(name, cx, top + 198, 20, '#5a4a3c', 700);
+  });
+}
+rule(1880);
+
+// ---- ряд D: картки в освітленому 3D
+label('D · Ті самі картки в 3D: колір шкіри бере світло локації, cel-тінь малюється з боку ключового світла', 60, 1920, 30, LINE, 800, 'left');
+function scene3d(night) {
+  const w = 1120, h = 560;
+  const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  r.setSize(w, h); r.setPixelRatio(1); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = night ? 1.15 : 0.95; r.outputColorSpace = THREE.SRGBColorSpace;
+  const sc = new THREE.Scene();
+  const bg = document.createElement('canvas'); bg.width = 4; bg.height = 256; const bgc = bg.getContext('2d'); const gr = bgc.createLinearGradient(0, 0, 0, 256);
+  if (night) { gr.addColorStop(0, '#070b18'); gr.addColorStop(1, '#1c2440'); } else { gr.addColorStop(0, '#5f9edc'); gr.addColorStop(0.75, '#cfe0ea'); gr.addColorStop(1, '#f2d6a2'); }
+  bgc.fillStyle = gr; bgc.fillRect(0, 0, 4, 256); const bgt = new THREE.CanvasTexture(bg); bgt.colorSpace = THREE.SRGBColorSpace; sc.background = bgt;
+  const gt = document.createElement('canvas'); gt.width = gt.height = 512; const gg = gt.getContext('2d');
+  gg.fillStyle = night ? '#3b3530' : '#c9964f'; gg.fillRect(0, 0, 512, 512);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 2500; i++) { gg.fillStyle = night ? `rgba(20,18,30,${0.3 * rnd()})` : (rnd() > 0.5 ? `rgba(120,70,30,${0.35 * rnd()})` : `rgba(240,200,120,${0.35 * rnd()})`); gg.fillRect(rnd() * 512, rnd() * 512, 2 + rnd() * 6, 2 + rnd() * 6); }
+  const gtx = new THREE.CanvasTexture(gt); gtx.colorSpace = THREE.SRGBColorSpace; gtx.wrapS = gtx.wrapT = THREE.RepeatWrapping; gtx.repeat.set(8, 8);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ map: gtx, roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; sc.add(ground);
+  const wood = new THREE.MeshStandardMaterial({ color: night ? 0x6a4a30 : 0x9a6a3c, roughness: 0.8 });
+  if (!night) {
+    for (let k = 0; k < 9; k++) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.1, 0.12), wood); p.position.set(-5 + k * 1.3, 0.55, -2.6); p.castShadow = p.receiveShadow = true; sc.add(p); }
+    for (const y of [0.45, 0.9]) { const b = new THREE.Mesh(new THREE.BoxGeometry(11, 0.1, 0.05), wood); b.position.set(0.2, y, -2.6); b.castShadow = true; sc.add(b); }
+    for (let k = 0; k < 120; k++) { const st = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.9 + rnd() * 0.4, 4), new THREE.MeshStandardMaterial({ color: 0xd9a845, roughness: 0.9 })); st.position.set(-7 + rnd() * 14, 0.45, -3.4 - rnd() * 4); sc.add(st); }
+    const sun = new THREE.DirectionalLight(0xffcf96, 3.4); sun.position.set(-7, 4.5, 4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 5, bottom: -3, near: 0.5, far: 30 }); sun.shadow.bias = -0.0005; sc.add(sun);
+    sc.add(new THREE.HemisphereLight(0x9cc4ff, 0x8a6a40, 0.85));
+  } else {
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 14), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffb860, emissiveIntensity: 3 })); lamp.position.set(0.0, 2.35, 1.6); sc.add(lamp);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.12, 16), new THREE.MeshStandardMaterial({ color: 0x2a2420, roughness: 0.5 })); cap.position.set(0.0, 2.5, 1.6); sc.add(cap);
+    const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 2), new THREE.MeshBasicMaterial({ color: 0x111111 })); wire.position.set(0, 3.5, 1.6); sc.add(wire);
+    const pl = new THREE.PointLight(0xffa955, 30, 14, 2); pl.position.set(0.0, 2.2, 1.6); pl.castShadow = true; pl.shadow.mapSize.set(1024, 1024); pl.shadow.bias = -0.003; pl.shadow.normalBias = 0.05; sc.add(pl);
+    sc.add(new THREE.HemisphereLight(0x4a62a8, 0x1a140e, 1.1));
+    const moon = new THREE.DirectionalLight(0x8aa4ff, 0.6); moon.position.set(-5, 6, 3); sc.add(moon);
+  }
+  const HM = 0.62, S = 220;
+  [['major', 'smile', -2.05, 0], ['gunner', 'surprise', -0.7, -0.3], ['farmer', 'scared', 0.65, 0.1], ['emu', 'sly', 2.0, -0.3]].forEach(([n, ex, x, z]) => {
+    const c = charCanvas(n, S, { ex: night && n === 'major' ? 'tired' : ex, light: night ? (x < 0 ? 'right' : 'left') : 'left' });
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    const pw = (c.width / S) * HM, ph = (c.height / S) * HM;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.5, roughness: 0.85, side: THREE.DoubleSide }));
+    m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
+    m.position.set(x, ph / 2 - 0.15 * HM, z); m.castShadow = true; sc.add(m);
+    const ao = document.createElement('canvas'); ao.width = ao.height = 64; const ac = ao.getContext('2d'); const ag = ac.createRadialGradient(32, 32, 0, 32, 32, 32); ag.addColorStop(0, 'rgba(0,0,0,0.55)'); ag.addColorStop(1, 'rgba(0,0,0,0)'); ac.fillStyle = ag; ac.fillRect(0, 0, 64, 64);
+    const aom = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.35), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(ao), transparent: true, depthWrite: false })); aom.rotation.x = -Math.PI / 2; aom.position.set(x, 0.01, z + 0.02); sc.add(aom);
+  });
+  const cam = new THREE.PerspectiveCamera(30, w / h, 0.1, 100); cam.position.set(0.15, 1.45, 6.4); cam.lookAt(0.15, 0.95, 0);
+  r.render(sc, cam);
+  return r.domElement;
+}
+const day = scene3d(false), night = scene3d(true);
+g.drawImage(day, 60, 1960); g.drawImage(night, 1220, 1960);
+label('День, золота година: сонце зліва → тінь на картці справа', 60 + 560, 2545 - 10, 22, '#5a4a3c', 700);
+label('Ніч, ліхтар над центром → cel-тінь кожної картки — від ліхтаря', 1220 + 560, 2545 - 10, 22, '#5a4a3c', 700);
+window.done = true;
+</script>
+</body>
+</html>
