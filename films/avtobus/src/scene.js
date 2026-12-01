@@ -388,7 +388,7 @@ const sfH = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 1
 for (let i = 0; i < 700; i++) { const x = 9 + DR() * 22, z = -60 + DR() * 120, hgt = 1.5 + DR() * 0.4; _q.setFromEuler(new THREE.Euler(0.2, -0.6 + DR() * 0.3, 0)); _m.compose(V(x, hgt, z), _q, V(1, 1, 1)); sfH.setMatrixAt(i, _m); _m.compose(V(x, hgt, z + 0.03), _q, V(1, 1, 1)); sfC.setMatrixAt(i, _m); _m.compose(V(x, hgt / 2, z), new THREE.Quaternion(), V(1, hgt / 1.7, 1)); sfS.setMatrixAt(i, _m); }
 for (const m of [sfH, sfC, sfS]) { m.castShadow = true; out3.add(m); }
 // poplars along the road
-for (let z = -80; z < 80; z += 7) for (const s of [-1, 1]) { const x = s * (4.2 + DR() * 0.6), hh = 7 + DR() * 3; if (s < 0 && z > 12 && z < 44) continue; if (s > 0 && z > -34 && z < -10) continue;
+for (let z = -80; z < 80; z += 7) for (const s of [-1, 1]) { const x = s * (4.2 + DR() * 0.6), hh = 7 + DR() * 3; if (s < 0 && z > 12 && z < 44) continue; if (s > 0 && z > -34 && z < 14) continue; /* B_road camera track runs behind this row (x≈7, z −12…5): a crown filled 99 % of 12.0 s */
   mesh(new THREE.CylinderGeometry(0.12, 0.18, 2, 6), col('#5a4632'), out3, V(x, 1, z + DR()));
   const cr = mesh(noisy(new THREE.SphereGeometry(1, 12, 10), 0.12, 2), col(DR() > 0.5 ? '#3f6a2a' : '#4a7a32', { roughness: 0.95 }), out3, V(x, 1.8 + hh / 2, z + DR())); cr.scale.set(0.9, hh / 2, 0.9); }
 // km sign: «ДО СЕЛА 12 км» on a striped post (B_sign)
@@ -614,10 +614,10 @@ function setupShot(id, n, t) {
     // ---------------- A: Lyusya and the new passport ----------------
     case 'A_lyusya': lyusya.set({ expr: 'smile' }); named = [{ c: lyusya, f0: 0, f1: 14 }];
       keyed(n, [[0, V(-0.35, 1.42, -2.05), LH().add(V(0, -0.14, 0)), 56], [62, V(-0.42, 1.36, -1.95), LH().add(V(0, -0.2, 0)), 54]]); break;
-    case 'A_pass': lyusya.set({ expr: 'happy' }); keyed(n, [[63, V(-0.42, 1.22, -2.0), passW().add(V(0, 0.12, 0)), 50], [148, V(-0.5, 1.08, -1.95), passW().add(V(0, 0.04, 0)), 46]], 0.7); break;
+    case 'A_pass': lyusya.set({ expr: 'happy' }); keyed(n, [[63, V(-0.42, 1.22, -2.0), passW().add(V(0, 0.12, 0)), 50], [108, V(-0.25, 1.44, -2.45), LH().add(V(0, -0.22, 0)), 54], [148, V(-0.5, 1.08, -1.95), passW().add(V(0, 0.04, 0)), 46]], 0.7); break;
     case 'A_open': { const o = smooth((n - CUE.SEE - 4) / 14); holdPassport(lyusya, PASS_HOLD, o, -0.75 + 0.25 * o); lyusya.set({ expr: n < CUE.DOC ? 'happy' : 'shy' });
       if (n >= CUE.SEE + 14 && n < CUE.DOC + 10) focusBoards = [PAGE_BOARD];
-      keyed(n, [[149, V(-0.5, 1.08, -1.95), passW().add(V(0, 0.04, 0)), 46], [215, V(-0.7, 0.98, -1.92), passW(), 44], [277, V(-0.35, 1.38, -2.0), LH().add(V(0, -0.22, 0)), 54]], 0.7); break; }
+      keyed(n, [[149, V(-0.5, 1.08, -1.95), passW().add(V(0, 0.04, 0)), 46], [200, V(-0.7, 0.98, -1.92), passW(), 44], [277, V(-0.35, 1.38, -2.0), LH().add(V(0, -0.22, 0)), 54]], 0.7); break; }
     // ---------------- B: the dusty road ----------------
     case 'B_road': { const z = 20 - (n - 278) * 0.25; placeBusX(z); passport.visible = false;
       keyed(n, [[278, V(XO + 7.4, 4.0, z - 15), V(XO + 0.9, 1.5, z), 48], [360, V(XO + 7.0, 3.8, z - 11.5), V(XO + 0.9, 1.6, z), 46]]); break; }
@@ -634,10 +634,10 @@ function setupShot(id, n, t) {
       tagM.visible = n >= CUE.METRE - 2; tagM.scale.setScalar(n >= CUE.METRE - 2 ? Math.min(1, 0.6 + (n - CUE.METRE + 2) * 0.08) : 1); tagCm.visible = n >= CUE.CM; tagTop.visible = n >= CUE.CM + 14; tagMid.visible = n >= CUE.CM + 26; tagTip.visible = n >= CUE.EIGHT - 4;
       tagTip.scale.setScalar(n >= CUE.EIGHT - 4 ? 1 + 0.25 * Math.max(0, Math.sin((n - CUE.EIGHT + 4) * 0.25)) * (n < CUE.EIGHT + 30) : 1);
       focusBoards = n > CUE.METRE + 4 ? [{ name: 'мітка ≈1 м', corners: () => cornersOf(tagM, 0.1, 0.045, 0.002) }] : [];
-      keyed(n, [[691, V(-0.3, 1.25, -2.4), BRAID_MID().add(V(0.05, 0, 0)), 44], [760, V(-0.36, 1.14, -2.4), BRAID_MID().add(V(0.1, 0, 0)), 46], [820, V(-0.38, 1.18, -2.4), BRAID_TOPW().add(V(0.15, 0, 0)), 46], [885, V(-0.3, 1.12, -2.45), BRAID_TIPW().add(V(0.09, 0.1, 0)), 46]], 0.6); break; }
+      keyed(n, [[691, V(-0.3, 1.25, -2.4), BRAID_MID().add(V(0.05, 0, 0)), 44], [760, V(-0.36, 1.14, -2.4), BRAID_MID().add(V(0.1, 0, 0)), 46], [820, V(-0.38, 1.18, -2.4), BRAID_TOPW().add(V(0.21, 0, 0)), 46], [885, V(-0.3, 1.12, -2.45), BRAID_TIPW().add(V(0.14, 0.1, 0)), 46]], 0.6); break; }
     case 'C_love': { vasyl.set({ expr: 'love' }); drawClock(12 + Math.round(8 * smooth((n - 930) / 70))); named = [{ c: vasyl, f0: 929, f1: 949 }];
       focusBoards = n > 960 ? [{ name: 'годинник', corners: () => cornersOf(clock, 0.17, 0.17, 0.03) }] : [];
-      keyed(n, [[886, V(-0.05, 1.42, 1.8), VH().add(V(0.24, -0.05, 0)), 54], [950, V(-0.02, 1.45, 1.82), VH().add(V(0.36, 0.0, 0)), 56], [1007, V(0.05, 1.48, 1.8), VH().add(V(0.38, 0.02, 0)), 56]]); break; }
+      keyed(n, [[886, V(-0.05, 1.42, 1.8), VH().add(V(0.24, -0.05, 0)), 54], [924, V(-0.1, 1.42, 2.5), VH().add(V(0.04, -0.04, 0)), 40], [960, V(-0.02, 1.45, 1.82), VH().add(V(0.36, 0.0, 0)), 56], [1007, V(0.05, 1.48, 1.8), VH().add(V(0.38, 0.02, 0)), 56]]); break; }
     case 'C_hinge': vasyl.set({ expr: 'worried' }); granny.set({ expr: 'smug' }); milkman.set({ expr: 'listen' }); aunt.set({ expr: 'eyeroll' }); pass1.set({ expr: 'smug' }); pass2.set({ expr: 'listen' }); driver.set({ expr: 'smug' }); hen.set({ look: 1 }); lyusya.set({ expr: 'smile' });
       qpop = n >= CUE.VILLAGE + 14 ? clamp01((n - CUE.VILLAGE - 14) / 6) : 0;
       keyed(n, [[1008, V(-0.05, 1.55, 1.9), VH().add(V(0, -0.1, 0)), 48], [1060, V(0.05, 1.62, 0.4), V(-0.1, 0.9, 2.4), 54], [1108, V(0.05, 1.65, -1.0), V(0, 0.9, 1.6), 58]]); break;
@@ -652,15 +652,15 @@ function setupShot(id, n, t) {
       passport.position.lerpVectors(a, b, u); passport.position.y += Math.sin(Math.PI * u) * 0.9; passport.rotation.set(u * 9, u * 5, u * 3);
       if (u >= 1) { passport.position.copy(b); passport.rotation.set(-Math.PI / 2, 0, 0.3); setPassport(1); }
       cards.forEach(c => c.group.visible && c.set({ expr: 'shock' })); vasyl.set({ expr: 'shock' }); hen.set({ pose: (n >> 1) % 2, look: 1 }); named = [{ c: vasyl, f0: CUE.FEET - 10, f1: CUE.FEET + 10 }];
-      keyed(n, [[1266, V(-0.25, 1.5, -2.5), LH().add(V(0, -0.1, 0)), 46], [1290, V(0.0, 1.6, -0.4), V(-0.35, 0.6, 1.8), 52], [1327, V(0.05, 1.5, 1.6), V(-0.3, 0.25, 3.0), 48]]);
+      keyed(n, [[1266, V(-0.25, 1.5, -2.5), LH().add(V(0, -0.1, 0)), 46], [1290, V(0.0, 1.6, -0.4), V(-0.35, 0.6, 1.8), 52], [1327, V(0.05, 1.68, 1.3), V(-0.3, 0.55, 3.0), 52]]);
       if (n < 1278) camera.position.y += Math.sin(n * 2.3) * 0.03 * (1278 - n) / 12; break; }
     case 'E_read': { const up = n >= CUE.PICK; vasyl.set({ expr: n < CUE.READ ? 'determined' : 'smile', arms: up ? 'hold' : 'down', talk: talk(n, n >= CUE.NAME && n < 1428) });
       if (up) holdPassport(vasyl, PASS_HOLD, smooth((n - CUE.PICK - 6) / 14), -0.55); else { scene.add(passport); passport.scale.setScalar(0.74); passport.position.set(-0.3, 0.03, 3.0); passport.rotation.set(-Math.PI / 2, 0, 0.3); setPassport(1); }
       if (n >= CUE.NAME - 6 && n < 1425) focusBoards = [PAGE_BOARD];
-      keyed(n, [[1328, V(0.05, 1.5, 1.6), V(-0.3, 0.35, 3.0), 48], [1365, V(-0.15, 1.35, 2.2), VH().add(V(0, -0.25, 0)), 46], [1405, V(-0.3, 1.15, 2.6), passW().add(V(0, -0.1, 0)), 42], [1433, V(-0.1, 1.4, 2.1), VH().add(V(0, -0.2, 0)), 48]], 0.7); break; }
+      keyed(n, [[1328, V(0.05, 1.68, 1.3), V(-0.3, 0.55, 3.0), 52], [1365, V(-0.15, 1.35, 2.2), VH().add(V(0, -0.25, 0)), 46], [1405, V(-0.3, 1.15, 2.6), passW().add(V(0, -0.1, 0)), 42], [1433, V(-0.1, 1.4, 2.1), VH().add(V(0, -0.2, 0)), 48]], 0.7); break; }
     case 'E_say': vasyl.at(-0.28, 0, -0.95).set({ legs: 'stand', expr: 'smug', arms: 'hold', talk: talk(n, n >= CUE.SAY && n < 1540) }); vasyl.contact.visible = true; vasyl.group.scale.setScalar(0.76); holdPassport(vasyl, PASS_HOLD, 1, -0.4);
       lyusya.set({ expr: n < CUE.LYUDMYLO + 10 ? 'shock' : 'shy', arms: 'down' }); named = [{ c: lyusya, f0: 1446, f1: 1466 }];
-      keyed(n, [[1434, V(0.4, 1.6, -3.35), V(-0.6, 0.98, -1.2), 54], [1490, V(0.3, 1.58, -3.2), V(-0.62, 0.98, -1.2), 54], [1545, V(0.2, 1.55, -3.05), V(-0.72, 0.95, -1.28), 52]]); break;
+      keyed(n, [[1434, V(0.4, 1.6, -3.35), V(-0.6, 0.98, -1.2), 54], [1486, V(0.02, 1.42, -2.55), LH().add(V(0, -0.12, 0)), 44], [1545, V(0.2, 1.55, -3.05), V(-0.72, 0.95, -1.28), 52]]); break;
     case 'E_red': vasyl.at(-0.28, 0, -0.95).set({ legs: 'stand', expr: 'smug', arms: 'hold' }); vasyl.contact.visible = true; vasyl.group.scale.setScalar(0.76); holdPassport(vasyl, PASS_HOLD, 0, -0.4);
       lyusya.set({ expr: 'angry', arms: n >= CUE.GIVE - 4 ? 'reach' : 'down', flush: smooth((n - CUE.RED) / 10), talk: talk(n, n >= CUE.GIVE && n < 1615) }); named = [{ c: lyusya, f0: 1536, f1: 1556 }];
       keyed(n, [[1546, V(-0.3, 1.3, -2.5), LH().add(V(0, -0.15, 0)), 46], [1617, V(-0.42, 1.25, -2.3), LH().add(V(0.02, -0.15, 0)), 44]]); break;
@@ -677,7 +677,7 @@ function setupShot(id, n, t) {
       const hit = n - CUE.STAMP, sy = hit < -26 ? 0.42 : hit < 0 ? 0.42 * (-hit / 26) ** 2 : hit < 8 ? 0 : Math.min(0.5, (hit - 8) * 0.03);
       stampG.position.set(0.12 + 0.3 * clamp01(-hit / 40), 0.81 + sy, 0.15); drawPage(hit >= 0 ? 1 : 0); refreshPages(); lyuOld.at(-1.25, seatY(0.62), -1.2).set({}); vasOld.at(-0.62, seatY(0.68), -1.2).set({}); [lyuOld, vasOld].forEach(c => (c.contact.visible = false));
       if (hit > 2) focusBoards = [{ name: 'штамп ШЛЮБ', corners: () => [passport.localToWorld(V(0, -pH / 2, 0.01)), passport.localToWorld(V(pW, -pH / 2, 0.01)), passport.localToWorld(V(pW, pH / 2, 0.01)), passport.localToWorld(V(0, pH / 2, 0.01))] }];
-      keyed(n, [[1735, V(XH + 0.3, 1.45, 0.25), V(XH + 0.47, 0.8, -0.6), 40], [1830, V(XH + 0.4, 1.38, 0.12), V(XH + 0.5, 0.8, -0.6), 38]], 0.6);
+      keyed(n, [[1735, V(XH + 0.4, 1.5, 0.3), V(XH + 0.6, 0.8, -0.6), 48], [1830, V(XH + 0.5, 1.42, 0.18), V(XH + 0.62, 0.8, -0.6), 44]], 0.6);
       if (hit >= 0 && hit < 5) { camera.position.y -= 0.01 * (5 - hit); } break; }
     case 'G_old': { house.add(passport); passport.scale.setScalar(1.15); passport.position.set(0.45, 0.795, -0.6); passport.rotation.set(-Math.PI / 2, 0, 0); setPassport(1); drawPage(1); refreshPages();
       stampG.position.set(0.42, 1.3, 0.15);
