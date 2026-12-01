@@ -69,3 +69,26 @@ function guardHeadTone(n, heads, mood, ctx, W, H) {
     if (mood === 'warm' && B < 8) console.warn(`GUARD head-cold f=${n} ${hd.name} b=${B.toFixed(0)}`);
   }
 }
+
+// 5. [р8] Камера не завмирає всередині дубля (STYLE §5.6). «Серце» 24.7 с: переїзд 0.25 м за 3 с → 40 кадрів «стоїть» (FAIL).
+//    Викликати щокадру після встановлення камери. Поріг — як у check_style: 36 кадрів поспіль без помітного руху.
+let _camPrev = null, _camStill = 0;
+function guardCamMove(n, isCut) {
+  const p = camera.position.clone(), q = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+  if (_camPrev && !isCut) {
+    const dp = p.distanceTo(_camPrev.p), da = q.angleTo(_camPrev.q);
+    _camStill = (dp < 0.0015 && da < 0.0006) ? _camStill + 1 : 0;   // < 1.5 мм і < 0.035° за кадр — око не бачить руху
+    if (_camStill === 36) console.warn(`GUARD cam-still f=${n} (36 кадрів без руху — збільшити переїзд дубля)`);
+  } else _camStill = 0;
+  _camPrev = { p, q };
+}
+
+// 6. [р8] Кого називає оповідач — той у кадрі (STYLE §12.2). «Серце»: «Мама» 6.0 с — порожній дверний отвір; «Серце» 33.0 с — серця нема,
+//    камера на неоновій вивісці; 31.5 с — серце наполовину за краєм. named: [{ head, f0, f1 }] — інтервал кадрів, коли ім'я звучить (±10 кадрів).
+function guardNamed(n, named) {
+  for (const k of named) {
+    if (n < k.f0 || n > k.f1) continue;
+    const c = toScreen(k.head.pos());
+    if (c.z > 1 || c.x < 0.12 || c.x > 0.88 || c.y < 0.08 || c.y > 0.62) console.warn(`GUARD named-offscreen f=${n} ${k.head.name} (${c.x.toFixed(2)},${c.y.toFixed(2)})`);
+  }
+}

@@ -95,7 +95,8 @@ def main():
             ("Є справжній чорний % (чорна точка не піднята)", WARN, crush, 0.2, 100),
             ("Вибиті пікселі %", FAIL, clip, 0, 2.5),
             ("Блики % (вибитих ≥ 0.8)", WARN, clip, 0.8, 100),
-            ("Блики — мінімум (р7: 3 з 4 фільмів без бликів)", FAIL, clip, 0.4, 100),
+            ("Блики — мінімум (р8: «Серце» 0.90 → FAIL < 0.8)", FAIL, clip, 0.8, 100),
+            ("Блики — ціль (р8)", WARN, clip, 0.9, 100),
             ("Насиченість", WARN, F("sat").mean(), 0.25, 0.60),
         ]
     for n, lvl, val, lo, hi in checks4:
@@ -113,9 +114,10 @@ def main():
     worst = ", ".join(f"{t} с ({f} %)" for t, f in dm["worst"][:4])
     rule("13 Деталізація", "Щільність деталей (контури) %", lv, dm["edge"] >= 18, round(dm["edge"], 2), "≥ 18 (р7; оригінали 19.5–26.4)")
     rule("13 Деталізація", "Щільність деталей — норма", WARN, dm["edge"] >= 22, round(dm["edge"], 2), "≥ 22 (р7: «Ще 5 хвилин» 22.5)")
-    rule("13 Деталізація", "Порожні світлі площі %", lv, dm["flat"] <= 28, round(dm["flat"], 1), "≤ 28 (р7; оригінали 9–29)")
-    rule("13 Деталізація", "Порожні площі — норма", WARN, dm["flat"] <= 22, round(dm["flat"], 1), "≤ 22 (р7: «Ще 5 хвилин» 20.2)")
-    rule("13 Деталізація", "Порожні кадри (> 45 % пустоти)", WARN, dm["empty_s"] <= 4, f"{dm['empty_s']:.1f} с; найгірші: {worst}", "≤ 4 с (р7)")
+    rule("13 Деталізація", "Порожні світлі площі %", lv, dm["flat"] <= 22, round(dm["flat"], 1), "≤ 22 (р8; оригінали 9–29)")
+    rule("13 Деталізація", "Порожні площі — норма", WARN, dm["flat"] <= 14, round(dm["flat"], 1), "≤ 14 (р8: «Серце» 14.0)")
+    rule("13 Деталізація", "Порожні кадри (> 45 % пустоти)", lv, dm["empty_s"] <= 4, f"{dm['empty_s']:.1f} с; найгірші: {worst}", "≤ 4 с (р8: FAIL)")
+    rule("13 Деталізація", "Порожні кадри — ціль", WARN, dm["empty_s"] <= 1, f"{dm['empty_s']:.1f} с", "≤ 1 с (р8: «Серце» 0.5)")
 
     # 5. Camera
     m = np.hypot(F("tx"), F("ty"))
@@ -152,9 +154,22 @@ def main():
 
         # [rev. 6] living camera: motion must come from the camera inside a take, not from cutting (STYLE §5.6)
         hc = hard_cuts(film, fps)
-        rule("5.6 Жива камера", "Жорстких склейок на 60 с", FAIL, hc["per60"] <= 18, f"{hc['per60']:.1f} ({len(hc['cuts'])})", "≤ 18 (ціль ≤ 12)")
-        rule("5.6 Жива камера", "Жорстких склейок — ціль", WARN, hc["per60"] <= 12, f"{hc['per60']:.1f}", "≤ 12")
-        rule("5.6 Жива камера", "Медіана дубля (між склейками)", WARN, hc["median_take"] >= 3.5, f"{hc['median_take']:.2f} с", "≥ 3.5 с")
+        rule("5.6 Жива камера", "Жорстких склейок на 60 с", FAIL, hc["per60"] <= 12, f"{hc['per60']:.1f} ({len(hc['cuts'])})", "≤ 12 (р8; ціль ≤ 8)")
+        rule("5.6 Жива камера", "Жорстких склейок — ціль", WARN, hc["per60"] <= 8, f"{hc['per60']:.1f}", "≤ 8 (р8: «Серце» 7.4)")
+        rule("5.6 Жива камера", "Медіана дубля (між склейками)", FAIL, hc["median_take"] >= 3.5, f"{hc['median_take']:.2f} с", "≥ 3.5 с (р8: FAIL)")
+        rule("5.6 Жива камера", "Медіана дубля — ціль", WARN, hc["median_take"] >= 4.8, f"{hc['median_take']:.2f} с", "≥ 4.8 с (р8: «Серце» 4.82)")
+
+    # [р8] глибина різкості й крен: 4 з 5 останніх фільмів мали різкий фон (DOF 12.6, 9.8, 7.4, 11.0), «Серце» — крен лише 31 %
+    fm_csv = os.path.join(tmp, "fm.csv")
+    subprocess.run([sys.executable, os.path.join(ROOT, "analysis/originals3/frame_metrics.py"), film, fm_csv], check=True, stdout=subprocess.DEVNULL)
+    fm = list(csv.DictReader(open(fm_csv)))
+    G = lambda k: np.array([float(r[k]) for r in fm])
+    dof = float(np.median(G("sharpC") / (G("sharpE") + 1)))
+    rollp = float((np.abs(G("rot")) > 0.05).mean() * 100)
+    rule("5 Камера", "Глибина різкості (центр/краї, медіана)", FAIL, dof <= 9, f"{dof:.2f}", "≤ 9 FAIL (р8: повтор 4 з 5 фільмів)")
+    rule("5 Камера", "Глибина різкості — норма", WARN, 4 <= dof <= 7, f"{dof:.2f}", "4–7 («Ще 5 хвилин» 5.2)")
+    rule("5 Камера", "Кадри з креном %", FAIL, rollp >= 30, f"{rollp:.1f}", "≥ 30 FAIL (р8)")
+    rule("5 Камера", "Кадри з креном — норма", WARN, 40 <= rollp <= 65, f"{rollp:.1f}", "40–65 («Ще 5 хвилин» 60)")
 
     # 9. Sound
     if not has_audio:

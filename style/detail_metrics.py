@@ -65,7 +65,12 @@ def frame_metrics(rgb):
     # р8: тон теж міряємо на пробних кадрах (у «Серці» L* = 68 при нормі ≤ 52 знайшли тільки після 2.5 год рендеру)
     lin = np.where(rgb > 0.04045, ((rgb + 0.055) / 1.055) ** 2.4, rgb / 12.92) @ np.array([0.2126, 0.7152, 0.0722], np.float32)
     Ls = np.where(lin > 0.008856, 116 * np.cbrt(lin) - 16, 903.3 * lin)
-    return flat_tiles / max(tot, 1), edge, hue_n, Ls.mean(), (Ls < 5).mean(), (Ls > 97).mean()
+    # р8: глибина різкості як у frame_metrics.py (дисперсія лапласіана: центр / верхня+нижня смуги), норма 4–7
+    g8 = y * 255
+    lap = np.zeros_like(g8); lap[1:-1, 1:-1] = g8[:-2, 1:-1] + g8[2:, 1:-1] + g8[1:-1, :-2] + g8[1:-1, 2:] - 4 * g8[1:-1, 1:-1]
+    eb = int(H * 90 / 640)
+    dof = lap[int(H * 200 / 640):int(H * 440 / 640), int(W * 90 / 360):int(W * 270 / 360)].var() / (np.concatenate([lap[:eb].ravel(), lap[-eb:].ravel()]).var() + 1)
+    return flat_tiles / max(tot, 1), edge, hue_n, Ls.mean(), (Ls < 5).mean(), (Ls > 97).mean(), dof
 
 def png_frames(folder):
     import glob
@@ -78,12 +83,12 @@ def measure(path, fps=2):
     src = png_frames(path) if os.path.isdir(path) else frames(path, fps)
     rows = [frame_metrics(f) for f in src]
     a = np.array(rows, np.float32)
-    flat, edge, hue, Lm, cr, cl = a[:, 0], a[:, 1], a[:, 2], a[:, 3], a[:, 4], a[:, 5]
+    flat, edge, hue, Lm, cr, cl, dof = a[:, 0], a[:, 1], a[:, 2], a[:, 3], a[:, 4], a[:, 5], a[:, 6]
     worst = np.argsort(-flat)[:6]
     return dict(flat=float(flat.mean() * 100), flat_p90=float(np.percentile(flat, 90) * 100),
                 empty_s=float((flat > 0.45).sum() / fps),
                 edge=float(edge.mean() * 100), hues=float(hue.mean()),
-                L=float(Lm.mean()), crush=float(cr.mean() * 100), clip=float(cl.mean() * 100),
+                L=float(Lm.mean()), crush=float(cr.mean() * 100), clip=float(cl.mean() * 100), dof=float(np.median(dof)),
                 worst=[(round(float(i) / fps, 1), round(float(flat[i]) * 100)) for i in worst])
 
 if __name__ == "__main__":
@@ -94,4 +99,4 @@ if __name__ == "__main__":
               f"edge {r['edge']:5.2f}%  hues {r['hues']:4.1f}  worst {r['worst'][:3]}")
         bad = lambda ok: "" if ok else " ❌"
         print(f"{'':28s} tone: L* {r['L']:5.1f}{bad(30 <= r['L'] <= 52)} (30–52)  crush {r['crush']:4.2f}%{bad(r['crush'] <= 3)} (≤ 3)  "
-              f"clip {r['clip']:4.2f}%{bad(r['clip'] >= 0.4)} (≥ 0.4, ціль ≥ 0.8)")
+              f"clip {r['clip']:4.2f}%{bad(r['clip'] >= 0.8)} (≥ 0.8 р8)  DOF {r['dof']:4.1f}{bad(r['dof'] <= 9)} (4–7, FAIL > 9)")
