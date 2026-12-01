@@ -1,4 +1,4 @@
-// Рендер тестового аркуша: node style/kit/render-sheet.mjs [вихід.png]
+// Рендер тестового аркуша: node style/kit/render-sheet.mjs [вихід.png] [сторінка?параметри]
 // Сторінка відкривається з «https://kit.local/», файли — з цієї теки; three.js — з films/emu/node_modules (офлайн).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,7 +20,7 @@ await page.route('**/*', (route) => {
 });
 page.on('pageerror', (e) => console.log('[pageerror]', e.message));
 page.on('console', (m) => { if (m.type() === 'error') console.log('[console]', m.text()); });
-await page.goto('https://kit.local/sheet.html');
+await page.goto('https://kit.local/' + (process.argv[3] || 'sheet.html'));
 await page.waitForFunction(() => window.done === true, null, { timeout: 300000 });
 const url = await page.evaluate(() => document.getElementById('sheet').toDataURL('image/png'));
 fs.writeFileSync(out, Buffer.from(url.split(',')[1], 'base64'));

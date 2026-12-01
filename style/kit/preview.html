@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><title>Перегляд героїв</title><style>html,body{margin:0;background:#fff}</style></head>
+<body><canvas id="sheet"></canvas>
+<script type="module">
+// Швидкий перегляд героїв char6.js: preview.html?names=chef,postwoman&ex=smile,laugh&leg=stand,walk1
+import { drawCharacter } from './char6.js';
+const Q = new URLSearchParams(location.search);
+const names = (Q.get('names') || 'chef,postwoman').split(','), exs = (Q.get('ex') || 'smile').split(','), legs = (Q.get('leg') || 'stand').split(',');
+const S = 170, cw = 2.6 * S, cv = document.getElementById('sheet');
+const combos = []; names.forEach((n) => exs.forEach((e) => legs.forEach((l) => combos.push([n, e, l]))));
+cv.width = combos.length * cw; cv.height = 3.7 * S; const g = cv.getContext('2d'); g.fillStyle = '#efe6d8'; g.fillRect(0, 0, cv.width, cv.height);
+combos.forEach(([n, e, l], i) => drawCharacter(g, n, { S, ox: cw * (i + 0.5), oy: 3.5 * S, ex: e, leg: l }));
+window.done = true;
+</script></body></html>
