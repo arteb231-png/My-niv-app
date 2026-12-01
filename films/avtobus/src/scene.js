@@ -228,8 +228,8 @@ function solidsOf(root) { const out = []; root.traverse(o => { if (o.isMesh && !
 function guardSeat(n) { for (const c of cards) { if (!c.group.visible || !c.group.parent.visible) continue;
   const legs = c.opts.legs || 'stand';
   if (c.seated) { const p = c.group.parent.localToWorld(V(c.seated.x, c.seated.top + 0.1, c.seated.seatZ)); _ray.set(p, _down); _ray.far = 0.2;
-    const hit = _ray.intersectObjects(solidsOf(c.group.parent), false)[0];
-    if (!hit || Math.abs(hit.distance - 0.1) > 0.04) console.warn(`GUARD seat-missing f=${n} ${c.base.color} (nothing to sit on at y=${c.seated.top})`);
+    const hits = _ray.intersectObjects(solidsOf(c.group.parent), false); // a prop held on the lap (passport) may be hit first — look for the cushion among ALL hits
+    if (!hits.some(h => Math.abs(h.distance - 0.1) <= 0.04)) console.warn(`GUARD seat-missing f=${n} ${c.base.color} (nothing to sit on at y=${c.seated.top})`);
     if (!c.legs || !c.legs.visible) console.warn(`GUARD seat-legs f=${n} ${c.base.color}`); }
   else if (legs === 'none' && !c.lie) console.warn(`GUARD legs-none f=${n} ${c.base.color} (not seated → legs vanish into whatever is below)`);
   else if (legs !== 'jump' && !c.lie && Math.abs(c.group.position.y) > 0.02) console.warn(`GUARD feet-off-floor f=${n} ${c.base.color} y=${c.group.position.y.toFixed(3)}`); } }
@@ -765,7 +765,7 @@ function setupShot(id, n, t) {
       keyed(n, [[886, V(-0.05, 1.42, 1.8), VH().add(V(0.24, -0.05, 0)), 54], [924, V(-0.1, 1.42, 2.5), VH().add(V(0.04, -0.04, 0)), 40], [960, V(-0.02, 1.45, 1.82), VH().add(V(0.36, 0.0, 0)), 56], [1007, V(0.05, 1.48, 1.8), VH().add(V(0.38, 0.02, 0)), 56]]); break; }
     case 'C_hinge': vasyl.set({ expr: 'worried' }); granny.set({ expr: 'smug' }); milkman.set({ expr: 'listen' }); aunt.set({ expr: 'eyeroll' }); pass1.set({ expr: 'smug' }); pass2.set({ expr: 'listen' }); driver.set({ expr: 'smug' }); hen.set({ look: 1 }); lyusya.set({ expr: 'smile' });
       qpop = n >= CUE.VILLAGE + 14 ? clamp01((n - CUE.VILLAGE - 14) / 6) : 0;
-      keyed(n, [[1008, V(-0.05, 1.55, 1.9), VH().add(V(0, -0.1, 0)), 48], [1040, V(0.35, 1.6, 2.55), VH().add(V(0, -0.12, 0)), 50], [1072, V(0.2, 1.95, 2.9), V(-0.1, 0.95, -0.6), 50], [1108, V(0.15, 1.95, 2.6), V(-0.2, 0.95, -1.2), 52]]); break;
+      keyed(n, [[1008, V(-0.05, 1.55, 1.9), VH().add(V(0, -0.1, 0)), 48], [1040, V(0.35, 1.8, 2.55), VH().add(V(0, -0.12, 0)), 50], [1072, V(0.2, 1.95, 2.9), V(-0.1, 0.95, -0.6), 50], [1108, V(0.15, 1.95, 2.6), V(-0.2, 0.95, -1.2), 52]]); break;
     case 'C_nu': lyusya.set({ expr: 'smile' }); vasyl.set({ expr: 'determined' }); grade.uniforms.mem.value = 0.28 * smooth((n - CUE.MAYBE) / 25);
       keyed(n, [[1109, V(0.1, 1.85, 1.5), V(-0.5, 0.85, -1.5), 56], [1160, V(0.0, 1.6, -2.4), LH().add(V(0, -0.1, 0)), 52], [1212, V(-0.2, 1.35, -2.5), LH().add(V(0, -0.15, 0)), 48]]); break;
     // ---------------- D: the pothole ----------------
