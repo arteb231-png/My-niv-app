@@ -103,3 +103,8 @@ function guardCamClear(n, solids, margin = 0.15) {
     if (b.distanceToPoint(p) < margin) console.warn(`GUARD cam-inside f=${n} ${s.name} (${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)})`);
   }
 }
+
+// 8. [р10] Вираз не «перемикається» між кадрами (STYLE §2.6 р10, вимога автора): зміна — тільки під закритим кліпанням.
+//    Реалізація з доріжками відіграшу — style/acting.js (guardExprPop, acting-jitter).
+// 9. [р10] Фізичний контакт (STYLE §2.5 р10, вимога автора): сидячий сидить НА сидінні (промінь униз від тазу влучає
+//    в подушку), має стегна й гомілки; стоячий — стопами на підлозі (|y| ≤ 2 см). Реалізація — guardSeat у style/acting.js.
