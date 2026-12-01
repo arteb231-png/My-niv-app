@@ -30,8 +30,8 @@ for a, b in zip(cuts[:-1], cuts[1:]):
         for k in ('dx', 'dy'):
             x = A[k][a + 1:b]
             sm = np.convolve(x, np.ones(5) / 5, 'same')
-            jit.append(np.abs(x - sm)[2:-2].mean())
-print(f'camera jitter (hf residual) {np.mean(jit):.3f}px/f')
+            jit.append(np.median(np.abs(x - sm)[2:-2]))  # median: a white flash / wipe makes motion estimates explode (rev. 7)
+print(f'camera jitter (hf residual, median) {np.median(jit):.3f}px/f')
 # subtitles: change events
 sd = A['subdiff']; sub = A['sub']
 ev = [i for i in range(1, n) if sd[i] > 60]

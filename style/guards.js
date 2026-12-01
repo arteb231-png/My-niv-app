@@ -1,0 +1,60 @@
+// Автоматичні сторожі кадру (STYLE §14.3, редакція 7). Вставляються в scene.js.
+// Під час рендеру пишуть у консоль рядки `GUARD <тип> f=<кадр> ...`.
+// render.js показує консоль сторінки в лозі (out/render*.log), тож після рендеру:
+//   grep -c GUARD out/render*.log   → має бути 0 (інакше — виправити план і перерендерити ці кадри).
+// Сторожа не залежать від сцени: потрібні тільки camera, W, H і список того, що перевіряти.
+
+const _v = new THREE.Vector3();
+function toScreen(p) { _v.copy(p).project(camera); return { x: (_v.x + 1) / 2, y: (1 - _v.y) / 2, z: _v.z }; }
+
+// 1. Субтитр не лягає на обличчя (STYLE §8). Смуга субтитрів — 0.62–0.78 висоти кадру, центр ±0.32 ширини.
+//    heads: [{ name, pos: () => Vector3 (світова точка центру обличчя), r: радіус голови у світових одиницях }]
+const SUB_BAND = { y0: 0.62, y1: 0.78, x0: 0.18, x1: 0.82 };
+function guardFaces(n, heads, hasSub) {
+  if (!hasSub) return;
+  for (const h of heads) {
+    const c = toScreen(h.pos()); if (c.z > 1 || c.x < 0 || c.x > 1) continue;
+    const edge = toScreen(h.pos().clone().add(new THREE.Vector3(0, h.r, 0))), rr = Math.abs(c.y - edge.y); // радіус голови на екрані
+    if (c.y + rr * 0.6 > SUB_BAND.y0 && c.y - rr * 0.6 < SUB_BAND.y1 && c.x > SUB_BAND.x0 && c.x < SUB_BAND.x1)
+      console.warn(`GUARD face-under-sub f=${n} ${h.name} y=${c.y.toFixed(2)}`);
+  }
+}
+
+// 2. Читабельний текст повністю в кадрі (безпечна зона 5 %), поки він у кадрі (STYLE §14.3).
+//    boards: [{ name, corners: () => [Vector3 ×4] }] — кути таблички / вивіски / наклейки у світі.
+function guardBoards(n, boards) {
+  for (const b of boards) {
+    const cs = b.corners().map(toScreen); if (cs.every(c => c.z > 1)) continue;
+    const inside = cs.filter(c => c.x > 0 && c.x < 1 && c.y > 0 && c.y < 1).length;
+    if (inside > 0 && cs.some(c => c.x < 0.05 || c.x > 0.95 || c.y < 0.04 || c.y > 0.96))
+      console.warn(`GUARD board-cut f=${n} ${b.name}`);
+  }
+}
+
+// 3. Текст на текстурі ніколи не вилазить за край таблички: кегль підбирається під ширину (STYLE §14.3).
+function fitText(g, text, maxW, weight = 900, size = 120, family = 'Inter') {
+  do { g.font = `${weight} ${size}px ${family}`; size -= 2; } while (g.measureText(text).width > maxW && size > 8);
+  if (g.measureText(text).width > maxW) console.warn(`GUARD text-overflow "${text}"`);
+  return size + 2;
+}
+
+// 4. Голова забарвлена локацією (STYLE §2.5): міряємо реальний колір обличчя у готовому кадрі.
+//    ctx — 2D-контекст вихідного полотна ПІСЛЯ drawImage(рендер), mood: 'night' | 'warm' | 'day'.
+//    Ніч: L* ≤ 70 і хрома ≥ 8 (не нейтрально-сіре); теплий інтер'єр: b* ≥ +8.
+function lab(r, g, b) {
+  const f = c => { c /= 255; return c > 0.04045 ? Math.pow((c + 0.055) / 1.055, 2.4) : c / 12.92; };
+  const R = f(r), G = f(g), B = f(b);
+  const X = (0.4124 * R + 0.3576 * G + 0.1805 * B) / 0.9505, Y = 0.2126 * R + 0.7152 * G + 0.0722 * B, Z = (0.0193 * R + 0.1192 * G + 0.9505 * B) / 1.089;
+  const h = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+  return [116 * h(Y) - 16, 500 * (h(X) - h(Y)), 200 * (h(Y) - h(Z))];
+}
+function guardHeadTone(n, heads, mood, ctx, W, H) {
+  for (const hd of heads) {
+    const c = toScreen(hd.pos()); if (c.z > 1 || c.x < 0.05 || c.x > 0.95 || c.y < 0.05 || c.y > 0.95) continue;
+    const px = ctx.getImageData(Math.round(c.x * W) - 2, Math.round(c.y * H) - 2, 5, 5).data; let r = 0, g = 0, b = 0;
+    for (let i = 0; i < px.length; i += 4) { r += px[i]; g += px[i + 1]; b += px[i + 2]; } const k = px.length / 4;
+    const [L, A, B] = lab(r / k, g / k, b / k), chroma = Math.hypot(A, B);
+    if (mood === 'night' && (L > 70 || chroma < 8)) console.warn(`GUARD head-neutral f=${n} ${hd.name} L=${L.toFixed(0)} C=${chroma.toFixed(0)}`);
+    if (mood === 'warm' && B < 8) console.warn(`GUARD head-cold f=${n} ${hd.name} b=${B.toFixed(0)}`);
+  }
+}
