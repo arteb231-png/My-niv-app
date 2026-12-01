@@ -197,13 +197,12 @@ function actOn(card, n, idx) {
   let expr = cur[1], blink = 0;
   if (nx && n >= nx[0] - 2) { blink = n === nx[0] - 2 ? 0.5 : 1; }            // closing over the old face
   else if (i > 0 && n - cur[0] <= 1) { blink = n - cur[0] === 0 ? 1 : 0.5; }   // opening on the new face
-  else if (!CLOSED_EYES.has(expr)) {                                             // idle blink, never near a change
+  else if (!CLOSED_EYES.has(expr)) {                                             // idle blink (not on closed-eye faces), never near a change
     const P = 80 + (idx * 37) % 52, ph = (n + idx * 23) % P;
     const near = (nx && nx[0] - n < 10) || n - cur[0] < 12;
     if (!near && ph < 4) blink = ph === 0 || ph === 3 ? 0.5 : 1;
     if (!near && idx % 3 === 0 && ph >= 9 && ph < 12) blink = ph === 10 ? 1 : 0.5; // an occasional double blink
   }
-  if (CLOSED_EYES.has(expr) && blink) blink = 0; // already closed
   const o = { expr }; if (blink) o.blink = blink; else if (card.opts.blink) o.blink = 0;
   card.set(o);
   // body: anticipation dip → damped overshoot around the last/next change; breathing on top
@@ -459,6 +458,21 @@ const wheatGeo = new THREE.ConeGeometry(0.05, 0.9, 4); wheatGeo.translate(0, 0.4
 const wheat = new THREE.InstancedMesh(wheatGeo, std(0xc8a040, { roughness: 0.9 }), 14000); const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3();
 for (let i = 0; i < 14000; i++) { const x = -3.6 - DR() * 30, z = -60 + DR() * 120; if (x > -9 && z > 14 && z < 44) continue; _q.setFromEuler(new THREE.Euler((DR() - 0.5) * 0.3, DR() * 3, (DR() - 0.5) * 0.3)); _s.set(1, 0.7 + DR() * 0.5, 1); _m.compose(V(x, 0, z), _q, _s); wheat.setMatrixAt(i, _m); }
 wheat.castShadow = true; wheat.receiveShadow = true; out3.add(wheat);
+// [р10] the verge between the road and the camera track: grass tufts, chamomile, a wattle fence (тин). In v1 this was flat
+// green under the camera (empty frames 9.5–11 s, 52–57 %).
+{ const VR = rng(1967); const tuftGeo = new THREE.ConeGeometry(0.06, 0.32, 5); tuftGeo.translate(0, 0.16, 0);
+  const tufts = new THREE.InstancedMesh(tuftGeo, std(0xffffff, { roughness: 0.95 }), 5000); let k = 0;
+  for (let i = 0; i < 5000; i++) { const x = 2.4 + VR() * 3.8, z = -40 + VR() * 70; _q.setFromEuler(new THREE.Euler((VR() - 0.5) * 0.5, VR() * 3, (VR() - 0.5) * 0.5)); _s.set(1, 0.6 + VR() * 0.9, 1);
+    _m.compose(V(x, 0, z), _q, _s); tufts.setMatrixAt(k++, _m); tufts.setColorAt(i, new THREE.Color().setHSL(0.24 + VR() * 0.06, 0.45, 0.22 + VR() * 0.14)); }
+  tufts.castShadow = true; tufts.receiveShadow = true; out3.add(tufts);
+  const petal = new THREE.CircleGeometry(0.045, 8); petal.rotateX(-Math.PI / 2); petal.translate(0, 0.2, 0);
+  const flowers = new THREE.InstancedMesh(petal, std(0xf4f1e6, { roughness: 0.7 }), 900), hearts = new THREE.InstancedMesh(new THREE.CircleGeometry(0.018, 6).rotateX(-Math.PI / 2).translate(0, 0.203, 0), std(0xf2c230), 900);
+  for (let i = 0; i < 900; i++) { const x = 2.5 + VR() * 3.6, z = -40 + VR() * 70, h = 0.7 + VR() * 0.8; _m.compose(V(x, 0, z), new THREE.Quaternion(), V(1, h, 1)); flowers.setMatrixAt(i, _m); hearts.setMatrixAt(i, _m); }
+  out3.add(flowers, hearts);
+  // тин: woven wattle fence on stakes, x = 6.3 (outside the ±1.5 m camera corridor at x ≈ 7.4 — STYLE §5.7)
+  const tynM = std(0x8a6a44, { roughness: 0.95 });
+  for (let z = -30; z < 26; z += 0.7) { mesh(new THREE.CylinderGeometry(0.03, 0.035, 1.1, 6), tynM, out3, V(5.6, 0.55, z));
+    for (let r = 0; r < 4; r++) { const w = mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.72, 5), tynM, out3, V(5.6 + (r % 2 ? 0.03 : -0.03), 0.3 + r * 0.17, z + 0.35)); w.rotation.x = Math.PI / 2; } } }
 const sunG = new THREE.Group(); out3.add(sunG);
 const sunHead = new THREE.CylinderGeometry(0.22, 0.22, 0.06, 16).rotateX(Math.PI / 2), sunPetal = std(0xf2c230, { roughness: 0.6 }), sunCore = std(0x4a2e14, { roughness: 0.9 }), stemM = std(0x3a6a28);
 const sfH = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 14).rotateX(Math.PI / 2), sunPetal, 700), sfC = new THREE.InstancedMesh(sunHead, sunCore, 700), sfS = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.03, 0.04, 1.7, 6), stemM, 700);
@@ -713,10 +727,10 @@ function setupShot(id, n, t) {
     // ---------------- A: Lyusya and the new passport ----------------
     case 'A_lyusya': lyusya.set({ expr: 'smile' }); named = [{ c: lyusya, f0: 0, f1: 14 }];
       keyed(n, [[0, V(-0.35, 1.42, -2.05), LH().add(V(0, -0.14, 0)), 56], [62, V(-0.42, 1.36, -1.95), LH().add(V(0, -0.2, 0)), 54]]); break;
-    case 'A_pass': lyusya.set({ expr: 'happy' }); keyed(n, [[63, V(-0.42, 1.22, -2.0), passW().add(V(0, 0.12, 0)), 50], [108, V(-0.25, 1.44, -2.45), LH().add(V(0, -0.22, 0)), 54], [148, V(-0.5, 1.08, -1.95), passW().add(V(0, 0.04, 0)), 46]], 0.7); break;
+    case 'A_pass': lyusya.set({ expr: 'happy' }); keyed(n, [[63, V(-0.42, 1.22, -2.0), passW().add(V(0, 0.12, 0)), 50], [108, V(-0.25, 1.44, -2.45), LH().add(V(0, -0.22, 0)), 54], [148, V(-0.5, 1.08, -1.95), passW().add(V(-0.017, 0.04, 0)), 50]], 0.7); break;
     case 'A_open': { const o = smooth((n - CUE.SEE - 4) / 14); holdPassport(lyusya, PASS_HOLD, o, -0.75 + 0.25 * o); lyusya.set({ expr: n < CUE.DOC ? 'happy' : 'shy' });
       if (n >= CUE.SEE + 14 && n < CUE.DOC + 10) focusBoards = [PAGE_BOARD];
-      keyed(n, [[149, V(-0.5, 1.08, -1.95), passW().add(V(0, 0.04, 0)), 46], [200, V(-0.7, 0.98, -1.92), passW(), 44], [277, V(-0.35, 1.38, -2.0), LH().add(V(0, -0.22, 0)), 54]], 0.7); break; }
+      keyed(n, [[149, V(-0.5, 1.08, -1.95), passW().add(V(-0.017, 0.04, 0)), 50], [200, V(-0.72, 0.98, -1.96), passW().add(V(-0.017, 0, 0)), 50], [277, V(-0.35, 1.38, -2.0), LH().add(V(0, -0.22, 0)), 54]], 0.7); break; }
     // ---------------- B: the dusty road ----------------
     case 'B_road': { const z = 20 - (n - 278) * 0.25; placeBusX(z); passport.visible = false;
       keyed(n, [[278, V(XO + 7.4, 4.0, z - 15), V(XO + 0.9, 1.5, z), 48], [360, V(XO + 7.0, 3.8, z - 11.5), V(XO + 0.9, 1.6, z), 46]]); break; }
@@ -739,7 +753,7 @@ function setupShot(id, n, t) {
       keyed(n, [[886, V(-0.05, 1.42, 1.8), VH().add(V(0.24, -0.05, 0)), 54], [924, V(-0.1, 1.42, 2.5), VH().add(V(0.04, -0.04, 0)), 40], [960, V(-0.02, 1.45, 1.82), VH().add(V(0.36, 0.0, 0)), 56], [1007, V(0.05, 1.48, 1.8), VH().add(V(0.38, 0.02, 0)), 56]]); break; }
     case 'C_hinge': vasyl.set({ expr: 'worried' }); granny.set({ expr: 'smug' }); milkman.set({ expr: 'listen' }); aunt.set({ expr: 'eyeroll' }); pass1.set({ expr: 'smug' }); pass2.set({ expr: 'listen' }); driver.set({ expr: 'smug' }); hen.set({ look: 1 }); lyusya.set({ expr: 'smile' });
       qpop = n >= CUE.VILLAGE + 14 ? clamp01((n - CUE.VILLAGE - 14) / 6) : 0;
-      keyed(n, [[1008, V(-0.05, 1.55, 1.9), VH().add(V(0, -0.1, 0)), 48], [1056, V(0.18, 1.58, 2.7), V(-0.1, 0.8, -1.4), 54], [1108, V(0.12, 1.62, 2.2), V(-0.25, 0.8, -1.8), 56]]); break;
+      keyed(n, [[1008, V(-0.05, 1.55, 1.9), VH().add(V(0, -0.1, 0)), 48], [1040, V(0.35, 1.6, 2.55), VH().add(V(0, -0.12, 0)), 50], [1072, V(0.2, 1.82, 2.9), V(-0.1, 0.95, -0.6), 50], [1108, V(0.15, 1.8, 2.6), V(-0.2, 0.95, -1.2), 52]]); break;
     case 'C_nu': lyusya.set({ expr: 'smile' }); vasyl.set({ expr: 'determined' }); grade.uniforms.mem.value = 0.28 * smooth((n - CUE.MAYBE) / 25);
       keyed(n, [[1109, V(0.1, 1.62, 1.5), V(-0.5, 0.85, -1.5), 56], [1160, V(0.0, 1.6, -2.4), LH().add(V(0, -0.1, 0)), 52], [1212, V(-0.2, 1.35, -2.5), LH().add(V(0, -0.15, 0)), 48]]); break;
     // ---------------- D: the pothole ----------------
