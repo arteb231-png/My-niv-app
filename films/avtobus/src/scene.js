@@ -634,10 +634,10 @@ function setupShot(id, n, t) {
       tagM.visible = n >= CUE.METRE - 2; tagM.scale.setScalar(n >= CUE.METRE - 2 ? Math.min(1, 0.6 + (n - CUE.METRE + 2) * 0.08) : 1); tagCm.visible = n >= CUE.CM; tagTop.visible = n >= CUE.CM + 14; tagMid.visible = n >= CUE.CM + 26; tagTip.visible = n >= CUE.EIGHT - 4;
       tagTip.scale.setScalar(n >= CUE.EIGHT - 4 ? 1 + 0.25 * Math.max(0, Math.sin((n - CUE.EIGHT + 4) * 0.25)) * (n < CUE.EIGHT + 30) : 1);
       focusBoards = n > CUE.METRE + 4 ? [{ name: 'мітка ≈1 м', corners: () => cornersOf(tagM, 0.1, 0.045, 0.002) }] : [];
-      keyed(n, [[691, V(-0.3, 1.25, -2.4), BRAID_MID().add(V(0.05, 0, 0)), 44], [760, V(-0.36, 1.14, -2.4), BRAID_MID().add(V(0.1, 0, 0)), 46], [820, V(-0.38, 1.18, -2.4), BRAID_TOPW().add(V(0.1, 0, 0)), 46], [885, V(-0.3, 1.12, -2.45), BRAID_TIPW().add(V(0.09, 0.1, 0)), 46]], 0.6); break; }
+      keyed(n, [[691, V(-0.3, 1.25, -2.4), BRAID_MID().add(V(0.05, 0, 0)), 44], [760, V(-0.36, 1.14, -2.4), BRAID_MID().add(V(0.1, 0, 0)), 46], [820, V(-0.38, 1.18, -2.4), BRAID_TOPW().add(V(0.15, 0, 0)), 46], [885, V(-0.3, 1.12, -2.45), BRAID_TIPW().add(V(0.09, 0.1, 0)), 46]], 0.6); break; }
     case 'C_love': { vasyl.set({ expr: 'love' }); drawClock(12 + Math.round(8 * smooth((n - 930) / 70))); named = [{ c: vasyl, f0: 929, f1: 949 }];
       focusBoards = n > 960 ? [{ name: 'годинник', corners: () => cornersOf(clock, 0.17, 0.17, 0.03) }] : [];
-      keyed(n, [[886, V(-0.05, 1.42, 1.8), VH().add(V(0.2, -0.05, 0)), 54], [950, V(-0.02, 1.45, 1.82), VH().add(V(0.25, 0.0, 0)), 56], [1007, V(0.05, 1.48, 1.8), VH().add(V(0.26, 0.02, 0)), 56]]); break; }
+      keyed(n, [[886, V(-0.05, 1.42, 1.8), VH().add(V(0.24, -0.05, 0)), 54], [950, V(-0.02, 1.45, 1.82), VH().add(V(0.36, 0.0, 0)), 56], [1007, V(0.05, 1.48, 1.8), VH().add(V(0.38, 0.02, 0)), 56]]); break; }
     case 'C_hinge': vasyl.set({ expr: 'worried' }); granny.set({ expr: 'smug' }); milkman.set({ expr: 'listen' }); aunt.set({ expr: 'eyeroll' }); pass1.set({ expr: 'smug' }); pass2.set({ expr: 'listen' }); driver.set({ expr: 'smug' }); hen.set({ look: 1 }); lyusya.set({ expr: 'smile' });
       qpop = n >= CUE.VILLAGE + 14 ? clamp01((n - CUE.VILLAGE - 14) / 6) : 0;
       keyed(n, [[1008, V(-0.05, 1.55, 1.9), VH().add(V(0, -0.1, 0)), 48], [1060, V(0.05, 1.62, 0.4), V(-0.1, 0.9, 2.4), 54], [1108, V(0.05, 1.65, -1.0), V(0, 0.9, 1.6), 58]]); break;
@@ -651,8 +651,8 @@ function setupShot(id, n, t) {
     case 'E_fly': { const u = clamp01((n - 1268) / 40), a = V(-0.95, 0.75, -1.3), b = V(-0.3, 0.03, 3.0); scene.add(passport); passport.scale.setScalar(0.74); setPassport(0.3 + 0.5 * Math.sin(u * 9) ** 2);
       passport.position.lerpVectors(a, b, u); passport.position.y += Math.sin(Math.PI * u) * 0.9; passport.rotation.set(u * 9, u * 5, u * 3);
       if (u >= 1) { passport.position.copy(b); passport.rotation.set(-Math.PI / 2, 0, 0.3); setPassport(1); }
-      cards.forEach(c => c.group.visible && c.set({ expr: 'shock' })); vasyl.set({ expr: 'shock' }); hen.set({ pose: (n >> 1) % 2, look: 1 }); named = [{ c: vasyl, f0: 1279, f1: 1299 }];
-      keyed(n, [[1266, V(-0.25, 1.5, -2.5), LH(), 46], [1290, V(0.0, 1.6, -0.4), V(-0.35, 0.6, 1.8), 52], [1327, V(0.05, 1.5, 1.6), V(-0.3, 0.25, 3.0), 48]]);
+      cards.forEach(c => c.group.visible && c.set({ expr: 'shock' })); vasyl.set({ expr: 'shock' }); hen.set({ pose: (n >> 1) % 2, look: 1 }); named = [{ c: vasyl, f0: CUE.FEET - 10, f1: CUE.FEET + 10 }];
+      keyed(n, [[1266, V(-0.25, 1.5, -2.5), LH().add(V(0, -0.1, 0)), 46], [1290, V(0.0, 1.6, -0.4), V(-0.35, 0.6, 1.8), 52], [1327, V(0.05, 1.5, 1.6), V(-0.3, 0.25, 3.0), 48]]);
       if (n < 1278) camera.position.y += Math.sin(n * 2.3) * 0.03 * (1278 - n) / 12; break; }
     case 'E_read': { const up = n >= CUE.PICK; vasyl.set({ expr: n < CUE.READ ? 'determined' : 'smile', arms: up ? 'hold' : 'down', talk: talk(n, n >= CUE.NAME && n < 1428) });
       if (up) holdPassport(vasyl, PASS_HOLD, smooth((n - CUE.PICK - 6) / 14), -0.55); else { scene.add(passport); passport.scale.setScalar(0.74); passport.position.set(-0.3, 0.03, 3.0); passport.rotation.set(-Math.PI / 2, 0, 0.3); setPassport(1); }
