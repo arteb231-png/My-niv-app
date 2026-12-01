@@ -341,7 +341,7 @@ mesh(new THREE.PlaneGeometry(HR - HL, UH), fleshM, body, V(0, UH / 2, HB), { cas
 for (const [x, ry] of [[HL, Math.PI / 2], [HR, -Math.PI / 2]]) mesh(new THREE.PlaneGeometry(HF - HB, UH), fleshM, body, V(x, UH / 2, (HB + HF) / 2), { cast: false }).rotation.y = ry;
 mesh(new THREE.PlaneGeometry(HR - HL, HF - HB).rotateX(Math.PI / 2), col(0xeec0b0), body, V(0, UH, (HB + HF) / 2), { cast: false });
 // the diaphragm: a domed pink muscle trampoline on a frame with springs (the floor of the chest)
-const diaTex = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#e88a8a'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(160,40,60,0.35)'; g.lineWidth = 3; for (let a = 0; a < 6.28; a += 0.06) { g.beginPath(); g.moveTo(256, 256); g.lineTo(256 + Math.cos(a) * 380, 256 + Math.sin(a) * 380); g.stroke(); }
+const diaTex = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#e88a8a'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(150,30,55,0.5)'; g.lineWidth = 3; for (let a = 0; a < 6.28; a += 0.06) { g.beginPath(); g.moveTo(256, 256); g.lineTo(256 + Math.cos(a) * 380, 256 + Math.sin(a) * 380); g.stroke(); }
   g.fillStyle = '#f0d0c0'; g.beginPath(); g.ellipse(256, 256, 54, 36, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(200,120,110,0.5)'; g.lineWidth = 2; for (let k = 0; k < 6; k++) { g.beginPath(); g.ellipse(256, 256, 10 + k * 8, 6 + k * 5, 0, 0, 7); g.stroke(); } fbm(g, w, h, 90, ['rgba(255,255,255,0.12)', 'rgba(120,20,40,0.1)'], 2500, 1, 3); });
 const diaGeo = new THREE.PlaneGeometry(HR - HL - 0.2, HF - HB - 0.1, 40, 30).rotateX(-Math.PI / 2); { const p = diaGeo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / ((HR - HL) / 2), z = p.getZ(i) / ((HF - HB) / 2); p.setY(i, 0.14 * Math.max(0, 1 - x * x - z * z * 0.6)); } diaGeo.computeVertexNormals(); }
 const diaphragm = mesh(diaGeo, new THREE.MeshStandardMaterial({ map: diaTex, bumpMap: diaTex, bumpScale: 2, roughness: 0.35, side: THREE.DoubleSide }), body, V(0, 0.02, (HB + HF) / 2 - 0.02));
@@ -360,7 +360,7 @@ const aorta = mesh(new THREE.TubeGeometry(vesselPath(-0.08, -0.25, 0), 40, 0.075
 const vena = mesh(new THREE.TubeGeometry(vesselPath(0.1, 0.32, 0.05), 40, 0.065, 14), new THREE.MeshStandardMaterial({ map: tile(ropeTex('#4a6ad0'), 1, 6), roughness: 0.12 }), body, V(0, 0, 0));
 for (const x of [-0.25, 0.32]) mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.06, 18), chrome, body, V(x, UH - 0.03, -0.3));
 // lungs: two big pink pillows with an alveoli pattern, either side of the heart (they inflate in take D)
-const lungTex = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#f4a0b0'; g.fillRect(0, 0, w, h); const r = rng(95); for (let i = 0; i < 260; i++) { const x = r() * w, y = r() * h, s = 5 + r() * 9; g.fillStyle = `rgba(${230 + r() * 25},${150 + r() * 40},${170 + r() * 30},0.9)`; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); g.strokeStyle = 'rgba(180,70,100,0.35)'; g.lineWidth = 1.5; g.stroke(); } });
+const lungTex = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#f4a0b0'; g.fillRect(0, 0, w, h); const r = rng(95); for (let i = 0; i < 260; i++) { const x = r() * w, y = r() * h, s = 5 + r() * 9; g.fillStyle = `rgba(${230 + r() * 25},${150 + r() * 40},${170 + r() * 30},0.9)`; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); g.strokeStyle = 'rgba(170,50,90,0.6)'; g.lineWidth = 2; g.stroke(); } });
 const lungM = new THREE.MeshStandardMaterial({ map: lungTex, bumpMap: lungTex, bumpScale: 3, roughness: 0.22, envMapIntensity: 2.2 });
 lungM.envMap = scene.environment; lungM.envMapIntensity = 0.7;
 const lungs = [-1, 1].map(s => { const g = new THREE.Group(); body.add(g); g.position.set(s * 1.0, 1.05, -0.35); const m = mesh(new THREE.SphereGeometry(0.5, 32, 24).scale(0.85, 1.55, 0.9), lungM, g, V(0, 0, 0)); g.userData.s = s; return g; });
@@ -457,7 +457,7 @@ function applyMood(m) {
   if (m === 'bath_eve') { winM.map = winTexN; winM.color.setRGB(1, 1, 1); hemi.color.set(0xffe6c4); hemi.groundColor.set(0xb08060); hemi.intensity = 1.05; grade.uniforms.warm.value = 0.9;
     key.color.set(0xffdcaa); key.intensity = 2.3; key.position.set(0.4, BH - 0.05, 0.9); key.target.position.set(0.1, 0, -0.1); // the ceiling lamp
     fill.color.set(0x8aa8ff); fill.intensity = 0.45; fill.position.set(0.8, 1.6, -1.6); fill.target.position.set(0, 0.6, 0.5); // night window
-    sconceL.intensity = 2.4; hallL.intensity = 4; lampL.intensity = 3.5; hemi.intensity = 0.9; renderer.toneMappingExposure = 1.05; }
+    sconceL.intensity = 2.4; hallL.intensity = 4; lampL.intensity = 2.5; hemi.intensity = 0.95; renderer.toneMappingExposure = 1.05; }
   if (m === 'bath_morn') { winM.map = winTexM; winM.color.setRGB(3.2, 3.1, 2.9); hemi.color.set(0xf4f8ff); hemi.groundColor.set(0xb09880); hemi.intensity = 1.2;
     key.color.set(0xffe2b0); key.intensity = 2.8; key.position.set(0.8, 2.4, -1.5); key.target.position.set(0, 0, 0.6); // morning sun through the window
     fill.color.set(0xffe0c0); fill.intensity = 0.5; fill.position.set(-1.5, 1.5, 2.4); fill.target.position.set(0, 0.6, 0); hallL.intensity = 1.5; lampL.intensity = 3; grade.uniforms.warm.value = 0.9; }
@@ -465,7 +465,7 @@ function applyMood(m) {
     hemi.color.set(mo ? 0xfff0e8 : 0xffe4e0); hemi.groundColor.set(0xc87a7a); hemi.intensity = mo ? 1.25 : 1.05;
     key.color.set(mo ? 0xfff0d0 : 0xffd8b0); key.intensity = mo ? 2.6 : 2.1; key.position.set(XB - 1.2, 3.4, 3.2); key.target.position.set(XB, 0.4, -0.4); // light through the cut, from the bathroom lamp
     fill.color.set(0xb0a0ff); fill.intensity = 0.4; fill.position.set(XB + 2, 1.5, 1.5); fill.target.position.set(XB, 0.8, -0.3);
-    bulbL.intensity = 2.2; belL.intensity = 2.4; monL.intensity = 0.8; specL.intensity = 9; renderer.toneMappingExposure = mo ? 1.12 : 1.05; }
+    bulbL.intensity = 2.2; belL.intensity = 2.4; monL.intensity = 0.8; specL.intensity = 6; renderer.toneMappingExposure = mo ? 1.12 : 1.05; }
   key.target.updateMatrixWorld(); fill.target.updateMatrixWorld();
 }
 const MOOD = id => id[0] === 'A' || id[0] === 'C' || id[0] === 'E' ? 'bath_eve' : id[0] === 'F' ? 'bath_morn' : id[0] === 'G' ? 'body_morn' : 'body';
@@ -490,7 +490,7 @@ function setLungs(k) { lungK = k; lungs.forEach(g => { g.scale.set(1 + 0.32 * k,
 let marks = [], qpop = 0, focusBoards = [], bathOn = false;
 function setupShot(id, n, t) {
   const mood = MOOD(id); applyMood(mood); cards.forEach(c => c.reset()); items.forEach(i => i.reset());
-  rollAmp = 0.025; marks = []; qpop = 0; focusBoards = []; setLungs(0); bloom.strength = 0.3; bloom.threshold = 2.0;
+  rollAmp = 0.025; marks = []; qpop = 0; focusBoards = []; setLungs(0); bloom.strength = 0.3; bloom.threshold = 6.0; // HDR glints (×7) must not haze the frame
   heart.set({ expr: 'joy', arms: 'down', beat: beat(n), squeeze: 0 }); drawMonitor(100, n * 9); drawNeon(false); neonSign.visible = true;
   sac.scale.set(1, 1, 1);
   if (mood.startsWith('bath')) { mama.at(DOOR.x + 0.3, 0, DOOR.z).set({ expr: 'smile', arms: 'hips' }); }
