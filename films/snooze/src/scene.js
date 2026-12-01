@@ -758,27 +758,7 @@ function overlays(ctx, id, n) {
 
 // ---------- render & transitions ----------
 function shotAt(n) { return SHOTS.find(s => n >= s.f0 && n <= s.f1); }
-// ---------- living camera (STYLE §5.6): inside one take the camera travels between framings instead of cutting ----------
-// a take = consecutive shots in the same place and mood; cuts only where the place or time jumps
-const TAKE_CUTS = new Set(['S_run', 'B_840', 'X_q', 'D_title', 'D_fog1', 'T_q', 'T_far', 'F_next']);
-const GLIDE = 20; // frames the camera spends travelling into the next framing (eased, then the shot's own drift continues)
-function camPose() { return { p: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov, f: bokeh.uniforms.focus.value, a: bokeh.uniforms.aperture.value }; }
-function handheld(n) { // slow breathing drift so a hold is never frozen
-  camera.position.x += 0.012 * Math.sin(n * 0.031) + 0.005 * Math.sin(n * 0.083 + 1.3);
-  camera.position.y += 0.008 * Math.sin(n * 0.027 + 0.7) + 0.004 * Math.sin(n * 0.071);
-}
-function renderShot(s, n) {
-  const i = SHOTS.indexOf(s), d = n - s.f0, len = s.f1 - s.f0 + 1, g = Math.min(GLIDE, Math.round(len * 0.6));
-  let from = null;
-  if (i > 0 && !TAKE_CUTS.has(s.id) && d < g) { const pr = SHOTS[i - 1]; setupShot(pr.id, pr.f1, 1); from = camPose(); }
-  setupShot(s.id, n, d / (s.f1 - s.f0));
-  if (from) { const to = camPose(), k = smooth((d + 1) / g), k2 = k * k * (3 - 2 * k);
-    const dist = from.p.distanceTo(to.p), lift = Math.min(0.5, dist * 0.22) * Math.sin(Math.PI * k2);
-    camera.position.lerpVectors(from.p, to.p, k2); camera.position.y += lift;
-    camera.quaternion.slerpQuaternions(from.q, to.q, k2); camera.fov = lerp(from.fov, to.fov, k2); camera.updateProjectionMatrix();
-    bokeh.uniforms.focus.value = lerp(from.f, to.f, k2); bokeh.uniforms.aperture.value = lerp(from.a, to.a, k2) * (1 - 0.6 * Math.sin(Math.PI * k2)); }
-  handheld(n);
-  composer.render(); }
+function renderShot(s, n) { setupShot(s.id, n, (n - s.f0) / (s.f1 - s.f0)); composer.render(); }
 const out = document.createElement('canvas'); out.width = W; out.height = H; document.body.appendChild(out);
 const octx = out.getContext('2d');
 function drawSub(n) {

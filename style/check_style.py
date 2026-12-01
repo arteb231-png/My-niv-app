@@ -9,6 +9,8 @@ usage: python3 style/check_style.py FILM.mp4 [--demo] [--void] [--json out.json]
 """
 import argparse, csv, json, os, re, subprocess, sys, tempfile
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from hard_cuts import hard_cuts
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PASS, WARN, FAIL = "PASS", "WARN", "FAIL"
@@ -146,6 +148,12 @@ def main():
         per60 = len(shots) / dur * 60
         # originals (6 shorts) measure 30–38 here; our over-cut films 42–46 (STYLE §6, rev. 4)
         rule("6 Монтаж", "Планів на 60 с", WARN, 28 <= per60 <= 40, f"{per60:.1f}", "28–40")
+
+        # [rev. 6] living camera: motion must come from the camera inside a take, not from cutting (STYLE §5.6)
+        hc = hard_cuts(film, fps)
+        rule("5.6 Жива камера", "Жорстких склейок на 60 с", FAIL, hc["per60"] <= 18, f"{hc['per60']:.1f} ({len(hc['cuts'])})", "≤ 18 (ціль ≤ 12)")
+        rule("5.6 Жива камера", "Жорстких склейок — ціль", WARN, hc["per60"] <= 12, f"{hc['per60']:.1f}", "≤ 12")
+        rule("5.6 Жива камера", "Медіана дубля (між склейками)", WARN, hc["median_take"] >= 3.5, f"{hc['median_take']:.2f} с", "≥ 3.5 с")
 
     # 9. Sound
     if not has_audio:
