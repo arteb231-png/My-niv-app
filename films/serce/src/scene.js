@@ -465,9 +465,9 @@ function applyMood(m) {
     key.color.set(0xffdcaa); key.intensity = 2.3; key.position.set(0.4, BH - 0.05, 0.9); key.target.position.set(0.1, 0, -0.1); // the ceiling lamp
     fill.color.set(0x8aa8ff); fill.intensity = 0.45; fill.position.set(0.8, 1.6, -1.6); fill.target.position.set(0, 0.6, 0.5); // night window
     sconceL.intensity = 2.4; hallL.intensity = 4; lampL.intensity = 2.5; hemi.intensity = 0.95; renderer.toneMappingExposure = 1.05; }
-  if (m === 'bath_morn') { winM.map = winTexM; winM.color.setRGB(3.2, 3.1, 2.9); hemi.color.set(0xf4f8ff); hemi.groundColor.set(0xb09880); hemi.intensity = 1.2;
+  if (m === 'bath_morn') { winM.map = winTexM; winM.color.setRGB(3.2, 3.1, 2.9); hemi.color.set(0xfff2e2); hemi.groundColor.set(0xb09880); hemi.intensity = 1.2;
     key.color.set(0xffe2b0); key.intensity = 2.8; key.position.set(0.8, 2.4, -1.5); key.target.position.set(0, 0, 0.6); // morning sun through the window
-    fill.color.set(0xffe0c0); fill.intensity = 0.5; fill.position.set(-1.5, 1.5, 2.4); fill.target.position.set(0, 0.6, 0); hallL.intensity = 1.5; lampL.intensity = 3; grade.uniforms.warm.value = 0.9; }
+    fill.color.set(0xffcf9c); fill.intensity = 1.0; fill.position.set(-1.5, 1.5, 2.4); fill.target.position.set(0, 0.6, 0); hallL.intensity = 1.5; lampL.intensity = 3; grade.uniforms.warm.value = 0.9; }
   if (m === 'body' || m === 'body_morn') { const mo = m === 'body_morn';
     hemi.color.set(mo ? 0xfff0e8 : 0xffe4e0); hemi.groundColor.set(0xc87a7a); hemi.intensity = mo ? 1.25 : 1.05;
     key.color.set(mo ? 0xfff0d0 : 0xffd8b0); key.intensity = mo ? 2.6 : 2.1; key.position.set(XB - 1.2, 3.4, 3.2); key.target.position.set(XB, 0.4, -0.4); // light through the cut, from the bathroom lamp
@@ -546,8 +546,12 @@ function setupShot(id, n, t) {
     case 'E_water': kid({ expr: n < CUE.WATER ? 'neutral' : 'smile', arms: 'knees' }); mama.at(-0.55, 0, 0.75).set({ expr: 'smile', arms: n >= CUE.WATER - 8 ? 'glassApple' : 'hips' });
       cam(V(0.85, 1.5, 2.65), V(0.7, 1.45, 2.35), V(-0.2, 0.88, 0.4), V(-0.18, 0.86, 0.42), t, 56); break;
     // ---------------- F: next morning ----------------
-    case 'F_calm': kid({ expr: n < CUE.FREE ? 'relief' : 'smile', arms: 'knees' }); mama.group.visible = false;
-      cam(V(-0.65, 0.95, 1.35), V(-0.42, 0.88, 1.02), KIDHEAD.clone().add(V(0, -0.12, 0)), KIDHEAD.clone().add(V(0, -0.08, 0)), t, 52); break;
+    case 'F_calm': { kid({ expr: n < CUE.FREE ? 'relief' : 'smile', arms: n < CUE.FREE - 3 ? 'knees' : 'stretch' }); mama.group.visible = false;
+      // р8: один дубль із двома ритмами — наїзд на спокійне обличчя, потім відступ угору, що відкриває «руки вільні» (план не довший за 4 с без зміни композиції)
+      const s = move(t), bz = (a, m, c) => V(0, 0, 0).addScaledVector(a, (1 - s) * (1 - s)).addScaledVector(m, 2 * s * (1 - s)).addScaledVector(c, s * s);
+      const p = bz(V(-0.65, 0.95, 1.35), V(-0.28, 0.84, 0.9), V(-0.5, 1.2, 1.65));
+      const q = bz(KIDHEAD.clone().add(V(0, -0.12, 0)), KIDHEAD.clone().add(V(0, -0.08, 0)), KIDHEAD.clone().add(V(0, 0.02, 0)));
+      camera.position.copy(p); camera.lookAt(q); camera.fov = 52; camera.updateProjectionMatrix(); camera.rotateZ(rollAmp * Math.sin((t - 0.5) * 2.2)); setFocus(p.distanceTo(q)); break; }
     case 'F_mom': kid({ expr: 'smile', arms: 'knees' }); mama.set({ expr: n >= CUE.MOMSMILE ? 'happy' : 'smile', arms: 'hips' });
       cam(V(0.85, 1.65, 1.55), V(0.7, 1.62, 1.4), V(-1.3, 1.42, 1.8), V(-1.32, 1.42, 1.82), t, 52); break;
     // ---------------- G: the wave ----------------
