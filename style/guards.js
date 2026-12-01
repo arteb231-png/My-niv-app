@@ -48,12 +48,23 @@ function lab(r, g, b) {
   const h = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
   return [116 * h(Y) - 16, 500 * (h(X) - h(Y)), 200 * (h(Y) - h(Z))];
 }
+// р8: міряємо ШКІРУ, а не центр голови. У «Серці» центр обличчя переляканого Тарасика влучав у білок ока
+// (b* = −1 при реальній шкірі b* = +17) → 12 хибних тривог. Тепер: 8 точок на кільці 0.45 r навколо центру
+// (щоки, підборіддя, лоб), відкидаємо білки/відблиски (L* > 92) і контури/волосся (L* < 30), беремо медіану.
 function guardHeadTone(n, heads, mood, ctx, W, H) {
   for (const hd of heads) {
     const c = toScreen(hd.pos()); if (c.z > 1 || c.x < 0.05 || c.x > 0.95 || c.y < 0.05 || c.y > 0.95) continue;
-    const px = ctx.getImageData(Math.round(c.x * W) - 2, Math.round(c.y * H) - 2, 5, 5).data; let r = 0, g = 0, b = 0;
-    for (let i = 0; i < px.length; i += 4) { r += px[i]; g += px[i + 1]; b += px[i + 2]; } const k = px.length / 4;
-    const [L, A, B] = lab(r / k, g / k, b / k), chroma = Math.hypot(A, B);
+    const e = toScreen(hd.pos().clone().add(new THREE.Vector3(0, hd.r, 0))), rr = Math.abs(c.y - e.y) * H;
+    const samples = [];
+    for (let k = 0; k < 8; k++) {
+      const a = k * Math.PI / 4, x = Math.round(c.x * W + Math.cos(a) * rr * 0.45), y = Math.round(c.y * H + Math.sin(a) * rr * 0.45);
+      const px = ctx.getImageData(x - 1, y - 1, 3, 3).data; let r = 0, g = 0, b = 0;
+      for (let i = 0; i < px.length; i += 4) { r += px[i]; g += px[i + 1]; b += px[i + 2]; }
+      const s = lab(r / 9, g / 9, b / 9); if (s[0] >= 30 && s[0] <= 92) samples.push(s);
+    }
+    if (samples.length < 3) continue; // обличчя закрите — нема чого міряти
+    const med = i => samples.map(s => s[i]).sort((p, q) => p - q)[samples.length >> 1];
+    const L = med(0), A = med(1), B = med(2), chroma = Math.hypot(A, B);
     if (mood === 'night' && (L > 70 || chroma < 8)) console.warn(`GUARD head-neutral f=${n} ${hd.name} L=${L.toFixed(0)} C=${chroma.toFixed(0)}`);
     if (mood === 'warm' && B < 8) console.warn(`GUARD head-cold f=${n} ${hd.name} b=${B.toFixed(0)}`);
   }

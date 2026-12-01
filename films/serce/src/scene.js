@@ -525,7 +525,7 @@ function setupShot(id, n, t) {
       diaphragm.position.y = 0.02 - b * 0.15;
       cam(B(-0.9, 1.3, 2.05), B(-0.7, 1.18, 1.75), B(0, 0.62, -0.25), B(0, 0.58, -0.25), t, 54); break; }
     case 'B_ropes': heart.set({ expr: 'relief', arms: 'up' }); heart.group.position.y = HEART0.y + Math.sin(n * 0.12) * 0.015;
-      cam(B(0.7, 1.55, 1.9), B(0.55, 1.75, 1.75), B(0, 0.72, -0.35), B(-0.05, 0.85, -0.35), t, 60); break;
+      cam(B(0.95, 1.5, 2.05), B(0.4, 1.8, 1.6), B(0.05, 0.72, -0.35), B(-0.1, 0.85, -0.35), t, 60); break;
     case 'B_gut': cam(B(0.25, -0.55, 2.7), B(0.15, -0.85, 2.25), B(0, -1.7, -0.6), B(0.7, -0.55, -0.2), t, 58); break;
     // ---------------- C: the hinge ----------------
     case 'C_q': kid({ expr: 'strain', arms: 'fists', flush: 1 }); taras.mesh.position.x = Math.sin(n * 2.7) * 0.006; mama.group.visible = false; qpop = n >= CUE.QM ? clamp01((n - CUE.QM) / 6) : 0;
@@ -601,9 +601,11 @@ function lab(r, g, b) { const f = c => { c /= 255; return c > 0.04045 ? Math.pow
   const X = (0.4124 * R + 0.3576 * G + 0.1805 * Bb) / 0.9505, Y = 0.2126 * R + 0.7152 * G + 0.0722 * Bb, Z = (0.0193 * R + 0.1192 * G + 0.9505 * Bb) / 1.089; const h = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
   return [116 * h(Y) - 16, 500 * (h(X) - h(Y)), 200 * (h(Y) - h(Z))]; }
 function guardHeadTone(n, ctx) { if (!bath.visible) return; for (const h of HEADS_BATH) { const c = h.name === 'мама' ? mama : taras; if (!c.group.visible) continue;
-    const p = toScreen(h.pos().clone().add(V(0.09 * (h.name === 'мама' ? 1.5 : 1), -0.04, 0))); if (p.z > 1 || p.x < 0.05 || p.x > 0.95 || p.y < 0.05 || p.y > 0.95) continue; // a cheek, not an eye
-    const px = ctx.getImageData(Math.round(p.x * W) - 2, Math.round(p.y * H) - 2, 5, 5).data; let r = 0, g = 0, b = 0; for (let i = 0; i < px.length; i += 4) { r += px[i]; g += px[i + 1]; b += px[i + 2]; } const k = px.length / 4;
-    const [, , Bb] = lab(r / k, g / k, b / k); if (Bb < 8) console.warn(`GUARD head-cold f=${n} ${h.name} b=${Bb.toFixed(0)}`); } }
+    const p = toScreen(h.pos()); if (p.z > 1 || p.x < 0.05 || p.x > 0.95 || p.y < 0.05 || p.y > 0.95) continue;
+    const e = toScreen(h.pos().clone().add(V(0, h.r, 0))), rr = Math.abs(p.y - e.y) * H, ss = []; // р8: кільце 0.45 r, без білків і контурів, медіана
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, px = ctx.getImageData(Math.round(p.x * W + Math.cos(a) * rr * 0.45) - 1, Math.round(p.y * H + Math.sin(a) * rr * 0.45) - 1, 3, 3).data;
+      let r = 0, g = 0, b = 0; for (let i = 0; i < px.length; i += 4) { r += px[i]; g += px[i + 1]; b += px[i + 2]; } const s = lab(r / 9, g / 9, b / 9); if (s[0] >= 30 && s[0] <= 92) ss.push(s[2]); }
+    if (ss.length < 3) continue; ss.sort((a, b) => a - b); const Bb = ss[ss.length >> 1]; if (Bb < 8) console.warn(`GUARD head-cold f=${n} ${h.name} b=${Bb.toFixed(0)}`); } }
 
 // ---------- render ----------
 function shotAt(n) { return SHOTS.find(s => n >= s.f0 && n <= s.f1); }
