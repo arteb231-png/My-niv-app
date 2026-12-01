@@ -683,7 +683,27 @@ function feather(ctx, x, y, rot, col, s = 1) {
   ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke(); line(ctx, [[0, 10], [0, -120]], 4); ctx.restore();
 }
 
+// [р10] Blink overlay: the eyes close over any expression. An expression is swapped only under a closed blink
+// (STYLE §2.6 р10) — that is what makes a change of emotion read as smooth instead of a pop.
 function face(ctx, o) {
+  faceBase(ctx, o);
+  if (o.blink) blinkLids(ctx, o, o.blink);
+}
+function blinkLids(ctx, o, k) {
+  const { cx, cy, rx } = HEAD, ey = cy - 8, dx = 42;
+  for (const s of [-1, 1]) {
+    const x = cx + s * dx; ctx.save();
+    if (k < 1) { ctx.beginPath(); ctx.rect(x - 40, ey - 40, 80, 40 + 1); ctx.clip(); } // half-closed: only the upper lid comes down
+    const g = ctx.createLinearGradient(cx - rx, 0, cx + rx, 0); g.addColorStop(0, '#fbf9f4'); g.addColorStop(1, '#e6e1d6');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, ey - 2, 30, 25, 0, 0, 7); ctx.fill();
+    if (o.flush) { ctx.fillStyle = `rgba(230,70,70,${0.42 * o.flush})`; ctx.fill(); }
+    ctx.restore();
+    if (k >= 1) curve(ctx, [x - 18, ey], [x, ey + 9], [x + 18, ey], 7); // closed lid
+    else line(ctx, [[x - 20, ey + 1], [x + 20, ey + 1]], 7);      // half lid
+  }
+}
+
+function faceBase(ctx, o) {
   const { cx, cy } = HEAD, ey = cy - 8, dx = 42;
   const dot = (x, y, r = 9) => { ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); };
   const e = o.expr || 'neutral';
@@ -756,6 +776,20 @@ function face(ctx, o) {
     ctx.fillStyle = 'rgba(240,110,120,0.55)'; for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(cx + s * 72, cy + 30, 22, 13, 0, 0, 7); ctx.fill(); }
     ctx.fillStyle = '#5a2a22'; ctx.beginPath(); ctx.moveTo(cx - 34, cy + 38); ctx.quadraticCurveTo(cx, cy + 82, cx + 34, cy + 38); ctx.closePath(); ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
     ctx.fillStyle = '#e87a7a'; ctx.beginPath(); ctx.ellipse(cx, cy + 58, 14, 7, 0, 0, 7); ctx.fill();
+    return;
+  }
+  if (e === 'angry') { // [р10] indignant, flustered: brows down to the centre, eyes wide, pout (opens when talking)
+    dot(cx - dx, ey + 2, 10); dot(cx + dx, ey + 2, 10);
+    line(ctx, [[cx - dx - 20, ey - 40], [cx - dx + 18, ey - 24]], 9); line(ctx, [[cx + dx - 18, ey - 24], [cx + dx + 20, ey - 40]], 9);
+    if (o.talk) { ctx.fillStyle = '#5a2a22'; ctx.beginPath(); ctx.ellipse(cx, cy + 50, 20, 6 + 16 * o.talk, 0, 0, 7); ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke(); }
+    else curve(ctx, [cx - 22, cy + 52], [cx, cy + 40], [cx + 22, cy + 52], 7);
+    return;
+  }
+  if (e === 'dreamy') { // [р10] gazing, lids half down, pupils up, soft smile — falling for someone, looking out of the window
+    for (const s2 of [-1, 1]) { dot(cx + s2 * dx + 4, ey - 6, 9); line(ctx, [[cx + s2 * dx - 18, ey - 8], [cx + s2 * dx + 18, ey - 10]], 7); }
+    curve(ctx, [cx - dx - 14, ey - 40], [cx - dx, ey - 48], [cx - dx + 16, ey - 42], 7); curve(ctx, [cx + dx - 16, ey - 42], [cx + dx, ey - 48], [cx + dx + 14, ey - 40], 7);
+    ctx.fillStyle = 'rgba(240,110,120,0.35)'; for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(cx + s * 70, cy + 28, 20, 11, 0, 0, 7); ctx.fill(); }
+    curve(ctx, [cx - 24, cy + 44], [cx + 2, cy + 58], [cx + 26, cy + 42], 7);
     return;
   }
   if (e === 'shy') { // happy closed eyes + blush
