@@ -99,4 +99,4 @@ if __name__ == "__main__":
               f"edge {r['edge']:5.2f}%  hues {r['hues']:4.1f}  worst {r['worst'][:3]}")
         bad = lambda ok: "" if ok else " ❌"
         print(f"{'':28s} tone: L* {r['L']:5.1f}{bad(30 <= r['L'] <= 52)} (30–52)  crush {r['crush']:4.2f}%{bad(r['crush'] <= 3)} (≤ 3)  "
-              f"clip {r['clip']:4.2f}%{bad(r['clip'] >= 0.8)} (≥ 0.8 р8)  DOF {r['dof']:4.1f}{bad(r['dof'] <= 9)} (4–7, FAIL > 9)")
+              f"clip {r['clip']:4.2f}%{bad(r['clip'] >= 0.9)} (≥ 0.9 р9)  DOF {r['dof']:4.1f}{bad(r['dof'] <= 9)} (4–7, FAIL > 9)")

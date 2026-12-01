@@ -92,3 +92,14 @@ function guardNamed(n, named) {
     if (c.z > 1 || c.x < 0.12 || c.x > 0.88 || c.y < 0.08 || c.y > 0.62) console.warn(`GUARD named-offscreen f=${n} ${k.head.name} (${c.x.toFixed(2)},${c.y.toFixed(2)})`);
   }
 }
+
+// 7. [р9] Камера не входить у геометрію (STYLE §5.7). «Люся і Василь»: камера в стелі, тополі, пасажирі, печі;
+//    у фільм потрапила крона тополі на весь кадр (11–12 с). solids: [{ name, box: THREE.Box3 }] — бокси твердих предметів
+//    у світових координатах (стеля, сидіння, картки людей, крони). Зазор 0.15 м.
+function guardCamClear(n, solids, margin = 0.15) {
+  const p = camera.position;
+  for (const s of solids) {
+    const b = typeof s.box === 'function' ? s.box() : s.box;
+    if (b.distanceToPoint(p) < margin) console.warn(`GUARD cam-inside f=${n} ${s.name} (${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)})`);
+  }
+}
