@@ -1,0 +1,11 @@
+node_modules
+stills/
+out/nosound.mp4
+out/render.log
+out/part*.mp4
+out/parts.txt
+out/render*.log
+__pycache__/
+out/
+out/
+__pycache__/

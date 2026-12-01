@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:Inter;font-weight:900;src:url(fonts/Inter-Black.otf)}body{margin:0;background:#9ab}</style></head><body>
+<canvas id="c" width="2560" height="1024"></canvas>
+<script type="module">
+import * as C from './src/characters.js';
+const g = document.getElementById('c').getContext('2d');
+const list = [C.LYUSYA, {...C.LYUSYA, expr:'angry', flush:1, arms:'reach'}, C.VASYL, {...C.VASYL, expr:'love', arms:'passportUp'}, C.LYUSYA_OLD, C.VASYL_OLD, C.GRANNY, C.MILKMAN, C.AUNT];
+list.forEach((o, i) => g.drawImage(C.drawCharacter(o), i * 256, 0, 256, 512));
+g.drawImage(C.drawHen(0, 1), 0, 520, 256, 256); g.drawImage(C.drawHen(1, -1), 256, 520, 256, 256);
+window.done = true;
+</script></body></html>
