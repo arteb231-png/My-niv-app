@@ -400,6 +400,65 @@ export const PEOPLE = {
       r: (R, [x, y], s) => part(R, P((c) => c.roundRect(x + s * 0.02 - 0.02, y - 0.2, 0.26, 0.18, 0.015)), '#f7f2e4', { k: 0.4, lw: 0.8, tex: (c) => { ln(c, (cc) => { cc.moveTo(x + s * 0.02 - 0.02, y - 0.2); cc.lineTo(x + s * 0.02 + 0.11, y - 0.11); cc.lineTo(x + s * 0.02 + 0.24, y - 0.2); }, 0.45); c.fillStyle = '#c8322a'; c.fillRect(x + s * 0.02 + 0.16, y - 0.18, 0.05, 0.05); } }),
     },
   },
+  // Пожежник: червоний шолом із золотим гербом і довгим заднім крисом, пісочна бойовка зі світловідбивними смугами; брандспойт
+  firefighter: {
+    skin: SKIN.mid, brow: '#5a3a24', hairCol: '#5a3a24', legs: '#c99a3a', shoe: '#1f1c1a', boots: { top: -0.5, c: '#1f1c1a' }, top: '#d6a33a', bottom: -0.78,
+    arms: { l: 'down', r: 'out' }, hatShadow: -2.48,
+    hairFront: (R) => sideburns(R, '#5a3a24'),
+    legTex: (c, s) => { c.fillStyle = '#e8e4d8'; c.fillRect(s * 0.17 - 0.2, -0.66, 0.4, 0.05); c.fillStyle = '#f2d23a'; c.fillRect(s * 0.17 - 0.2, -0.645, 0.4, 0.02); },
+    sleeveTex: (c) => { c.fillStyle = '#e8e4d8'; c.fillRect(-1, -1.34, 2, 0.05); c.fillStyle = '#f2d23a'; c.fillRect(-1, -1.325, 2, 0.02); },
+    topTex: (c) => {
+      for (const y of [-1.4, -1.0]) { c.fillStyle = '#e8e4d8'; c.fillRect(-0.5, y, 1, 0.06); c.fillStyle = '#f2d23a'; c.fillRect(-0.5, y + 0.02, 1, 0.02); }
+      ln(c, (cc) => { cc.moveTo(0, -1.72); cc.lineTo(0, -0.8); for (let k = 0; k < 4; k++) { cc.moveTo(-0.05, -1.62 + k * 0.17); cc.lineTo(0.05, -1.62 + k * 0.17); } }, 0.5);
+    },
+    topDetail: (R) => { part(R, P((c) => c.roundRect(-0.42, -0.9, 0.84, 0.08, 0.02)), '#2a2420', { k: 0.4, lw: 0.7 }); badge(R, (c) => c.roundRect(-0.06, -0.915, 0.12, 0.11, 0.02), '#c0c4c8', { tex: (c) => gloss(c, -0.02, -0.89, 0.04, 0.015) }); },
+    hat: (R) => {
+      const red = '#cf2a22';
+      part(R, P((c) => { c.moveTo(-0.62, -2.5); c.quadraticCurveTo(0, -2.36, 0.62, -2.5); c.quadraticCurveTo(0.72, -2.56, 0.6, -2.6); c.lineTo(-0.6, -2.6); c.quadraticCurveTo(-0.72, -2.56, -0.62, -2.5); c.closePath(); }), red, { k: 0.5 });
+      part(R, P((c) => { c.moveTo(-0.47, -2.56); c.bezierCurveTo(-0.5, -3.08, 0.5, -3.08, 0.47, -2.56); c.closePath(); }), red, { tex: (c) => { ln(c, (cc) => { cc.moveTo(0, -2.97); cc.lineTo(0, -2.6); cc.moveTo(-0.24, -2.92); cc.quadraticCurveTo(-0.3, -2.75, -0.3, -2.6); cc.moveTo(0.24, -2.92); cc.quadraticCurveTo(0.3, -2.75, 0.3, -2.6); }, 0.5); gloss(c, R.lx * 0.22, -2.9, 0.16, 0.035, 0.6); } });
+      badge(R, (c) => { c.moveTo(0, -2.86); c.lineTo(0.1, -2.8); c.lineTo(0.08, -2.62); c.lineTo(0, -2.57); c.lineTo(-0.08, -2.62); c.lineTo(-0.1, -2.8); c.closePath(); }, '#e0b23a', { tex: (c) => { text(c, '2', 0, -2.71, 0.12, '#cf2a22'); gloss(c, -0.04, -2.8, 0.04, 0.015); } });
+    },
+    props: {
+      r: (R, [x, y], s) => {
+        part(R, T([[x - s * 0.02, y + 0.02], [x - s * 0.1, y + 0.3], [x - s * 0.05, y + 0.9]], 0.07), '#8a2a1e', { k: 0.3 });
+        part(R, P((c) => { c.moveTo(x + s * 0.02, y - 0.05); c.lineTo(x + s * 0.32, y - 0.09); c.lineTo(x + s * 0.32, y + 0.01); c.lineTo(x + s * 0.02, y + 0.05); c.closePath(); }), '#d9a42a', { k: 0.4, tex: (c) => { gloss(c, x + s * 0.17, y - 0.04, 0.12, 0.015, 0.7); ln(c, (cc) => { cc.moveTo(x + s * 0.12, y - 0.065); cc.lineTo(x + s * 0.12, y + 0.03); }, 0.45); } });
+      },
+    },
+  },
+  // Будівельник: жовта каска з ребром, помаранчевий сигнальний жилет на синій сорочці, джинси; без предмета (махає)
+  builder: {
+    skin: SKIN.light, brow: '#7a4a24', hairCol: '#7a4a24', legs: '#3f5f8a', shoe: '#6b4a2e', top: '#3f6fae', bottom: -0.8, freckles: true,
+    arms: { l: 'hip', r: 'up' }, hatShadow: -2.48,
+    hairFront: (R) => sideburns(R, '#7a4a24'),
+    legTex: (c) => ln(c, (cc) => { for (const x of [-0.2, 0.2]) { cc.moveTo(x, -0.95); cc.lineTo(x, -0.2); } }, 0.35, 'rgba(240,230,200,0.7)'),
+    topDetail: (R) => {
+      for (const s of [-1, 1]) part(R, P((c) => { c.moveTo(s * 0.07, -1.76); c.lineTo(s * 0.33, -1.76); c.lineTo(s * 0.41, -1.4); c.lineTo(s * 0.41, -0.82); c.lineTo(s * 0.07, -0.82); c.lineTo(s * 0.1, -1.5); c.closePath(); }), '#f07a1e', { tex: (c) => { c.fillStyle = '#e8e4d8'; c.fillRect(-0.5, -1.2, 1, 0.07); c.fillRect(-0.5, -0.98, 1, 0.07); c.fillStyle = 'rgba(255,255,255,0.6)'; c.fillRect(-0.5, -1.18, 1, 0.02); } });
+      badge(R, (c) => c.roundRect(0.13, -1.62, 0.2, 0.12, 0.02), '#f4efe0', { tex: (c) => { c.fillStyle = '#3f6fae'; c.fillRect(0.16, -1.59, 0.14, 0.02); c.fillRect(0.16, -1.55, 0.1, 0.02); } });
+    },
+    hat: (R) => {
+      const Y = '#f2c52a';
+      part(R, P((c) => { c.moveTo(-0.6, -2.52); c.quadraticCurveTo(0, -2.42, 0.6, -2.52); c.lineTo(0.56, -2.6); c.lineTo(-0.56, -2.6); c.closePath(); }), Y, { k: 0.5 });
+      part(R, P((c) => { c.moveTo(-0.48, -2.56); c.bezierCurveTo(-0.5, -3.04, 0.5, -3.04, 0.48, -2.56); c.closePath(); }), Y, { tex: (c) => gloss(c, R.lx * 0.22, -2.88, 0.16, 0.035, 0.6) });
+      part(R, P((c) => c.roundRect(-0.06, -2.99, 0.12, 0.42, 0.05)), Y, { k: 0.4, lw: 0.8 });
+    },
+  },
+  // Машиніст: смугастий кашкет, червона хустка, джинсовий комбінезон з нагрудником і шлейками на білій сорочці
+  engineer: {
+    skin: SKIN.dark, brow: '#1a120c', hairCol: '#1a120c', legs: '#3a5f8f', shoe: '#2a1e16', top: '#f2eee4', bottom: -0.8, blushCol: '#c0605a', blushK: 1.2,
+    arms: { l: 'down', r: 'up' }, hatShadow: -2.49,
+    hairFront: (R) => sideburns(R, '#1a120c'),
+    sleeveTex: (c) => { c.strokeStyle = 'rgba(90,120,170,0.45)'; c.lineWidth = 0.012; for (let x = -1; x < 1; x += 0.06) { c.beginPath(); c.moveTo(x, -2); c.lineTo(x, -0.7); c.stroke(); } },
+    topDetail: (R) => {
+      part(R, P((c) => { c.moveTo(-0.3, -1.45); c.lineTo(0.3, -1.45); c.lineTo(0.41, -0.82); c.lineTo(-0.41, -0.82); c.closePath(); }), '#3a5f8f', { tex: (c) => { ln(c, (cc) => { cc.roundRect(-0.12, -1.38, 0.24, 0.16, 0.02); cc.moveTo(0, -1.0); cc.lineTo(0, -0.82); }, 0.5); } });
+      for (const s of [-1, 1]) { part(R, T([[s * 0.27, -1.47], [s * 0.3, -1.76]], 0.07), '#3a5f8f', { k: 0.4 }); badge(R, (c) => c.arc(s * 0.27, -1.46, 0.035, 0, 7), '#e0b23a', { lw: 0.45 }); }
+      part(R, P((c) => { c.moveTo(-0.24, -1.78); c.lineTo(0.24, -1.78); c.lineTo(0.02, -1.56); c.closePath(); }), '#c8322a', { k: 0.4, lw: 0.8, tex: (c) => { for (let k = 0; k < 6; k++) dot(c, -0.15 + k * 0.06, -1.74 + (k % 2) * 0.04, 0.012, '#f4efe0'); } });
+    },
+    hat: (R) => {
+      const stripes = (c) => { for (let x = -0.7; x < 0.7; x += 0.09) { c.fillStyle = '#f4efe4'; c.fillRect(x, -3.1, 0.045, 0.6); } };
+      part(R, P((c) => { c.moveTo(-0.46, -2.56); c.bezierCurveTo(-0.62, -3.0, 0.62, -3.0, 0.5, -2.56); c.closePath(); }), '#3a5f9a', { tex: stripes });
+      part(R, P((c) => { c.moveTo(-0.46, -2.55); c.quadraticCurveTo(0.05, -2.38, 0.5, -2.55); c.quadraticCurveTo(0.05, -2.48, -0.46, -2.55); }), '#2a3550', { k: 0.4, tex: (c) => gloss(c, R.lx * 0.18, -2.49, 0.14, 0.02, 0.5) });
+    },
+  },
   // Манекен для конструкції
   dummy: { skin: SKIN.light, brow: '#4a3324', legs: '#7d8794', shoe: '#3d3a38', top: '#a7b0bb', arms: { l: 'down', r: 'down' }, hairFront: (R) => hairShort('#5a3a24', R) },
 };
