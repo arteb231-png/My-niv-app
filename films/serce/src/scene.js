@@ -374,6 +374,7 @@ mesh(rbox(0.2, 0.1, HF - HB - 0.2, 0.04), ribM, body, V(0, 2.5, (HB + HF) / 2 - 
 // warm string lights along the sternum and down the two front arches (cosy, motivated, real highlights — STYLE §4 р7)
 const fairyM = new THREE.MeshStandardMaterial({ color: 0xfff0c0, emissive: 0xffc860, emissiveIntensity: 9 });
 for (let i = 0; i < 16; i++) mesh(new THREE.SphereGeometry(0.022, 8, 6), fairyM, body, V(Math.sin(i * 1.7) * 0.06, 2.43, HB + 0.25 + i * (HF - HB - 0.5) / 15), { cast: false, receive: false });
+for (let i = 0; i < 26; i++) { const u = i / 25, x = -1.65 + u * 3.3; mesh(new THREE.SphereGeometry(0.03, 8, 6), fairyM, body, V(x, 1.98 - 0.22 * Math.sin(u * Math.PI * 3) ** 2, HB + 0.06), { cast: false, receive: false }); } // garland on the back wall
 for (const zi of [10, 11]) for (const s of [-1, 1]) for (let k = 1; k < 9; k++) { const u = k / 9, p = new THREE.CatmullRomCurve3([V(s * (HR - 0.06), 0.25, ribZ[zi]), V(s * (HR - 0.1), 1.4, ribZ[zi]), V(s * 1.2, 2.25, ribZ[zi]), V(s * 0.12, 2.5, ribZ[zi])]).getPoint(0.3 + 0.7 * u);
   mesh(new THREE.SphereGeometry(0.02, 8, 6), fairyM, body, p.add(V(0, -0.05, 0.03)), { cast: false, receive: false }); }
 // brass plaque «24 РЕБРА» hanging from the sternum at the front (number in frame, STYLE §12.2.3)
@@ -436,6 +437,12 @@ const KID_Y = -0.33; // card base below the floor: the hips sit on the potty rim
 const headOf = (c) => () => c.group.localToWorld(px2local(256, 296).clone());
 const HEADS_BATH = [{ name: 'Тарасик', pos: headOf(taras), r: 0.16 }, { name: 'мама', pos: headOf(mama), r: 0.25 }];
 const HEART_FACE = () => heart.group.localToWorld(V(0, 0.4, 0));
+// eye catchlights (HDR, so they read as real highlights after tone mapping — STYLE §4 р7); only on dot-eye expressions
+const DOT_EYES = new Set(['neutral', 'smile', 'worried', 'determined']);
+const catchM = new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 6, 6) });
+function addCatch(card) { const g = new THREE.Group(); for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.CircleGeometry(4.2 / 512 * CARD_W, 10), catchM); m.position.copy(px2local(256 + s * 42 + 3, 292 - 3)); m.position.z = 0.004; g.add(m); } card.mesh.add(g); card.catchG = g; }
+addCatch(taras); addCatch(mama);
+const syncCatch = () => { for (const c of [taras, mama]) c.catchG.visible = c.group.visible && DOT_EYES.has(c.opts.expr || 'neutral'); };
 
 // ---------- lights ----------
 const hemi = new THREE.HemisphereLight(0xfff4e8, 0xc8a890, 1.0); scene.add(hemi);
@@ -547,6 +554,7 @@ function setupShot(id, n, t) {
     case 'G_wave': heart.set({ expr: 'joy', arms: n >= CUE.WAVE - 6 && Math.floor((n - CUE.WAVE) / 7) % 2 === 0 ? 'wave' : n >= CUE.WAVE - 6 ? 'up' : 'down', beat: beat(n, 72) });
       cam(B(0.22, 1.25, 2.2), B(0.0, 1.12, 1.45), B(0, 0.72, -0.35), B(0, 0.7, -0.35), t, 56); setFocus(1.6, 0.7); break;
   }
+  syncCatch();
   cards.forEach(c => { if (c.group.visible) billboard(c, camera.position); });
   items.forEach(i => { if (i.group.visible) i.face(camera.position); });
 }
