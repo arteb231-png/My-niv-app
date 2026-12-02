@@ -1357,7 +1357,7 @@ export function drawParrot(pose = 0, beak = 0) { // «Пірат без моря
   g.strokeStyle = '#7a5a3a'; g.lineWidth = 10; for (const x of [244, 286]) { g.beginPath(); g.moveTo(x, 432); g.lineTo(x, 470); g.moveTo(x - 16, 476); g.lineTo(x + 16, 476); g.stroke(); }
   return c;
 }
-export const BORODA = { color: '#8a2a24', outfit: 'captain', hat: 'tricorn', hatColor: '#22201e', hair: 'short', hairColor: '#7a3a1a', beard: '#7a3a1a', patch: false, expr: 'smile', arms: 'down' };
+export const BORODA = { color: '#8a2a24', outfit: 'captain', hat: 'tricorn', hatColor: '#3a322c', hair: 'short', hairColor: '#7a3a1a', beard: '#7a3a1a', patch: false, expr: 'smile', arms: 'down' };
 export const PIRATES = [
   { color: '#e8e2d4', outfit: 'sailor', hat: 'bandana', hatColor: '#c8282e', hair: 'short', hairColor: '#3a2418', mustache: true, expr: 'smile', arms: 'down' },
   { color: '#e8e2d4', outfit: 'sailor', hat: 'bandana', hatColor: '#2a5aa8', hair: 'bald', hairColor: '#3a2418', patch: true, expr: 'smile', arms: 'down' },

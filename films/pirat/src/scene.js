@@ -325,12 +325,12 @@ const sandTex = canvasTex(1024, 1024, (g, w, h) => {
 const sandM = texMat(tile(sandTex, 60, 60), { bumpScale: 3.0, rough: 0.95 });
 // the cracked salt bed of the dead sea (F, G): polygons of dry mud with white salt in the cracks
 const saltTex = canvasTex(1024, 1024, (g, w, h) => {
-  g.fillStyle = '#cdbf9e'; g.fillRect(0, 0, w, h); fbm(g, w, h, 21, ['#e2d8c0', '#b8a882', '#f4eee0'], 9000, 2, 6);
+  g.fillStyle = '#b4a47e'; g.fillRect(0, 0, w, h); fbm(g, w, h, 21, ['#cabe9e', '#9a8a66', '#ddd4bc', '#8a7a58'], 12000, 2, 6); /* р11: the salt bed read L* 60+ (the brightest frames) */
   const r = rng(22); const pts = []; for (let i = 0; i < 70; i++) pts.push([r() * w, r() * h]);
   g.strokeStyle = 'rgba(70,52,34,0.75)'; g.lineWidth = 4;
   for (let y = 0; y < h; y += 8) for (let x = 0; x < w; x += 8) { let d1 = 1e9, d2 = 1e9; for (const [px, py] of pts) { const dx = Math.min(Math.abs(px - x), w - Math.abs(px - x)), dy = Math.min(Math.abs(py - y), h - Math.abs(py - y)), d = dx * dx + dy * dy; if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d; }
     if (Math.sqrt(d2) - Math.sqrt(d1) < 5) { g.fillStyle = 'rgba(60,44,28,0.8)'; g.fillRect(x, y, 7, 7); g.fillStyle = 'rgba(255,255,250,0.55)'; g.fillRect(x + 3, y - 3, 4, 3); } }
-  for (let i = 0; i < 160; i++) { g.fillStyle = 'rgba(255,255,255,0.5)'; g.beginPath(); g.ellipse(r() * w, r() * h, 6 + r() * 20, 3 + r() * 8, r() * 3, 0, 7); g.fill(); } // salt crust
+  for (let i = 0; i < 160; i++) { g.fillStyle = 'rgba(255,255,250,0.35)'; g.beginPath(); g.ellipse(r() * w, r() * h, 6 + r() * 20, 3 + r() * 8, r() * 3, 0, 7); g.fill(); } // salt crust
 });
 const saltM = texMat(tile(saltTex, 30, 30), { bumpScale: 2.5, rough: 0.9 });
 const ground = mesh(new THREE.PlaneGeometry(1400, 1400, 1, 1).rotateX(-Math.PI / 2), sandM, world, V(0, 0, 0), { cast: false });
@@ -354,7 +354,7 @@ for (let i = 0; i < 420; i++) { const x = (SR() - 0.5) * 120, z = 20 - SR() * 25
   for (let i = 0; i < N; i++) { const x = (TR() - 0.5) * 140, z = 24 - TR() * 270; if (Math.abs(x) < 2.6 && z < 10 && z > -215) { i--; continue; }
     q.setFromEuler(new THREE.Euler((TR() - 0.5) * 0.6, TR() * 6, (TR() - 0.5) * 0.6)); const s = 0.6 + TR() * 1.4; m4.compose(V(x, 0, z), q, V(s, s * (0.7 + TR()), s)); im.setMatrixAt(i, m4);
     im.setColorAt(i, c.setHSL(0.1 + TR() * 0.04, 0.35 + TR() * 0.2, 0.45 + TR() * 0.2)); }
-  im.castShadow = true; im.receiveShadow = true; world.add(im); }
+  im.castShadow = false; im.receiveShadow = true; world.add(im); } /* р11: 6500 tufts casting shadows doubled the frame time */
 { const shellGeo = new THREE.SphereGeometry(0.05, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), shellM = std(0xf4ece0, { roughness: 0.35, envMapIntensity: 2 });
   const N = 900, im = new THREE.InstancedMesh(shellGeo, shellM, N), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(); const TR = rng(78);
   for (let i = 0; i < N; i++) { const x = (TR() - 0.5) * 60, z = 20 - TR() * 240; q.setFromEuler(new THREE.Euler(0, TR() * 6, 0)); const s = 0.5 + TR(); m4.compose(V(x, 0, z), q, V(s, s * 0.5, s * 1.3)); im.setMatrixAt(i, m4); }
@@ -363,8 +363,8 @@ for (let i = 0; i < 420; i++) { const x = (SR() - 0.5) * 120, z = 20 - SR() * 25
 // ---------- the ship: a wooden galleon, bow −Z, deck at y = DECK (local) ----------
 const DECK = 2.0;
 const ship = new THREE.Group(); world.add(ship);
-const hullTex = canvasTex(1024, 512, (g, w, h) => { g.fillStyle = '#6a3e22'; g.fillRect(0, 0, w, h); const r = rng(31);
-  for (let y = 0; y < h; y += 32) { g.fillStyle = `rgb(${96 + r() * 24},${56 + r() * 14},${30 + r() * 10})`; g.fillRect(0, y + 2, w, 29); g.fillStyle = 'rgba(30,16,8,0.7)'; g.fillRect(0, y, w, 3);
+const hullTex = canvasTex(1024, 512, (g, w, h) => { g.fillStyle = '#7a4a2a'; g.fillRect(0, 0, w, h); const r = rng(31);
+  for (let y = 0; y < h; y += 32) { g.fillStyle = `rgb(${112 + r() * 24},${68 + r() * 14},${38 + r() * 10})`; g.fillRect(0, y + 2, w, 29); g.fillStyle = 'rgba(30,16,8,0.7)'; g.fillRect(0, y, w, 3);
     for (let x = r() * 200; x < w; x += 160 + r() * 200) { g.fillRect(x, y, 3, 32); g.fillStyle = 'rgba(30,16,8,0.6)'; for (const dy of [10, 22]) { g.beginPath(); g.arc(x + 8, y + dy, 2.5, 0, 7); g.fill(); } } }
   fbm(g, w, h, 32, ['#3a2012', '#8a5a34'], 3000, 1, 4);
   g.fillStyle = '#d8a828'; g.fillRect(0, h * 0.18, w, 14); g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(0, h * 0.18 + 14, w, 4); // gold stripe
@@ -385,7 +385,7 @@ function hullGeo(L = 9, B = 3.0, D = 2.4) { const g = new THREE.BoxGeometry(B, D
 const hull = mesh(hullGeo(), hullM, ship, V(0, DECK - 1.2, 0));
 const deck = mesh(new THREE.PlaneGeometry(2.7, 8.2).rotateX(-Math.PI / 2), deckM, ship, V(0, DECK, 0.35)); deck.name = 'deck';
 // rails along the deck sides, balusters, the raised stern deck, the bowsprit
-const railM = std(0x5a341c, { roughness: 0.6 });
+const railM = std(0x74482a, { roughness: 0.6 }); /* р11: lighter wood — crush 6–10 % on deck shots */
 for (const sx of [-1, 1]) { mesh(rbox(0.1, 0.08, 7.6, 0.02), railM, ship, V(sx * 1.32, DECK + 0.92, 0.6));
   for (let z = -3.0; z <= 4.2; z += 0.32) mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.88, 8), railM, ship, V(sx * 1.32, DECK + 0.46, z)); }
 const sternDeck = mesh(rbox(2.8, 0.5, 2.2, 0.04), woodM, ship, V(0, DECK + 0.25, 3.6)); // wheel stands on it
@@ -398,7 +398,7 @@ const sailTex = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#efe4cc'; g.fi
   g.strokeStyle = '#2a1d17'; g.lineWidth = 22; g.lineCap = 'round'; g.beginPath(); g.moveTo(170, 300); g.lineTo(342, 370); g.moveTo(342, 300); g.lineTo(170, 370); g.stroke();
   g.globalCompositeOperation = 'destination-out'; const r = rng(42); for (let i = 0; i < 7; i++) { g.beginPath(); g.ellipse(40 + r() * 430, 40 + r() * 430, 8 + r() * 26, 6 + r() * 18, r() * 3, 0, 7); g.fill(); } // holes
   g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w; x += 32) g.lineTo(x, h - 10 - r() * 40); g.lineTo(w, h); g.fill(); }); // ragged hem
-const sailM = new THREE.MeshStandardMaterial({ map: sailTex, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.9 });
+const sailM = new THREE.MeshStandardMaterial({ map: sailTex, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.9, emissive: 0xffffff, emissiveMap: sailTex, emissiveIntensity: 0.9 }); /* sunlit canvas: the brightest thing in the desert */
 const sails = [];
 for (const [z, hm, sw] of [[-1.6, 7.2, 3.0], [1.4, 6.2, 2.6]]) { mesh(new THREE.CylinderGeometry(0.1, 0.14, hm, 12), railM, ship, V(0, DECK + hm / 2, z));
   for (const [yy, ww] of [[0.62, sw], [0.92, sw * 0.7]]) { const yard = mesh(new THREE.CylinderGeometry(0.05, 0.05, ww + 0.4, 8), railM, ship, V(0, DECK + hm * yy, z)); yard.rotation.z = Math.PI / 2;
@@ -493,7 +493,7 @@ const fieldTex = canvasTex(1024, 1024, (g, w, h) => { g.fillStyle = '#7a5a3a'; g
 const fieldM = texMat(tile(fieldTex, 6, 6), { bumpScale: 2.0, rough: 0.95 });
 mesh(new THREE.PlaneGeometry(120, 120).rotateX(-Math.PI / 2), fieldM, fieldsG, V(0, 0.06, -30), { cast: false }); /* р11: overlay planes ≥ 6 cm above the ground — 1 cm z-fought at 15–40 m (the field flickered sand/brown = false cuts) */
 // cotton bushes: green crowns with white bolls (instanced), in rows
-{ const bushGeo = new THREE.IcosahedronGeometry(0.28, 1), bushM = std(0x4a7a2e, { roughness: 0.8 }), bollGeo = new THREE.IcosahedronGeometry(0.07, 1), bollM = std(0xfcfcf8, { roughness: 0.7 });
+{ const bushGeo = new THREE.IcosahedronGeometry(0.28, 1), bushM = std(0x4a7a2e, { roughness: 0.8 }), bollGeo = new THREE.IcosahedronGeometry(0.07, 1), bollM = std(0xfcfcf8, { roughness: 0.7, emissive: 0xffffff, emissiveIntensity: 0.6 });
   const N = 2600, im = new THREE.InstancedMesh(bushGeo, bushM, N), ib = new THREE.InstancedMesh(bollGeo, bollM, N * 3), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(); const TR = rng(83); let b = 0;
   for (let i = 0; i < N; i++) { const row = i % 40, x = -40 + row * 2 + (TR() - 0.5) * 1.1, z = 8 - Math.floor(i / 40) * 1.1 + (TR() - 0.5) * 0.9; if (Math.abs(x - 1.5) < 1.6) { i; } const s = 0.8 + TR() * 0.5;
     m4.compose(V(x, 0.26 * s, z), q.setFromEuler(new THREE.Euler(0, TR() * 6, 0)), V(s, s * 0.85, s)); im.setMatrixAt(i, m4);
@@ -548,13 +548,19 @@ const stormGeo = new THREE.BufferGeometry(); { const N = 9000, p = new Float32Ar
 const storm = new THREE.Points(stormGeo, new THREE.PointsMaterial({ map: dustTex, size: 0.5, transparent: true, depthWrite: false, color: 0xd8b888, opacity: 0.8 })); world.add(storm); storm.visible = false;
 
 // ---------- glints: quartz and salt crystals in the sand catch the sun (HDR specks — STYLE §4 highlights ≥ 0.9 %) ----------
-const glintM = new THREE.MeshBasicMaterial({ color: new THREE.Color(16, 15, 12) });
+const glintM = new THREE.MeshBasicMaterial({ color: new THREE.Color(18, 18, 17) });
 function glitter(cx, cz, wx, wz, N, seed, parent = world, r0 = 0.012, y0 = 0.012) { const geo = new THREE.OctahedronGeometry(r0, 0), im = new THREE.InstancedMesh(geo, glintM, N), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(); const TR = rng(seed);
   for (let i = 0; i < N; i++) { const s = 0.6 + TR() * 1.4; m4.compose(V(cx + (TR() - 0.5) * wx, y0, cz + (TR() - 0.5) * wz), q, V(s, s * 0.4, s)); im.setMatrixAt(i, m4); } im.castShadow = false; im.userData.card = true; parent.add(im); return im; }
-glitter(0, -100, 50, 260, 70000, 501, world, 0.03); glitter(X_F, -100, 60, 80, 24000, 502, world, 0.03, 0.07); glitter(X_D, 30, 80, 60, 30000, 503, world, 0.03, 0.07);
+glitter(0, -100, 50, 260, 7000, 501, world, 0.014); glitter(X_F, -100, 60, 80, 2500, 502, world, 0.014, 0.07); glitter(X_D, 30, 80, 60, 3000, 503, world, 0.014, 0.07); /* р11: «snow» from 40 000 haloed specks — the highlight must come from things that really shine */ /* р11: sparse and tiny — 130 000 big specks read as sequins, not sand */
 // the ship's brass and gold catch the sun: a thin HDR line on the gold stripe and the wheel hub
 const goldGlint = new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 4.6, 2.2) });
 for (const sx of [-1, 1]) { const gl = mesh(new THREE.BoxGeometry(0.012, 0.012, 6.6), goldGlint, ship, V(sx * 1.38, DECK + 0.97, 0.6), { cast: false, receive: false }); gl.userData.card = true; }
+
+// sun-glitter on water (the sea in G/H, the river and canals in F): HDR specks riding the surface — the natural highlight of a sunny film
+const seaGlit = glitter(0, -40, 160, 80, 9000, 504, sea, 0.08, 0.0); seaGlit.rotation.x = 0; seaGlit.position.set(0, 0.02, 160);
+const canalGlit = glitter(0, -14, 60, 40, 3000, 505, fieldsG, 0.03, 0.12);
+// the sun itself: an HDR disc far along the key light, visible when a shot looks toward it
+const sunDisc = new THREE.Mesh(new THREE.CircleGeometry(19, 44), new THREE.MeshBasicMaterial({ color: new THREE.Color(20, 19, 17), fog: false })); sunDisc.userData.card = true; scene.add(sunDisc);
 
 // ======================= CAST =======================
 // [р10] physical contact: every standing card stands ON a surface — its parent group sits at that surface's height
@@ -606,15 +612,18 @@ function applyMood(m, focus) {
   const F = focus || V(0, 0, 0); key.target.position.copy(F);
   const sun = (dir, col, k) => { key.color.set(col); key.intensity = k; key.position.copy(F).add(dir.clone().normalize().multiplyScalar(40)); };
   if (m === 'dawn') { scene.background = skyDawn; scene.environmentIntensity = 0.45; hemi.color.set(0xf0d0b8); hemi.groundColor.set(0xa07850); hemi.intensity = 1.0; sun(V(8, 4, -6), 0xffc890, 3.6);
-    fill.color.set(0x9ab8e0); fill.intensity = 0.5; fill.position.copy(F).add(V(-10, 6, 8)); renderer.toneMappingExposure = 0.59; scene.fog = new THREE.Fog(0xf0caa0, 40, 220); lampL.intensity = 2.5; }
-  if (m === 'day') { scene.background = skyDay; scene.environmentIntensity = 0.5; hemi.color.set(0xd0e4f8); hemi.groundColor.set(0xb08a58); hemi.intensity = 1.05; sun(V(6, 10, 4), 0xfff0d8, 3.4);
-    fill.color.set(0xffd8b0); fill.intensity = 0.4; fill.position.copy(F).add(V(-6, 3, -6)); renderer.toneMappingExposure = 0.52; scene.fog = new THREE.Fog(0xe8dcc0, 60, 300); }
+    fill.color.set(0x9ab8e0); fill.intensity = 0.5; fill.position.copy(F).add(V(-10, 6, 8)); renderer.toneMappingExposure = 0.6; scene.fog = new THREE.Fog(0xf0caa0, 40, 220); lampL.intensity = 2.5; }
+  if (m === 'day') { scene.background = skyDay; scene.environmentIntensity = 0.5; hemi.color.set(0xd0e4f8); hemi.groundColor.set(0xb08a58); hemi.intensity = 1.05; sun(V(6, 10, 4), 0xfff0d8, 2.9);
+    fill.color.set(0xffd8b0); fill.intensity = 0.4; fill.position.copy(F).add(V(-6, 3, -6)); renderer.toneMappingExposure = 0.53; scene.fog = new THREE.Fog(0xe8dcc0, 60, 300); }
   if (m === 'storm') { scene.background = skyStorm; scene.environmentIntensity = 0.35; hemi.color.set(0xd8b890); hemi.groundColor.set(0x8a6a48); hemi.intensity = 1.2; sun(V(4, 9, 2), 0xffd8a0, 1.6);
-    renderer.toneMappingExposure = 0.78; scene.fog = new THREE.Fog(0xc8a478, 6, 46); storm.visible = true; grade.uniforms.warm.value = 1.1; }
-  if (m === 'dusk') { scene.background = skyDusk; scene.environmentIntensity = 0.4; hemi.color.set(0xb0a0c8); hemi.groundColor.set(0xa06a48); hemi.intensity = 0.9; sun(V(-10, 3, -4), 0xff9a58, 3.8);
-    fill.color.set(0x8aa0d8); fill.intensity = 0.5; fill.position.copy(F).add(V(8, 5, 6)); renderer.toneMappingExposure = 0.7; scene.fog = new THREE.Fog(0xd89a78, 40, 200); }
+    renderer.toneMappingExposure = 0.66; scene.fog = new THREE.Fog(0xb8946a, 6, 46); storm.visible = true; grade.uniforms.warm.value = 1.1; }
+  if (m === 'dusk') { scene.background = skyDusk; scene.environmentIntensity = 0.4; hemi.color.set(0xb0a0c8); hemi.groundColor.set(0xa06a48); hemi.intensity = 0.9; sun(V(-10, 3, -4), 0xff9a58, 3.3);
+    fill.color.set(0x8aa0d8); fill.intensity = 0.5; fill.position.copy(F).add(V(8, 5, 6)); renderer.toneMappingExposure = 0.63; scene.fog = new THREE.Fog(0xd89a78, 40, 200); }
   if (m === 'golden') { scene.background = skyDusk; scene.environmentIntensity = 0.5; hemi.color.set(0xf0d8c0); hemi.groundColor.set(0xa88050); hemi.intensity = 1.0; sun(V(-8, 5, 6), 0xffc078, 3.6);
-    fill.color.set(0xa8c0e8); fill.intensity = 0.45; fill.position.copy(F).add(V(8, 5, -6)); renderer.toneMappingExposure = 0.68; scene.fog = new THREE.Fog(0xe8b890, 60, 260); }
+    fill.color.set(0xa8c0e8); fill.intensity = 0.45; fill.position.copy(F).add(V(8, 5, -6)); renderer.toneMappingExposure = 0.7; scene.fog = new THREE.Fog(0xe8b890, 60, 260); }
+  const ext = 'ABCE'.includes(m === 'dawn' ? 'A' : '') || ['dawn'].includes(m) ? 6 : 14; Object.assign(key.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext }); /* р11: a tight shadow box for close shots — 28 m on 2048 px stair-stepped the deck */
+  hemi.intensity *= 1.06; /* р11: lift the shadows — crush 3.5 % after the exposure cut */
+  sunDisc.visible = false;
   key.target.updateMatrixWorld(); fill.target.updateMatrixWorld(); key.shadow.camera.updateProjectionMatrix();
 }
 const MOOD = id => id[0] === 'A' ? 'dawn' : id === 'D_storm' ? 'storm' : id[0] === 'E' ? 'dusk' : id[0] === 'G' || id[0] === 'H' ? 'golden' : 'day';
@@ -644,7 +653,7 @@ const CHART_BOARD = { name: 'написи карти', corners: () => [V(-0.44, 
 const ROAD = (n) => -(n - 579) * 0.24; // the ship's z while hauled (D)
 function setupShot(id, n, t) {
   cards.forEach(c => { c.reset(); if (c.group.parent !== deckG) { c.group.removeFromParent(); deckG.add(c.group); } }); items.forEach(i => i.reset()); parrot.group.visible = false; fish.forEach(f => (f.group.visible = false)); ropes.forEach(r => (r.visible = false));
-  rollAmp = 0.018; qpop = 0; focusBoards = []; named = []; bloom.strength = 0.3; bloom.threshold = 6.0; faceL.intensity = 0;
+  rollAmp = 0.018; qpop = 0; focusBoards = []; named = []; bloom.strength = 0.4; bloom.radius = 0.45; bloom.threshold = 5.0; /* р11: a sunny desert — the glints get a halo (highlights are measured as near-white areas) */ faceL.intensity = 0;
   shipAt(0, 0); sails.forEach(s => (s.visible = true)); drawChart(0); wrecks.visible = true; bags.count = 0; damEarth.visible = false; sea.position.y = 0.1; sign13.visible = false;
   canals.forEach(c => (c.position.y = 0.11, c.visible = true));
   let focus = V(0, 2, 0);
@@ -663,7 +672,7 @@ function setupShot(id, n, t) {
       boroda.at(0.15, 0, -0.95).set({ arms: 'point' }); onShoulder(boroda, 1); focusBoards = [CHART_BOARD]; sails[2].visible = sails[3].visible = false; /* р11: the camera over the chart sits in the rear sail's plane */
       const T = W_(tableG, V(0, 0.86, 0));
       if (id === 'B_map') keyed(n, [[133, W_(tableG, V(-0.25, 2.9, 1.3)), T.clone().add(V(-0.03, 0, 0.02)), 50], [252, W_(tableG, V(0.05, 2.75, 1.45)), T.clone().add(V(-0.03, 0, 0.03)), 50]], 0.5);
-      else keyed(n, [[253, W_(tableG, V(0.05, 2.75, 1.45)), T.clone().add(V(-0.03, 0, 0.03)), 50], [350, W_(tableG, V(0.3, 2.45, 1.2)), T.clone().add(V(0.08, 0, 0.05)), 50]], 0.5);
+      else keyed(n, [[253, W_(tableG, V(0.0, 3.0, 1.2)), T.clone().add(V(-0.02, 0, 0.04)), 50], [350, W_(tableG, V(0.22, 2.8, 1.15)), T.clone().add(V(0.05, 0, 0.05)), 50]], 0.5);
       focus = T; break; }
     // ---------------- C: the crew laughs; the captain at the wheel ----------------
     case 'C_laugh': { const laughing = n >= CUE.LAUGH - 4;
@@ -691,8 +700,8 @@ function setupShot(id, n, t) {
     // ---------------- E: alone at dusk — post 99, the parrot counts ----------------
     case 'E_alone': { const z = -190 - (n - 898) * 0.06; shipAt(0, z); for (const c of [boroda]) { c.group.removeFromParent(); world.add(c.group); }
       haulers(n, 1.4, [{ c: boroda, p: V(-0.2, 0, z - 10.5) }]); onShoulder(boroda, -1); parrot.set({ beak: n >= CUE.NINETYNINE && n < 1012 ? (((n >> 2) % 2) ? 1 : 0) : 0, pose: n >= CUE.NINETYNINE ? 1 : 0 });
-      named = [{ c: boroda, f0: 898, f1: 925 }]; focusBoards = n > 960 ? [{ name: 'стовпчик 99', corners: () => cornersOf(post99.children[1], 0.21, 0.315) }] : [];
-      keyed(n, [[898, V(-4.5, 3.0, z - 7.5), BH().add(V(0, -0.2, 0)), 50], [960, V(-2.6, 2.6, z - 14.5), BH().add(V(0, -0.15, 0)), 48], [1015, V(1.4, 2.6, z - 15.5), V(1.6, 0.85, -200), 46]]);
+      named = [{ c: boroda, f0: 898, f1: 925 }]; focusBoards = n > 960 && n < 1000 ? [{ name: 'стовпчик 99', corners: () => cornersOf(post99.children[1], 0.21, 0.315) }] : [];
+      keyed(n, [[898, V(-4.5, 3.0, z - 7.5), BH().add(V(0, -0.2, 0)), 50], [960, V(-2.6, 2.6, z - 14.5), BH().add(V(0, -0.15, 0)), 48], [1015, V(1.6, 2.6, z - 14.5), V(0.6, 1.0, z - 10.2), 48]]);
       focus = V(0, 1, z - 10); break; }
     // ---------------- F: the dry bed → the fields → irrigation ----------------
     case 'F_bed': { const P = V(X_F + 2, 0, -92); shipAt(X_F + 10, -112, 0.4); boroda.group.removeFromParent(); world.add(boroda.group); boroda.at(P.x, 0, P.z).set({ arms: 'shrug' }); onShoulder(boroda, -1);
@@ -727,7 +736,7 @@ function setupShot(id, n, t) {
       if (id === 'H_end') { keyed(n, [[1846, V(X_D + 9.5, 3.6, 5.2), BH().add(V(0, -0.15, 0)), 46], [1944, V(X_D + 11.5, 4.6, 7.6), BH().add(V(-0.6, -0.4, 0)), 54]]); }
       focus = V(X_D + 3, 1, 0); break; }
   }
-  applyMood(MOOD(id), focus);
+  applyMood(MOOD(id), focus); if ('ABC'.includes(id[0]) || id === 'G_sly' || id === 'H_end' || id === 'F_bed') { Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 }); key.shadow.camera.updateProjectionMatrix(); }
   cards.forEach((c, i) => { actOn(c, n, i); placeLegs(c); });
   syncCatch();
   cards.forEach(c => { if (c.group.visible) billboard(c, camera.position); });
@@ -742,6 +751,7 @@ function overlays(ctx, id, n) {
 
 // ---------- living camera (STYLE §5.6) ----------
 const TAKE_CUTS = new Set(TAKE_STARTS);
+const SUN_SHOTS = new Map([['A_reveal', 0.18], ['C_laugh', 0.22], ['C_wheel', -0.22], ['D_haul', -0.15], ['D_grave', -0.18], ['E_alone', 0.2], ['F_bed', 0.2], ['G_lay', -0.2], ['G_dam', 0.18], ['H_hold', -0.2], ['H_rise', 0.15]]); /* lateral offset of the sun in the view */
 const GLIDE = 20, LONG_GLIDE = { F_fields: 48, A_reveal: 20 }; /* р11: a 50 m travel in 20 frames reads as a cut — the glide length follows the distance */
 function camPose() { return { p: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov, f: bokeh.uniforms.focus.value, a: bokeh.uniforms.aperture.value }; }
 function handheld(n) { camera.position.x += 0.008 * Math.sin(n * 0.031) + 0.003 * Math.sin(n * 0.083 + 1.3); camera.position.y += 0.005 * Math.sin(n * 0.027 + 0.7) + 0.0025 * Math.sin(n * 0.071); }
@@ -758,7 +768,10 @@ function renderShot(s, n) {
     camera.fov = lerp(from.fov, to.fov, k2); camera.updateProjectionMatrix();
     bokeh.uniforms.focus.value = lerp(from.f, to.f, k2); bokeh.uniforms.aperture.value = lerp(from.a, to.a, k2) * (1 - 0.6 * Math.sin(Math.PI * k2));
     cards.forEach(c => { if (c.group.visible) billboard(c, camera.position); }); items.forEach(it => { if (it.group.visible) it.face(camera.position); }); }
-  if (boroda.group.visible) { const h = BH(); faceL.position.copy(h).add(camera.position.clone().sub(h).normalize().multiplyScalar(0.45)).add(V(0.1, 0.1, 0)); faceL.intensity = MOOD(s.id) === 'storm' ? 0.9 : 0.7; }
+  if (boroda.group.visible) { const h = BH(); faceL.position.copy(h).add(camera.position.clone().sub(h).normalize().multiplyScalar(0.45)).add(V(0.1, 0.1, 0)); faceL.intensity = MOOD(s.id) === 'storm' ? 0.9 : s.id[0] === 'B' ? 1.4 : 0.7; } /* р11: over the chart the captain is backlit by the sky — a stronger warm face light */
+  // [р11] the sun stands in the sky of the wide desert shots (the brightest real thing there): placed in the upper part of the view
+  if (SUN_SHOTS.has(s.id)) { const f = V(0, 0, -1).applyQuaternion(camera.quaternion); f.y = 0; f.normalize(); const r = V(-f.z, 0, f.x);
+    sunDisc.position.copy(camera.position).add(f.multiplyScalar(400)).add(r.multiplyScalar(SUN_SHOTS.get(s.id) * 400)).add(V(0, 55, 0)); sunDisc.lookAt(camera.position); sunDisc.visible = true; } else sunDisc.visible = false;
   handheld(n);
   composer.render();
 }
