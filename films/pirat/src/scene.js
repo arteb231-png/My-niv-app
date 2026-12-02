@@ -672,7 +672,7 @@ function setupShot(id, n, t) {
       boroda.at(0.15, 0, -0.95).set({ arms: 'point' }); onShoulder(boroda, 1); focusBoards = [CHART_BOARD]; sails[2].visible = sails[3].visible = false; /* р11: the camera over the chart sits in the rear sail's plane */
       const T = W_(tableG, V(0, 0.86, 0));
       if (id === 'B_map') keyed(n, [[133, W_(tableG, V(-0.25, 2.9, 1.3)), T.clone().add(V(-0.03, 0, 0.02)), 50], [252, W_(tableG, V(0.05, 2.75, 1.45)), T.clone().add(V(-0.03, 0, 0.03)), 50]], 0.5);
-      else keyed(n, [[253, W_(tableG, V(0.0, 3.0, 1.2)), T.clone().add(V(-0.02, 0, 0.04)), 50], [350, W_(tableG, V(0.22, 2.8, 1.15)), T.clone().add(V(0.05, 0, 0.05)), 50]], 0.5);
+      else keyed(n, [[253, W_(tableG, V(0.0, 3.0, 1.2)), T.clone().add(V(-0.02, 0, 0.04)), 50], [350, W_(tableG, V(0.08, 2.85, 1.2)), T.clone().add(V(0.0, 0, 0.04)), 50]], 0.5);
       focus = T; break; }
     // ---------------- C: the crew laughs; the captain at the wheel ----------------
     case 'C_laugh': { const laughing = n >= CUE.LAUGH - 4;
