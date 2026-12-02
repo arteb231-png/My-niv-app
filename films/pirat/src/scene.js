@@ -315,14 +315,14 @@ const SR = rng(4242);
 
 // ---------- sand: ripples, grains, footprints of wind (STYLE §13: no flat empty surfaces) ----------
 const sandTex = canvasTex(1024, 1024, (g, w, h) => {
-  g.fillStyle = '#d9b77c'; g.fillRect(0, 0, w, h); fbm(g, w, h, 11, ['#e8c98e', '#c89e62', '#f0d8a4', '#b88a52'], 16000, 1, 4);
+  g.fillStyle = '#c49c62'; g.fillRect(0, 0, w, h); fbm(g, w, h, 11, ['#dcb47a', '#a87c46', '#e8c890', '#94683a', '#7a5a34'], 22000, 1, 4); /* р11: darker, more contrast — v1 proxy L* 54.9, flat light areas 27 % */
   const r = rng(12); g.lineCap = 'round';
-  for (let i = 0; i < 260; i++) { const y0 = r() * h, a = 0.06 + r() * 0.1; g.strokeStyle = `rgba(120,80,40,${a})`; g.lineWidth = 2 + r() * 3; g.beginPath(); g.moveTo(-20, y0);
+  for (let i = 0; i < 300; i++) { const y0 = r() * h, a = 0.12 + r() * 0.14; g.strokeStyle = `rgba(120,80,40,${a})`; g.lineWidth = 2 + r() * 3; g.beginPath(); g.moveTo(-20, y0);
     for (let x = 0; x <= w + 20; x += 32) g.lineTo(x, y0 + Math.sin(x * 0.018 + i) * 10 + Math.sin(x * 0.05 + i * 0.3) * 3); g.stroke();
     g.strokeStyle = `rgba(255,240,205,${a * 1.2})`; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-20, y0 - 4); for (let x = 0; x <= w + 20; x += 32) g.lineTo(x, y0 - 4 + Math.sin(x * 0.018 + i) * 10 + Math.sin(x * 0.05 + i * 0.3) * 3); g.stroke(); }
   for (let i = 0; i < 400; i++) { g.fillStyle = r() < 0.5 ? 'rgba(90,60,30,0.35)' : 'rgba(255,250,230,0.5)'; g.beginPath(); g.arc(r() * w, r() * h, 1 + r() * 2.5, 0, 7); g.fill(); } // pebbles
 });
-const sandM = texMat(tile(sandTex, 40, 40), { bumpScale: 2.2, rough: 0.95 });
+const sandM = texMat(tile(sandTex, 60, 60), { bumpScale: 3.0, rough: 0.95 });
 // the cracked salt bed of the dead sea (F, G): polygons of dry mud with white salt in the cracks
 const saltTex = canvasTex(1024, 1024, (g, w, h) => {
   g.fillStyle = '#cdbf9e'; g.fillRect(0, 0, w, h); fbm(g, w, h, 21, ['#e2d8c0', '#b8a882', '#f4eee0'], 9000, 2, 6);
@@ -547,6 +547,15 @@ const dustTex = canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32,
 const stormGeo = new THREE.BufferGeometry(); { const N = 9000, p = new Float32Array(N * 3); const TR = rng(99); for (let i = 0; i < N; i++) { p[i * 3] = (TR() - 0.5) * 60; p[i * 3 + 1] = TR() * 12; p[i * 3 + 2] = (TR() - 0.5) * 60; } stormGeo.setAttribute('position', new THREE.BufferAttribute(p, 3)); }
 const storm = new THREE.Points(stormGeo, new THREE.PointsMaterial({ map: dustTex, size: 0.5, transparent: true, depthWrite: false, color: 0xd8b888, opacity: 0.8 })); world.add(storm); storm.visible = false;
 
+// ---------- glints: quartz and salt crystals in the sand catch the sun (HDR specks — STYLE §4 highlights ≥ 0.9 %) ----------
+const glintM = new THREE.MeshBasicMaterial({ color: new THREE.Color(16, 15, 12) });
+function glitter(cx, cz, wx, wz, N, seed, parent = world, r0 = 0.012) { const geo = new THREE.OctahedronGeometry(r0, 0), im = new THREE.InstancedMesh(geo, glintM, N), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(); const TR = rng(seed);
+  for (let i = 0; i < N; i++) { const s = 0.6 + TR() * 1.4; m4.compose(V(cx + (TR() - 0.5) * wx, 0.012, cz + (TR() - 0.5) * wz), q, V(s, s * 0.4, s)); im.setMatrixAt(i, m4); } im.castShadow = false; im.userData.card = true; parent.add(im); return im; }
+glitter(0, -100, 50, 260, 70000, 501, world, 0.03); glitter(X_F, -100, 60, 80, 24000, 502, world, 0.03); glitter(X_D, 30, 80, 60, 30000, 503, world, 0.03);
+// the ship's brass and gold catch the sun: a thin HDR line on the gold stripe and the wheel hub
+const goldGlint = new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 4.6, 2.2) });
+for (const sx of [-1, 1]) { const gl = mesh(new THREE.BoxGeometry(0.012, 0.012, 6.6), goldGlint, ship, V(sx * 1.38, DECK + 0.97, 0.6), { cast: false, receive: false }); gl.userData.card = true; }
+
 // ======================= CAST =======================
 // [р10] physical contact: every standing card stands ON a surface — its parent group sits at that surface's height
 const deckG = new THREE.Group(); deckG.position.set(0, DECK, 0); ship.add(deckG);          // the main deck
@@ -597,22 +606,22 @@ function applyMood(m, focus) {
   const F = focus || V(0, 0, 0); key.target.position.copy(F);
   const sun = (dir, col, k) => { key.color.set(col); key.intensity = k; key.position.copy(F).add(dir.clone().normalize().multiplyScalar(40)); };
   if (m === 'dawn') { scene.background = skyDawn; scene.environmentIntensity = 0.45; hemi.color.set(0xf0d0b8); hemi.groundColor.set(0xa07850); hemi.intensity = 1.0; sun(V(8, 4, -6), 0xffc890, 3.6);
-    fill.color.set(0x9ab8e0); fill.intensity = 0.5; fill.position.copy(F).add(V(-10, 6, 8)); renderer.toneMappingExposure = 0.72; scene.fog = new THREE.Fog(0xf0caa0, 40, 220); lampL.intensity = 2.5; }
+    fill.color.set(0x9ab8e0); fill.intensity = 0.5; fill.position.copy(F).add(V(-10, 6, 8)); renderer.toneMappingExposure = 0.59; scene.fog = new THREE.Fog(0xf0caa0, 40, 220); lampL.intensity = 2.5; }
   if (m === 'day') { scene.background = skyDay; scene.environmentIntensity = 0.5; hemi.color.set(0xd0e4f8); hemi.groundColor.set(0xb08a58); hemi.intensity = 1.05; sun(V(6, 10, 4), 0xfff0d8, 3.4);
-    fill.color.set(0xffd8b0); fill.intensity = 0.4; fill.position.copy(F).add(V(-6, 3, -6)); renderer.toneMappingExposure = 0.7; scene.fog = new THREE.Fog(0xe8dcc0, 60, 300); }
+    fill.color.set(0xffd8b0); fill.intensity = 0.4; fill.position.copy(F).add(V(-6, 3, -6)); renderer.toneMappingExposure = 0.52; scene.fog = new THREE.Fog(0xe8dcc0, 60, 300); }
   if (m === 'storm') { scene.background = skyStorm; scene.environmentIntensity = 0.35; hemi.color.set(0xd8b890); hemi.groundColor.set(0x8a6a48); hemi.intensity = 1.2; sun(V(4, 9, 2), 0xffd8a0, 1.6);
     renderer.toneMappingExposure = 0.78; scene.fog = new THREE.Fog(0xc8a478, 6, 46); storm.visible = true; grade.uniforms.warm.value = 1.1; }
   if (m === 'dusk') { scene.background = skyDusk; scene.environmentIntensity = 0.4; hemi.color.set(0xb0a0c8); hemi.groundColor.set(0xa06a48); hemi.intensity = 0.9; sun(V(-10, 3, -4), 0xff9a58, 3.8);
-    fill.color.set(0x8aa0d8); fill.intensity = 0.5; fill.position.copy(F).add(V(8, 5, 6)); renderer.toneMappingExposure = 0.74; scene.fog = new THREE.Fog(0xd89a78, 40, 200); }
+    fill.color.set(0x8aa0d8); fill.intensity = 0.5; fill.position.copy(F).add(V(8, 5, 6)); renderer.toneMappingExposure = 0.7; scene.fog = new THREE.Fog(0xd89a78, 40, 200); }
   if (m === 'golden') { scene.background = skyDusk; scene.environmentIntensity = 0.5; hemi.color.set(0xf0d8c0); hemi.groundColor.set(0xa88050); hemi.intensity = 1.0; sun(V(-8, 5, 6), 0xffc078, 3.6);
-    fill.color.set(0xa8c0e8); fill.intensity = 0.45; fill.position.copy(F).add(V(8, 5, -6)); renderer.toneMappingExposure = 0.72; scene.fog = new THREE.Fog(0xe8b890, 60, 260); }
+    fill.color.set(0xa8c0e8); fill.intensity = 0.45; fill.position.copy(F).add(V(8, 5, -6)); renderer.toneMappingExposure = 0.68; scene.fog = new THREE.Fog(0xe8b890, 60, 260); }
   key.target.updateMatrixWorld(); fill.target.updateMatrixWorld(); key.shadow.camera.updateProjectionMatrix();
 }
 const MOOD = id => id[0] === 'A' ? 'dawn' : id === 'D_storm' ? 'storm' : id[0] === 'E' ? 'dusk' : id[0] === 'G' || id[0] === 'H' ? 'golden' : 'day';
 
 // ======================= CAMERA (eye level or above; STYLE §5.1) =======================
 let rollAmp = 0.018;
-function setFocus(dist, ap = 1) { bokeh.uniforms.focus.value = dist; bokeh.uniforms.aperture.value = 0.0011 * ap * Math.min(1.25, 2.0 / Math.max(0.6, dist)); }
+function setFocus(dist, ap = 1) { bokeh.uniforms.focus.value = dist; bokeh.uniforms.aperture.value = 0.0006 * ap * Math.min(1.25, 2.0 / Math.max(0.6, dist)); }
 function look(p, q, fov, n, ap = 1) { camera.position.copy(p); camera.lookAt(q); camera.fov = fov; camera.updateProjectionMatrix(); camera.rotateZ(rollAmp * Math.sin(n * 0.057 + 0.4)); setFocus(p.distanceTo(q), ap); }
 function keyed(n, keys, ap = 1) { let i = 0; while (i < keys.length - 2 && n > keys[i + 1][0]) i++;
   const [f0, p0, q0, v0] = keys[i], [f1, p1, q1, v1] = keys[i + 1], u = clamp01((n - f0) / (f1 - f0)), k = 0.7 * u + 0.3 * smooth(u);
@@ -651,10 +660,10 @@ function setupShot(id, n, t) {
     // ---------------- B: the chart — 4th lake, the shore runs 100 km in 40 years ----------------
     case 'B_map': case 'B_shore': {
       const k = smooth((n - CUE.SHORE) / 36) * 0.78; drawChart(k, n >= CUE.KM100 ? 3 : n >= CUE.FORTY ? 2 : n >= CUE.FOURTH ? 1 : 0);
-      boroda.at(0.15, 0, -0.95).set({ arms: 'point' }); onShoulder(boroda, 1); focusBoards = [CHART_BOARD];
+      boroda.at(0.15, 0, -0.95).set({ arms: 'point' }); onShoulder(boroda, 1); focusBoards = [CHART_BOARD]; sails[2].visible = sails[3].visible = false; /* р11: the camera over the chart sits in the rear sail's plane */
       const T = W_(tableG, V(0, 0.86, 0));
-      if (id === 'B_map') keyed(n, [[133, W_(tableG, V(0.0, 2.75, 1.25)), T.clone().add(V(0, 0, 0.02)), 50], [252, W_(tableG, V(0.1, 2.6, 1.2)), T.clone().add(V(0.04, 0, 0.02)), 50]], 0.5);
-      else keyed(n, [[253, W_(tableG, V(0.1, 2.6, 1.2)), T.clone().add(V(0.04, 0, 0.02)), 50], [350, W_(tableG, V(0.12, 2.6, 1.15)), T.clone().add(V(0.05, 0, 0.03)), 50]], 0.5);
+      if (id === 'B_map') keyed(n, [[133, W_(tableG, V(-0.05, 2.85, 1.35)), T.clone().add(V(0, 0, 0.02)), 50], [252, W_(tableG, V(0.05, 2.75, 1.4)), T.clone().add(V(0.0, 0, 0.03)), 50]], 0.5);
+      else keyed(n, [[253, W_(tableG, V(0.05, 2.75, 1.4)), T.clone().add(V(0.0, 0, 0.03)), 50], [350, W_(tableG, V(0.3, 2.45, 1.2)), T.clone().add(V(0.08, 0, 0.05)), 50]], 0.5);
       focus = T; break; }
     // ---------------- C: the crew laughs; the captain at the wheel ----------------
     case 'C_laugh': { const laughing = n >= CUE.LAUGH - 4;
@@ -683,16 +692,16 @@ function setupShot(id, n, t) {
     case 'E_alone': { const z = -190 - (n - 898) * 0.06; shipAt(0, z); for (const c of [boroda]) { c.group.removeFromParent(); world.add(c.group); }
       haulers(n, 1.4, [{ c: boroda, p: V(-0.2, 0, z - 10.5) }]); onShoulder(boroda, -1); parrot.set({ beak: n >= CUE.NINETYNINE && n < 1012 ? (((n >> 2) % 2) ? 1 : 0) : 0, pose: n >= CUE.NINETYNINE ? 1 : 0 });
       named = [{ c: boroda, f0: 898, f1: 925 }]; focusBoards = n > 960 ? [{ name: 'стовпчик 99', corners: () => cornersOf(post99.children[1], 0.21, 0.315) }] : [];
-      keyed(n, [[898, V(-4.5, 3.0, z - 7.5), BH().add(V(0, -0.2, 0)), 50], [960, V(-2.6, 2.6, z - 14.5), BH().add(V(0, -0.15, 0)), 48], [1015, V(1.4, 2.4, z - 15.5), V(1.6, 1.25, -200), 46]]);
+      keyed(n, [[898, V(-4.5, 3.0, z - 7.5), BH().add(V(0, -0.2, 0)), 50], [960, V(-2.6, 2.6, z - 14.5), BH().add(V(0, -0.15, 0)), 48], [1015, V(1.4, 2.6, z - 15.5), V(1.6, 0.85, -200), 46]]);
       focus = V(0, 1, z - 10); break; }
     // ---------------- F: the dry bed → the fields → irrigation ----------------
     case 'F_bed': { const P = V(X_F + 2, 0, -92); shipAt(X_F + 10, -112, 0.4); boroda.group.removeFromParent(); world.add(boroda.group); boroda.at(P.x, 0, P.z).set({ arms: 'shrug' }); onShoulder(boroda, -1);
       qpop = smooth((n - CUE.WHERE - 4) / 8) * (1 - smooth((n - 1074) / 4));
       keyed(n, [[1016, V(X_F + 4.2, 2.6, -88.5), BH().add(V(0, -0.2, 0)), 50], [1077, V(X_F + 3.2, 3.4, -86.8), BH().add(V(0, -0.1, 0)), 52]]); focus = P; break; }
     case 'F_fields': { ship.visible = false; const flow = (n - 1078) * 0.004; riverM.map.offset.y = flow; canals.forEach(c => (c.material.map.offset.x = -flow));
-      keyed(n, [[1078, V(X_F + 6, 16, -48), V(X_F + 6, 0, -12), 54], [1160, V(X_F + 26, 11, -26), V(X_F + 14, 0, -4), 52], [1233, V(X_F + 3, 2.3, 9.5), V(X_F + 1, 0.4, 5.0), 46]]); focus = V(X_F, 0, -10); break; }
+      keyed(n, [[1078, V(X_F + 8, 15, -40), V(X_F + 8, 0, -8), 52], [1160, V(X_F + 14, 12.5, -33), V(X_F + 12, 0, -3), 52], [1233, V(X_F + 18, 9.5, -24), V(X_F + 12, 0.3, 0), 50]]); /* [р11] a slow drift: fast flights over regular furrows read as cuts (proxy: 8 false cuts) */ focus = V(X_F, 0, -10); break; }
     case 'F_irrig': { ship.visible = false; const sink = smooth((n - CUE.WATER) / 50); canals[0].position.y = 0.06 - 0.28 * sink; const flow = (n - 1078) * 0.004; canals.forEach(c => (c.material.map.offset.x = -flow));
-      keyed(n, [[1234, V(X_F + 3, 2.3, 9.5), V(X_F + 1, 0.4, 5.0), 46], [1355, V(X_F + 0.5, 1.7, 7.0), V(X_F - 1.5, 0.1, 3.9), 44]]); focus = V(X_F, 0, 4); break; }
+      keyed(n, [[1234, V(X_F + 3, 2.4, 9.8), V(X_F + 1, 0.3, 4.8), 46], [1355, V(X_F + 1.6, 2.0, 8.4), V(X_F - 0.4, 0.1, 4.1), 44]]); focus = V(X_F, 0, 4); break; }
     // ---------------- G: the theft — the ship laid across the strait; the crew returns; the 13 km dam ----------------
     case 'G_sly': { shipAt(X_D, 12, 0); boroda.group.removeFromParent(); world.add(boroda.group); boroda.at(X_D + 2.4, 0, 3.0).set({ arms: n >= CUE.STEAL - 6 ? 'hips' : 'down' }); onShoulder(boroda, -1);
       keyed(n, [[1356, V(X_D + 4.6, 2.5, 6.8), BH().add(V(-0.3, -0.15, 0)), 48], [1456, V(X_D + 3.4, 2.2, 5.2), BH().add(V(0, -0.1, 0)), 40]]); focus = V(X_D + 2, 0, 3); break; }
