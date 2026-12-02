@@ -353,11 +353,11 @@ const vinylM = texMat(tile(vinylTex, 1.6, 1), { bumpScale: 1.2, rough: 0.35, ext
 function seat(x, z, w = 0.92, parent = bus) {
   const g = new THREE.Group(); g.position.set(x, 0, z); parent.add(g);
   mesh(rbox(w, 0.12, 0.44, 0.05), vinylM, g, V(0, 0.44, 0));
-  mesh(rbox(w, 0.4, 0.1, 0.05), vinylM, g, V(0, 0.68, 0.24)).rotation.x = -0.12;
+  mesh(rbox(w, 0.37, 0.1, 0.05), vinylM, g, V(0, 0.665, 0.24)).rotation.x = -0.12; // [р10б] back top 0.85: a seated card's face clears it
   mesh(new THREE.BoxGeometry(w - 0.06, 0.06, 0.4), col('#5a4a3a'), g, V(0, 0.36, 0));
   for (const s of [-1, 1]) mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.4, 8), col('#3a3a3a', { metalness: 0.5, roughness: 0.4 }), g, V(s * (w / 2 - 0.06), 0.18, 0));
-  const bar = mesh(new THREE.TorusGeometry(w * 0.36, 0.016, 8, 24, Math.PI), chrome, g, V(0, 0.9, 0.3)); bar.scale.y = 0.25;
-  const gl = mesh(new THREE.TorusGeometry(w * 0.36, 0.006, 4, 24, Math.PI * 0.5), sunGlintM, g, V(0, 0.905, 0.3), { cast: false, receive: false }); gl.scale.y = 0.25; gl.position.y += 0.012; gl.rotation.z = Math.PI * 0.25; // sunlit top of the chrome bar
+  const bar = mesh(new THREE.TorusGeometry(w * 0.36, 0.016, 8, 24, Math.PI), chrome, g, V(0, 0.86, 0.3)); bar.scale.y = 0.15; // [р10б] a flat bar (peak 0.91, was 0.98) — the arc used to run across every seated face in the wide shots
+  const gl = mesh(new THREE.TorusGeometry(w * 0.36, 0.006, 4, 24, Math.PI * 0.5), sunGlintM, g, V(0, 0.865, 0.3), { cast: false, receive: false }); gl.scale.y = 0.15; gl.position.y += 0.012; gl.rotation.z = Math.PI * 0.25; // sunlit top of the chrome bar
   return g;
 }
 for (const z of ROWS.slice(0, 6)) { seat(-0.78, z); seat(0.78, z); }
@@ -754,7 +754,7 @@ function setupShot(id, n, t) {
     case 'C_vasyl': vasyl.set({ expr: 'smile' }); named = [{ c: vasyl, f0: 570, f1: 590 }];
       keyed(n, [[540, V(0.0, 1.58, 0.6), VH().add(V(0, -0.12, 0)), 50], [626, V(0.05, 1.55, 1.8), VH().add(V(0, -0.15, 0)), 48]]); break;
     case 'C_look': vasyl.set({ expr: 'love' }); lyusya.set({ expr: 'smile' });
-      keyed(n, [[627, V(0.05, 1.55, 1.4), passW(), 46], [662, V(0.12, 1.64, -0.9), LH().add(V(0, -0.2, 0)), 48], [690, V(-0.25, 1.25, -2.25), BRAID_MID(), 42]], 0.8); break;
+      keyed(n, [[627, V(0.05, 1.7, 1.4), passW(), 46], [662, V(0.12, 1.64, -0.9), LH().add(V(0, -0.2, 0)), 48], [690, V(-0.25, 1.25, -2.25), BRAID_MID(), 42]], 0.8); break;
     case 'C_braid': { lyusya.set({ expr: 'smile' }); tape.visible = true; tape.scale.y = Math.max(0.02, smooth((n - CUE.WAIST) / 36));
       tagM.visible = n >= CUE.METRE - 2; tagM.scale.setScalar(n >= CUE.METRE - 2 ? Math.min(1, 0.6 + (n - CUE.METRE + 2) * 0.08) : 1); tagCm.visible = n >= CUE.CM; tagTop.visible = n >= CUE.CM + 14; tagMid.visible = n >= CUE.CM + 26; tagTip.visible = n >= CUE.EIGHT - 4;
       tagTip.scale.setScalar(n >= CUE.EIGHT - 4 ? 1 + 0.25 * Math.max(0, Math.sin((n - CUE.EIGHT + 4) * 0.25)) * (n < CUE.EIGHT + 30) : 1);
@@ -765,9 +765,9 @@ function setupShot(id, n, t) {
       keyed(n, [[886, V(-0.05, 1.42, 1.8), VH().add(V(0.24, -0.05, 0)), 54], [924, V(-0.1, 1.42, 2.5), VH().add(V(0.04, -0.04, 0)), 40], [960, V(-0.02, 1.45, 1.82), VH().add(V(0.36, 0.0, 0)), 56], [1007, V(0.05, 1.48, 1.8), VH().add(V(0.38, 0.02, 0)), 56]]); break; }
     case 'C_hinge': vasyl.set({ expr: 'worried' }); granny.set({ expr: 'smug' }); milkman.set({ expr: 'listen' }); aunt.set({ expr: 'eyeroll' }); pass1.set({ expr: 'smug' }); pass2.set({ expr: 'listen' }); driver.set({ expr: 'smug' }); hen.set({ look: 1 }); lyusya.set({ expr: 'smile' });
       qpop = n >= CUE.VILLAGE + 14 ? clamp01((n - CUE.VILLAGE - 14) / 6) : 0;
-      keyed(n, [[1008, V(-0.05, 1.55, 1.9), VH().add(V(0, -0.1, 0)), 48], [1040, V(0.35, 1.8, 2.55), VH().add(V(0, -0.12, 0)), 50], [1072, V(0.2, 1.95, 2.9), V(-0.1, 0.95, -0.6), 50], [1108, V(0.15, 1.95, 2.6), V(-0.2, 0.95, -1.2), 52]]); break;
+      keyed(n, [[1008, V(-0.05, 1.55, 1.9), VH().add(V(0, -0.1, 0)), 48], [1040, V(0.35, 1.8, 2.55), VH().add(V(0, -0.12, 0)), 50], [1072, V(0.2, 1.85, 2.9), V(-0.1, 0.95, -0.6), 50], [1108, V(0.15, 1.82, 2.6), V(-0.2, 0.95, -1.2), 52]]); break;
     case 'C_nu': lyusya.set({ expr: 'smile' }); vasyl.set({ expr: 'determined' }); grade.uniforms.mem.value = 0.28 * smooth((n - CUE.MAYBE) / 25);
-      keyed(n, [[1109, V(0.1, 1.85, 1.5), V(-0.5, 0.85, -1.5), 56], [1160, V(0.0, 1.6, -2.4), LH().add(V(0, -0.1, 0)), 52], [1212, V(-0.2, 1.35, -2.5), LH().add(V(0, -0.15, 0)), 48]]); break;
+      keyed(n, [[1109, V(0.0, 1.68, -0.1), V(-0.5, 0.85, -1.5), 56], [1160, V(0.0, 1.6, -2.4), LH().add(V(0, -0.1, 0)), 52], [1212, V(-0.2, 1.35, -2.5), LH().add(V(0, -0.15, 0)), 48]]); break;
     // ---------------- D: the pothole ----------------
     case 'D_hole': { const z = -8 - (n - 1213) * 0.25, h = n >= CUE.HOLE ? 0.22 * Math.exp(-(n - CUE.HOLE) / 7) * Math.abs(Math.sin((n - CUE.HOLE) * 0.55)) : 0; placeBusX(z, h, h * 0.12); passport.visible = false;
       keyed(n, [[1213, V(XO + 6.0, 2.2, -23), V(XO + 1.6, 0.6, -18.5), 50], [1265, V(XO + 6.4, 2.4, -25), V(XO + 1.4, 0.9, -22), 50]]);
@@ -834,7 +834,10 @@ function renderShot(s, n) {
   setupShot(s.id, n, d / (s.f1 - s.f0)); gliding = !!from;
   if (from) { const to = camPose(), k = smooth((d + 1) / g), k2 = k * k * (3 - 2 * k);
     const lift = Math.min(0.25, from.p.distanceTo(to.p) * 0.2) * Math.sin(Math.PI * k2);
-    camera.position.lerpVectors(from.p, to.p, k2); camera.position.y += lift;
+    camera.position.lerpVectors(from.p, to.p, k2);
+    // [р10б] the glide's lift arc never pushes the camera into the bus ceiling (v2 f1117: +0.25 m over a 1.82 m path → 1.99 m, roof seen from above)
+    const room = bus.visible && Math.abs(bus.worldToLocal(camera.position.clone()).z) < 6 ? Math.max(0, BCEIL - 0.2 - bus.worldToLocal(camera.position.clone()).y) : 9;
+    camera.position.y += Math.min(lift, room);
     camera.quaternion.slerpQuaternions(from.q, to.q, k2); camera.rotateZ(0.026 * Math.sin(Math.PI * k2)); // р8: the glide banks (roll ±1.5°)
     camera.fov = lerp(from.fov, to.fov, k2); camera.updateProjectionMatrix();
     bokeh.uniforms.focus.value = lerp(from.f, to.f, k2); bokeh.uniforms.aperture.value = lerp(from.a, to.a, k2) * (1 - 0.6 * Math.sin(Math.PI * k2));
@@ -860,7 +863,7 @@ function lab(r, g, b) { const f = c => { c /= 255; return c > 0.04045 ? Math.pow
 function guardHeadTone(n, ctx) { for (const h of visibleHeads()) { if (h.card !== lyusya && h.card !== vasyl && h.card !== lyuOld && h.card !== vasOld) continue;
     const p = toScreen(h.pos()); if (p.z > 1 || p.x < 0.05 || p.x > 0.95 || p.y < 0.05 || p.y > 0.95) continue;
     const e = toScreen(h.pos().clone().add(V(0, h.r, 0))), rr = Math.abs(p.y - e.y) * H, ss = []; if (rr < 20) continue;
-    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, px = ctx.getImageData(Math.round(p.x * W + Math.cos(a) * rr * 0.45) - 1, Math.round(p.y * H + Math.sin(a) * rr * 0.45) - 1, 3, 3).data;
+    for (let k = 0; k <= 4; k++) { const a = k * Math.PI / 4, /* [р10б] skin only: the lower half of the ring (cheeks, chin) — the upper half hits caps/hair, whose shade is not skin tone */ px = ctx.getImageData(Math.round(p.x * W + Math.cos(a) * rr * 0.45) - 1, Math.round(p.y * H + Math.sin(a) * rr * 0.45) - 1, 3, 3).data;
       let r = 0, g = 0, b = 0; for (let i = 0; i < px.length; i += 4) { r += px[i]; g += px[i + 1]; b += px[i + 2]; } const s = lab(r / 9, g / 9, b / 9); if (s[0] >= 30 && s[0] <= 92) ss.push(s[2]); }
     if (ss.length < 3) continue; ss.sort((a, b) => a - b); const Bb = ss[ss.length >> 1]; if (Bb < 8) console.warn(`GUARD head-cold f=${n} ${h.name} b=${Bb.toFixed(0)}`); } }
 let _camPrev = null, _camStill = 0;
@@ -872,6 +875,11 @@ function guardNamed(n) { for (const k of named) { if (n < k.f0 || n > k.f1) cont
     if (c.z > 1 || c.x < 0.12 || c.x > 0.88 || c.y < 0.08 || c.y > 0.62) console.warn(`GUARD named-offscreen f=${n} ${NAMES.get(k.c)} (${c.x.toFixed(2)},${c.y.toFixed(2)})`); } }
 
 // ---------- render ----------
+// [р10б] guardCamClear for the bus: inside the bus footprint the camera stays ≥ 0.15 m under the ceiling and inside the walls
+// («Люся і Василь» v2 f1117: a glide from a 1.95 m key overshot the 2.05 m ceiling — the frame showed the roof from above and black sky)
+function guardCamBus(n) { if (!bus.visible) return; const p = bus.worldToLocal(camera.position.clone());
+  if (p.z > BZF - 0.3 && p.z < BZB + 0.3 && Math.abs(p.x) < BW + 0.3 && p.y > 0 && p.y < BCEIL + 0.6 && (p.y > BCEIL - 0.15 || Math.abs(p.x) > BW - 0.1))
+    console.warn(`GUARD cam-inside f=${n} bus shell (${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)})`); }
 function shotAt(n) { return SHOTS.find(s => n >= s.f0 && n <= s.f1); }
 const out = document.createElement('canvas'); out.width = W; out.height = H; document.body.appendChild(out);
 const octx = out.getContext('2d', { willReadFrequently: true });
@@ -887,7 +895,7 @@ function drawSub(n) {
 window.renderFrame = (n, { subs = true } = {}) => {
   const s = shotAt(n);
   renderShot(s, n); octx.drawImage(renderer.domElement, 0, 0);
-  guardHeadTone(n, octx); guardCamMove(n, TAKE_CUTS.has(s.id) && n === s.f0); guardExprPop(n); guardSeat(n);
+  guardHeadTone(n, octx); guardCamMove(n, TAKE_CUTS.has(s.id) && n === s.f0); guardExprPop(n); guardSeat(n); guardCamBus(n);
   overlays(octx, s.id, n);
   if (n > TOTAL - 14) { octx.fillStyle = `rgba(0,0,0,${smooth((n - (TOTAL - 14)) / 13) * 0.85})`; octx.fillRect(0, 0, W, H); }
   const hasSub = subs && drawSub(n);
