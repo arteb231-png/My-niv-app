@@ -194,7 +194,10 @@ export const ARM = {
   look: [[0.36, -1.66], [0.56, -1.72], [0.17, -1.98]],
   clap: [[0.36, -1.66], [0.5, -1.4], [0.09, -1.42]],      // долоні разом перед грудьми
   open: [[0.36, -1.66], [0.55, -1.5], [0.62, -1.55]],      // долоня вгору: «чому?»
-  dance: [[0.36, -1.66], [0.7, -1.85], [0.56, -2.18]],   // обидві кисті біля очей (бінокль, долоні)
+  dance: [[0.36, -1.66], [0.7, -1.85], [0.56, -2.18]],
+  knock: [[0.36, -1.66], [0.66, -1.7], [0.6, -2.08]],     // стукає у вікно/двері на рівні обличчя
+  give: [[0.36, -1.66], [0.56, -1.5], [0.66, -1.62]],      // передає / приймає предмет перед собою
+  wave: [[0.36, -1.66], [0.62, -1.72], [0.62, -2.02]],   // обидві кисті біля очей (бінокль, долоні)
   salute: [[0.36, -1.66], [0.74, -2.02], [0.62, -2.5]],  // кисть біля краю убору (віддає честь, поправляє капелюх), обличчя відкрите
 };
 function torsoPath(c, d) {
@@ -535,6 +538,51 @@ export const PEOPLE = {
     topDetail: (R) => { for (const s of [-1, 1]) part(R, P((c) => { c.moveTo(s * 0.13, -1.77); c.lineTo(s * 0.3, -1.74); c.lineTo(s * 0.06, -1.42); c.closePath(); }), '#2f4f9a', { k: 0.4, lw: 0.8 }); badge(R, (c) => c.roundRect(0.12, -1.6, 0.22, 0.11, 0.02), '#f2c52a', { tex: (c) => text(c, 'ГІД', 0.23, -1.545, 0.07, LINE) }); },
     props: { r: (R, [x, y]) => flagProp(R, x, y) },
   },
+  // [Р7] Астроном: окуляри, борідка, фіолетовий берет, шарф із зірками, светр
+  astronomer: {
+    skin: SKIN.light, brow: '#6a6a70', hairCol: '#8a8a90', legs: '#5a4030', shoe: '#2a1e16', top: '#4a6a8a', bottom: -0.82, age: true,
+    arms: { l: 'down', r: 'down' }, hatShadow: -2.52,
+    hairFront: (R) => sideburns(R, '#9a9aa0'),
+    mustache: (R) => {
+      part(R, P((c) => { c.moveTo(-0.14, -1.86); c.quadraticCurveTo(0, -1.66, 0.14, -1.86); c.quadraticCurveTo(0, -1.8, -0.14, -1.86); }), '#9a9aa0', { k: 0.4, lw: 0.8 });
+      for (const s of [-1, 1]) { R.g.beginPath(); R.g.arc(s * 0.19, -2.09, 0.1, 0, 7); R.g.strokeStyle = LINE; R.g.lineWidth = LW * 0.9; R.g.stroke(); R.g.fillStyle = 'rgba(200,225,255,0.18)'; R.g.fill(); }
+      ln(R.g, (c) => { c.moveTo(-0.09, -2.1); c.quadraticCurveTo(0, -2.14, 0.09, -2.1); }, 0.8);
+    },
+    topTex: (c) => { ln(c, (cc) => { for (let y = -1.6; y < -0.85; y += 0.12) { cc.moveTo(-0.4, y); cc.lineTo(0.4, y); } }, 0.3, 'rgba(30,50,70,0.35)'); },
+    topDetail: (R) => {
+      const star = (c, x, y, r) => { c.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 - Math.PI / 2, rr = k % 2 ? r * 0.45 : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.closePath(); c.fillStyle = '#f2d23a'; c.fill(); };
+      part(R, P((c) => { c.moveTo(-0.36, -1.8); c.quadraticCurveTo(0, -1.66, 0.36, -1.8); c.lineTo(0.32, -1.64); c.quadraticCurveTo(0, -1.5, -0.32, -1.64); c.closePath(); }), '#6a3aa8', { k: 0.5, tex: (c) => { star(c, -0.2, -1.7, 0.04); star(c, 0.15, -1.68, 0.035); } });
+      part(R, P((c) => c.roundRect(0.1, -1.66, 0.16, 0.62, 0.05)), '#6a3aa8', { k: 0.5, tex: (c) => { star(c, 0.18, -1.45, 0.04); star(c, 0.17, -1.2, 0.035); c.fillStyle = '#f2d23a'; for (let k = 0; k < 4; k++) c.fillRect(0.12 + k * 0.035, -1.08, 0.02, 0.06); } });
+    },
+    hat: (R) => {
+      part(R, P((c) => { c.moveTo(-0.5, -2.52); c.bezierCurveTo(-0.72, -2.95, 0.5, -3.08, 0.6, -2.62); c.quadraticCurveTo(0.1, -2.46, -0.5, -2.52); }), '#6a3aa8', { tex: (c) => gloss(c, -0.1, -2.86, 0.18, 0.03, 0.35) });
+      badge(R, (c) => c.arc(0.05, -3.0, 0.05, 0, 7), '#6a3aa8');
+    },
+  },
+  // [Р7] Поліцейський: кашкет із кокардою, темно-синя форма, золотий жетон, вуса; ліхтарик
+  police: {
+    skin: SKIN.mid, brow: '#3a2414', hairCol: '#3a2414', legs: '#1e2a4a', shoe: '#14100c', top: '#24407a', bottom: -0.8,
+    arms: { l: 'down', r: 'out' }, hatShadow: -2.48,
+    hairFront: (R) => sideburns(R, '#3a2414'),
+    mustache: (R) => part(R, P((c) => { c.moveTo(-0.16, -1.94); c.quadraticCurveTo(0, -2.0, 0.16, -1.94); c.quadraticCurveTo(0.12, -1.88, 0, -1.92); c.quadraticCurveTo(-0.12, -1.88, -0.16, -1.94); }), '#3a2414', { k: 0.4, lw: 0.8 }),
+    topTex: (c) => { ln(c, (cc) => { cc.moveTo(0, -1.7); cc.lineTo(0, -0.8); for (const s of [-1, 1]) { cc.roundRect(s * 0.21 - 0.09, -1.55, 0.18, 0.15, 0.02); } }, 0.5); for (let k = 0; k < 4; k++) dot(c, 0.05, -1.6 + k * 0.18, 0.025, '#e0b23a'); },
+    topDetail: (R) => {
+      for (const s of [-1, 1]) part(R, P((c) => { c.moveTo(s * 0.03, -1.77); c.lineTo(s * 0.2, -1.77); c.lineTo(s * 0.06, -1.6); c.closePath(); }), '#24407a', { k: 0.4, lw: 0.8 });
+      badge(R, (c) => { c.moveTo(-0.21, -1.6); c.lineTo(-0.13, -1.62); c.lineTo(-0.13, -1.48); c.quadraticCurveTo(-0.17, -1.42, -0.21, -1.48); c.closePath(); }, '#e0b23a', { tex: (c) => gloss(c, -0.18, -1.57, 0.03, 0.012) });
+      part(R, P((c) => c.roundRect(-0.42, -0.97, 0.84, 0.09, 0.02)), '#14100c', { k: 0.4, lw: 0.7 });
+    },
+    hat: (R) => {
+      const N = '#1e2a4a';
+      part(R, P((c) => { c.moveTo(-0.47, -2.55); c.lineTo(-0.56, -2.82); c.quadraticCurveTo(0, -2.98, 0.56, -2.82); c.lineTo(0.47, -2.55); c.closePath(); }), N, {});
+      part(R, P((c) => c.roundRect(-0.48, -2.66, 0.96, 0.12, 0.03)), '#14100c', { k: 0.4, tex: (c) => { c.fillStyle = '#e0b23a'; c.fillRect(-0.5, -2.62, 1, 0.025); } });
+      part(R, P((c) => { c.moveTo(-0.48, -2.54); c.quadraticCurveTo(0, -2.36, 0.48, -2.54); c.quadraticCurveTo(0, -2.47, -0.48, -2.54); }), '#14100c', { k: 0.4, tex: (c) => gloss(c, R.lx * 0.18, -2.48, 0.16, 0.02, 0.6) });
+      badge(R, (c) => { c.moveTo(0, -2.86); c.lineTo(0.07, -2.78); c.lineTo(0.05, -2.68); c.lineTo(-0.05, -2.68); c.lineTo(-0.07, -2.78); c.closePath(); }, '#e0b23a', { tex: (c) => gloss(c, -0.02, -2.8, 0.03, 0.012) });
+    },
+    props: { r: (R, [x, y], s) => {
+      part(R, P((c) => c.roundRect(x - 0.04, y - 0.06, s * 0.36 + (s < 0 ? 0.0 : 0), 0.12, 0.04)), '#2a2a2e', { k: 0.4, tex: (c) => gloss(c, x + s * 0.15, y - 0.04, 0.12, 0.015, 0.5) });
+      badge(R, (c) => c.ellipse(x + s * 0.34, y, 0.05, 0.085, 0, 0, 7), '#fff2b0', { lw: 0.7 });
+    } },
+  },
   // Манекен для конструкції
   dummy: { skin: SKIN.light, brow: '#4a3324', legs: '#7d8794', shoe: '#3d3a38', top: '#a7b0bb', arms: { l: 'down', r: 'down' }, hairFront: (R) => hairShort('#5a3a24', R) },
 };
@@ -643,6 +691,53 @@ function ghost(R, e, o) {
   }
 }
 
+
+// ---------------------------------------------------------------- [Р7] кіт (та сама система: велика голова, обличчя-маска, cel-тінь)
+const CAT = { fur: '#f0a040', stripe: '#c46a22', belly: '#fbe6c8', pink: '#f0909a' };
+function catBody(R, e, o) {
+  const loaf = o.pose === 'loaf', F = CAT.fur;
+  const stripes = (c, y0, y1) => { c.fillStyle = 'rgba(180,90,30,0.55)'; for (let y = y0; y < y1; y += 0.14) { c.beginPath(); c.ellipse(-0.42, y, 0.16, 0.035, 0.3, 0, 7); c.fill(); c.beginPath(); c.ellipse(0.42, y, 0.16, 0.035, -0.3, 0, 7); c.fill(); } };
+  // хвіст гачком (позаду)
+  part(R, T(loaf ? [[0.4, -0.15], [-0.2, -0.05], [-0.62, -0.18]] : [[0.38, -0.2], [0.78, -0.55], [0.62, -1.05]], 0.15), F, { tex: (c) => { c.fillStyle = 'rgba(180,90,30,0.6)'; for (let k = 0; k < 4; k++) c.fillRect(loaf ? -0.6 + k * 0.28 : 0.58, loaf ? -0.25 : -1.0 + k * 0.22, loaf ? 0.08 : 0.24, loaf ? 0.22 : 0.07); } });
+  // тулуб: сидить (груша) або «буханець»
+  const top = loaf ? -0.72 : -1.38, wb = loaf ? 0.62 : 0.5;
+  part(R, P((c) => { c.moveTo(-0.3, top); c.quadraticCurveTo(0, top - 0.08, 0.3, top); c.bezierCurveTo(0.5, top + 0.3, wb + 0.04, -0.25, wb - 0.05, -0.04); c.quadraticCurveTo(0, 0.02, -wb + 0.05, -0.04); c.bezierCurveTo(-wb - 0.04, -0.25, -0.5, top + 0.3, -0.3, top); c.closePath(); }), F, { tex: (c) => { stripes(c, top + 0.15, -0.1); c.beginPath(); c.ellipse(0, (top - 0.04) / 2 - 0.04, 0.22, (-top) * 0.36, 0, 0, 7); c.fillStyle = CAT.belly; c.fill(); } });
+  // задні лапи: стегна й ступні
+  for (const s of [-1, 1]) { part(R, P((c) => c.ellipse(s * (wb - 0.12), -0.26, 0.2, 0.24, s * 0.2, 0, 7)), F, { k: 0.5, tex: (c) => stripes(c, -0.4, -0.1) }); part(R, P((c) => c.ellipse(s * (wb - 0.02), -0.05, 0.14, 0.07, 0, 0, 7)), CAT.belly, { k: 0.4, lw: 0.8, tex: (c) => ln(c, (cc) => { cc.moveTo(s * (wb - 0.02) - 0.04, -0.06); cc.lineTo(s * (wb - 0.02) - 0.04, -0.01); cc.moveTo(s * (wb - 0.02) + 0.03, -0.06); cc.lineTo(s * (wb - 0.02) + 0.03, -0.01); }, 0.4) }); }
+  return top;
+}
+function cat(R, e, o) {
+  const top = catBody(R, e, o), loaf = o.pose === 'loaf';
+  const hy = loaf ? -1.15 : -1.82;   // центр голови
+  const arms = { down: [[0.24, -1.2], [0.24, -0.6], [0.2, -0.1]], up: [[0.24, -1.25], [0.5, -1.8], [0.55, -2.55]], hold: [[0.24, -1.2], [0.38, -0.85], [0.14, -0.72]], wave: [[0.24, -1.25], [0.52, -1.5], [0.6, -1.95]], knock: [[0.24, -1.25], [0.55, -1.35], [0.66, -1.65]], give: [[0.24, -1.25], [0.52, -1.32], [0.72, -1.48]] };
+  // голова (велика, чібі): вуха, щоки-пушок, смужки на лобі
+  const H2 = (dy) => new DOMMatrix().translate(0, dy);
+  for (const s of [-1, 1]) part(R, P((c) => { c.moveTo(s * 0.18, hy - 0.42); c.quadraticCurveTo(s * 0.42, hy - 0.92, s * 0.56, hy - 0.78); c.quadraticCurveTo(s * 0.62, hy - 0.42, s * 0.5, hy - 0.26); c.closePath(); }), CAT.fur, { k: 0.5, tex: (c) => { c.beginPath(); c.moveTo(s * 0.28, hy - 0.46); c.quadraticCurveTo(s * 0.43, hy - 0.8, s * 0.5, hy - 0.7); c.quadraticCurveTo(s * 0.53, hy - 0.46, s * 0.45, hy - 0.36); c.closePath(); c.fillStyle = CAT.pink; c.fill(); } });
+  part(R, P((c) => { c.ellipse(0, hy, 0.64, 0.56, 0, 0, 7); }), CAT.fur, { tex: (c) => {
+    c.fillStyle = 'rgba(180,90,30,0.6)'; [[-0.12, 0.2], [0, 0.24], [0.12, 0.2]].forEach(([x, h]) => { c.beginPath(); c.ellipse(x, hy - 0.42, 0.035, h / 2, 0, 0, 7); c.fill(); });
+    c.beginPath(); c.ellipse(0, hy + 0.2, 0.34, 0.26, 0, 0, 7); c.fillStyle = CAT.belly; c.fill();
+    for (const s of [-1, 1]) softDot(c, s * 0.34, hy + 0.12, 0.11, '#f0857c', (e.blush ?? 0.35) * 1.1);
+  } });
+  // обличчя-маска людей, зсунуте на голову кота; ніс-трикутник, рот «ω», вуса
+  R.with(H2(hy + 2.06).translate(0, -2.05).rotate(R.tilt || 0).translate(0, 2.05), () => {
+    for (const s of [-1, 1]) eye(R, s * EYX * 1.15, EYY, R.blink && !['happy', 'shut'].includes(eyeType(e, s)) ? 'shut' : eyeType(e, s), R.look);
+    for (const s of [-1, 1]) brow(R, s, Array.isArray(e.brows[0]) ? e.brows[s < 0 ? 0 : 1] : e.brows, '#a0521e');
+    if (['line', 'smile', 'smirk'].includes(e.mouth)) ln(R.g, (c) => { c.moveTo(-0.11, -1.9); c.quadraticCurveTo(-0.055, -1.84, 0, -1.9); c.quadraticCurveTo(0.055, -1.84, 0.11, -1.9); }, 0.9);
+    else mouth(R, e.mouth);
+    R.g.beginPath(); R.g.moveTo(-0.05, -1.99); R.g.lineTo(0.05, -1.99); R.g.lineTo(0, -1.94); R.g.closePath(); R.g.fillStyle = CAT.pink; R.g.fill(); R.g.strokeStyle = LINE; R.g.lineWidth = LW * 0.6; R.g.stroke();
+    for (const s of [-1, 1]) ln(R.g, (c) => { for (const dy of [-0.03, 0.03]) { c.moveTo(s * 0.26, -1.95 + dy); c.lineTo(s * 0.58, -1.97 + dy * 2.2); } }, 0.45);
+    extras(R, e);
+  });
+  if (loaf) return;
+  // передні лапи
+  for (const [side, s] of [['l', -1], ['r', 1]]) {
+    const pts = (arms[o[side]] || arms.down).map(([x, y]) => [s * x, y]);
+    part(R, T(pts, 0.17), CAT.fur, { tex: (c) => { c.fillStyle = 'rgba(180,90,30,0.55)'; for (let k = 0; k < 3; k++) { const u = 0.25 + k * 0.22, x = pts[0][0] + (pts[2][0] - pts[0][0]) * u, y = pts[0][1] + (pts[2][1] - pts[0][1]) * u; c.fillRect(x - 0.1, y - 0.02, 0.2, 0.04); } } });
+    const [hx, hy2] = pts[2];
+    part(R, P((c) => c.ellipse(hx, hy2, 0.1, 0.085, 0, 0, 7)), CAT.belly, { k: 0.4, lw: 0.85, tex: (c) => ln(c, (cc) => { cc.moveTo(hx - 0.03, hy2 + 0.01); cc.lineTo(hx - 0.03, hy2 + 0.07); cc.moveTo(hx + 0.03, hy2 + 0.01); cc.lineTo(hx + 0.03, hy2 + 0.07); }, 0.4) });
+  }
+}
+
 // ---------------------------------------------------------------- вхід
 export const NAMES = ['major', 'gunner', 'farmer', 'emu'];
 /** Малює героя на g (початок у ox, oy — пікселі; S — пікселів на висоту голови). */
@@ -652,6 +747,7 @@ export function drawCharacter(g, name, { S, ox, oy, ex = 'calm', light = 'left',
   if (talk) e = { ...e, mouth: talk === 2 ? 'O' : 'open' };   // [Р7] рот у ритм складів поверх виразу
   if (name === 'emu') emu(R, e, { cap });
   else if (name === 'ghost') ghost(R, e, { l, r, sit, pose });
+  else if (name === 'cat') cat(R, e, { l, r, pose });
   else person(R, PEOPLE[name], e, { l, r, leg, sit });
   g.setTransform(1, 0, 0, 1, 0, 0);
 }
