@@ -489,13 +489,13 @@ trawler(-7.5, -44, 0.5, 0.12, 0.9); trawler(X_F - 7, -104, 1.2, 0.15, 0.8); traw
 // ---------- the fields and the canals (F, at X_F): a river turned into straight canals, cotton rows, water sinking in furrows ----------
 const fieldsG = new THREE.Group(); fieldsG.position.set(X_F, 0, 0); world.add(fieldsG);
 const fieldTex = canvasTex(1024, 1024, (g, w, h) => { g.fillStyle = '#7a5a3a'; g.fillRect(0, 0, w, h); fbm(g, w, h, 81, ['#5a3e24', '#8a6a44', '#6a4a2e'], 6000, 2, 6);
-  for (let y = 0; y < h; y += 32) { g.fillStyle = 'rgba(40,26,14,0.6)'; g.fillRect(0, y, w, 8); g.fillStyle = 'rgba(160,130,90,0.4)'; g.fillRect(0, y + 8, w, 4); } }); // furrows
+  const fr = rng(84); for (let y = 0; y < h; y += 32) { const o = (fr() - 0.5) * 8; g.fillStyle = 'rgba(40,26,14,0.28)'; g.fillRect(0, y + o, w, 7); g.fillStyle = 'rgba(160,130,90,0.2)'; g.fillRect(0, y + 7 + o, w, 4); } }); /* р11: soft, irregular furrows — hard regular rows strobed (moiré) under a moving camera: 14 false cuts in the proxy */
 const fieldM = texMat(tile(fieldTex, 6, 6), { bumpScale: 2.0, rough: 0.95 });
 mesh(new THREE.PlaneGeometry(120, 120).rotateX(-Math.PI / 2), fieldM, fieldsG, V(0, 0.01, -30), { cast: false });
 // cotton bushes: green crowns with white bolls (instanced), in rows
 { const bushGeo = new THREE.IcosahedronGeometry(0.28, 1), bushM = std(0x4a7a2e, { roughness: 0.8 }), bollGeo = new THREE.IcosahedronGeometry(0.07, 1), bollM = std(0xfcfcf8, { roughness: 0.7 });
   const N = 2600, im = new THREE.InstancedMesh(bushGeo, bushM, N), ib = new THREE.InstancedMesh(bollGeo, bollM, N * 3), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(); const TR = rng(83); let b = 0;
-  for (let i = 0; i < N; i++) { const row = i % 40, x = -40 + row * 2 + (TR() - 0.5) * 0.3, z = 8 - Math.floor(i / 40) * 1.1 + (TR() - 0.5) * 0.3; if (Math.abs(x - 1.5) < 1.6) { i; } const s = 0.8 + TR() * 0.5;
+  for (let i = 0; i < N; i++) { const row = i % 40, x = -40 + row * 2 + (TR() - 0.5) * 1.1, z = 8 - Math.floor(i / 40) * 1.1 + (TR() - 0.5) * 0.9; if (Math.abs(x - 1.5) < 1.6) { i; } const s = 0.8 + TR() * 0.5;
     m4.compose(V(x, 0.26 * s, z), q.setFromEuler(new THREE.Euler(0, TR() * 6, 0)), V(s, s * 0.85, s)); im.setMatrixAt(i, m4);
     for (let k = 0; k < 3; k++) { m4.compose(V(x + (TR() - 0.5) * 0.4 * s, 0.32 * s + TR() * 0.18, z + (TR() - 0.5) * 0.4 * s), q, V(1, 1, 1)); ib.setMatrixAt(b++, m4); } }
   im.castShadow = ib.castShadow = true; im.receiveShadow = true; fieldsG.add(im, ib); }
@@ -662,8 +662,8 @@ function setupShot(id, n, t) {
       const k = smooth((n - CUE.SHORE) / 36) * 0.78; drawChart(k, n >= CUE.KM100 ? 3 : n >= CUE.FORTY ? 2 : n >= CUE.FOURTH ? 1 : 0);
       boroda.at(0.15, 0, -0.95).set({ arms: 'point' }); onShoulder(boroda, 1); focusBoards = [CHART_BOARD]; sails[2].visible = sails[3].visible = false; /* р11: the camera over the chart sits in the rear sail's plane */
       const T = W_(tableG, V(0, 0.86, 0));
-      if (id === 'B_map') keyed(n, [[133, W_(tableG, V(-0.05, 2.85, 1.35)), T.clone().add(V(0, 0, 0.02)), 50], [252, W_(tableG, V(0.05, 2.75, 1.4)), T.clone().add(V(0.0, 0, 0.03)), 50]], 0.5);
-      else keyed(n, [[253, W_(tableG, V(0.05, 2.75, 1.4)), T.clone().add(V(0.0, 0, 0.03)), 50], [350, W_(tableG, V(0.3, 2.45, 1.2)), T.clone().add(V(0.08, 0, 0.05)), 50]], 0.5);
+      if (id === 'B_map') keyed(n, [[133, W_(tableG, V(-0.25, 2.9, 1.3)), T.clone().add(V(-0.03, 0, 0.02)), 50], [252, W_(tableG, V(0.05, 2.75, 1.45)), T.clone().add(V(-0.03, 0, 0.03)), 50]], 0.5);
+      else keyed(n, [[253, W_(tableG, V(0.05, 2.75, 1.45)), T.clone().add(V(-0.03, 0, 0.03)), 50], [350, W_(tableG, V(0.3, 2.45, 1.2)), T.clone().add(V(0.08, 0, 0.05)), 50]], 0.5);
       focus = T; break; }
     // ---------------- C: the crew laughs; the captain at the wheel ----------------
     case 'C_laugh': { const laughing = n >= CUE.LAUGH - 4;
@@ -698,9 +698,9 @@ function setupShot(id, n, t) {
     case 'F_bed': { const P = V(X_F + 2, 0, -92); shipAt(X_F + 10, -112, 0.4); boroda.group.removeFromParent(); world.add(boroda.group); boroda.at(P.x, 0, P.z).set({ arms: 'shrug' }); onShoulder(boroda, -1);
       qpop = smooth((n - CUE.WHERE - 4) / 8) * (1 - smooth((n - 1074) / 4));
       keyed(n, [[1016, V(X_F + 4.2, 2.6, -88.5), BH().add(V(0, -0.2, 0)), 50], [1077, V(X_F + 3.2, 3.4, -86.8), BH().add(V(0, -0.1, 0)), 52]]); focus = P; break; }
-    case 'F_fields': { ship.visible = false; const flow = (n - 1078) * 0.004; riverM.map.offset.y = flow; canals.forEach(c => (c.material.map.offset.x = -flow));
+    case 'F_fields': { ship.visible = false; const flow = (n - 1078) * 0.0008; riverM.map.offset.y = flow * 3; canals.forEach(c => (c.material.map.offset.x = -flow));
       keyed(n, [[1078, V(X_F + 8, 15, -40), V(X_F + 8, 0, -8), 52], [1160, V(X_F + 14, 12.5, -33), V(X_F + 12, 0, -3), 52], [1233, V(X_F + 18, 9.5, -24), V(X_F + 12, 0.3, 0), 50]]); /* [р11] a slow drift: fast flights over regular furrows read as cuts (proxy: 8 false cuts) */ focus = V(X_F, 0, -10); break; }
-    case 'F_irrig': { ship.visible = false; const sink = smooth((n - CUE.WATER) / 50); canals[0].position.y = 0.06 - 0.28 * sink; const flow = (n - 1078) * 0.004; canals.forEach(c => (c.material.map.offset.x = -flow));
+    case 'F_irrig': { ship.visible = false; const sink = smooth((n - CUE.WATER) / 50); canals[0].position.y = 0.06 - 0.28 * sink; const flow = (n - 1078) * 0.0008; canals.forEach(c => (c.material.map.offset.x = -flow));
       keyed(n, [[1234, V(X_F + 3, 2.4, 9.8), V(X_F + 1, 0.3, 4.8), 46], [1355, V(X_F + 1.6, 2.0, 8.4), V(X_F - 0.4, 0.1, 4.1), 44]]); focus = V(X_F, 0, 4); break; }
     // ---------------- G: the theft — the ship laid across the strait; the crew returns; the 13 km dam ----------------
     case 'G_sly': { shipAt(X_D, 12, 0); boroda.group.removeFromParent(); world.add(boroda.group); boroda.at(X_D + 2.4, 0, 3.0).set({ arms: n >= CUE.STEAL - 6 ? 'hips' : 'down' }); onShoulder(boroda, -1);
@@ -742,12 +742,12 @@ function overlays(ctx, id, n) {
 
 // ---------- living camera (STYLE §5.6) ----------
 const TAKE_CUTS = new Set(TAKE_STARTS);
-const GLIDE = 20;
+const GLIDE = 20, LONG_GLIDE = { F_fields: 48, A_reveal: 20 }; /* р11: a 50 m travel in 20 frames reads as a cut — the glide length follows the distance */
 function camPose() { return { p: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov, f: bokeh.uniforms.focus.value, a: bokeh.uniforms.aperture.value }; }
 function handheld(n) { camera.position.x += 0.008 * Math.sin(n * 0.031) + 0.003 * Math.sin(n * 0.083 + 1.3); camera.position.y += 0.005 * Math.sin(n * 0.027 + 0.7) + 0.0025 * Math.sin(n * 0.071); }
 let gliding = false;
 function renderShot(s, n) {
-  const i = SHOTS.indexOf(s), d = n - s.f0, len = s.f1 - s.f0 + 1, g = Math.min(GLIDE, Math.round(len * 0.6));
+  const i = SHOTS.indexOf(s), d = n - s.f0, len = s.f1 - s.f0 + 1, g = Math.min(LONG_GLIDE[s.id] || GLIDE, Math.round(len * 0.6));
   let from = null;
   if (i > 0 && !TAKE_CUTS.has(s.id) && d < g) { const pr = SHOTS[i - 1]; setupShot(pr.id, pr.f1, 1); from = camPose(); }
   setupShot(s.id, n, d / (s.f1 - s.f0)); gliding = !!from;
