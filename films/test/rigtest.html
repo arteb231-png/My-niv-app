@@ -1,0 +1,25 @@
+<!doctype html><html><body style="margin:0;background:#4d6f72"><canvas id=c width=2400 height=1560></canvas>
+<script type="module">
+import { Puppet, C01, C04, BASE } from './rig.js';
+const ld = (u) => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = u; });
+const g = document.getElementById('c').getContext('2d');
+const [h1, h4, r1, r4, t1, t4] = await Promise.all(['heads/C01_head.png','heads/C04_head.png','cards/C01_1.png','cards/C04_1.png','heads/C01_torso.png','heads/C04_torso.png'].map(ld));
+const A = new Puppet(C01, h1), B = new Puppet(C04, h4); A.torsoImg = t1; B.torsoImg = t4;
+const poses = [
+  {},
+  { 'armL.sh': 2.45, 'armL.el': 0.7, 'armL.hd': 0.2, handL: 'open', smile: 0.9, mouthOpen: 0.55, browUp: 4, gx: 0.6 },
+  { 'armL.sh': 1.2, 'armL.el': 0.45, 'armR.sh': -1.2, 'armR.el': -0.45, handL: 'open', handR: 'open', smile: 0.8, mouthOpen: 0.8, browUp: 6 },
+];
+const posesB = [
+  { 'legL.hip': 0.38, 'legL.knee': -0.1, 'legR.hip': -0.3, 'legR.knee': -0.5, 'armL.sh': -0.3, 'armR.sh': 0.3, lean: -0.05 },
+  { 'armR.sh': -2.6, 'armR.el': -0.6, handR: 'open', happy: 1, smile: 0.9, mouthOpen: 0.6 },
+  { 'armL.sh': -0.3, 'armL.el': -1.85, 'armR.sh': 0.3, 'armR.el': 1.85, handL: 'fist', handR: 'fist', winkL: 1, smile: 0.9, mouthOpen: 0.45, blink: 0 },
+];
+g.drawImage(r1, 10, 1560 - 888 * 1.5 - 40, 320 * 1.5, 888 * 1.5);
+let x = 420;
+for (const p of poses) { A.draw({ ...BASE, ...p }); g.drawImage(A.c, x, 1560 - A.c.height, A.c.width * 0.62, A.c.height * 0.62 ); x += 420; }
+x = 0;
+g.drawImage(r4, 1300, 1560 - 842 * 0.93 - 40, 376 * 0.93, 842 * 0.93);
+for (const p of [{}, ...posesB]) { B.draw({ ...BASE, ...p }); g.drawImage(B.c, 1500 + x, 1560 - B.c.height * 0.62, B.c.width * 0.62, B.c.height * 0.62); x += 200; }
+window.done = true;
+</script></body></html>

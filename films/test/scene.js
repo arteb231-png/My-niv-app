@@ -125,7 +125,7 @@ add(rbox(1.75, 0.06, 0.3, frameMat), -1.2, 0.92, BZ + 0.15); // підвікон
 const sky = new THREE.Mesh(new THREE.PlaneGeometry(9, 9 * 1.5), new THREE.MeshBasicMaterial({ map: skyTex, fog: false }));
 sky.material.color.setScalar(0.95); sky.position.set(-1.2, 4.6, -7); scene.add(sky);
 const sunDisk = new THREE.Mesh(new THREE.CircleGeometry(0.35, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.85, 0.6).multiplyScalar(7), fog: false }));
-sunDisk.position.set(-1.6, 2.05, -6.9); scene.add(sunDisk);
+sunDisk.position.set(-3.1, 1.75, -6.9); /* сонце за кадром: диск світив за головою бабусі */
 const curtainMat = M({ color: 0xc9a25c, roughness: 0.95, side: THREE.DoubleSide });
 for (const cx of [-2.15, -0.25]) {
   const g = new THREE.PlaneGeometry(0.45, 2.7, 24, 1); const p = g.attributes.position;
@@ -203,54 +203,116 @@ Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -3, near:
 scene.add(sun, sun.target);
 const faceFill = new THREE.DirectionalLight(0xffcf9c, 1.1); faceFill.position.set(0.5, 1.8, 4); scene.add(faceFill); // §2.5 [Р8]
 
-// ---------- картки персонажів ----------
-const meta = await (await fetch('./cards/meta.json')).json();
-const loader = new THREE.TextureLoader();
-const texCache = {};
-async function cardTex(n) {
-  if (!texCache[n]) { const t = await loader.loadAsync(`./cards/${n}.png`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; texCache[n] = t; }
-  return texCache[n];
-}
-class Card {
-  constructor(base, heightM, neutral) { this.base = base; this.mpp = heightM / meta[neutral].h; this.root = new THREE.Group(); scene.add(this.root);
-    this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), M({ transparent: true, alphaTest: 0.35, roughness: 0.85, side: THREE.DoubleSide }));
-    this.mesh.castShadow = true; this.mesh.receiveShadow = false;
-    this.mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaTest: 0.5 });
-    this.root.add(this.mesh);
+// ---------- маріонетки (§2.1.1 р12) ----------
+import { Puppet, Track, BASE, C01, C04 } from './rig.js';
+const ld = (u) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = u; });
+const [h1, h4, t1, t4] = await Promise.all(['heads/C01_head.png', 'heads/C04_head.png', 'heads/C01_torso.png', 'heads/C04_torso.png'].map(ld));
+class Actor {
+  constructor(spec, head, torso) {
+    this.p = new Puppet(spec, head); this.p.torsoImg = torso; this.s = spec;
+    this.mpp = spec.heightM / (spec.feetY * spec.S);
+    this.tex = new THREE.CanvasTexture(this.p.c); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = 8;
+    const geo = new THREE.PlaneGeometry(spec.CW * this.mpp, spec.CH * this.mpp);
+    geo.translate(0, spec.CH * this.mpp / 2 - (spec.top + spec.feetY * spec.S) * this.mpp + 0.0, 0); // стопи в y = 0
+    geo.translate(0, spec.CH * this.mpp - spec.CH * this.mpp, 0);
+    this.mesh = new THREE.Mesh(geo, M({ map: this.tex, transparent: true, alphaTest: 0.35, roughness: 0.85, side: THREE.DoubleSide }));
+    this.mesh.position.y = spec.CH * this.mpp / 2 * 0; this.mesh.castShadow = true;
+    this.mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: this.tex, alphaTest: 0.5 });
+    scene.add(this.mesh);
     const blob = tex(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(0,0,0,0.55)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }, [1, 1], false);
     this.ao = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blob, transparent: true, depthWrite: false }));
     this.ao.rotation.x = -Math.PI / 2; this.ao.position.y = 0.006; scene.add(this.ao);
   }
-  async pose(n) { if (this.cur === n) return; this.cur = n; const t = await cardTex(`${this.base}_${n}`); const m = meta[`${this.base}_${n}`];
-    this.mesh.material.map = t; this.mesh.customDepthMaterial.map = t; this.mesh.material.needsUpdate = this.mesh.customDepthMaterial.needsUpdate = true;
-    this.w = m.w * this.mpp; this.h = m.h * this.mpp; this.foot = m.foot; }
-  place(x, z, sy = 1, tilt = 0) {
-    this.root.position.set(x, 0, z);
-    this.root.rotation.y = Math.atan2(camera.position.x - x, camera.position.z - z); // Y-білборд
-    const sx = 1 / Math.sqrt(sy);                                                  // об'єм зберігається
-    this.mesh.scale.set(this.w * sx, this.h * sy, 1);
-    this.mesh.position.set((0.5 - this.foot) * this.w * sx, this.h * sy / 2, 0);
-    this.root.rotation.z = 0; this.mesh.rotation.z = tilt;
-    this.ao.position.x = x; this.ao.position.z = z + 0.02; this.ao.scale.set(this.w * 0.9, 0.35, 1);
+  // стопи: верх полотна = top, стопи на top + feetY·S → у світі y = 0
+  place(x, z, st) {
+    this.p.draw(st); this.tex.needsUpdate = true;
+    const H = this.s.CH * this.mpp, feet = (this.s.top + this.s.feetY * this.s.S) * this.mpp;
+    this.mesh.geometry.boundingSphere = null;
+    this.mesh.position.set(x, 0, z);
+    this.mesh.rotation.y = Math.atan2(camera.position.x - x, camera.position.z - z);
+    this.ao.position.set(x + st.rootX * this.mpp, 0.006, z + 0.02); this.ao.scale.set(this.s.heightM * 0.42, 0.3, 1);
   }
 }
-const granny = new Card('C01', 1.58, 'C01_1');
-const girl = new Card('C04', 1.20, 'C04_1');
-await Promise.all(['C01_1', 'C01_4', 'C01_7', 'C04_1', 'C04_2', 'C04_5', 'C04_8'].map(cardTex));
+const granny = new Actor(C01, h1, t1), girl = new Actor(C04, h4, t4);
+// площина з геометрією, зсунутою так, що стопи в y = 0
+for (const a of [granny, girl]) { const s = a.s, H = s.CH * a.mpp, feet = (s.top + s.feetY * s.S) * a.mpp;
+  a.mesh.geometry = new THREE.PlaneGeometry(s.CW * a.mpp, H).translate(0, feet - H / 2, 0); }
 
-// ---------- доріжка відіграшу (§2.6): [кадр, поза, сила] ----------
-const trackG = [[0, 1, 0], [66, 4, 0.7], [190, 1, 0.35], [198, 7, 0.8]];
-const trackK = [[0, 2, 0], [60, 1, 0.35], [128, 5, 0.7], [236, 8, 0.9]];
-function acting(track, f) { // підготовка за 6 кадрів, перемикання, відскок із затуханням
-  let pose = track[0][1], sy = 1;
-  for (const [k, p, s] of track) {
-    if (f >= k) pose = p;
-    const d = f - k;
-    if (d >= -6 && d < 0) sy -= 0.03 * s * Math.sin((d + 6) / 6 * Math.PI / 2);
-    if (d >= 0 && d < 20) sy += 0.05 * s * Math.exp(-d / 6) * Math.cos(d / 20 * Math.PI * 1.5);
-  }
-  return { pose, sy };
+// ---------- доріжки відіграшу (§2.6 р12) ----------
+const TG = new Track(BASE), TK = new Track(BASE);
+const R0 = { 'armR.sh': -0.07, 'armR.el': -0.05, 'armL.sh': 0.07, 'armL.el': 0.05 };
+// бабуся: помітила онуку → помах правою (до онуки) → «Привіт!» → опускає → «ось!» обома → тримає
+TG.key('gx', 0, -0.2).key('gx', 40, 0.7).key('headTurn', 0, 0).key('headTurn', 44, 0.45).key('headRot', 44, 0).key('headRot', 54, -0.05)
+  .key('browUp', 40, 0).key('browUp', 50, 7).key('browUp', 140, 3).key('smile', 40, 0.5).key('smile', 52, 0.95);
+TG.key('armR.sh', 56, -0.07).key('armR.sh', 60, 0.05).key('armR.sh', 72, -2.6, 'back').key('armR.sh', 130, -2.6).key('armR.sh', 134, -2.7).key('armR.sh', 150, -0.07, 'io')
+  .key('armR.el', 58, -0.05).key('armR.el', 62, 0.05).key('armR.el', 75, -0.55, 'back').key('armR.el', 132, -0.55).key('armR.el', 152, -0.05, 'io');
+for (let f = 76; f < 128; f++) TG.key('armR.hd', f, -0.1 - 0.38 * Math.sin((f - 76) / 30 * 2.5 * 2 * Math.PI), 'lin'); TG.key('armR.hd', 136, -0.02);
+TG.key('torso', 56, 0).key('torso', 72, 0.04, 'back').key('torso', 140, 0.04).key('torso', 152, 0);
+TG.key('lean', 60, 0).key('lean', 76, 0.03).key('lean', 150, 0);
+for (const [a, sh, el] of [['L', 1.35, 0.35], ['R', -1.35, -0.35]]) {
+  TG.key(`arm${a}.sh`, a === 'L' ? 186 : 188, R0[`arm${a}.sh`]).key(`arm${a}.sh`, 190, R0[`arm${a}.sh`] * 0.2 - Math.sign(sh) * 0.08).key(`arm${a}.sh`, 204, sh, 'back').key(`arm${a}.sh`, 262, sh * 0.92).key(`arm${a}.sh`, 290, sh * 0.85)
+    .key(`arm${a}.el`, 192, R0[`arm${a}.el`]).key(`arm${a}.el`, 208, el, 'back').key(`arm${a}.el`, 290, el * 1.3);
 }
+TG.key('squash', 184, 1).key('squash', 190, 0.975).key('squash', 200, 1.03).key('squash', 214, 1);
+TG.key('browUp', 186, 3).key('browUp', 198, 9).key('browUp', 240, 5).key('smile', 186, 0.95).key('smile', 200, 1);
+// онука: йде → зупинка → дивиться на бабусю → помах лівою → «Бабусю!» → долоні разом, підморгує, підстрибує
+TK.key('headTurn', 0, -0.55).key('headTurn', 62, -0.55).key('headTurn', 74, -0.35).key('gx', 0, -0.6).key('gx', 58, -0.9).key('gy', 0, 0)
+  .key('smile', 0, 0.75).key('browUp', 0, 2);
+TK.key('armL.sh', 118, 0.07).key('armL.sh', 122, -0.06).key('armL.sh', 134, 2.65, 'back').key('armL.sh', 176, 2.65).key('armL.sh', 192, 0.07)
+  .key('armL.el', 120, 0.05).key('armL.el', 124, -0.05).key('armL.el', 137, 0.6, 'back').key('armL.el', 178, 0.6).key('armL.el', 194, 0.05);
+for (let f = 138; f < 174; f++) TK.key('armL.hd', f, 0.15 + 0.4 * Math.sin((f - 138) / 30 * 2.8 * 2 * Math.PI), 'lin'); TK.key('armL.hd', 180, 0.02);
+TK.key('torso', 118, 0).key('torso', 134, -0.05, 'back').key('torso', 184, -0.05).key('torso', 196, 0);
+TK.key('happy', 128, 0).key('happy', 131, 1).key('happy', 176, 1).key('happy', 180, 0).key('smile', 128, 0.75).key('smile', 134, 1);
+for (const [a, sh, el] of [['L', -0.28, -1.95], ['R', 0.28, 1.95]]) {
+  TK.key(`arm${a}.sh`, 226, R0[`arm${a}.sh`]).key(`arm${a}.sh`, 230, R0[`arm${a}.sh`] - sh * 0.3).key(`arm${a}.sh`, 244, sh, 'back')
+    .key(`arm${a}.el`, 228, R0[`arm${a}.el`]).key(`arm${a}.el`, 248, el, 'back');
+}
+TK.key('winkL', 236, 0).key('winkL', 241, 1).key('winkL', 262, 1).key('winkL', 266, 0).key('smile', 236, 1).key('blushUp', 230, 0).key('blushUp', 244, 0.25);
+TK.key('squash', 250, 1).key('squash', 256, 0.93).key('squash', 262, 1.06).key('rootY', 256, 0).key('rootY', 264, -60, 'out').key('rootY', 270, -60).key('rootY', 278, 0, 'io')
+  .key('squash', 278, 0.95).key('squash', 288, 1);
+// мова: рот за складами (6 форм), кивок на наголосі
+function speak(T, f0, syl, stress) {
+  const shapes = { a: [0.85, 1], o: [0.6, 0.7], u: [0.35, 0.55], i: [0.4, 1.15], m: [0, 0.9], e: [0.5, 1.1] };
+  let f = f0; for (const c of syl) { const [o, w] = shapes[c]; T.key('mouthOpen', f, o, 'io').key('mouthW', f, w, 'io'); f += 4; }
+  T.key('mouthOpen', f + 2, 0).key('mouthW', f + 2, 1);
+  for (const st of stress) T.key('headRot', f0 + st * 4 - 2, T.val('headRot', f0)).key('headRot', f0 + st * 4 + 2, T.val('headRot', f0) + 0.05).key('headRot', f0 + st * 4 + 8, T.val('headRot', f0));
+}
+speak(TG, 78, ['i', 'i', 'e', 'i', 'i', 'o', 'u', 'u'], [2]);              // «При-віт, со-неч-ко!»
+speak(TG, 206, ['o', 'i', 'a', 'e', 'a', 'i', 'a', 'a'], [0, 5]);          // «О-сь і ти, ма-ла!»
+speak(TK, 140, ['a', 'u', 'u', 'e', 'a', 'a'], [2]);                         // «Ба-бу-сю!»
+// кліпання: 4–5 кадрів, кожні 2.6–4.4 с
+function blinks(T, list) { for (const f of list) T.key('blink', f, 0).key('blink', f + 1, 0.55).key('blink', f + 2, 1).key('blink', f + 3, 1).key('blink', f + 4, 0.45).key('blink', f + 5, 0); }
+blinks(TG, [20, 42, 118, 182, 270]); blinks(TK, [64, 114, 200, 290]);
+
+// хода онуки: цикл 14 кадрів, амплітуда згасає до зупинки; шлях = довжина кроку × частота (стопи не ковзають)
+const WALK_END = 62, CYC = 14;
+const walkAmp = (f) => (f < WALK_END - CYC ? 1 : Math.max(0, (WALK_END - f) / CYC));
+const legLen = (C04.leg.up + C04.leg.low) * girl.mpp * C04.S;
+let girlX = []; { let x = 0; for (let f = 0; f <= 300; f++) { girlX[f] = x; x += walkAmp(f) * 2 * 2 * legLen * Math.sin(0.32) / CYC; } const end = girlX[300]; girlX = girlX.map((v) => 0.55 + end - v); }
+function walkPose(st, f) {
+  const A = walkAmp(f); if (A <= 0) return st;
+  const p = (f / CYC) * 2 * Math.PI, sw = Math.sin(p);
+  st['legL.hip'] = 0.32 * sw * A; st['legR.hip'] = -0.32 * sw * A;
+  st['legL.knee'] = -0.55 * Math.max(0, -Math.sin(p - 0.5)) * A; st['legR.knee'] = -0.55 * Math.max(0, Math.sin(p - 0.5)) * A;
+  st['armL.sh'] += -0.28 * sw * A; st['armR.sh'] += -0.28 * sw * A; st['armL.el'] += 0.15 * A; st['armR.el'] -= 0.1 * A;
+  st.rootY += -14 * Math.abs(Math.cos(p)) * A; st.lean += -0.05 * A; st.headRot += 0.025 * Math.cos(2 * p) * A;
+  st.legOrder = sw > 0 ? ['R', 'L'] : ['L', 'R'];
+  return st;
+}
+// життя в спокої: дихання, перенесення ваги, дрейф голови; інерція голови-зачіски (пружина)
+function idle(st, f, seed) {
+  const t = f / FPS;
+  st.breath = 1 + 0.007 * Math.sin(t * 2 * Math.PI / 3.2 + seed);
+  st.rootX += 4 * Math.sin(t * 2 * Math.PI / 4.2 + seed); st.lean += 0.012 * Math.sin(t * 2 * Math.PI / 4.2 + seed + 0.6);
+  st.headRot += 0.025 * Math.sin(t * 1.1 + seed) + 0.012 * Math.sin(t * 2.3 + seed * 2);
+  st['armL.sh'] += 0.02 * Math.sin(t * 2 * Math.PI / 3.2 + seed); st['armR.sh'] -= 0.02 * Math.sin(t * 2 * Math.PI / 3.2 + seed);
+  st['armL.hd'] += 0.05 * Math.sin(t * 1.7 + seed); st['armR.hd'] -= 0.05 * Math.sin(t * 1.5 + seed);
+  return st;
+}
+function pose(T, f) { const st = {}; for (const k of Object.keys(BASE)) st[k] = typeof BASE[k] === 'number' ? T.val(k, f) : BASE[k]; return st; }
+function hands(st) { for (const a of ['L', 'R']) { const up = Math.abs(st[`arm${a}.sh`]); st[`hand${a}`] = up > 1.0 ? 'open' : Math.abs(st[`arm${a}.el`]) > 1.2 ? 'fist' : 'relax'; } return st; }
+const spring = { g: { v: 0, x: 0, last: 0 }, k: { v: 0, x: 0, last: 0 } };
+function follow(sp, drive) { const a = -(drive - sp.last) * 0.6; sp.last = drive; sp.v = sp.v * 0.82 + a - sp.x * 0.12; sp.x += sp.v; return sp.x; }
 
 // ---------- жива камера (§5.6): один дубль, ключі з easing ----------
 const keys = [ // t, позиція, ціль
@@ -293,14 +355,9 @@ window.renderFrame = async (f) => {
   const t = f / FPS;
   const c = camAt(t); camera.position.copy(c.pos); camera.lookAt(c.tgt); camera.rotateZ(c.roll);
   bokeh.uniforms.focus.value = c.pos.distanceTo(c.tgt);
-  const breath = 1 + Math.sin(t * 2 * Math.PI / 3.2) * 0.007;
-  const g = acting(trackG, f); await granny.pose(g.pose); granny.place(-0.42, -0.35, g.sy * breath);
-  // дівчинка входить справа: 0–2 с ходьба (2 фази ніг + нахил + підскок), далі стоїть
-  const k = acting(trackK, f);
-  let gx = 0.55, tilt = 0, sy = k.sy * breath, pose = k.pose;
-  if (f < 60) { const u = f / 60; gx = 2.35 - (2.35 - 0.55) * (1 - Math.pow(1 - u, 1.6));
-    const ph = Math.floor(f / 7) % 2; pose = ph ? 2 : 1; tilt = (ph ? -1 : 1) * 0.06 * (1 - u * 0.5); sy *= 1 + Math.abs(Math.sin(f / 7 * Math.PI)) * 0.04; }
-  await girl.pose(pose); girl.place(gx, -0.05, sy, tilt);
+  const g = hands(idle(pose(TG, f), f, 0)); g.headRot += follow(spring.g, g.torso + g.lean) * 0.6; granny.place(-0.42, -0.35, g);
+  const k = hands(walkPose(idle(pose(TK, f), f, 2.1), f)); k.headRot += follow(spring.k, (girlX[f] - girlX[Math.max(0, f - 1)]) * 6 + k.lean) * 0.5;
+  girl.place(girlX[f], -0.05, k);
   shade.material.emissiveIntensity = 1.2 + Math.sin(t * 7) * 0.03;
   composer.render();
   return renderer.domElement.toDataURL('image/png');
