@@ -1,0 +1,26 @@
+<!doctype html><html><body style="margin:0;background:#ece4d6"><canvas id=c width=2400 height=1500></canvas>
+<script type="module">
+import { Character, BASE } from './chargen.js';
+import { CAST } from './cast.js';
+const g = document.getElementById('c').getContext('2d');
+const looks = [
+  {}, { 'armR.sh': -2.6, 'armR.el': -0.5, handR: 'open', smile: 1, mouthOpen: 0.6, browUp: 5, happy: 1 },
+  { 'armL.sh': 1.4, 'armL.el': 0.3, 'armR.sh': -1.4, 'armR.el': -0.3, handL: 'open', handR: 'open', browTilt: -1, smile: -0.3, mouthOpen: 0.25, headRot: 0.08 },
+  { 'armL.sh': 1.55, handL: 'point', smile: 0.8, mouthOpen: 0.5, headTurn: -0.4, gx: -0.8, browUp: 3 },
+  { surprise: 1, mouthOpen: 0.6, smile: 0, mouthW: 0.6, browUp: 8, 'armL.sh': 0.6, 'armL.el': 2.0, 'armR.sh': -0.6, 'armR.el': -2.0, handL: 'open', handR: 'open' },
+  { 'armR.sh': -2.9, 'armR.el': -0.2, handR: 'fist', smile: 1, mouthOpen: 0.7, browTilt: 0.8, 'legL.hip': 0.25, 'legL.knee': -0.6, rootY: -0.1 },
+  { winkL: 1, smile: 0.9, headRot: -0.1, 'armL.sh': -0.25, 'armL.el': -1.95, 'armR.sh': 0.25, 'armR.el': 1.95, handL: 'fist', handR: 'fist', blushUp: 0.2 },
+  { headTurn: 0.5, gx: 0.8, turn: 0.4, smile: 0.6, 'legL.hip': 0.3, 'legR.hip': -0.3, 'legR.knee': -0.4, 'armL.sh': -0.35, 'armR.sh': -0.25 },
+];
+const keys = Object.keys(CAST); let x = 20;
+const tallest = Math.max(...keys.map(k => CAST[k].heightM));
+keys.forEach((k, i) => {
+  const c = new Character(CAST[k]); c.draw({ ...BASE, ...looks[i] });
+  const sc = 1.32 * CAST[k].heightM / tallest * (1 / (c.s.heads * c.s.H / 900));
+  const [fx, fy] = c.feetCanvas;
+  g.drawImage(c.c, x + 150 - fx * sc * 0.55, 1420 - fy * sc * 0.55, c.CW * sc * 0.55, c.CH * sc * 0.55);
+  g.font = 'bold 34px sans-serif'; g.fillStyle = '#2a1d17'; g.textAlign = 'center'; g.fillText(CAST[k].name, x + 150, 1480);
+  x += 298;
+});
+window.done = true;
+</script></body></html>
