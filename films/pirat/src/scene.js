@@ -768,7 +768,7 @@ function renderShot(s, n) {
     camera.fov = lerp(from.fov, to.fov, k2); camera.updateProjectionMatrix();
     bokeh.uniforms.focus.value = lerp(from.f, to.f, k2); bokeh.uniforms.aperture.value = lerp(from.a, to.a, k2) * (1 - 0.6 * Math.sin(Math.PI * k2));
     cards.forEach(c => { if (c.group.visible) billboard(c, camera.position); }); items.forEach(it => { if (it.group.visible) it.face(camera.position); }); }
-  if (boroda.group.visible) { const h = BH(); faceL.position.copy(h).add(camera.position.clone().sub(h).normalize().multiplyScalar(0.45)).add(V(0.1, 0.1, 0)); faceL.intensity = MOOD(s.id) === 'storm' ? 1.0 : s.id[0] === 'B' ? 1.4 : 'DF'.includes(s.id[0]) ? 1.05 : 0.7; } /* р11: over the chart the captain is backlit by the sky — a stronger warm face light */
+  if (boroda.group.visible) { const h = BH(); faceL.position.copy(h).add(camera.position.clone().sub(h).normalize().multiplyScalar(0.45)).add(V(0.1, 0.1, 0)); faceL.intensity = MOOD(s.id) === 'storm' ? 1.0 : s.id[0] === 'B' ? 1.4 : s.id === 'F_bed' ? 1.5 : 'DF'.includes(s.id[0]) ? 1.05 : 0.7; } /* р11: over the chart the captain is backlit by the sky — a stronger warm face light */
   // [р11] the sun stands in the sky of the wide desert shots (the brightest real thing there): placed in the upper part of the view
   if (SUN_SHOTS.has(s.id)) { const f = V(0, 0, -1).applyQuaternion(camera.quaternion); f.y = 0; f.normalize(); const r = V(-f.z, 0, f.x);
     sunDisc.position.copy(camera.position).add(f.multiplyScalar(400)).add(r.multiplyScalar(SUN_SHOTS.get(s.id) * 400)).add(V(0, 55, 0)); sunDisc.lookAt(camera.position); sunDisc.visible = true; } else sunDisc.visible = false;
