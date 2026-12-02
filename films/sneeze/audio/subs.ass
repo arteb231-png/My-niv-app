@@ -1,0 +1,94 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: S,Inter ExtraBold,86,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,1,0,1,8,3,2,80,80,576,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:01.08,0:00:01.64,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ЩОРАЗУ,
+Dialogue: 0,0:00:01.64,0:00:02.20,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}КОЛИ СОЛЯ
+Dialogue: 0,0:00:02.20,0:00:02.80,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ЧХАЄ,
+Dialogue: 0,0:00:02.80,0:00:03.28,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}У СВІТІ
+Dialogue: 0,0:00:03.28,0:00:03.92,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ЗНИКАЄ
+Dialogue: 0,0:00:03.92,0:00:04.83,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ОДНА РІЧ.
+Dialogue: 0,0:00:05.08,0:00:05.80,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}БАЧИТЕ,
+Dialogue: 0,0:00:05.80,0:00:06.28,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}СПЕРШУ
+Dialogue: 0,0:00:06.28,0:00:06.60,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ЦЕ БУЛО
+Dialogue: 0,0:00:06.60,0:00:06.88,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}НАВІТЬ
+Dialogue: 0,0:00:06.88,0:00:07.52,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ЗРУЧНО.
+Dialogue: 0,0:00:07.64,0:00:08.12,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ЧХНУЛА
+Dialogue: 0,0:00:08.12,0:00:08.80,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}НА БРОККОЛІ
+Dialogue: 0,0:00:08.97,0:00:09.60,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}І БРОККОЛІ
+Dialogue: 0,0:00:09.60,0:00:10.00,S,,0,0,0,,{\fscx120\fscy120\t(0,200,\fscx100\fscy100)}НЕМА.
+Dialogue: 0,0:00:10.28,0:00:10.96,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}А ПОТІМ
+Dialogue: 0,0:00:11.00,0:00:11.52,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ПРИЙШЛА
+Dialogue: 0,0:00:11.52,0:00:12.28,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ВЕСНА.
+Dialogue: 0,0:00:12.36,0:00:13.35,S,,0,0,0,,{\fscx120\fscy120\t(0,200,\fscx100\fscy100)}І ПИЛОК.
+Dialogue: 0,0:00:13.38,0:00:13.92,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}АПЧХИ
+Dialogue: 0,0:00:14.01,0:00:14.36,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}І НЕМА
+Dialogue: 0,0:00:14.36,0:00:14.96,S,,0,0,0,,{\fscx120\fscy120\t(0,200,\fscx100\fscy100)}ШКОЛИ!
+Dialogue: 0,0:00:15.00,0:00:15.60,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}АПЧХИ
+Dialogue: 0,0:00:15.69,0:00:16.04,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}І НЕМА
+Dialogue: 0,0:00:16.04,0:00:16.64,S,,0,0,0,,{\fscx120\fscy120\t(0,200,\fscx100\fscy100)}МОСТУ!
+Dialogue: 0,0:00:16.68,0:00:17.28,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}АПЧХИ
+Dialogue: 0,0:00:17.45,0:00:18.04,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}І ТАТОВА
+Dialogue: 0,0:00:18.04,0:00:18.48,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}МАШИНА
+Dialogue: 0,0:00:18.48,0:00:19.31,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ЗНИКЛА.
+Dialogue: 0,0:00:19.47,0:00:20.16,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}А ТАТО
+Dialogue: 0,0:00:20.33,0:00:20.84,S,,0,0,0,,{\fscx120\fscy120\t(0,200,\fscx100\fscy100)}НІ.
+Dialogue: 0,0:00:21.00,0:00:21.60,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ДІД ОСТАП
+Dialogue: 0,0:00:21.60,0:00:22.04,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ЗНАЙШОВ
+Dialogue: 0,0:00:22.04,0:00:22.80,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}РІШЕННЯ:
+Dialogue: 0,0:00:22.80,0:00:23.36,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ПРИЩЕПКУ
+Dialogue: 0,0:00:23.36,0:00:24.08,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}НА НІС.
+Dialogue: 0,0:00:24.12,0:00:24.88,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}І НАСТАЛА
+Dialogue: 0,0:00:24.92,0:00:25.60,S,,0,0,0,,{\fscx120\fscy120\t(0,200,\fscx100\fscy100)}ТИША.
+Dialogue: 0,0:00:25.72,0:00:26.08,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}АЛЕ
+Dialogue: 0,0:00:26.20,0:00:26.56,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ЗВІДКИ
+Dialogue: 0,0:00:26.56,0:00:27.00,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ВЗАГАЛІ
+Dialogue: 0,0:00:27.00,0:00:27.91,S,,0,0,0,,{\fscx120\fscy120\t(0,200,\fscx100\fscy100)}ЦЕЙ ЧИХ?
+Dialogue: 0,0:00:28.04,0:00:28.44,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}НУ,
+Dialogue: 0,0:00:28.44,0:00:28.96,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ПОДИВІТЬСЯ
+Dialogue: 0,0:00:28.96,0:00:29.28,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}НА ЇЇ
+Dialogue: 0,0:00:29.28,0:00:30.19,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ПІДВІКОННЯ.
+Dialogue: 0,0:00:30.27,0:00:30.80,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ТАМ РОСТЕ
+Dialogue: 0,0:00:30.80,0:00:31.32,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}КВІТКА,
+Dialogue: 0,0:00:31.32,0:00:31.88,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ЩО СИПЛЕ
+Dialogue: 0,0:00:31.88,0:00:32.36,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ЧАРІВНИЙ
+Dialogue: 0,0:00:32.36,0:00:33.23,S,,0,0,0,,{\fscx120\fscy120\t(0,200,\fscx100\fscy100)}ПИЛОК.
+Dialogue: 0,0:00:33.23,0:00:33.56,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}МАРКО
+Dialogue: 0,0:00:33.56,0:00:33.92,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ХАПАЄ
+Dialogue: 0,0:00:33.92,0:00:34.28,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ВАЗОН,
+Dialogue: 0,0:00:34.28,0:00:35.51,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ЩОБ ВИКИНУТИ…
+Dialogue: 0,0:00:35.40,0:00:36.00,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}АЛЕ КВІТКА
+Dialogue: 0,0:00:36.00,0:00:36.49,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ДМУХАЄ
+Dialogue: 0,0:00:36.49,0:00:36.84,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ПИЛКОМ
+Dialogue: 0,0:00:36.84,0:00:37.52,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ЙОМУ ПРОСТО
+Dialogue: 0,0:00:37.52,0:00:38.27,S,,0,0,0,,{\fscx120\fscy120\t(0,200,\fscx100\fscy100)}В НІС…
+Dialogue: 0,0:00:38.27,0:00:38.76,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}І МАРКО
+Dialogue: 0,0:00:38.76,0:00:39.75,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ЧХАЄ.
+Dialogue: 0,0:00:40.54,0:00:41.58,S,,0,0,0,,{\fscx120\fscy120\t(0,200,\fscx100\fscy100)}НА КВІТКУ.
+Dialogue: 0,0:00:41.50,0:00:41.90,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}КВІТКА
+Dialogue: 0,0:00:41.90,0:00:42.42,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ЗНИКЛА
+Dialogue: 0,0:00:42.54,0:00:42.94,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}А ВСЕ,
+Dialogue: 0,0:00:42.94,0:00:43.50,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ЩО ЗНИКЛО
+Dialogue: 0,0:00:43.50,0:00:43.74,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ЧЕРЕЗ
+Dialogue: 0,0:00:43.74,0:00:44.17,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}НЕЇ,
+Dialogue: 0,0:00:44.17,0:00:45.29,S,,0,0,0,,{\fscx120\fscy120\t(0,200,\fscx100\fscy100)}ПОВЕРНУЛОСЯ!
+Dialogue: 0,0:00:45.18,0:00:45.82,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ШКОЛА,
+Dialogue: 0,0:00:45.82,0:00:46.62,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}МІСТ, ТАТОВА
+Dialogue: 0,0:00:46.62,0:00:47.42,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}МАШИНА.
+Dialogue: 0,0:00:47.42,0:00:48.11,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}УСЕ.
+Dialogue: 0,0:00:48.11,0:00:48.30,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}КРІМ
+Dialogue: 0,0:00:48.30,0:00:49.16,S,,0,0,0,,{\fscx120\fscy120\t(0,200,\fscx100\fscy100)}БРОККОЛІ.
+Dialogue: 0,0:00:49.18,0:00:49.82,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}Я НІЧОГО
+Dialogue: 0,0:00:49.82,0:00:50.86,S,,0,0,0,,{\fscx120\fscy120\t(0,200,\fscx100\fscy100)}НЕ БАЧИЛА!
+Dialogue: 0,0:00:50.78,0:00:51.02,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}А В
+Dialogue: 0,0:00:51.02,0:00:51.34,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ДІДА
+Dialogue: 0,0:00:51.34,0:00:51.98,S,,0,0,0,,{\fscx106\fscy106\t(0,90,\fscx100\fscy100)}ЗАСВЕРБІВ
+Dialogue: 0,0:00:51.98,0:00:53.14,S,,0,0,0,,{\fscx120\fscy120\t(0,200,\fscx100\fscy100)}НІС…

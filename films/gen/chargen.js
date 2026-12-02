@@ -404,7 +404,7 @@ export class Character {
       g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, r, r * 0.6, 0, 0, TAU); g.fill(); }
     if (F.freckles) { g.fillStyle = 'rgba(170,90,50,0.55)'; for (const sd of [-1, 1]) for (const [a, b] of [[0.48, 0.12], [0.58, 0.16], [0.52, 0.2], [0.66, 0.12], [0.42, 0.18]]) { g.beginPath(); g.arc(sd * w * a + dx, ey + H * b, H * 0.011, 0, TAU); g.fill(); } }
     // ніс
-    const nx = dx * 1.25, ny = ey + H * 0.15;
+    const nx = dx * 1.25 + (st.noseTwitch || 0) * H * 0.012 * Math.sin((st.t || 0) * 55), ny = ey + H * 0.15 - (st.noseTwitch || 0) * H * 0.006;
     curve(g, [nx - H * 0.015 * (1 - t), ny - H * 0.035], [nx + H * 0.035 + t * H * 0.02, ny], [nx - H * 0.01, ny + H * 0.025], ol * 0.65, '#c27657');
     g.beginPath(); g.arc(nx - H * 0.012, ny - H * 0.012, H * 0.008, 0, TAU); g.fillStyle = 'rgba(255,240,225,0.8)'; g.fill();
     // очі
@@ -421,6 +421,11 @@ export class Character {
     }
     if (F.wrinkles) { for (const sd of [-1, 1]) { const x = sd * ex * 1.45 + dx; stroke(g, [[x, ey - H * 0.01], [x + sd * H * 0.03, ey - H * 0.025]], ol * 0.4, 'rgba(150,80,60,0.6)'); stroke(g, [[x, ey + H * 0.02], [x + sd * H * 0.03, ey + H * 0.035]], ol * 0.4, 'rgba(150,80,60,0.6)'); }
       curve(g, [-ex * 0.5 + dx, ey - eyH * 2.05], [dx, ey - eyH * 2.15], [ex * 0.5 + dx, ey - eyH * 2.05], ol * 0.35, 'rgba(150,80,60,0.45)'); }
+    if (st.pin > 0.01) { // дерев'яна прищепка на носі
+      g.save(); g.translate(nx + H * 0.005, ny - H * 0.01); g.scale(st.pin, st.pin); g.rotate(-0.12);
+      const a = P(); a.roundRect(-H * 0.11, -H * 0.03, H * 0.22, H * 0.06, H * 0.02); const b = P(); b.roundRect(-H * 0.1, H * 0.02, H * 0.2, H * 0.05, H * 0.02);
+      group(g, [{ p: b, fill: '#d9a86a', shade: '#b8844c', off: 2 }, { p: a, fill: '#e7bb7f', shade: '#c4925a', off: 2 }], s.ol * 0.8);
+      g.beginPath(); g.arc(H * 0.04, H * 0.02, H * 0.022, 0, TAU); g.lineWidth = s.ol * 0.8; g.strokeStyle = '#9aa3ad'; g.stroke(); g.restore(); }
     if (F.moustache) this.moustache(st, dx, ny, w);
     this.mouth(st, dx, ey + H * 0.28, w);
     if (F.stubble) { g.fillStyle = 'rgba(70,50,40,0.18)'; g.beginPath(); g.ellipse(dx, ey + H * 0.36, w * 0.55, H * 0.12, 0, 0, Math.PI); g.fill(); }
