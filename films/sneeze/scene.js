@@ -442,7 +442,7 @@ const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, white: { v
   c.rgb+=vec3(.012,.004,-.008)*smoothstep(.5,1.,l)-vec3(.008,0.,-.01)*(1.-smoothstep(0.,.4,l));
   vec2 d=vUv-.5;float vg=1.-.14*smoothstep(.25,.85,length(d*vec2(1.,.7)));float hk=smoothstep(.96,1.,max(c.r,max(c.g,c.b)));c.rgb*=mix(vg,1.,hk);
   c.rgb=mix(c.rgb,vec3(1.),flash);
-  float r=length(d*vec2(1.,1.78));c.rgb=mix(c.rgb,vec3(1.),smoothstep(white-.08,white,1.-r)*step(.001,white));
+  float r=length(d*vec2(1.,1.78));c.rgb=mix(c.rgb,vec3(1.),(1.-smoothstep(white-.1,white,r))*step(.001,white));
   gl_FragColor=c;}` }); composer.addPass(grade);
 
 // ---------- події ефектів ----------
