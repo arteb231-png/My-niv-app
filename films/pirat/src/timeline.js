@@ -41,7 +41,7 @@ export const SHOTS = [
   // H: the sea comes back
   S('H_rise', 1660, 1735), S('H_hold', 1736, 1845), S('H_end', 1846, 1944),
 ];
-export const TAKE_STARTS = ['B_map', 'C_laugh', 'D_haul', 'E_alone', 'F_bed', 'F_irrig', 'G_sly', 'G_lay', 'H_rise'];
+export const TAKE_STARTS = ['B_map', 'C_laugh', 'D_haul', 'D_storm', 'E_alone', 'F_bed', 'F_irrig', 'G_sly', 'G_lay', 'H_rise'];
 export const CUE = {
   WAKE: 25, LOOK: 59, BOARD: 80, NOSEA: 103, SEE: 133, FOURTH: 193, LAKE: 217, FORTY: 260, SHORE: 289, KM100: 319,
   CREW: 351, LAUGH: 367, PIRAT: 392, PARROT: 443, BUT: 470, NOTLEAVE: 517, HAUL: 590, ROPES: 616, KM: 639,

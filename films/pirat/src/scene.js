@@ -507,7 +507,7 @@ const river = mesh(new THREE.PlaneGeometry(6, 140).rotateX(-Math.PI / 2), riverM
 const canals = []; for (let k = 0; k < 6; k++) { const cm = waterM.clone(); cm.map = tile(waterTex, 30, 1); const c = mesh(new THREE.PlaneGeometry(60, 1.0).rotateX(-Math.PI / 2), cm, fieldsG, V(0, 0.11, 4 - k * 7), { cast: false }); canals.push(c);
   for (const sz of [-0.6, 0.6]) mesh(rbox(60, 0.18, 0.2, 0.05), std(0x9a8a6a, { roughness: 0.95 }), fieldsG, V(0, 0.12, 4 - k * 7 + sz)); } // concrete-lined canal banks
 // the dry sea bed beyond the fields, with a lonely boat: where the water used to be
-const bedF = mesh(new THREE.PlaneGeometry(200, 120).rotateX(-Math.PI / 2), saltM, fieldsG, V(0, 0.06, -130), { cast: false });
+const bedF = mesh(new THREE.PlaneGeometry(200, 140).rotateX(-Math.PI / 2), saltM, fieldsG, V(0, 0.06, -160), { cast: false }); /* edge at z −90 = the field's edge: no overlap, no z-fight */
 
 // ---------- the strait and the dam (G, H at X_D): the north sea (−Z) and the dry south (+Z), the channel between two capes ----------
 const damG = new THREE.Group(); damG.position.set(X_D, 0, 0); world.add(damG);
@@ -700,15 +700,15 @@ function setupShot(id, n, t) {
     // ---------------- E: alone at dusk — post 99, the parrot counts ----------------
     case 'E_alone': { const z = -190 - (n - 898) * 0.06; shipAt(0, z); for (const c of [boroda]) { c.group.removeFromParent(); world.add(c.group); }
       haulers(n, 1.4, [{ c: boroda, p: V(-0.2, 0, z - 10.5) }]); onShoulder(boroda, -1); parrot.set({ beak: n >= CUE.NINETYNINE && n < 1012 ? (((n >> 2) % 2) ? 1 : 0) : 0, pose: n >= CUE.NINETYNINE ? 1 : 0 });
-      named = [{ c: boroda, f0: 898, f1: 925 }]; focusBoards = n > 960 && n < 1000 ? [{ name: 'стовпчик 99', corners: () => cornersOf(post99.children[1], 0.21, 0.315) }] : [];
+      named = [{ c: boroda, f0: 898, f1: 925 }]; focusBoards = n > 960 && n < 990 ? [{ name: 'стовпчик 99', corners: () => cornersOf(post99.children[1], 0.21, 0.315) }] : [];
       keyed(n, [[898, V(-4.5, 3.0, z - 7.5), BH().add(V(0, -0.2, 0)), 50], [960, V(-2.6, 2.6, z - 14.5), BH().add(V(0, -0.15, 0)), 48], [1015, V(1.6, 2.6, z - 14.5), V(0.6, 1.0, z - 10.2), 48]]);
       focus = V(0, 1, z - 10); break; }
     // ---------------- F: the dry bed → the fields → irrigation ----------------
     case 'F_bed': { const P = V(X_F + 2, 0, -92); shipAt(X_F + 10, -112, 0.4); boroda.group.removeFromParent(); world.add(boroda.group); boroda.at(P.x, 0, P.z).set({ arms: 'shrug' }); onShoulder(boroda, -1);
       qpop = smooth((n - CUE.WHERE - 4) / 8) * (1 - smooth((n - 1074) / 4));
-      keyed(n, [[1016, V(X_F + 4.2, 2.6, -88.5), BH().add(V(0, -0.2, 0)), 50], [1077, V(X_F + 3.2, 3.4, -86.8), BH().add(V(0, -0.1, 0)), 52]]); focus = P; break; }
+      keyed(n, [[1016, V(X_F + 4.2, 2.6, -88.5), BH().add(V(0, -0.2, 0)), 50], [1060, V(X_F + 3.4, 3.6, -86.5), BH().add(V(0.3, -0.3, 0)), 52], [1077, V(X_F + 3.2, 5.5, -84), V(X_F + 4.5, 0, -62), 52]]); /* р11: a crane up from the captain to the fields — the 47 m glide read as a cut */ focus = P; break; }
     case 'F_fields': { ship.visible = false; const flow = (n - 1078) * 0.0008; riverM.map.offset.y = flow * 3; canals.forEach(c => (c.material.map.offset.x = -flow));
-      keyed(n, [[1078, V(X_F + 8, 15, -40), V(X_F + 8, 0, -8), 52], [1160, V(X_F + 14, 12.5, -33), V(X_F + 12, 0, -3), 52], [1233, V(X_F + 18, 9.5, -24), V(X_F + 12, 0.3, 0), 50]]); /* [р11] a slow drift: fast flights over regular furrows read as cuts (proxy: 8 false cuts) */ focus = V(X_F, 0, -10); break; }
+      keyed(n, [[1078, V(X_F + 3.2, 5.6, -84), V(X_F + 4.5, 0, -62), 52], [1150, V(X_F + 8, 14, -55), V(X_F + 9, 0, -14), 52], [1233, V(X_F + 16, 10, -30), V(X_F + 12, 0.3, -2), 50]]); /* [р11] a slow drift: fast flights over regular furrows read as cuts (proxy: 8 false cuts) */ focus = V(X_F, 0, -10); break; }
     case 'F_irrig': { ship.visible = false; const sink = smooth((n - CUE.WATER) / 50); canals[0].position.y = 0.11 - 0.3 * sink; const flow = (n - 1078) * 0.0008; canals.forEach(c => (c.material.map.offset.x = -flow));
       keyed(n, [[1234, V(X_F + 3, 2.4, 9.8), V(X_F + 1, 0.3, 4.8), 46], [1355, V(X_F + 1.6, 2.0, 8.4), V(X_F - 0.4, 0.1, 4.1), 44]]); focus = V(X_F, 0, 4); break; }
     // ---------------- G: the theft — the ship laid across the strait; the crew returns; the 13 km dam ----------------
@@ -751,8 +751,8 @@ function overlays(ctx, id, n) {
 
 // ---------- living camera (STYLE §5.6) ----------
 const TAKE_CUTS = new Set(TAKE_STARTS);
-const SUN_SHOTS = new Map([['A_reveal', 0.18], ['C_laugh', 0.22], ['C_wheel', -0.22], ['D_haul', -0.15], ['D_grave', -0.18], ['E_alone', 0.2], ['F_bed', 0.2], ['G_lay', -0.2], ['G_dam', 0.18], ['H_hold', -0.2], ['H_rise', 0.15]]); /* lateral offset of the sun in the view */
-const GLIDE = 20, LONG_GLIDE = { F_fields: 48, A_reveal: 20 }; /* р11: a 50 m travel in 20 frames reads as a cut — the glide length follows the distance */
+const SUN_SHOTS = new Map([['A_reveal', 0.18], ['C_laugh', 0.22], ['C_wheel', -0.22], ['D_haul', -0.15], ['D_grave', -0.18], ['E_alone', 0.2], ['F_bed', 0.2], ['G_lay', -0.2], ['G_dam', 0.18], ['H_hold', -0.2], ['H_rise', -0.2]]); /* lateral offset of the sun in the view */
+const GLIDE = 20, LONG_GLIDE = { A_reveal: 20 }; /* р11: a 50 m travel in 20 frames reads as a cut — the glide length follows the distance */
 function camPose() { return { p: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov, f: bokeh.uniforms.focus.value, a: bokeh.uniforms.aperture.value }; }
 function handheld(n) { camera.position.x += 0.008 * Math.sin(n * 0.031) + 0.003 * Math.sin(n * 0.083 + 1.3); camera.position.y += 0.005 * Math.sin(n * 0.027 + 0.7) + 0.0025 * Math.sin(n * 0.071); }
 let gliding = false;
@@ -768,7 +768,7 @@ function renderShot(s, n) {
     camera.fov = lerp(from.fov, to.fov, k2); camera.updateProjectionMatrix();
     bokeh.uniforms.focus.value = lerp(from.f, to.f, k2); bokeh.uniforms.aperture.value = lerp(from.a, to.a, k2) * (1 - 0.6 * Math.sin(Math.PI * k2));
     cards.forEach(c => { if (c.group.visible) billboard(c, camera.position); }); items.forEach(it => { if (it.group.visible) it.face(camera.position); }); }
-  if (boroda.group.visible) { const h = BH(); faceL.position.copy(h).add(camera.position.clone().sub(h).normalize().multiplyScalar(0.45)).add(V(0.1, 0.1, 0)); faceL.intensity = MOOD(s.id) === 'storm' ? 0.9 : s.id[0] === 'B' ? 1.4 : 0.7; } /* р11: over the chart the captain is backlit by the sky — a stronger warm face light */
+  if (boroda.group.visible) { const h = BH(); faceL.position.copy(h).add(camera.position.clone().sub(h).normalize().multiplyScalar(0.45)).add(V(0.1, 0.1, 0)); faceL.intensity = MOOD(s.id) === 'storm' ? 1.0 : s.id[0] === 'B' ? 1.4 : 'DF'.includes(s.id[0]) ? 1.05 : 0.7; } /* р11: over the chart the captain is backlit by the sky — a stronger warm face light */
   // [р11] the sun stands in the sky of the wide desert shots (the brightest real thing there): placed in the upper part of the view
   if (SUN_SHOTS.has(s.id)) { const f = V(0, 0, -1).applyQuaternion(camera.quaternion); f.y = 0; f.normalize(); const r = V(-f.z, 0, f.x);
     sunDisc.position.copy(camera.position).add(f.multiplyScalar(400)).add(r.multiplyScalar(SUN_SHOTS.get(s.id) * 400)).add(V(0, 55, 0)); sunDisc.lookAt(camera.position); sunDisc.visible = true; } else sunDisc.visible = false;
