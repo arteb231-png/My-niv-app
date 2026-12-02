@@ -1,2 +1,3 @@
 node_modules/
 films/*/out/frames/
+films/*/node_modules
