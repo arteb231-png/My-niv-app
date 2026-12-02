@@ -39,7 +39,7 @@ export const SHOTS = [
   // G: years later — the stamp, the old couple
   S('G_stamp', 1735, 1830), S('G_old', 1831, 1934),
 ];
-export const TAKE_STARTS = ['B_road', 'C_aisle', 'D_hole', 'E_fly', 'E_say', 'F_stop', 'G_stamp']; // E_say: a time ellipsis — Vasyl has walked up the aisle
+export const TAKE_STARTS = ['A_pass', 'B_road', 'C_aisle', 'D_hole', 'E_fly', 'E_say', 'F_stop', 'G_stamp']; // E_say: a time ellipsis — Vasyl has walked up the aisle
 export const CUE = {
   LYUSYA: 4, HANDS: 66, PASSPORT: 127, SEE: 149, SIXTEEN: 179, DOC: 228,
   OLD: 295, DUST: 314, KM12: 378, HALF: 444, CANS: 467, BASKET: 492, HEN: 506,

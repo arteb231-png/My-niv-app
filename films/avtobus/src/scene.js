@@ -660,6 +660,8 @@ const BRAID_TOPW = () => lyusya.mesh.localToWorld(V(bTop.x + 0.02, bTop.y, 0)), 
 
 // ======================= LIGHTS =======================
 const hemi = new THREE.HemisphereLight(0xcfe0ff, 0x8a6a48, 1.0); scene.add(hemi);
+// [р10б] a soft warm face light on Lyusya by the window in the long take C_look…C_nu: the sky fill from the window read her face cold (b 7–8, v3)
+const faceL = new THREE.PointLight(0xffc890, 0, 1.1, 2); faceL.castShadow = false; scene.add(faceL);
 const key = new THREE.DirectionalLight(0xffe2b0, 0); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.02;
 Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 0.5, far: 40 }); scene.add(key, key.target);
 const fill = new THREE.DirectionalLight(0xffd0a0, 0); scene.add(fill, fill.target); // warm fill from the camera side when the key is behind (STYLE §2.5 р8)
@@ -842,6 +844,8 @@ function renderShot(s, n) {
     camera.fov = lerp(from.fov, to.fov, k2); camera.updateProjectionMatrix();
     bokeh.uniforms.focus.value = lerp(from.f, to.f, k2); bokeh.uniforms.aperture.value = lerp(from.a, to.a, k2) * (1 - 0.6 * Math.sin(Math.PI * k2));
     cards.forEach(c => { if (c.group.visible) billboard(c, camera.position); }); items.forEach(it => { if (it.group.visible) it.face(camera.position); }); }
+  { const k = smooth((n - 600) / 40) * (1 - smooth((n - 1192) / 20)); faceL.intensity = lyusya.group.visible && n >= 600 && n <= 1212 ? 0.55 * k : 0;
+    if (faceL.intensity > 0) { const h = LH(); faceL.position.copy(h).add(camera.position.clone().sub(h).setY(0).normalize().multiplyScalar(0.4)).add(V(0.12, 0.12, 0)); } }
   handheld(n);
   composer.render();
 }
