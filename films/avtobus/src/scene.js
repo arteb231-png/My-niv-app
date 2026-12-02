@@ -844,7 +844,7 @@ function renderShot(s, n) {
     camera.fov = lerp(from.fov, to.fov, k2); camera.updateProjectionMatrix();
     bokeh.uniforms.focus.value = lerp(from.f, to.f, k2); bokeh.uniforms.aperture.value = lerp(from.a, to.a, k2) * (1 - 0.6 * Math.sin(Math.PI * k2));
     cards.forEach(c => { if (c.group.visible) billboard(c, camera.position); }); items.forEach(it => { if (it.group.visible) it.face(camera.position); }); }
-  { const k = smooth((n - 600) / 40) * (1 - smooth((n - 1192) / 20)); faceL.intensity = lyusya.group.visible && n >= 600 && n <= 1212 ? (0.55 + 0.45 * Math.exp(-(((n - 1136) / 14) ** 2))) * k : 0;
+  { const k = smooth((n - 600) / 40) * (1 - smooth((n - 1192) / 20)); faceL.intensity = lyusya.group.visible && n >= 600 && n <= 1212 ? (0.55 + 0.75 * Math.exp(-(((n - 1138) / 18) ** 2))) * k : 0;
     if (faceL.intensity > 0) { const h = LH(); faceL.position.copy(h).add(camera.position.clone().sub(h).setY(0).normalize().multiplyScalar(0.4)).add(V(0.12, 0.12, 0)); } }
   handheld(n);
   composer.render();
