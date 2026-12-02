@@ -52,7 +52,7 @@ renderer.setPixelRatio(1); renderer.setSize(W, H);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(70, W / H, 0.05, 600);
+const camera = new THREE.PerspectiveCamera(70, W / H, 0.1, 600);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.4;
 // Post chain modelled on the reference shorts: AO in corners, shallow depth of field, warm/cool grade, soft bloom.
@@ -491,7 +491,7 @@ const fieldsG = new THREE.Group(); fieldsG.position.set(X_F, 0, 0); world.add(fi
 const fieldTex = canvasTex(1024, 1024, (g, w, h) => { g.fillStyle = '#7a5a3a'; g.fillRect(0, 0, w, h); fbm(g, w, h, 81, ['#5a3e24', '#8a6a44', '#6a4a2e'], 6000, 2, 6);
   const fr = rng(84); for (let y = 0; y < h; y += 32) { const o = (fr() - 0.5) * 8; g.fillStyle = 'rgba(40,26,14,0.28)'; g.fillRect(0, y + o, w, 7); g.fillStyle = 'rgba(160,130,90,0.2)'; g.fillRect(0, y + 7 + o, w, 4); } }); /* р11: soft, irregular furrows — hard regular rows strobed (moiré) under a moving camera: 14 false cuts in the proxy */
 const fieldM = texMat(tile(fieldTex, 6, 6), { bumpScale: 2.0, rough: 0.95 });
-mesh(new THREE.PlaneGeometry(120, 120).rotateX(-Math.PI / 2), fieldM, fieldsG, V(0, 0.01, -30), { cast: false });
+mesh(new THREE.PlaneGeometry(120, 120).rotateX(-Math.PI / 2), fieldM, fieldsG, V(0, 0.06, -30), { cast: false }); /* р11: overlay planes ≥ 6 cm above the ground — 1 cm z-fought at 15–40 m (the field flickered sand/brown = false cuts) */
 // cotton bushes: green crowns with white bolls (instanced), in rows
 { const bushGeo = new THREE.IcosahedronGeometry(0.28, 1), bushM = std(0x4a7a2e, { roughness: 0.8 }), bollGeo = new THREE.IcosahedronGeometry(0.07, 1), bollM = std(0xfcfcf8, { roughness: 0.7 });
   const N = 2600, im = new THREE.InstancedMesh(bushGeo, bushM, N), ib = new THREE.InstancedMesh(bollGeo, bollM, N * 3), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(); const TR = rng(83); let b = 0;
@@ -503,15 +503,15 @@ mesh(new THREE.PlaneGeometry(120, 120).rotateX(-Math.PI / 2), fieldM, fieldsG, V
 const waterTex = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#3a86b0'; g.fillRect(0, 0, w, h); const r = rng(91); for (let i = 0; i < 260; i++) { g.strokeStyle = `rgba(255,255,255,${0.15 + r() * 0.3})`; g.lineWidth = 2 + r() * 3; const x = r() * w, y = r() * h, l = 20 + r() * 50; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - 6, x + l, y); g.stroke(); } });
 const waterM = new THREE.MeshStandardMaterial({ map: waterTex, color: 0xffffff, roughness: 0.12, metalness: 0.1, envMapIntensity: 2.5 });
 const riverM = waterM.clone(); riverM.map = tile(waterTex, 4, 30);
-const river = mesh(new THREE.PlaneGeometry(6, 140).rotateX(-Math.PI / 2), riverM, fieldsG, V(30, 0.05, -40), { cast: false }); river.rotation.y = 0;
-const canals = []; for (let k = 0; k < 6; k++) { const cm = waterM.clone(); cm.map = tile(waterTex, 30, 1); const c = mesh(new THREE.PlaneGeometry(60, 1.0).rotateX(-Math.PI / 2), cm, fieldsG, V(0, 0.06, 4 - k * 7), { cast: false }); canals.push(c);
-  for (const sz of [-0.6, 0.6]) mesh(rbox(60, 0.18, 0.2, 0.05), std(0x9a8a6a, { roughness: 0.95 }), fieldsG, V(0, 0.07, 4 - k * 7 + sz)); } // concrete-lined canal banks
+const river = mesh(new THREE.PlaneGeometry(6, 140).rotateX(-Math.PI / 2), riverM, fieldsG, V(30, 0.1, -40), { cast: false }); river.rotation.y = 0;
+const canals = []; for (let k = 0; k < 6; k++) { const cm = waterM.clone(); cm.map = tile(waterTex, 30, 1); const c = mesh(new THREE.PlaneGeometry(60, 1.0).rotateX(-Math.PI / 2), cm, fieldsG, V(0, 0.11, 4 - k * 7), { cast: false }); canals.push(c);
+  for (const sz of [-0.6, 0.6]) mesh(rbox(60, 0.18, 0.2, 0.05), std(0x9a8a6a, { roughness: 0.95 }), fieldsG, V(0, 0.12, 4 - k * 7 + sz)); } // concrete-lined canal banks
 // the dry sea bed beyond the fields, with a lonely boat: where the water used to be
-const bedF = mesh(new THREE.PlaneGeometry(200, 120).rotateX(-Math.PI / 2), saltM, fieldsG, V(0, 0.02, -130), { cast: false });
+const bedF = mesh(new THREE.PlaneGeometry(200, 120).rotateX(-Math.PI / 2), saltM, fieldsG, V(0, 0.06, -130), { cast: false });
 
 // ---------- the strait and the dam (G, H at X_D): the north sea (−Z) and the dry south (+Z), the channel between two capes ----------
 const damG = new THREE.Group(); damG.position.set(X_D, 0, 0); world.add(damG);
-mesh(new THREE.PlaneGeometry(400, 220).rotateX(-Math.PI / 2), saltM, damG, V(0, 0.01, 110), { cast: false }); // the dry south bed
+mesh(new THREE.PlaneGeometry(400, 220).rotateX(-Math.PI / 2), saltM, damG, V(0, 0.06, 110), { cast: false }); // the dry south bed
 const seaTex = canvasTex(1024, 1024, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2a6a90'); gr.addColorStop(1, '#3a8ab0'); g.fillStyle = gr; g.fillRect(0, 0, w, h); const r = rng(95);
   for (let i = 0; i < 900; i++) { g.strokeStyle = `rgba(255,255,255,${0.1 + r() * 0.35})`; g.lineWidth = 2 + r() * 3; const x = r() * w, y = r() * h, l = 14 + r() * 40; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - 5, x + l, y); g.stroke(); } });
 const seaM = new THREE.MeshStandardMaterial({ map: tile(seaTex, 20, 20), roughness: 0.1, metalness: 0.15, envMapIntensity: 2.5 });
@@ -549,9 +549,9 @@ const storm = new THREE.Points(stormGeo, new THREE.PointsMaterial({ map: dustTex
 
 // ---------- glints: quartz and salt crystals in the sand catch the sun (HDR specks — STYLE §4 highlights ≥ 0.9 %) ----------
 const glintM = new THREE.MeshBasicMaterial({ color: new THREE.Color(16, 15, 12) });
-function glitter(cx, cz, wx, wz, N, seed, parent = world, r0 = 0.012) { const geo = new THREE.OctahedronGeometry(r0, 0), im = new THREE.InstancedMesh(geo, glintM, N), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(); const TR = rng(seed);
-  for (let i = 0; i < N; i++) { const s = 0.6 + TR() * 1.4; m4.compose(V(cx + (TR() - 0.5) * wx, 0.012, cz + (TR() - 0.5) * wz), q, V(s, s * 0.4, s)); im.setMatrixAt(i, m4); } im.castShadow = false; im.userData.card = true; parent.add(im); return im; }
-glitter(0, -100, 50, 260, 70000, 501, world, 0.03); glitter(X_F, -100, 60, 80, 24000, 502, world, 0.03); glitter(X_D, 30, 80, 60, 30000, 503, world, 0.03);
+function glitter(cx, cz, wx, wz, N, seed, parent = world, r0 = 0.012, y0 = 0.012) { const geo = new THREE.OctahedronGeometry(r0, 0), im = new THREE.InstancedMesh(geo, glintM, N), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(); const TR = rng(seed);
+  for (let i = 0; i < N; i++) { const s = 0.6 + TR() * 1.4; m4.compose(V(cx + (TR() - 0.5) * wx, y0, cz + (TR() - 0.5) * wz), q, V(s, s * 0.4, s)); im.setMatrixAt(i, m4); } im.castShadow = false; im.userData.card = true; parent.add(im); return im; }
+glitter(0, -100, 50, 260, 70000, 501, world, 0.03); glitter(X_F, -100, 60, 80, 24000, 502, world, 0.03, 0.07); glitter(X_D, 30, 80, 60, 30000, 503, world, 0.03, 0.07);
 // the ship's brass and gold catch the sun: a thin HDR line on the gold stripe and the wheel hub
 const goldGlint = new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 4.6, 2.2) });
 for (const sx of [-1, 1]) { const gl = mesh(new THREE.BoxGeometry(0.012, 0.012, 6.6), goldGlint, ship, V(sx * 1.38, DECK + 0.97, 0.6), { cast: false, receive: false }); gl.userData.card = true; }
@@ -645,8 +645,8 @@ const ROAD = (n) => -(n - 579) * 0.24; // the ship's z while hauled (D)
 function setupShot(id, n, t) {
   cards.forEach(c => { c.reset(); if (c.group.parent !== deckG) { c.group.removeFromParent(); deckG.add(c.group); } }); items.forEach(i => i.reset()); parrot.group.visible = false; fish.forEach(f => (f.group.visible = false)); ropes.forEach(r => (r.visible = false));
   rollAmp = 0.018; qpop = 0; focusBoards = []; named = []; bloom.strength = 0.3; bloom.threshold = 6.0; faceL.intensity = 0;
-  shipAt(0, 0); sails.forEach(s => (s.visible = true)); drawChart(0); wrecks.visible = true; bags.count = 0; damEarth.visible = false; sea.position.y = 0.05; sign13.visible = false;
-  canals.forEach(c => (c.position.y = 0.06, c.visible = true));
+  shipAt(0, 0); sails.forEach(s => (s.visible = true)); drawChart(0); wrecks.visible = true; bags.count = 0; damEarth.visible = false; sea.position.y = 0.1; sign13.visible = false;
+  canals.forEach(c => (c.position.y = 0.11, c.visible = true));
   let focus = V(0, 2, 0);
   switch (id) {
     // ---------------- A: dawn, the captain wakes on deck — sand instead of sea ----------------
@@ -700,7 +700,7 @@ function setupShot(id, n, t) {
       keyed(n, [[1016, V(X_F + 4.2, 2.6, -88.5), BH().add(V(0, -0.2, 0)), 50], [1077, V(X_F + 3.2, 3.4, -86.8), BH().add(V(0, -0.1, 0)), 52]]); focus = P; break; }
     case 'F_fields': { ship.visible = false; const flow = (n - 1078) * 0.0008; riverM.map.offset.y = flow * 3; canals.forEach(c => (c.material.map.offset.x = -flow));
       keyed(n, [[1078, V(X_F + 8, 15, -40), V(X_F + 8, 0, -8), 52], [1160, V(X_F + 14, 12.5, -33), V(X_F + 12, 0, -3), 52], [1233, V(X_F + 18, 9.5, -24), V(X_F + 12, 0.3, 0), 50]]); /* [р11] a slow drift: fast flights over regular furrows read as cuts (proxy: 8 false cuts) */ focus = V(X_F, 0, -10); break; }
-    case 'F_irrig': { ship.visible = false; const sink = smooth((n - CUE.WATER) / 50); canals[0].position.y = 0.06 - 0.28 * sink; const flow = (n - 1078) * 0.0008; canals.forEach(c => (c.material.map.offset.x = -flow));
+    case 'F_irrig': { ship.visible = false; const sink = smooth((n - CUE.WATER) / 50); canals[0].position.y = 0.11 - 0.3 * sink; const flow = (n - 1078) * 0.0008; canals.forEach(c => (c.material.map.offset.x = -flow));
       keyed(n, [[1234, V(X_F + 3, 2.4, 9.8), V(X_F + 1, 0.3, 4.8), 46], [1355, V(X_F + 1.6, 2.0, 8.4), V(X_F - 0.4, 0.1, 4.1), 44]]); focus = V(X_F, 0, 4); break; }
     // ---------------- G: the theft — the ship laid across the strait; the crew returns; the 13 km dam ----------------
     case 'G_sly': { shipAt(X_D, 12, 0); boroda.group.removeFromParent(); world.add(boroda.group); boroda.at(X_D + 2.4, 0, 3.0).set({ arms: n >= CUE.STEAL - 6 ? 'hips' : 'down' }); onShoulder(boroda, -1);
@@ -717,7 +717,7 @@ function setupShot(id, n, t) {
       focus = V(X_D + 6, 0, 2); break; }
     // ---------------- H: the sea comes back ----------------
     case 'H_rise': case 'H_hold': case 'H_end': { shipAt(X_D, 0.2, Math.PI / 2, -0.9); bags.count = 1400; damEarth.visible = true; sign13.visible = true;
-      const lvl = 0.05 + 0.85 * smooth((n - CUE.RISE + 10) / 90); sea.position.y = lvl;
+      const lvl = 0.1 + 0.8 * smooth((n - CUE.RISE + 10) / 90); sea.position.y = lvl;
       fish.forEach((f, i) => { const t0 = CUE.FISH - 8 + i * 9, u = (n - t0) / 22; if (u > 0 && u < 1) { f.group.visible = true; f.group.position.set(-3 + i * 2.4, lvl + Math.sin(Math.PI * u) * 1.1, -3 - i * 1.2); f.set({ r: lerp(-0.8, 0.8, u) }); } });
       boroda.group.removeFromParent(); damTop.add(boroda.group); boroda.at(6.2, 0, 1.4).set({ arms: n >= CUE.FIRST ? 'hips' : 'up' }); onShoulder(boroda, -1);
       crew.forEach((c, i) => { c.group.removeFromParent(); damTop.add(c.group); c.at(8 + i * 0.9, 0, 1.7 + (i % 2) * 0.3).set({ arms: 'up' }); c.mesh.position.y = 0.02 * Math.abs(Math.sin((n + i * 6) * 0.3)); });
