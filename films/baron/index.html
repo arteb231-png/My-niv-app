@@ -982,7 +982,7 @@ function track(keys) { return (t) => { let i = 0; for (let k = 0; k < keys.lengt
 const glc = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas: glc, antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1); renderer.setSize(W, H, false);
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.28;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x120e0a);
 const camera = new THREE.PerspectiveCamera(62, W / H, 0.05, 200);
@@ -993,7 +993,7 @@ const woodTex = canvasTex(1024, 1024, (g, w, h) => { const r = rng(5); for (let 
 woodTex.repeat.set(4, 3); const wdB = woodTex.clone(); wdB.colorSpace = THREE.NoColorSpace;
 const floor = mesh(new THREE.PlaneGeometry(14, 10), new THREE.MeshStandardMaterial({ map: woodTex, bumpMap: wdB, bumpScale: 1.5, roughness: 0.45, metalness: 0.05 }), 0, 0, 0, scene); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
 const rug = mesh(new THREE.PlaneGeometry(5, 3.2), new THREE.MeshStandardMaterial({ map: canvasTex(512, 340, (g, w, h) => { g.fillStyle = '#5a1a24'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c89a3a'; g.lineWidth = 14; g.strokeRect(20, 20, w - 40, h - 40); g.lineWidth = 4; g.strokeRect(46, 46, w - 92, h - 92); g.fillStyle = 'rgba(200,154,58,0.5)'; for (let k = 0; k < 7; k++) { g.beginPath(); g.ellipse(w / 2, h / 2, 40 + k * 18, 20 + k * 10, 0, 0, 7); g.lineWidth = 3; g.strokeStyle = 'rgba(200,154,58,0.5)'; g.stroke(); } }), roughness: 0.95 }), 0.3, 0.008, -1.8, scene); rug.rotation.x = -Math.PI / 2; rug.receiveShadow = true;
-const wallTex = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#2f4a3a'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(210,180,110,0.18)'; for (let y = 0; y < h; y += 128) for (let x = (y / 128) % 2 ? 64 : 0; x < w; x += 128) { g.beginPath(); g.moveTo(x + 64, y + 14); g.bezierCurveTo(x + 110, y + 40, x + 110, y + 90, x + 64, y + 114); g.bezierCurveTo(x + 18, y + 90, x + 18, y + 40, x + 64, y + 14); g.fill(); } });
+const wallTex = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#4a7058'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(230,200,130,0.22)'; for (let y = 0; y < h; y += 128) for (let x = (y / 128) % 2 ? 64 : 0; x < w; x += 128) { g.beginPath(); g.moveTo(x + 64, y + 14); g.bezierCurveTo(x + 110, y + 40, x + 110, y + 90, x + 64, y + 114); g.bezierCurveTo(x + 18, y + 90, x + 18, y + 40, x + 64, y + 14); g.fill(); } });
 wallTex.repeat.set(5, 2);
 const wallM = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.85 });
 const wain = new THREE.MeshStandardMaterial({ color: 0x5a3420, roughness: 0.6 });
@@ -1033,7 +1033,7 @@ const flames = [];
   [-1, 1].forEach((s) => mesh(new THREE.BoxGeometry(0.4, 2.6, 0.08), std(0x7a1e2a, { roughness: 0.9 }), s * 0.95, 0.1, 0.08, win));
 }
 const winLight = new THREE.DirectionalLight(0x8aa0d8, 0.6); winLight.position.set(4, 4, -6); scene.add(winLight);
-const hemi = new THREE.HemisphereLight(0xd8c0a0, 0x3a2a1a, 1.45); scene.add(hemi);
+const hemi = new THREE.HemisphereLight(0xe8d0b0, 0x4a3a2a, 1.8); scene.add(hemi);
 const camFill = new THREE.PointLight(0xffe2c0, 3.4, 10, 1.6); scene.add(camFill);
 // люстра
 { const g = new THREE.Group(); g.position.set(0.3, 4.2, -2.0); scene.add(g); mesh(new THREE.TorusGeometry(0.5, 0.03, 8, 32), std(0xc89a3a, { metalness: 0.7 }), 0, 0, 0, g).rotation.x = Math.PI / 2; for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283; mesh(new THREE.SphereGeometry(0.05, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffc070, emissiveIntensity: 3 }), Math.cos(a) * 0.5, 0.12, Math.sin(a) * 0.5, g); } const pl = new THREE.PointLight(0xffc070, 6, 10, 2); pl.position.y = -0.1; g.add(pl); }
@@ -1256,8 +1256,8 @@ cutTo(TM.pleminnyk - 0.03, { fx: 0.45, fy: 1.2, fz: -2.8, dist: 3.1, yaw: 14, h:
 push(TM.pleminnyk, TM.stavyt - TM.pleminnyk - 0.2, { dist: 2.8, yaw: 10 });
 shot(TM.stavyt - 0.2, 0.6, { fx: 0.3, fy: 1.1, fz: -2.65, dist: 1.9, yaw: 8, h: 0.2 });
 // S5: шарнір і механізм (усі в кадрі)
-cutTo(TM.to - 0.05, { fx: 0.2, fy: 1.35, fz: -1.9, dist: 6.8, yaw: 2, h: 0.8, roll: -1 });
-push(TM.to, TM.ydut - TM.to - 0.2, { dist: 6.2 });
+cutTo(TM.to - 0.05, { fx: -0.2, fy: 1.25, fz: -1.9, dist: 5.0, yaw: 2, h: 0.6, roll: -1 });
+push(TM.to, TM.ydut - TM.to - 0.2, { fx: 0.1, dist: 4.4 });
 shot(TM.ydut - 0.2, 0.7, { fx: 2.0, fy: 1.2, fz: -2.2, dist: 3.9, yaw: -4, h: 0.3 });
 // S6: нотаріус з газетою → стрибок на коліна → муркоче
 cutTo(TM.pomichaye2 - 0.1, { fx: 2.2, fy: 1.2, fz: -2.2, dist: 3.0, yaw: -10, h: 0.3, roll: 1 });
