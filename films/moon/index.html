@@ -1191,7 +1191,7 @@ function climb(st, t, t0, t1) { if (t < t0 || t >= t1) return st; const k = Math
 
 // ================= позиції (контакт: ступні на поверхні) =================
 const copPos = track([
-  [0, -9, 0, 0], [TM.polits - 0.3, -4.6, 0, -0.8, 'cut'], [TM.polits - 0.29, -4.6, 0, -0.8], [TM.smitnyk - 0.2, -1.85, 0, -1.4],
+  [0, -9, 0, 0], [TM.polits + 0.05, -4.6, 0, -0.8, 'cut'], [TM.polits + 0.06, -4.6, 0, -0.8], [TM.smitnyk - 0.2, -1.85, 0, -1.4],
   [TM.duplo - 0.35, -1.85, 0, -1.4], [TM.duplo - 0.05, -0.15, 0, -1.6], [TM.lavku - 0.3, -0.15, 0, -1.6], [TM.lavku + 0.05, 1.5, 0, -1.0],
   [TM.polits2 - 0.05, 1.5, 0, -1.0], [TM.polits2, -0.2, 0, -0.9, 'cut'], [TM.stuk - 0.6, -0.2, 0, -0.9],
   [TM.stuk - 0.59, 0.52, 5.45 - 1.65 * HM * 0.0 - 1.55, -2.68, 'cut'],   // на драбині під вікном: ступні на щаблі
@@ -1226,9 +1226,9 @@ push(TM.astronom, TM.zirky - TM.astronom - 0.02, { dist: 2.4, yaw: -4 });
 cutTo(TM.zirky, { fx: MOON0.x, fy: MOON0.y, fz: MOON0.z, dist: 9, yaw: 0, h: -2.0, roll: 0, scope: 1 });
 push(TM.zirky, TM.nul - TM.zirky - 0.12, { dist: 8.2, yaw: 3 });
 cutTo(TM.nul - 0.1, { fx: OBS.x - 0.4, fy: 1.35, fz: OBS.z - 0.6, dist: 2.9, yaw: 14, h: 0.25, roll: 1.5, scope: 0 });
-push(TM.nul, TM.polits - 0.3 - TM.nul - 0.02, { dist: 3.2, yaw: 18 });
+push(TM.nul, TM.polits + 0.06 - TM.nul - 0.02, { dist: 3.2, yaw: 18 });
 // S2: поліцейський шукає
-cutTo(TM.polits - 0.29, { fx: -2.8, fy: 1.3, fz: -1.4, dist: 4.4, yaw: 16, h: 0.4, roll: -1.5 });
+cutTo(TM.polits + 0.06, { fx: -2.8, fy: 1.3, fz: -1.4, dist: 4.4, yaw: 16, h: 0.4, roll: -1.5 });
 shot(TM.smitnyk - 0.5, 0.6, { fx: -1.4, fy: 1.0, fz: -1.6, dist: 3.2, yaw: 10, roll: 1 });
 shot(TM.duplo - 0.35, 0.45, { fx: 0.3, fy: 1.3, fz: -1.9, dist: 3.1, yaw: -4 });
 shot(TM.lavku - 0.3, 0.45, { fx: 1.8, fy: 0.9, fz: -1.3, dist: 3.2, yaw: -10, roll: -1 });
@@ -1251,8 +1251,9 @@ cutTo(TM.astronom2 - 0.3, { fx: -1.3, fy: 3.2, fz: -2.3, dist: 6.5, yaw: 18, h: 
 shot(TM.lizut, TM.vishayut - TM.lizut, { fx: -1.6, fy: 7.6, fz: -5.6, dist: 6.0, yaw: 16, h: 0.0 }, 'sine.inOut');
 push(TM.vishayut, TM.teper - TM.vishayut - 0.05, { dist: 9.5 });
 // S6: фінал — кіт спить на даху під місяцем
-cutTo(TM.teper, { fx: CAT_ROOF.x - 0.6, fy: ROOF_Y + 1.6, fz: CAT_ROOF.z - 0.6, dist: 5.0, yaw: 16, h: 0.6, roll: -1 });
-push(TM.teper, DUR - TM.teper, { dist: 4.0, yaw: 10, fy: ROOF_Y + 1.9 });
+// кіт і місяць у глибину (§5.3): камера праворуч-попереду дивиться вздовж лінії «кіт → місяць»
+cutTo(TM.teper, { fx: 2.4, fy: 7.3, fz: -4.4, dist: 6.4, yaw: 40, h: 0.3, roll: -1 });
+push(TM.teper, DUR - TM.teper, { dist: 5.6, yaw: 37 });
 tl.set({}, {}, DUR);
 
 // ================= пост =================
@@ -1313,7 +1314,7 @@ function render() {
   // світиться ковдра й вікно горища (механізм: світло видає таємницю)
   const glow = t >= TM.nad && t < TM.kit3 - 0.3 ? 0.6 + 0.4 * seg(t, TM.svitytsya, TM.svitytsya + 0.4) : 0;
   blanket.material.emissiveIntensity = glow * (0.28 + 0.05 * Math.sin(t * 3)); blanketLight.intensity = glow * 1.8;
-  atticGlass.material.emissiveIntensity = glow * 2.6; atticGlow.visible = glow > 0; atticGlow.scale.setScalar(1.7 * glow + 0.12 * Math.sin(t * 3)); atticLight.intensity = glow * 3;
+  atticGlass.material.emissiveIntensity = glow * 2.6; atticGlow.visible = glow > 0; atticGlow.scale.setScalar(1.7 * glow + 0.12 * Math.sin(t * 3)); atticLight.intensity = glow * (t > TM.stuk - 0.6 && t < TM.kit3 ? 0.5 : 3);   // поліцейський на драбині — лампа вікна не засвічує обличчя
   // --- астроном на табуреті (низ тулуба на сидінні 0.5 м) → на драбині
   const as = A.at(t);
   const climbing = t >= CLIMB0;
@@ -1323,7 +1324,7 @@ function render() {
   applyCard(astro, climbing ? climb(as, t, CLIMB0, CLIMB1) : as, climbing ? ladderPoint(climbU('astro')) : astroPos(), cp, { ao: !climbing, clampY: climbing ? null : 0.3 });
   // --- поліцейський: хода, ліхтарик, драбина
   let ps = P.at(t); const ppos = copPos(t);
-  const walkingCop = (t > TM.polits - 0.29 && t < TM.smitnyk - 0.2) || (t > TM.duplo - 0.35 && t < TM.duplo - 0.05) || (t > TM.lavku - 0.3 && t < TM.lavku + 0.05);
+  const walkingCop = (t > TM.polits + 0.06 && t < TM.smitnyk - 0.2) || (t > TM.duplo - 0.35 && t < TM.duplo - 0.05) || (t > TM.lavku - 0.3 && t < TM.lavku + 0.05);
   ps = walk(ps, walkingCop, t);
   const copClimb = t >= CLIMB0;
   if (copClimb) ps = climb(ps, t, CLIMB0, CLIMB1);
@@ -1353,7 +1354,7 @@ function render() {
   const lidOpen = smooth(seg(t, TM.smitnyk - 0.15, TM.smitnyk + 0.15)) * (1 - smooth(seg(t, TM.duplo - 0.4, TM.duplo - 0.15)));
   lidPivot.rotation.x = -1.2 * lidOpen;
   // промінь ліхтарика з кисті до цілі
-  const torchOn = t > TM.polits - 0.29 && t < TM.stuk - 0.6;
+  const torchOn = t > TM.polits + 0.06 && t < TM.stuk - 0.6;
   beam.visible = torchOn; torch.intensity = torchOn ? 14 : 0;
   if (torchOn) {
     const hand = cardPoint(cop, ps.r === 'out' ? 0.76 + 0.34 : 0.4, 1.42, 0.12);
@@ -1372,7 +1373,7 @@ function render() {
   // стук-стук: шибка тремтить, лінії удару
   const kn = [TM.stuk, TM.stuk + 0.3].reduce((a, k) => Math.max(a, Math.max(0, 1 - Math.abs(t - k) / 0.12)), 0);
   atticFrame.position.x = ATTIC_WIN.x + Math.sin(t * 90) * 0.01 * kn;
-  knockLines.forEach((s, i) => { s.visible = kn > 0.05; s.position.copy(ATTIC_WIN).add(V(0.5 + 0.12 * i, 0.15 - i * 0.15, 0.25)); s.scale.setScalar(0.25 * kn); });
+  knockLines.forEach((s, i) => { s.visible = kn > 0.05; s.position.copy(ATTIC_WIN).add(V(-0.55 - 0.12 * i, 0.15 - i * 0.15, 0.25)); s.scale.setScalar(0.25 * kn); });
   // Z-z-z над сплячим котом
   zzz.forEach((s, i) => { const u = ((t * 0.5 + i / 3) % 1); s.visible = (inBed && t > TM.hrilka) || t > TM.spyt; if (!s.visible) return; const head = cardPoint(kit, 0.3, (cs.pose === 'loaf' ? 1.6 : 2.4), 0.1); s.position.copy(head).add(V(0.2 + u * 0.4, u * 0.8, 0)); s.scale.setScalar(0.18 + u * 0.12); s.material.opacity = 1 - u; });
   drawPhase(t >= TM.nul && t < TM.vishayut ? 'none' : 'full');
