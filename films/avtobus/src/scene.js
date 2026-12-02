@@ -741,7 +741,7 @@ function setupShot(id, n, t) {
     // ---------------- A: Lyusya and the new passport ----------------
     case 'A_lyusya': lyusya.set({ expr: 'smile' }); named = [{ c: lyusya, f0: 0, f1: 14 }];
       keyed(n, [[0, V(-0.35, 1.42, -2.05), LH().add(V(0, -0.14, 0)), 56], [62, V(-0.42, 1.36, -1.95), LH().add(V(0, -0.2, 0)), 54]]); break;
-    case 'A_pass': lyusya.set({ expr: 'happy' }); keyed(n, [[63, V(-0.42, 1.22, -2.0), passW().add(V(0, 0.12, 0)), 50], [108, V(-0.25, 1.44, -2.45), LH().add(V(0, -0.22, 0)), 54], [148, V(-0.5, 1.08, -1.95), passW().add(V(-0.017, 0.04, 0)), 50]], 0.7); break;
+    case 'A_pass': lyusya.set({ expr: 'happy' }); keyed(n, [[63, V(-0.2, 1.36, -1.78), passW().add(V(0.02, -0.03, 0)), 38], [108, V(-0.25, 1.44, -2.45), LH().add(V(0, -0.22, 0)), 54], [148, V(-0.5, 1.08, -1.95), passW().add(V(-0.017, 0.04, 0)), 50]], 0.7); break;
     case 'A_open': { const o = smooth((n - CUE.SEE - 4) / 14); holdPassport(lyusya, PASS_HOLD, o, -0.75 + 0.25 * o); lyusya.set({ expr: n < CUE.DOC ? 'happy' : 'shy' });
       if (n >= CUE.SEE + 14 && n < CUE.DOC + 10) focusBoards = [PAGE_BOARD];
       keyed(n, [[149, V(-0.5, 1.08, -1.95), passW().add(V(-0.017, 0.04, 0)), 50], [200, V(-0.72, 0.98, -1.96), passW().add(V(-0.017, 0, 0)), 50], [277, V(-0.35, 1.38, -2.0), LH().add(V(0, -0.22, 0)), 54]], 0.7); break; }
@@ -844,7 +844,7 @@ function renderShot(s, n) {
     camera.fov = lerp(from.fov, to.fov, k2); camera.updateProjectionMatrix();
     bokeh.uniforms.focus.value = lerp(from.f, to.f, k2); bokeh.uniforms.aperture.value = lerp(from.a, to.a, k2) * (1 - 0.6 * Math.sin(Math.PI * k2));
     cards.forEach(c => { if (c.group.visible) billboard(c, camera.position); }); items.forEach(it => { if (it.group.visible) it.face(camera.position); }); }
-  { const k = smooth((n - 600) / 40) * (1 - smooth((n - 1192) / 20)); faceL.intensity = lyusya.group.visible && n >= 600 && n <= 1212 ? 0.55 * k : 0;
+  { const k = smooth((n - 600) / 40) * (1 - smooth((n - 1192) / 20)); faceL.intensity = lyusya.group.visible && n >= 600 && n <= 1212 ? (0.55 + 0.45 * Math.exp(-(((n - 1136) / 14) ** 2))) * k : 0;
     if (faceL.intensity > 0) { const h = LH(); faceL.position.copy(h).add(camera.position.clone().sub(h).setY(0).normalize().multiplyScalar(0.4)).add(V(0.12, 0.12, 0)); } }
   handheld(n);
   composer.render();
