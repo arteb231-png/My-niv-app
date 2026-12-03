@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Music + SFX for «Таблетка правди» (60.6 s), mixed under the narration (STYLE §9).
+"""Music + SFX for «Потім» (56.7 s), mixed under the narration (STYLE §9).
 All sounds are synthesised here (seeded, deterministic). Cue frames come from src/timeline.js."""
 import subprocess, numpy as np, wave, os
 from scipy.signal import lfilter
 
-SR = 48000; DUR = 60.6; N = int(SR * DUR); FPS = 30
-rs = np.random.default_rng(14)
+SR = 48000; DUR = 56.7; N = int(SR * DUR); FPS = 30
+rs = np.random.default_rng(15)
 T = np.arange(N) / SR
 f2s = lambda f: f / FPS
 def at(sec): return int(sec * SR)
@@ -55,42 +55,32 @@ def click(g=1.0): return S(hp(noise(0.012), 0.55) * env(int(0.012 * SR), 0.001, 
 
 from timeline_cues import CUE
 C = lambda k: F(CUE[k])
-# ---------- music: a tense TV-news theme (pulsing synth bass + ticking), drops to silence at «Ну,», a light pizzicato for the reveal, a warm major ending ----------
-def synth(m, sec, gain=1.0):
-    n = int(sec * SR); tt = np.arange(n) / SR; f = note(m); x = np.sign(np.sin(2 * np.pi * f * tt)) * 0.5 + np.sin(2 * np.pi * f * 2 * tt) * 0.3
-    return lp(x, 0.06) * env(n, 0.01, 0.12) * gain
-def news(t0, t1, bpm, roots, gain):
+# ---------- music: a slow nostalgic waltz-like guitar picking (minor), silence at «Ну,», a warm major after the first chord ----------
+def pickpat(t0, t1, bpm, chords, gain):
     beat = 60 / bpm; t = t0; b = 0
     while t < t1:
-        r = roots[(b // 8) % len(roots)]; place(music, synth(r - 12, beat * 0.45, 0.9), t, 0.45 * gain)
-        if b % 2: place(music, S(tone(1800, 0.03, 0.001, 0.02)) * 0.4, t, 0.25 * gain)     # the ticking
-        if b % 8 == 0: place(music, S(*[synth(r + d, beat * 3.6, 0.5) for d in (0, 3, 7)]) / 3, t, 0.3 * gain)
-        t += beat; b += 1
-news(0.0, F(650), 120, [50, 46, 48, 45], 0.8)                          # live, the pill, the questions
-news(F(650), F(884), 132, [45, 41, 43, 40], 0.75)                      # the rating falls, champagne
-music += pad([note(45), note(48), note(52)], DUR, 0.8, 0.6) * ramp(F(884), F(910), 0, 0.22) * (T < F(1057))   # the debate: a quiet drone
-news(F(1057), F(1177), 128, [50, 55, 57, 50], 0.8)                    # 51 %
-for i in range(5): place(music, pluck(note([72, 76, 79, 76, 72][i]), 0.4), F(1260) + i * 0.3, 0.2)   # «ну, ніяк» — the reveal
-music += pad([note(60), note(64), note(67)], DUR, 0.6, 0.8) * ramp(F(1399), F(1430), 0, 0.18)       # placebo → the end: warm major
-place(music, S(*[bell(note(72 + d), 2.4) for d in (0, 4, 7, 12)]) / 4, C('MINTS'), 0.45)
+        ch = chords[(b // 6) % len(chords)]; m = [ch[0] - 12, ch[1], ch[2], ch[1] + 12, ch[2], ch[1]][b % 6]
+        place(music, pluck(note(m), 0.9), t, gain * (1.0 if b % 6 == 0 else 0.6)); t += beat; b += 1
+pickpat(0.1, F(1002), 150, [[57, 60, 64], [53, 57, 60], [48, 52, 55], [52, 56, 59]], 0.5)          # Am F C E — the years
+music += pad([note(57), note(60), note(64)], DUR, 0.8, 0.6) * ramp(F(1063), F(1090), 0, 0.15) * (T < F(1300))   # the mechanism: a quiet pad
+pickpat(F(1300), DUR, 132, [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]], 0.5)          # C G Am F — the morning, the grandson
+place(music, S(*[bell(note(72 + d), 2.6) for d in (0, 4, 7, 12)]) / 4, C('NOW'), 0.45)
 # ---------- SFX ----------
 sfx += lp(noise(DUR), 0.01) * 0.06
-studioRoom = ((T < F(650)) | ((T >= F(1177)) & (T < F(1248))) | ((T >= F(1399)) & (T < F(1541)))).astype(float)
-sfx += band(noise(DUR), 0.01, 0.06) * 0.25 * studioRoom                                              # studio air / murmur
-def gasp(sec, g=0.4): place(sfx, band(noise(0.7), 0.1, 0.5) * env(int(0.7 * SR), 0.03, 0.4), sec, g)
-gasp(C('LIE') / 1 + 0.35, 0.45); gasp(C('PAY') + 0.6, 0.5)
-place(sfx, S(tone(1400, 0.08), tone(2100, 0.06)) * 0.6, C('PILL') - 0.1, 0.3)                      # the pill drops: plink
-place(sfx, band(noise(0.3), 0.2, 0.6) * env(int(0.3 * SR), 0.01, 0.2), C('PILL') + 0.05, 0.3)     # into the tea
-for k in range(8): place(sfx, S(tone(2200, 0.02, 0.001, 0.015)) * 0.5, C('H24') + k * 0.25, 0.15)  # the clock
-place(sfx, S(sweep(900, 300, 0.6)) * 0.3, C('R12'), 0.3); place(sfx, S(sweep(700, 200, 0.6)) * 0.3, C('R7'), 0.3); place(sfx, S(sweep(500, 120, 0.8)) * 0.35, C('R3'), 0.35)   # the rating falls
-place(sfx, S(tom(400, 0.06), hp(noise(0.05), 0.4)), C('CHAMP') + 0.2, 0.7)                         # POP
-place(sfx, band(noise(1.2), 0.3, 0.8) * env(int(1.2 * SR), 0.01, 0.8), C('CHAMP') + 0.25, 0.25)  # fizz
-for k in range(14): place(sfx, band(noise(0.08), 0.2, 0.6) * env(int(0.08 * SR), 0.005, 0.06), C('WIN') - 1.2 + k * 0.11 + 0.05 * np.sin(k), 0.3)   # applause
-sfx += band(noise(DUR), 0.05, 0.4) * ramp(F(1092), F(1110), 0, 0.35) * (T < F(1177))               # the hall cheers
-place(sfx, S(sweep(400, 900, 0.25)) * 0.3, C('MINT'), 0.35)                                       # «м'ятна» — ting
-place(sfx, S(tom(300, 0.06), tone(900, 0.05)), C('BRAIN') + 0.1, 0.5)                             # the switch: CLICK
-place(sfx, band(noise(0.3), 0.1, 0.4) * env(int(0.3 * SR), 0.01, 0.2), C('PEOPLE') + 0.3, 0.3)    # a ballot drops
-place(sfx, band(noise(0.25), 0.2, 0.7) * env(int(0.25 * SR), 0.01, 0.2), C('POCKET'), 0.3)        # wrapper rustle
+def creak(sec, g=0.2): place(sfx, S(sweep(220, 140, 0.45) * 0.6, band(noise(0.45), 0.05, 0.2) * 0.3) * env(int(0.45 * SR), 0.05, 0.2), sec, g)
+def whisper(sec, dur=1.4, g=0.3): place(sfx, band(noise(dur), 0.15, 0.6) * env(int(dur * SR), 0.2, 0.6) * (0.6 + 0.4 * np.sin(np.arange(int(dur * SR)) / SR * 2 * np.pi * 3)), sec, g)
+place(sfx, S(tom(90, 0.3), band(noise(0.2), 0.05, 0.3) * 0.4), C('GUITAR') / 1 + 0.6, 0.35)          # the guitar lands in the box (a soft strum)
+for k in range(5): place(sfx, pluck(note(52 + k * 5), 0.6), C('GUITAR') + 0.65 + k * 0.03, 0.12)
+creak(C('SEE') + 0.2); creak(C('PENSION') + 0.3, 0.3)
+for k in range(3): place(sfx, band(noise(0.25), 0.2, 0.6) * env(int(0.25 * SR), 0.01, 0.15), C('TICKET') + k * 0.0, 0.0)
+place(sfx, band(noise(0.3), 0.2, 0.6) * env(int(0.3 * SR), 0.01, 0.2), C('TICKET'), 0.2); place(sfx, band(noise(0.3), 0.2, 0.6) * env(int(0.3 * SR), 0.01, 0.2), C('LETTER'), 0.2)   # paper
+whisper(C('WHISPER') - 0.2, 1.8, 0.35); whisper(C('SO') + 0.3, 1.5, 0.3)
+place(sfx, band(noise(0.6), 0.1, 0.4) * env(int(0.6 * SR), 0.05, 0.4), C('RUSTLE') + 0.3, 0.25)
+for k in range(10): place(sfx, band(noise(0.06), 0.3, 0.7) * env(int(0.06 * SR), 0.005, 0.04), F(605) + k * 0.11, 0.12)   # calendar pages
+place(sfx, S(tone(1200, 0.4, 0.001, 0.3)) * 0.5, C('MARRY') + 0.2, 0.15)                              # a distant wedding bell
+for k in range(6): place(sfx, pluck(note([52, 57, 60, 63, 59, 54][k]), 0.8), C('CHORD') + 0.3 + k * 0.02, 0.25)   # the false chord
+for k in range(6): place(sfx, S(tom(260 + k * 20, 0.06)) * 0.4, C('LAUGH') + k * 0.16, 0.15)          # laughter beats
+place(sfx, S(tone(900, 0.2)) * 0.4, C('NOW') - 0.6, 0.2)                                              # a marker squeak
 def write(name, x):
     x = np.clip(x, -1, 1); d = (x * 32767).astype(np.int16)
     with wave.open(name, 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(d.tobytes())
