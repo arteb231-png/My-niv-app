@@ -642,7 +642,7 @@ function setupShot(id, n, t) {
       pocketMints.forEach(m => (m.visible = true)); named = [];
       keyed(n, [[1700, WN_(0.25, 1.7, -0.6), headOf(cand)().add(V(0, -0.15, 0)), 40], [1817, WN_(0.15, 1.45, -1.1), W_(cand.mesh, px2local(305, 520)), 34]], 0.6); F = WN_(0, 1, -2.4); break; }
   }
-  applyMood(id, F);
+  applyMood(id, F); if ('ABC'.includes(id[0])) bloom.threshold = 7.0; /* р13: the LED wall's bloom tinted faces blue (head-cold b 7–8) */
   cards.forEach((c, i) => { actOn(c, n, i); placeLegs(c); });
   syncCatch();
   cards.forEach(c => { if (c.group.visible) billboard(c, camera.position); });
@@ -678,7 +678,7 @@ function renderShot(s, n) {
     cards.forEach(c => { if (c.group.visible) billboard(c, camera.position); }); items.forEach(it => { if (it.group.visible) it.face(camera.position); }); }
   // [р11] a soft warm face light on the hero of the shot
   const hero = s.id[0] === 'E' || s.id[0] === 'H' || s.id === 'B_pill' ? rival : s.id === 'D_graph' ? staff[1] : cand;
-  if (hero.group.visible) { const h = headOf(hero)(); faceL.position.copy(h).add(camera.position.clone().sub(h).normalize().multiplyScalar(0.45)).add(V(0.1, 0.1, 0)); faceL.color.set(0xff8438); faceL.intensity = 1.2; }
+  if (hero.group.visible) { const h = headOf(hero)(); faceL.position.copy(h).add(camera.position.clone().sub(h).normalize().multiplyScalar(0.45)).add(V(0.1, 0.1, 0)); faceL.color.set('BCEG'.includes(s.id[0]) ? 0xff6a1a : 0xff8438); faceL.intensity = 1.2; } /* р13: against a big blue LED wall the face needs a warmer (not stronger) light */
   handheld(n);
   composer.render();
 }
