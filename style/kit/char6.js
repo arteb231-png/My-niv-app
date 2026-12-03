@@ -645,6 +645,38 @@ export const PEOPLE = {
     arms: { l: 'down', r: 'down' },
     hat: (R) => part(R, P((c) => { c.moveTo(-0.58, -2.0); c.quadraticCurveTo(-0.66, -2.95, 0, -2.92); c.quadraticCurveTo(0.66, -2.95, 0.58, -2.0); c.quadraticCurveTo(0.5, -2.42, 0, -2.48); c.quadraticCurveTo(-0.5, -2.42, -0.58, -2.0); c.closePath(); }), '#c8323a', { tex: (c) => { for (let k = 0; k < 9; k++) { const x = -0.45 + (k % 5) * 0.22, y = -2.8 + Math.floor(k / 5) * 0.2 + (k % 2) * 0.05; for (let p = 0; p < 5; p++) dot(c, x + Math.cos(p * 1.26) * 0.03, y + Math.sin(p * 1.26) * 0.03, 0.022, '#f4e8c8'); dot(c, x, y, 0.018, '#f2c22a'); } } }),
   },
+  // [Р7] «Покупець» (≈35): зелена куртка-пуховик на блискавці, шапка-біні, джинси
+  shopper: {
+    skin: SKIN.light, brow: '#3a2818', hairCol: '#3a2818', legs: '#34507a', shoe: '#2a1e16', top: '#3f7a5a', bottom: -0.8, stubble: 'rgba(70,45,30,0.4)',
+    arms: { l: 'down', r: 'down' }, hatShadow: -2.5,
+    hairFront: (R) => part(R, P((c) => { c.moveTo(-0.57, -2.12); c.quadraticCurveTo(-0.6, -2.5, -0.4, -2.52); c.lineTo(0.4, -2.52); c.quadraticCurveTo(0.6, -2.5, 0.57, -2.12); c.quadraticCurveTo(0.4, -2.32, 0.2, -2.3); c.lineTo(-0.2, -2.32); c.quadraticCurveTo(-0.45, -2.3, -0.57, -2.12); c.closePath(); }), '#3a2818'),
+    hat: (R) => { part(R, P((c) => { c.moveTo(-0.62, -2.42); c.quadraticCurveTo(-0.64, -3.02, 0, -3.0); c.quadraticCurveTo(0.64, -3.02, 0.62, -2.42); c.closePath(); }), '#e0a030', { tex: (c) => { ln(c, (cc) => { for (let k = -5; k <= 5; k++) { cc.moveTo(k * 0.1, -2.95); cc.lineTo(k * 0.11, -2.6); } }, 0.35); gloss(c, -0.25, -2.85, 0.14, 0.04, 0.3); } }); part(R, P((c) => c.roundRect(-0.66, -2.6, 1.32, 0.2, 0.08)), '#d08a20', { k: 0.4, tex: (c) => ln(c, (cc) => { for (let k = -6; k <= 6; k++) { cc.moveTo(k * 0.1, -2.58); cc.lineTo(k * 0.1, -2.42); } }, 0.3) }); part(R, P((c) => c.arc(0, -3.04, 0.12, 0, 7)), '#f2d070', { k: 0.4 }); },
+    topTex: (c) => { ln(c, (cc) => { cc.moveTo(0, -1.78); cc.lineTo(0, -0.82); for (let k = 0; k < 4; k++) { cc.moveTo(-0.58, -1.55 + k * 0.2); cc.quadraticCurveTo(0, -1.5 + k * 0.2, 0.58, -1.55 + k * 0.2); } }, 0.45); c.fillStyle = '#c8c8c0'; c.fillRect(-0.02, -1.78, 0.04, 0.12); },
+    topDetail: (R) => part(R, P((c) => { c.moveTo(-0.3, -1.8); c.quadraticCurveTo(0, -1.66, 0.3, -1.8); c.lineTo(0.28, -1.68); c.quadraticCurveTo(0, -1.56, -0.28, -1.68); c.closePath(); }), '#356a4e', { k: 0.4, lw: 0.8 }),
+  },
+  // [Р7] «Покупець» удома: той самий, без куртки й шапки — светр
+  shopperHome: {
+    skin: SKIN.light, brow: '#3a2818', hairCol: '#3a2818', legs: '#34507a', shoe: '#2a1e16', top: '#8a5a8a', bottom: -0.8, stubble: 'rgba(70,45,30,0.4)',
+    arms: { l: 'down', r: 'down' },
+    hairFront: (R) => part(R, P((c) => { c.moveTo(-0.57, -2.1); c.quadraticCurveTo(-0.62, -2.82, 0, -2.8); c.quadraticCurveTo(0.62, -2.82, 0.57, -2.1); [[0.48, -2.34], [0.3, -2.44], [0.1, -2.38], [-0.1, -2.46], [-0.3, -2.38], [-0.5, -2.3]].forEach((p) => c.lineTo(...p)); c.closePath(); }), '#3a2818', { tex: (c) => gloss(c, -0.2, -2.68, 0.14, 0.04, 0.3) }),
+    topTex: (c) => ln(c, (cc) => { cc.moveTo(-0.26, -1.78); cc.quadraticCurveTo(0, -1.6, 0.26, -1.78); for (let k = 0; k < 3; k++) { cc.moveTo(-0.55, -1.3 + k * 0.14); cc.lineTo(0.55, -1.3 + k * 0.14); } }, 0.4),
+  },
+  // [Р7] Дружина: руде волосся в гульці з олівцем, домашній светр, окуляри на маківці
+  wife: {
+    skin: SKIN.light, brow: '#8a3a1a', hairCol: '#b8502a', legs: '#4a5a6a', shoe: '#e8d8c8', top: '#e8b84a', bottom: -0.8, blushK: 1.2,
+    arms: { l: 'down', r: 'down' },
+    hairBack: (R) => { part(R, P((c) => c.arc(0.05, -2.86, 0.26, 0, 7)), '#b8502a', { k: 0.5, tex: (c) => ln(c, (cc) => { cc.moveTo(-0.1, -2.95); cc.quadraticCurveTo(0.05, -2.75, 0.22, -2.9); }, 0.4) }); part(R, T([[-0.25, -3.1], [0.32, -2.66]], 0.035), '#f2c52a', { k: 0.3, lw: 0.7 }); },
+    hairFront: (R) => part(R, P((c) => { c.moveTo(-0.6, -1.95); c.quadraticCurveTo(-0.66, -2.82, 0, -2.8); c.quadraticCurveTo(0.66, -2.82, 0.6, -1.95); c.quadraticCurveTo(0.52, -2.42, 0.1, -2.5); c.quadraticCurveTo(-0.3, -2.4, -0.42, -2.3); c.quadraticCurveTo(-0.5, -2.1, -0.6, -1.95); c.closePath(); }), '#b8502a', { tex: (c) => gloss(c, -0.25, -2.66, 0.14, 0.04, 0.35) }),
+    topTex: (c) => ln(c, (cc) => { cc.moveTo(-0.24, -1.78); cc.quadraticCurveTo(0, -1.62, 0.24, -1.78); cc.moveTo(-0.55, -0.95); cc.lineTo(0.55, -0.95); }, 0.45),
+  },
+  // [Р7] Касирка: синя форма-жилет з бейджем «КАСА», хвіст, втомлені очі (бачила все)
+  cashier: {
+    skin: SKIN.mid, brow: '#2a1a10', hairCol: '#2a1a10', legs: '#2a2a3a', shoe: '#2a1e16', top: '#f4f4f0', bottom: -0.8,
+    arms: { l: 'down', r: 'down' },
+    hairBack: (R) => part(R, P((c) => { c.moveTo(0.4, -2.6); c.quadraticCurveTo(0.95, -2.5, 0.8, -1.9); c.quadraticCurveTo(0.7, -2.3, 0.35, -2.4); c.closePath(); }), '#2a1a10', { k: 0.5 }),
+    hairFront: (R) => part(R, P((c) => { c.moveTo(-0.57, -2.1); c.quadraticCurveTo(-0.62, -2.82, 0, -2.8); c.quadraticCurveTo(0.62, -2.82, 0.57, -2.1); c.quadraticCurveTo(0.45, -2.5, -0.1, -2.52); c.quadraticCurveTo(-0.45, -2.45, -0.57, -2.1); c.closePath(); }), '#2a1a10', { tex: (c) => gloss(c, -0.25, -2.66, 0.14, 0.04, 0.3) }),
+    topDetail: (R) => { for (const s of [-1, 1]) part(R, P((c) => { c.moveTo(s * 0.2, -1.8); c.lineTo(s * 0.62, -1.7); c.lineTo(s * 0.62, -0.82); c.lineTo(s * 0.08, -0.82); c.lineTo(s * 0.08, -1.4); c.closePath(); }), '#2f6ab8', { k: 0.4, lw: 0.8 }); badge(R, (c) => c.roundRect(0.1, -1.52, 0.3, 0.13, 0.02), '#f4f4f0', { tex: (c) => text(c, 'КАСА', 0.25, -1.45, 0.06, '#2f6ab8') }); },
+  },
   // Манекен для конструкції
   dummy: { skin: SKIN.light, brow: '#4a3324', legs: '#7d8794', shoe: '#3d3a38', top: '#a7b0bb', arms: { l: 'down', r: 'down' }, hairFront: (R) => hairShort('#5a3a24', R) },
 };

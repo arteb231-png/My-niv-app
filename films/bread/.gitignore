@@ -1,0 +1,7 @@
+node_modules
+frames/
+fx.wav
+mix.wav
+voice.wav
+render*.log
+test/
