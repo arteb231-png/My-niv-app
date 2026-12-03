@@ -540,12 +540,12 @@ const hemi = new THREE.HemisphereLight(0xd8e0f0, 0x4a4040, 0.8); scene.add(hemi)
 const key = new THREE.DirectionalLight(0xfff2e0, 2.6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.02;
 Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 0.5, far: 40 }); scene.add(key, key.target);
 const rim = new THREE.DirectionalLight(0x8ab0ff, 1.2); scene.add(rim, rim.target);
-const practical = new THREE.PointLight(0xffc890, 0, 8, 1.6); scene.add(practical);
+const practical = new THREE.PointLight(0xffc890, 0, 8, 1.6); scene.add(practical); const PRACT_D = 8;
 const faceL = new THREE.PointLight(0xffc890, 0, 1.4, 2); scene.add(faceL);
 // moods per room: the studio (cool blue rim + warm key), HQ (fluorescent day), the rival (warm lamp, night window), the debate (one spotlight),
 // the win hall (bright, colourful), the polling station (daylight)
 function applyMood(id, F) {
-  [hemi, key, rim, practical].forEach(L => (L.intensity = 0)); scene.background = new THREE.Color(0x2a3040); scene.fog = null; grade.uniforms.warm.value = 0.8; grade.uniforms.cold.value = 0; grade.uniforms.mem.value = 0;
+  [hemi, key, rim, practical].forEach(L => (L.intensity = 0)); practical.distance = PRACT_D; scene.background = new THREE.Color(0x2a3040); scene.fog = null; grade.uniforms.warm.value = 0.8; grade.uniforms.cold.value = 0; grade.uniforms.mem.value = 0;
   const place = (L, off, col, k) => { L.position.copy(F).add(off); L.target.position.copy(F); L.color.set(col); L.intensity = k; L.target.updateMatrixWorld(); };
   const r = id[0];
   if (r === 'A' || r === 'B' || r === 'C' || r === 'I') { hemi.color.set(0xf0e0cc); hemi.groundColor.set(0x3a3430); hemi.intensity = 0.75; place(key, V(3, 6, 5), 0xffd8b0, 2.8); place(rim, V(-4, 4, -6), 0x6a9aff, 1.6); renderer.toneMappingExposure = 0.78; grade.uniforms.cold.value = 0.0; grade.uniforms.warm.value = 1.25; }
@@ -642,7 +642,9 @@ function setupShot(id, n, t) {
       pocketMints.forEach(m => (m.visible = true)); named = [];
       keyed(n, [[1700, WN_(0.25, 1.7, -0.6), headOf(cand)().add(V(0, -0.15, 0)), 40], [1817, WN_(0.15, 1.45, -1.1), W_(cand.mesh, px2local(305, 520)), 34]], 0.6); F = WN_(0, 1, -2.4); break; }
   }
-  applyMood(id, F); if ('ABC'.includes(id[0])) bloom.threshold = 7.0; /* р13: the LED wall's bloom tinted faces blue (head-cold b 7–8) */
+  applyMood(id, F); if ('ABC'.includes(id[0])) bloom.threshold = 7.0;
+  if (id === 'F_debate' && rival.group.visible) { practical.position.copy(headOf(rival)()).add(V(-0.2, 0.1, 0.45)); practical.color.set(0xff7a30); practical.intensity = 3.5; practical.distance = 2.0; } /* р13: the second podium lies outside the spotlight — a warm practical on the rival */
+  if (id === 'G_win') { practical.position.copy(headOf(cand)()).add(V(0.3, 0.2, 0.6)); practical.color.set(0xff8a40); practical.intensity = 2.0; practical.distance = 2.0; } /* р13: the LED wall's bloom tinted faces blue (head-cold b 7–8) */
   cards.forEach((c, i) => { actOn(c, n, i); placeLegs(c); });
   syncCatch();
   cards.forEach(c => { if (c.group.visible) billboard(c, camera.position); });
