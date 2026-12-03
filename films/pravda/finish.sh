@@ -2,7 +2,7 @@
 # Збірка після чанкового рендеру: склейка шматків → звук → перевірка (STYLE §14.2 р8).
 # «Таблетка правди»: тон виставлено світлом сцени на пробних кадрах (GRADE=null).
 cd "$(dirname "$0")"
-NEED=$(( (1945 + 119) / 120 ))
+NEED=$(( (1818 + 119) / 120 ))
 while pgrep -f "node render[.]js|/bin/bash ./render_chunks" >/dev/null; do sleep 20; done
 n=$(ls out/chunks/c*.mp4 | grep -vc tmp); [ "$n" -ge "$NEED" ] || { echo "only $n of $NEED chunks"; exit 1; }
 ls out/chunks/c*.mp4 | grep -v tmp | sed "s#^#file '$(pwd)/#;s#\$#'#" > out/parts.txt
