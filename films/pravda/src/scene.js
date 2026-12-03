@@ -452,7 +452,14 @@ const dbWall = screen(db, 8, 3.2, V(0, 2.6, -5.8), 1280, { frame: false });
   g.fillStyle = 'rgba(255,255,255,0.9)'; SANS(g, 110); g.textAlign = 'center'; g.fillText('ДЕБАТИ', w / 2, h / 2 + 40); g.fillStyle = '#f2c230'; g.fillRect(w / 2 - 260, h / 2 + 80, 520, 10); ledGrid(g, w, h); dbWall.t.needsUpdate = true; }
 const coneM = new THREE.MeshBasicMaterial({ color: 0xfff2d0, transparent: true, opacity: 0.08, depthWrite: false, side: THREE.DoubleSide });
 const cone = mesh(new THREE.ConeGeometry(1.1, CEIL, 32, 1, true), coneM, db, V(-1.6, CEIL / 2, -2.0), { cast: false, receive: false }); cone.userData.card = true;
-const dbCrowd = []; // dark silhouettes of the audience in front of the stage
+// the debate audience: rows of chairs facing the stage (the audience sits on them — STYLE §2.5 р10)
+const dbChairs = new THREE.Group(); db.add(dbChairs);
+for (let r = 0; r < 2; r++) for (let i = 0; i < 7; i++) { const g = new THREE.Group(); g.position.set(-3.6 + i * 1.2, 0, 1.2 + r * 1.1); dbChairs.add(g);
+  mesh(rbox(0.5, 0.06, 0.45, 0.02), std(0x8a2a3a, { roughness: 0.6 }), g, V(0, 0.43, 0)); mesh(rbox(0.5, 0.5, 0.05, 0.02), std(0x8a2a3a, { roughness: 0.6 }), g, V(0, 0.7, 0.22));
+  for (const [x, z] of [[-0.2, -0.18], [0.2, -0.18], [-0.2, 0.18], [0.2, 0.18]]) mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.43, 6), metalM, g, V(x, 0.215, z)); }
+for (const sx of [-1, 1]) { const fl = mesh(new THREE.PlaneGeometry(0.8, 1.2, 8, 1), new THREE.MeshStandardMaterial({ map: canvasTex(128, 192, (g, w, h) => { g.fillStyle = '#2a6ac8'; g.fillRect(0, 0, w, h / 2); g.fillStyle = '#f2c230'; g.fillRect(0, h / 2, w, h / 2); }), side: THREE.DoubleSide, roughness: 0.7 }), db, V(sx * 3.4, 2.4, -4.6));
+  const fp = fl.geometry.attributes.position; for (let k = 0; k < fp.count; k++) fp.setZ(k, Math.sin(fp.getX(k) * 6) * 0.05); fl.geometry.computeVertexNormals(); mesh(new THREE.CylinderGeometry(0.02, 0.02, 3.2, 8), metalM, db, V(sx * 3.4 - 0.42, 1.6, -4.6)); }
+for (let i = 0; i < 12; i++) { const l = mesh(new THREE.BoxGeometry(0.4, 0.06, 0.06), glowM(6, 5.6, 4.8), db, V(-5.5 + i, 0.03, -0.9), { cast: false }); l.userData.card = true; } /* the stage edge lights */
 
 // ======================= ELECTION NIGHT HALL (x X_WN): 51 %, confetti, balloons =======================
 const wn = room(X_WN, 14, 12, floorGloss('#4a4a62', 131), texMat(wallTex('#3a4a8a', 'rgba(255,255,255,0.2)', 132), { bumpScale: 0.5, rough: 0.6 }));
@@ -501,6 +508,7 @@ const rival = new Card(RIVAL, studio); rival.scale0 = 0.84;
 const reporter = new Card(REPORTER, studio); reporter.scale0 = 0.8;
 const staff = STAFF.map(o => { const c = new Card(o, hq); c.scale0 = 0.8; return c; });
 const aud = [...AUDIENCE, ...AUDIENCE.map((o, i) => ({ ...o, color: ['#8a4a8a', '#3a7a7a', '#c86a3a', '#5a6a2a', '#2a4a8a', '#9a7a3a'][i], hair: ['short', 'bun', 'long', 'messy', 'bald', 'pony'][i] }))].map(o => { const c = new Card(o, bleachers); c.scale0 = 0.74; return c; });
+const dbAud = [...AUDIENCE, ...AUDIENCE].slice(0, 9).map((o, i) => { const c = new Card({ ...o, color: i > 5 ? ['#7a5a9a', '#4a8a6a', '#aa6a3a'][i - 6] : o.color }, dbChairs); c.scale0 = 0.74; c.track = [[0, 'listen'], [CUE.FEAR + i * 4, 'worried'], [CUE.SORRY + 10 + i * 4, 'hope']]; return c; });
 const voters = AUDIENCE.map(o => { const c = new Card({ ...o, arms: 'down' }, pl); c.scale0 = 0.78; return c; });
 cards.forEach(c => (c.home = c.group.parent)); // every card returns to its own room each frame
 const NAMES = new Map([[cand, 'кандидат'], [rival, 'суперник'], [reporter, 'журналістка'], ...staff.map((c, i) => [c, 'штаб ' + i])]);
@@ -508,13 +516,13 @@ const headOf = (c) => () => { c.mesh.updateWorldMatrix(true, false); return c.me
 const H_ = (c) => ({ name: NAMES.get(c), pos: headOf(c), r: 0.16 * (c.scale0 || 1) / 0.7, card: c });
 const CH = () => headOf(cand)(), RH = () => headOf(rival)();
 // [р10] acting tracks (STYLE §2.6): one emotional line per character, changes under a blink, holds ≥ 30 frames
-cand.track = [[0, 'determined'], [CUE.LIE + 4, 'shock', 1], [CUE.EVE, 'worried'], [CUE.H24 - 4, 'neutral'], [CUE.DUNNO - 3, 'shy'], [CUE.P3 - 3, 'worried'],
+cand.track = [[0, 'determined'], [CUE.LIE + 20, 'shock', 1], [CUE.EVE, 'worried'], [CUE.H24 - 4, 'neutral'], [CUE.DUNNO - 3, 'shy'], [CUE.P3 - 3, 'worried'],
   [CUE.PAY - 3, 'shock', 0.6], [CUE.RATING, 'sad'], [CUE.FEAR - 4, 'worried'], [CUE.SORRY - 3, 'sad'], [CUE.MORNING + 6, 'hope'], [CUE.WIN - 4, 'joy', 0.9],
   [CUE.HOW, 'smile'], [CUE.BELIEVED - 2, 'determined'], [CUE.POCKET - 6, 'smile'], [CUE.MINTS + 6, 'smug', 0.5]];
 rival.track = [[0, 'smug'], [CUE.PILL + 8, 'jackpot', 0.6], [CUE.RIVAL + 150, 'smug'], [CUE.CHAMP - 6, 'joy', 0.8], [CUE.BURIED, 'smug'], [CUE.MIXED - 8, 'facepalm', 0.9]];
 reporter.track = [[0, 'determined'], [CUE.DUNNO + 4, 'shock', 0.6], [CUE.PROM - 6, 'determined'], [CUE.P3 + 4, 'shock', 0.5], [CUE.POWER - 4, 'determined'], [CUE.PAY + 6, 'shock', 0.8]];
 staff.forEach((c, k) => (c.track = [[0, 'worried'], [CUE.R7 + k * 6, 'terror', 0.8], [CUE.P51 + 10 + k * 6, 'joy', 0.8]]));
-aud.forEach((c, k) => (c.track = [[0, 'listen'], [CUE.LIE + 6 + k * 5, 'shock', 0.7], [CUE.EVE + k * 6, 'listen'], [CUE.PAY + 4 + k * 5, 'shock', 0.7], [CUE.PAY + 50 + k * 5, 'listen']]));
+aud.forEach((c, k) => (c.track = [[0, 'listen'], [CUE.LIE + 26 + k * 4, 'shock', 0.7], [CUE.EVE + k * 6, 'listen'], [CUE.PAY + 4 + k * 5, 'shock', 0.7], [CUE.PAY + 50 + k * 5, 'listen']]));
 voters.forEach((c, k) => (c.track = [[0, 'neutral'], [CUE.PEOPLE - 20 + k * 6, 'smile']]));
 const DOT_EYES = new Set(['neutral', 'smile', 'worried', 'determined', 'smug', 'listen', 'grumpy', 'hope']);
 const catchM = new THREE.MeshBasicMaterial({ color: new THREE.Color(7, 7, 7) });
@@ -572,9 +580,9 @@ function setupShot(id, n, t) {
   let F = V(0, 1, -2);
   switch (id) {
     // ---------------- A: «Я вам брехав» — live ----------------
-    case 'A_live': case 'A_who': case 'A_eve': { cand.at(CAND_POS.x, 0, CAND_POS.z).set({ arms: 'down', talk: talk(n, n < CUE.LIE + 12) }); seatAudience(n); reporter.at(3.6, 0, -1.65).set({ arms: 'down' });
+    case 'A_live': case 'A_who': case 'A_eve': { cand.at(CAND_POS.x, 0, CAND_POS.z).set({ arms: 'down', talk: talk(n, n < CUE.LIE + 22) }); seatAudience(n); reporter.at(3.6, 0, -1.65).set({ arms: 'down' });
       liveBug = 1; named = id === 'A_who' ? [{ c: cand, f0: CUE.CAND - 10, f1: CUE.CAND + 10 }] : [];
-      if (id === 'A_live') keyed(n, [[0, S_(0.1, 1.48, -1.3), CH().add(V(0, -0.04, 0)), 34], [42, S_(0.08, 1.47, -1.45), CH().add(V(0, -0.03, 0)), 32]], 0.7);
+      if (id === 'A_live') keyed(n, [[0, S_(0.1, 1.5, -1.15), CH().add(V(0, -0.2, 0)), 40], [42, S_(0.08, 1.49, -1.3), CH().add(V(0, -0.19, 0)), 38]], 0.7); /* face above the subtitle band */
       if (id === 'A_who') keyed(n, [[43, S_(0.6, 1.6, -0.2), CH().add(V(0, -0.2, 0)), 46], [100, S_(1.6, 2.4, 2.6), S_(0, 1.3, -2.4), 54], [143, S_(2.2, 2.6, 3.0), S_(0.4, 1.2, -2.2), 56]]);
       if (id === 'A_eve') { drawLed(n, 'clock'); keyed(n, [[144, S_(1.4, 2.4, 1.2), S_(0, 2.5, -6.6), 52], [191, S_(0.9, 2.5, 0.4), S_(0, 2.6, -6.6), 50]]); }
       F = S_(0, 1, -2.4); break; }
@@ -583,7 +591,7 @@ function setupShot(id, n, t) {
       named = [{ c: rival, f0: CUE.RIVAL - 8, f1: CUE.RIVAL + 14 }];
       const u = clamp01((n - (CUE.PILL - 14)) / 14); if (u > 0 && u < 1) { pill.visible = true; pill.position.copy(cupG.getWorldPosition(V(0, 0, 0))).add(V(0, 0.42 * (1 - u * u), 0)); pill.rotation.set(n * 0.3, 0, n * 0.2); }
       if (n >= CUE.PILL && n < CUE.PILL + 26) { ripple.visible = true; const k = (n - CUE.PILL) / 26; ripple.scale.setScalar(1 + k * 3); ripple.material.opacity = 0.8 * (1 - k); }
-      keyed(n, [[192, S_(-1.0, 1.6, -0.6), RH().add(V(0.25, -0.15, 0)), 48], [235, S_(-0.85, 1.35, -1.05), W_(cupG, V(0, 0.15, 0)), 40], [282, S_(-0.62, 1.12, -1.4), W_(cupG, V(0, 0.06, 0)), 36]], 0.6);
+      keyed(n, [[192, S_(-0.7, 1.55, -0.3), RH().add(V(0.0, -0.2, 0)), 46], [230, S_(-0.8, 1.5, -0.55), RH().add(V(0.05, -0.3, 0)), 44], [256, S_(-0.75, 1.3, -1.05), W_(cupG, V(0, 0.12, 0)), 40], [282, S_(-0.62, 1.12, -1.4), W_(cupG, V(0, 0.06, 0)), 36]], 0.6);
       F = S_(-0.4, 0.9, -1.9); break; }
     case 'B_24': { drawLed(n, 'clock'); cand.at(CAND_POS.x, 0, CAND_POS.z).set({ arms: n < 330 ? 'cup' : 'down' }); seatAudience(n); liveBug = 1;
       keyed(n, [[283, S_(0.9, 1.55, 0.6), CH().add(V(0, 0.05, 0)), 50], [403, S_(0.5, 1.6, -0.2), CH().add(V(0, 0.0, 0)), 48]]); F = S_(0, 1.3, -3); break; }
@@ -602,11 +610,12 @@ function setupShot(id, n, t) {
     case 'E_champ': { rival.group.removeFromParent(); rv.add(rival.group); rival.at(1.9, 0, -1.45).set({ arms: n < CUE.CHAMP + 8 ? 'hips' : 'cup', talk: talk(n, n >= CUE.BURIED && n < CUE.BURIED + 36) });
       named = [{ c: rival, f0: 765, f1: 790 }];
       const pop = n - (CUE.CHAMP + 6); if (pop >= 0) { cork.position.set(0.3 * pop * 0.08, 0.45 + Math.min(2.5, pop * 0.12) - pop * pop * 0.002, 0); foam.visible = pop < 60; const fp = foamGeo.attributes.position; for (let i = 0; i < 300; i++) { const a = i * 2.4, sp = (i % 17) / 17; fp.setXYZ(i, Math.cos(a) * 0.04 * (pop * 0.02) * sp, 0.42 + (pop * 0.012) * sp * 3 - ((pop * 0.02) * sp) ** 2 * 2, Math.sin(a) * 0.04 * pop * 0.02 * sp); } fp.needsUpdate = true; }
-      keyed(n, [[765, RV_(0.6, 1.75, 2.0), RH().add(V(0.35, -0.25, 0)), 48], [820, RV_(1.1, 1.65, 0.9), RH().add(V(0.5, -0.35, 0)), 44], [883, RV_(0.8, 1.65, 1.3), RH().add(V(0.25, -0.15, 0)), 46]]); F = RV_(1.5, 1, -1.5); break; }
+      keyed(n, [[765, RV_(0.6, 1.75, 2.0), RH().add(V(0.35, -0.25, 0)), 48], [800, RV_(1.6, 1.5, 0.2), W_(champ, V(0, 0.35, 0)), 40], [840, RV_(0.3, 1.9, 1.2), RH().add(V(0.2, -0.3, 0)), 48], [883, RV_(1.0, 1.65, 1.6), RV_(1.0, 1.2, -3.0), 54]]); F = RV_(1.5, 1, -1.5); break; }
     // ---------------- F: the debate ----------------
     case 'F_debate': { cand.group.removeFromParent(); db.add(cand.group); cand.at(-1.6, 0, -2.6).set({ arms: 'down', talk: talk(n, n >= CUE.FEAR - 10 && n < 1050) });
       rival.group.removeFromParent(); db.add(rival.group); rival.at(1.6, 0, -2.6).set({ arms: 'crossed' }); named = [{ c: cand, f0: 920, f1: 945 }];
-      keyed(n, [[884, DB_(0.6, 2.0, 3.0), DB_(0, 1.4, -2.4), 50], [960, DB_(-0.6, 1.7, 0.8), headOf(cand)().add(V(0.2, -0.15, 0)), 44], [1056, DB_(-1.2, 1.6, 0.0), headOf(cand)().add(V(0, -0.08, 0)), 38]]); F = DB_(-1.6, 1, -2.4); break; }
+      dbAud.forEach((c, i) => { const r = Math.floor(i / 7), z = 1.2 + r * 1.1; c.sit(-3.6 + (i % 7) * 1.2, z, z - 0.22, 0.46, 0); });
+      keyed(n, [[884, DB_(0.6, 2.2, 4.4), DB_(0, 1.2, -2.4), 52], [930, DB_(-0.4, 1.9, 2.4), headOf(cand)().add(V(0.3, -0.3, 0)), 48], [990, DB_(1.2, 1.8, 0.6), headOf(cand)().add(V(-0.2, -0.15, 0)), 44], [1056, DB_(-1.2, 1.6, 0.0), headOf(cand)().add(V(0, -0.08, 0)), 38]]); F = DB_(-1.6, 1, -2.4); break; }
     // ---------------- G: 51 % ----------------
     case 'G_win': { drawBig(n); confetti.visible = n >= CUE.P51; if (confetti.visible) confettiAt(n, CUE.P51); cand.group.removeFromParent(); wn.add(cand.group); cand.at(0, 0, -2.4).set({ arms: n >= CUE.WIN - 4 ? 'up' : 'down' });
       staff.forEach((c, i) => { c.group.removeFromParent(); wn.add(c.group); c.at(-1.4 + i * 2.8, 0, -1.8).set({ arms: n >= CUE.P51 + 10 ? 'up' : 'down' }); c.mesh.position.y = n >= CUE.WIN ? 0.03 * Math.abs(Math.sin((n + i * 7) * 0.35)) : 0; });
@@ -615,17 +624,17 @@ function setupShot(id, n, t) {
     // ---------------- H: how did it work? — the mint ----------------
     case 'H_q': { mintBig.visible = false; tea.visible = true; qpop = smooth((n - CUE.HOW - 4) / 8) * (1 - smooth((n - 1244) / 4));
       keyed(n, [[1177, S_(-0.55, 1.25, -1.35), W_(cupG, V(0, 0.08, 0)), 40], [1247, S_(-0.45, 1.18, -1.5), W_(cupG, V(0, 0.06, 0)), 36]], 0.6); F = S_(-0.4, 0.9, -1.9); break; }
-    case 'H_mint': { rival.group.removeFromParent(); rv.add(rival.group); rival.at(3.1, 0, -1.35).set({ arms: 'facepalm' }); mintBar.visible = n >= CUE.MINT - 20;
-      named = [{ c: rival, f0: CUE.MIXED - 18, f1: CUE.MIXED + 10 }]; focusBoards = n < CUE.MINT - 6 ? packs.map((p, i) => ({ name: ['ПРАВДА', "М'ЯТНІ"][i], corners: () => [V(-0.1, 0.061, -0.0625), V(0.1, 0.061, -0.0625), V(0.1, 0.061, 0.0625), V(-0.1, 0.061, 0.0625)].map(v => W_(p, v)) })) : [];
-      keyed(n, [[1248, RV_(1.9, 1.9, 0.8), RH().add(V(-0.5, -0.3, 0)), 46], [1320, RV_(1.99, 1.8, -0.4), W_(bar, V(-0.41, 1.08, 0.16)), 46], [1398, RV_(1.99, 1.7, -0.6), W_(bar, V(-0.4, 1.08, 0.24)), 42]], 0.5); F = RV_(2.4, 1, -2); break; }
+    case 'H_mint': { rival.group.removeFromParent(); rv.add(rival.group); rival.at(2.25, 0, -2.6).set({ arms: 'facepalm' }); /* behind the bar, over the packs */ mintBar.visible = n >= CUE.MINT - 20;
+      named = [{ c: rival, f0: CUE.MIXED - 18, f1: CUE.MIXED + 10 }]; focusBoards = n >= 1320 && n < CUE.MINT - 6 ? packs.map((p, i) => ({ name: ['ПРАВДА', "М'ЯТНІ"][i], corners: () => [V(-0.1, 0.061, -0.0625), V(0.1, 0.061, -0.0625), V(0.1, 0.061, 0.0625), V(-0.1, 0.061, 0.0625)].map(v => W_(p, v)) })) : [];
+      keyed(n, [[1248, RV_(1.4, 1.9, 1.2), RH().add(V(0.1, -0.4, 0)), 48], [1300, RV_(2.0, 1.85, -0.2), RH().add(V(-0.2, -0.55, 0)), 46], [1345, RV_(1.99, 1.8, -0.4), W_(bar, V(-0.41, 1.08, 0.16)), 46], [1398, RV_(2.1, 1.65, -0.7), W_(bar, V(-0.38, 1.08, 0.26)), 40]], 0.5); F = RV_(2.4, 1, -2); break; }
     // ---------------- I: placebo — the brain switch ----------------
     case 'I_brain': { brainCard.visible = switchG.visible = true; drawLed(n, 'dark'); const f = smooth((n - CUE.BRAIN + 4) / 10); lever.rotation.z = lerp(0.6, -0.6, f);
       cand.at(2.6, 0, -4.9).set({ arms: 'down' }); cand.yaw = 0;
-      keyed(n, [[1399, S_(0.05, 2.05, -2.3), S_(0.1, 2.0, -6.4), 56], [1540, S_(0.15, 2.05, -2.7), S_(0.12, 2.0, -6.4), 54]]); F = S_(0, 2, -6); break; }
+      keyed(n, [[1399, S_(-0.4, 2.05, -3.4), S_(-0.4, 2.0, -6.4), 50], [1460, S_(0.6, 2.0, -3.6), S_(0.65, 2.0, -6.4), 46], [1540, S_(0.15, 2.1, -2.4), S_(0.12, 2.0, -6.4), 56]]); F = S_(0, 2, -6); break; }
     // ---------------- J: people believed; mints in the pocket ----------------
     case 'J_vote': { voters.forEach((c, i) => c.at(1.2 - i * 0.62, 0, 0.5 + (i % 2) * 0.35).set({ arms: i === 0 && n > CUE.PEOPLE ? 'letter' : 'down' })); voters[0].flip = true;
-      keyed(n, [[1541, PL_(3.4, 1.9, 3.2), PL_(0.8, 1.0, -0.3), 50], [1699, PL_(2.6, 1.8, 2.2), PL_(1.3, 1.0, -0.5), 46]]); F = PL_(1, 1, 0); break; }
-    case 'J_pocket': { cand.group.removeFromParent(); wn.add(cand.group); cand.at(0, 0, -2.4).set({ arms: n >= CUE.MINTS - 10 ? 'hips' : 'down' }); confetti.visible = true; confettiAt(n, CUE.P51);
+      keyed(n, [[1541, PL_(3.4, 1.9, 3.2), PL_(0.8, 1.0, -0.3), 50], [1620, PL_(-0.8, 1.7, 2.4), PL_(1.4, 1.1, -0.6), 46], [1699, PL_(2.4, 1.6, 1.4), PL_(1.6, 1.0, -0.6), 42]]); F = PL_(1, 1, 0); break; }
+    case 'J_pocket': { drawBig(1176); /* every screen is redrawn in every shot that shows it — a stale canvas showed «38 %» */ cand.group.removeFromParent(); wn.add(cand.group); cand.at(0, 0, -2.4).set({ arms: n >= CUE.MINTS - 10 ? 'hips' : 'down' }); confetti.visible = true; confettiAt(n, CUE.P51);
       pocketMints.forEach(m => (m.visible = true)); named = [];
       keyed(n, [[1700, WN_(0.25, 1.7, -0.6), headOf(cand)().add(V(0, -0.15, 0)), 40], [1817, WN_(0.15, 1.45, -1.1), W_(cand.mesh, px2local(305, 520)), 34]], 0.6); F = WN_(0, 1, -2.4); break; }
   }

@@ -45,7 +45,7 @@ export const SHOTS = [
   // J: people believed him; mints in the president's pocket
   S('J_vote', 1541, 1699), S('J_pocket', 1700, 1817),
 ];
-export const TAKE_STARTS = ['B_pill', 'C_bread', 'D_graph', 'E_champ', 'F_debate', 'G_win', 'H_q', 'I_brain', 'J_vote'];
+export const TAKE_STARTS = ['B_pill', 'C_bread', 'D_graph', 'E_champ', 'F_debate', 'G_win', 'H_q', 'I_brain', 'J_vote', 'J_pocket'];
 export const CUE = {
   LIE: 14, SAYS: 43, CAND: 59, LIVE: 103, EVE: 144, SEE: 192, RIVAL: 214, TEA: 257, PILL: 264, H24: 304, NOLIE: 349,
   BREAD: 404, DUNNO: 448, PROM: 478, P3: 532, POWER: 563, PAY: 601, RATING: 650, R12: 685, R7: 727, R3: 746,

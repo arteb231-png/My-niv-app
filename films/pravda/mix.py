@@ -99,7 +99,7 @@ write('audio/sfx.wav', sfx / (np.abs(sfx).max() + 1e-9) * 0.9)
 fc = ('[0:a]aresample=48000,acompressor=threshold=-20dB:ratio=3.5:attack=5:release=80:makeup=4dB[v];'
       '[1:a]volume=0.073[m];  [2:a]volume=0.45[s];'
       f'[v][m][s]amix=inputs=3:normalize=0:duration=longest,apad=whole_dur={DUR},'
-      'loudnorm=I=-14:TP=-1.5:LRA=7,volume=0.6dB[out]')
+      'loudnorm=I=-14:TP=-1.5:LRA=7,volume=0.6dB,alimiter=limit=0.84:level=false[out]')
 subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', 'audio/voice.wav', '-i', 'audio/music.wav', '-i', 'audio/sfx.wav',
                 '-filter_complex', fc, '-map', '[out]', '-ar', '48000', '-ac', '2', '-t', str(DUR), 'audio/mix_tmp.wav'], check=True)
 os.replace('audio/mix_tmp.wav', 'audio/mix.wav')
