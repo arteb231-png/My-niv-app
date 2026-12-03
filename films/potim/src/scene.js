@@ -522,7 +522,7 @@ let qpop = 0, focusBoards = [], named = [], stamp = null;
 function setupShot(id, n, t) { CUR_N = n;
   cards.forEach(c => { c.reset(); if (c.group.parent !== c.home) { c.group.removeFromParent(); c.home.add(c.group); } }); items.forEach(i => i.reset());
   rollAmp = 0.016; qpop = 0; focusBoards = []; named = []; stamp = null; bloom.strength = 0.35; bloom.radius = 0.45; bloom.threshold = 5.0; faceL.intensity = 0;
-  guitar.visible = true; guitar.scale.setScalar(1); boxFront.map = boxTexLater; drawTicket(0); rust(0); drawCal(1990); drawBoard(0); photo.visible = true; openBox(0);
+  guitar.visible = true; guitar.scale.setScalar(1); boxFront.map = boxTexLater; { const aged = n > 790 ? 1 : 0; drawTicket(aged); rust(aged); drawCal(aged ? 2024 : 1990); } /* р14 proxy 2: after «роки» the box stays aged (was reset to 1990 every frame) */ drawBoard(0); photo.visible = true; calMesh.visible = id !== 'G_zeig'; /* the calendar hung in front of the board */ openBox(0);
   let F = A_(0.3, 0.6, -1.9);
   switch (id) {
     case 'A_put': { mykY.at(0.3, 0, -2.55).set({ arms: n < CUE.PUT ? 'hold' : 'down', talk: talk(n, n < 22) }); named = [{ c: mykY, f0: 30, f1: 50 }]; photo.visible = false;
@@ -531,21 +531,21 @@ function setupShot(id, n, t) { CUR_N = n;
     case 'B_box': { guitarInBox(); stamp = n >= CUE.Y34 ? { text: '34 РОКИ', x: 0.5, y: 0.2, k: smooth((n - CUE.Y34) / 6) } : null;
       keyed(n, [[99, A_(1.6, 1.6, 1.6), BOXW(0, 0.3, 0), 52], [217, A_(0.9, 1.5, 0.2), BOXW(0, 0.35, 0), 46]]); break; }
     case 'B_items': { openBox(1); guitarInBox(); const k = n < CUE.BOOK ? 0 : n < CUE.LETTER ? 1 : 2; const tgt = [ticket, book, letter][k].getWorldPosition(V(0, 0, 0));
-      keyed(n, [[218, A_(0.1, 1.25, -1.15), BOXW(-0.12, 0.48, 0.08), 38], [270, A_(0.75, 1.2, -1.35), BOXW(0.15, 0.48, -0.05), 36], [330, A_(0.2, 1.05, -1.4), BOXW(0.02, 0.48, 0.12), 32], [385, A_(1.0, 1.4, -0.9), BOXW(0, 0.45, 0), 44]], 0.5); break; }
+      keyed(n, [[218, A_(0.1, 1.25, -1.15), BOXW(-0.12, 0.48, 0.08), 38], [270, A_(0.75, 1.2, -1.35), BOXW(0.15, 0.48, -0.05), 36], [296, A_(1.15, 1.7, -0.25), BOXW(0, 0.4, 0), 30], [345, A_(0.2, 1.05, -1.4), BOXW(0.02, 0.48, 0.12), 32], [385, A_(1.0, 1.4, -0.9), BOXW(0, 0.45, 0), 44]], 0.5); break; }
     case 'C_whisper': { guitarInBox(); openBox(0.18 + 0.05 * Math.sin(n * 0.3)); boxGlow.intensity = 2.0 + Math.sin(n * 0.25); glowDisc.visible = true;
       keyed(n, [[386, A_(1.4, 1.4, 0.6), BOXW(0, 0.4, 0), 48], [480, A_(0.8, 1.1, -0.6), BOXW(0, 0.45, 0), 42]]); break; }
     case 'D_wife': { wife.sit(-0.3, -2.0, -1.15, 0.55, 0); mykO.group.removeFromParent(); bed.add(mykO.group); mykO.at(1.2, 0, -1.2).set({ arms: 'down', talk: talk(n, n >= CUE.NOTHING && n < 600) }); wife.set({ talk: talk(n, n >= CUE.RUSTLE - 26 && n < CUE.NOTHING - 2) });
       keyed(n, [[481, B_(0.6, 1.5, 1.4), headOf(wife)().add(V(0.3, -0.15, 0)), 48], [520, B_(-0.6, 1.45, 0.6), headOf(wife)().add(V(0.2, -0.1, 0)), 42], [560, B_(0.2, 1.55, 1.0), headOf(mykO)().add(V(-0.3, -0.15, 0)), 46], [604, B_(1.4, 1.6, 1.6), B_(0.3, 0.9, -1.8), 52]]); F = B_(0, 1, -1.5); break; }
     case 'E_years': { guitarInBox(); openBox(1); const yr = Math.round(lerp(1990, 2024, smooth((n - 605) / 34))); drawCal(yr); drawTicket(smooth((n - CUE.YELLOW) / 30)); rust(smooth((n - CUE.STRINGS) / 30));
-      focusBoards = n >= 626 && n < 640 ? [{ name: 'календар', corners: () => [V(-0.21, -0.26, 0), V(0.21, -0.26, 0), V(0.21, 0.26, 0), V(-0.21, 0.26, 0)].map(v => W_(calMesh, v)) }] : n > 760 ? [{ name: 'фото', corners: () => [V(-0.2, -0.25, 0), V(0.2, -0.25, 0), V(0.2, 0.25, 0), V(-0.2, 0.25, 0)].map(v => W_(photo, v)) }] : [];
+      focusBoards = n >= 634 && n < 640 ? [{ name: 'календар', corners: () => [V(-0.21, -0.26, 0), V(0.21, -0.26, 0), V(0.21, 0.26, 0), V(-0.21, 0.26, 0)].map(v => W_(calMesh, v)) }] : n > 760 ? [{ name: 'фото', corners: () => [V(-0.2, -0.25, 0), V(0.2, -0.25, 0), V(0.2, 0.25, 0), V(-0.2, 0.25, 0)].map(v => W_(photo, v)) }] : [];
       keyed(n, [[605, A_(-0.9, 1.75, 0.1), A_(-1.0, 1.75, -1.12), 40], [640, A_(0.0, 1.35, -1.2), BOXW(-0.1, 0.48, 0.05), 38], [700, A_(0.3, 1.25, -1.45), BOXW(-0.05, 0.5, 0.0), 36], [745, A_(0.05, 1.75, 0.3), A_(0.0, 1.75, -1.12), 42], [790, A_(0.1, 1.72, 0.15), A_(0.0, 1.72, -1.12), 40]], 0.6); break; }
     case 'F_hatch': { mykO.group.removeFromParent(); rungG.add(mykO.group); mykO.at(0, 0, 0).set({ arms: 'down' }); mykO.yaw = Math.PI; named = [{ c: mykO, f0: CUE.PENSION - 6, f1: CUE.PENSION + 18 }]; guitarInBox();
-      keyed(n, [[791, A_(0.4, 1.4, -0.6), headOf(mykO)().add(V(0, -0.1, 0)), 46], [870, A_(0.9, 1.3, -0.3), headOf(mykO)().add(V(0, -0.15, 0)), 42], [937, A_(0.5, 1.4, -1.0), BOXW(0, 0.4, 0), 46]]); break; }
+      keyed(n, [[791, A_(0.4, 1.4, -0.6), headOf(mykO)().add(V(0, -0.1, 0)), 46], [865, headOf(mykO)().add(V(-0.08, 0.3, -1.1)), headOf(mykO)().add(V(0, -0.22, 0)), 40], [937, headOf(mykO)().add(V(0.07, 0.27, -0.98)), headOf(mykO)().add(V(0, -0.2, 0)), 40] /* р14: push in to his face early (splits the 4.9 s plan), then hold on the fear — no box pan over the bare floor */]); break; }
     case 'G_night': { mykO.group.removeFromParent(); bed.add(mykO.group); mykO.sit(0.45, -2.0, -1.15, 0.55, 0); qpop = smooth((n - CUE.WHY - 4) / 8) * (1 - smooth((n - 1058) / 4));
       keyed(n, [[938, B_(0.9, 1.4, 0.4), headOf(mykO)().add(V(0, -0.1, 0)), 44], [1000, B_(-0.4, 1.5, 0.2), headOf(mykO)().add(V(0.2, -0.15, 0)), 46], [1062, B_(0.7, 1.35, -0.4), headOf(mykO)().add(V(0, -0.05, 0)), 38]]); F = B_(0, 1, -1.5); break; }
     case 'G_zeig': { guitarInBox(); openBox(0.2); boxGlow.intensity = 1.5; drawBoard(smooth((n - CUE.TWICE + 4) / 10)); focusBoards = [{ name: 'дошка', corners: () => [V(-0.6, -0.75, 0), V(0.6, -0.75, 0), V(0.6, 0.75, 0), V(-0.6, 0.75, 0)].map(v => W_(boardMesh, v)) }];
-      if (n > CUE.SO) focusBoards = [];
-      keyed(n, [[1063, A_(0.4, 1.45, 0.8), A_(-1.3, 1.25, -2.4), 50], [1160, A_(0.2, 1.4, 0.6), A_(-1.3, 1.3, -2.4), 50], [1230, A_(0.6, 1.3, -0.4), BOXW(0, 0.4, 0), 44], [1299, A_(0.55, 1.1, -0.9), BOXW(0, 0.45, 0), 40]]); break; }
+      if (n > 1166) focusBoards = []; /* р14 proxy 2: board read by then; the drift to the box crops it */
+      keyed(n, [[1063, A_(0.4, 1.45, 0.8), A_(-1.3, 1.25, -2.4), 50], [1110, A_(-1.05, 1.5, 1.25), A_(-1.3, 1.25, -2.4), 40], [1160, A_(0.2, 1.4, 0.6), A_(-1.3, 1.3, -2.4), 50], [1230, A_(0.6, 1.3, -0.4), BOXW(0, 0.4, 0), 44], [1299, A_(0.55, 1.1, -0.9), BOXW(0, 0.45, 0), 40]]); break; }
     case 'H_find': { openBox(1); kid.at(0.9, 0, -1.6).set({ arms: 'hold' }); guitar.position.copy(W_(kid.mesh, px2local(256, 560)).add(V(0, 0, 0.12))); guitar.rotation.set(0, 0, 0.5); guitar.scale.setScalar(0.85);
       mykO.at(-0.4, 0, -0.9).set({ arms: 'down' }); named = [{ c: kid, f0: CUE.GRANDSON - 6, f1: CUE.GRANDSON + 14 }]; kid.set({ talk: talk(n, n >= CUE.TEACH && n < 1400) });
       keyed(n, [[1300, A_(1.6, 1.35, 0.3), headOf(kid)().add(V(-0.1, -0.15, 0)), 44], [1404, A_(0.7, 1.4, 0.5), A_(0.3, 0.9, -1.3), 50]]); break; }
