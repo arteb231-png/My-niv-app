@@ -312,12 +312,12 @@ const HR = rng(1515);
 const SANS = (g, size, weight = 900) => (g.font = `${weight} ${size}px Inter`);
 const glowM = (r, g, b) => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b) });
 const planks = (base, seed, w = 1024, h = 1024) => canvasTex(w, h, (g) => { g.fillStyle = base; g.fillRect(0, 0, w, h); const r = rng(seed);
-  for (let y = 0; y < h; y += 64) { g.fillStyle = `rgba(${r() * 40},${r() * 25},0,${0.12 + r() * 0.15})`; g.fillRect(0, y, w, 64); g.fillStyle = 'rgba(40,24,10,0.6)'; g.fillRect(0, y, w, 3);
+  for (let y = 0; y < h; y += 64) { g.fillStyle = `rgba(${r() * 40},${r() * 25},0,${0.18 + r() * 0.2})`; g.fillRect(0, y, w, 64); g.fillStyle = 'rgba(30,16,6,0.85)'; g.fillRect(0, y, w, 4);
     for (let x = r() * 300; x < w; x += 220 + r() * 300) { g.fillRect(x, y, 3, 64); g.fillStyle = 'rgba(30,18,8,0.7)'; g.beginPath(); g.arc(x + 12, y + 32, 3, 0, 7); g.fill(); g.fillStyle = 'rgba(40,24,10,0.6)'; } }
   fbm(g, w, h, seed + 1, ['rgba(90,60,30,0.4)', 'rgba(200,170,120,0.3)'], 9000, 1, 4);
   g.strokeStyle = 'rgba(60,36,16,0.25)'; g.lineWidth = 1.5; for (let i = 0; i < 260; i++) { const y = r() * h; g.beginPath(); g.moveTo(0, y); for (let x = 0; x < w; x += 40) g.lineTo(x, y + Math.sin(x * 0.02 + i) * 3); g.stroke(); } });
-const atticWood = texMat(tile(planks('#9a7048', 201), 3, 3), { bumpScale: 1.2, rough: 0.8 });
-const floorWood = texMat(tile(planks('#8a5e3a', 202), 4, 4), { bumpScale: 1.0, rough: 0.7 });
+const atticWood = texMat(tile(planks('#9a7048', 201), 7, 7), { bumpScale: 1.6, rough: 0.8 }); /* р14: one decisive detail fix — real plank scale */
+const floorWood = texMat(tile(planks('#8a5e3a', 202), 8, 8), { bumpScale: 1.4, rough: 0.7 });
 const beamM = texMat(tile(woodTex('#6a4428', 203), 1, 3), { bumpScale: 1.0, rough: 0.7 });
 
 // ======================= THE ATTIC (x 0): a gable roof, rafters, a round window with a dust beam =======================
@@ -364,7 +364,7 @@ const photo = mesh(new THREE.PlaneGeometry(0.4, 0.5), new THREE.MeshStandardMate
 
 // ======================= THE BOX «ПОТІМ» =======================
 const box = new THREE.Group(); box.position.set(0.3, 0, -1.9); attic.add(box);
-const cardboard = (label, strike) => canvasTex(512, 320, (g, w, h) => { g.fillStyle = '#c8a070'; g.fillRect(0, 0, w, h); fbm(g, w, h, 205, ['rgba(120,80,40,0.35)', 'rgba(230,200,150,0.35)'], 5000, 1, 4);
+const cardboard = (label, strike) => canvasTex(512, 320, (g, w, h) => { g.fillStyle = '#c8a070'; g.fillRect(0, 0, w, h); fbm(g, w, h, 205, ['rgba(120,80,40,0.35)', 'rgba(230,200,150,0.35)'], 5000, 1, 4); g.fillStyle = 'rgba(120,80,40,0.18)'; for (let x = 0; x < w; x += 7) g.fillRect(x, 0, 2, h); /* corrugation */
   g.strokeStyle = 'rgba(110,70,30,0.6)'; g.lineWidth = 3; for (let x = 0; x < w; x += 10) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 8); g.stroke(); } g.fillStyle = 'rgba(200,180,140,0.8)'; g.fillRect(0, h / 2 - 22, w, 44); /* tape */
   g.strokeStyle = 'rgba(60,40,20,0.7)'; g.lineWidth = 3; g.strokeRect(20, 20, 90, 60); g.beginPath(); g.moveTo(40, 30); g.lineTo(40, 70); g.moveTo(30, 40); g.lineTo(50, 30); g.lineTo(70, 40); g.stroke(); /* «this side up» */
   g.fillStyle = 'rgba(60,40,20,0.55)'; SANS(g, 22, 700); g.textAlign = 'left'; g.fillText('КРИХКЕ', w - 140, 50); g.fillText('№ 34', 24, h - 24);
@@ -373,7 +373,7 @@ const cardboard = (label, strike) => canvasTex(512, 320, (g, w, h) => { g.fillSt
   g.fillStyle = '#2a1d17'; g.textAlign = 'center'; fitText(g, label, w - 80, 900, 120); g.fillText(label, w / 2, strike ? h / 2 - 20 : h / 2 + 40);
   if (strike) { g.strokeStyle = '#c8282e'; g.lineWidth = 14; g.beginPath(); g.moveTo(60, h / 2 - 50); g.lineTo(w - 60, h / 2 - 50); g.stroke(); g.fillStyle = '#c8282e'; fitText(g, 'ЗАРАЗ', w - 120, 900, 110); g.fillText('ЗАРАЗ', w / 2, h - 40); } });
 const boxTexLater = cardboard('ПОТІМ', false), boxTexNow = cardboard('ПОТІМ', true);
-const boxFront = new THREE.MeshStandardMaterial({ map: boxTexLater, roughness: 0.9 }), boxSide = std(0xc8a070, { roughness: 0.9 });
+const boxFront = new THREE.MeshStandardMaterial({ map: boxTexLater, roughness: 0.9 }), boxSide = new THREE.MeshStandardMaterial({ map: canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#c8a070'; g.fillRect(0, 0, w, h); fbm(g, w, h, 206, ['rgba(120,80,40,0.35)', 'rgba(230,200,150,0.35)'], 3000, 1, 4); g.fillStyle = 'rgba(120,80,40,0.2)'; for (let x = 0; x < w; x += 7) g.fillRect(x, 0, 2, h); g.fillStyle = 'rgba(200,180,140,0.8)'; g.fillRect(0, h / 2 - 18, w, 36); }), roughness: 0.9 });
 const BW = 0.7, BH = 0.5, BD = 0.5;
 const openTop = new THREE.MeshBasicMaterial({ visible: false }); const boxIn = std(0xa8804e, { roughness: 0.9, side: THREE.BackSide });
 const boxBody = mesh(new THREE.BoxGeometry(BW, BH, BD), [boxSide, boxSide, openTop, boxSide, boxFront, boxSide], box, V(0, BH / 2, 0)); /* р14: the top is open — a closed top hid the contents from above */
