@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><title>Наповненість світу: до / після</title><style>html,body{margin:0;background:#222}</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+</head><body><canvas id="sheet"></canvas>
+<script type="module">
+// [Р8] Демонстрація style/kit/dress.js: та сама кухня й ті самі плани — «бідно» (рядок 1) і «наповнено» (рядок 2).
+// node style/kit/render-sheet.mjs out.png dress-demo.html
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { charCanvas } from './char6.js';
+import { makeDresser } from './dress.js';
+const W = 360, H = 640, HM = 0.63;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const SHOTS = [[0.2, 1.2, -0.9, 3.4, -6, 0.3], [0.9, 1.05, -0.95, 2.0, -20, 0.35], [-0.8, 1.4, -1.3, 2.4, 25, 0.25]];
+const sheet = document.getElementById('sheet'); sheet.width = W * 3; sheet.height = H * 2; const sg = sheet.getContext('2d');
+function card(scene, name, ex, x, z, o = {}) {
+  const c = charCanvas(name, 200, { ex, light: 'left', w: 2.9, ...o }); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(2.9 * HM, 3.45 * HM), new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide }));
+  m.position.set(x, 3.45 * HM / 2 - 0.15 * HM, z); m.castShadow = true; m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaTest: 0.5, map: t }); scene.add(m); return m;
+}
+function build(dressed) {
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x222222);
+  const key = new THREE.DirectionalLight(0xffe8d0, 2.2); key.position.set(-4, 5, 4); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -3 }); key.shadow.bias = -0.0008; scene.add(key);
+  scene.add(new THREE.HemisphereLight(0xf0f4ff, 0x8a7a6a, 1.2));
+  const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, ...o });
+  const box = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, 0.02), std(c)); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; scene.add(m); return m; };
+  const D = makeDresser(THREE, { seed: 11, RoundedBoxGeometry });
+  if (!dressed) {
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(8, 6), std(0x9a6a42)); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; scene.add(f);
+    const bw = new THREE.Mesh(new THREE.PlaneGeometry(8, 3.2), std(0xefe6d4)); bw.position.set(0, 1.6, -2.1); bw.receiveShadow = true; scene.add(bw);
+    const lw = new THREE.Mesh(new THREE.PlaneGeometry(6, 3.2), std(0xefe6d4)); lw.position.set(-3.2, 1.6, 0); lw.rotation.y = Math.PI / 2; lw.receiveShadow = true; scene.add(lw);
+  } else {
+    D.floor(scene, { w: 8, d: 6, kind: 'planks', base: '#9a6a42' });
+    D.wall(scene, { z: -2.1, w: 8, h: 3.2, base: '#efe6d4', panel: '#7a9a8a', skip: [[-0.3, 1.3], [1.9, 3.6]] });
+    D.wall(scene, { x: -3.2, ry: Math.PI / 2, w: 6, h: 3.2, base: '#efe6d4', panel: '#7a9a8a' });
+    D.windowView(scene, { x: 0.5, y: 1.75, z: -2.06, kind: 'city' });
+    D.shelf(scene, { x: 2.7, z: -1.9, w: 1.4, h: 2.0, kind: 'home' });
+    D.scatter(scene, { x: 0.5, y: 0.78, z: -1.0, w: 1.5, d: 0.75, n: 11, avoid: [[0.65, -0.55, 0.3]] });
+    D.shelf(scene, { x: -2.85, z: 0.6, w: 1.2, h: 1.9, kind: 'home', frame: '#5a7a8a' }).rotation.y = Math.PI / 2;
+    D.poster(scene, { x: 1.55, y: 1.9, z: -2.09, w: 0.35, h: 0.5, kind: 'calendar' });
+    D.poster(scene, { x: -1.0, y: 2.1, z: -2.09, w: 0.45, h: 0.6, kind: 'poster', text: 'КАВА' });
+    D.plant(scene, { x: -2.6, z: -1.6, size: 1.6, kind: 'tall' });
+    D.plant(scene, { x: 2.0, z: -1.7, size: 1.0, kind: 'leafy' });
+    D.lampShade(scene, { x: 0.5, y: 2.55, z: -1.0 });
+    D.scatter(scene, { x: 2.7, y: 2.05, z: -1.9, w: 1.3, d: 0.25, n: 4, kinds: ['jar', 'bottle', 'books'] });
+    D.extras(scene, { charCanvas, items: [['girl', 'smile', -1.8, -1.6]], scale: 0.8 }).userData.face(new THREE.Vector3(0, 1.5, 3));
+    D.dust(scene, { center: new THREE.Vector3(0.5, 1.6, -1.2), size: new THREE.Vector3(2, 1.6, 1.4), n: 50 })(1.0);
+  }
+  { const c = new THREE.Mesh(new THREE.PlaneGeometry(8, 6), std(0xf4f0e6)); c.position.y = 3.2; c.rotation.x = Math.PI / 2; scene.add(c); }
+  box(1.7, 0.06, 0.9, 0xb04a2a, 0.5, 0.75, -1.0); [[-0.75, -0.38], [0.75, -0.38], [-0.75, 0.38], [0.75, 0.38]].forEach(([x, z]) => box(0.06, 0.74, 0.06, 0x6a4a2a, 0.5 + x, 0.37, -1.0 + z));
+  card(scene, 'shopperHome', 'smile', -0.6, -0.5); card(scene, 'wife', 'calm', 1.15, -1.55);
+  return scene;
+}
+const cam = new THREE.PerspectiveCamera(62, W / H, 0.05, 100);
+[false, true].forEach((dressed, row) => { const scene = build(dressed); SHOTS.forEach(([fx, fy, fz, dist, yaw, h], col) => { const a = yaw * Math.PI / 180; cam.position.set(fx + Math.sin(a) * dist, Math.max(fy + h, 1.12), fz + Math.cos(a) * dist); cam.lookAt(fx, Math.min(fy, cam.position.y), fz); renderer.render(scene, cam); sg.drawImage(renderer.domElement, col * W, row * H); }); });
+sg.fillStyle = 'rgba(0,0,0,0.6)'; sg.fillRect(0, 0, 150, 34); sg.fillRect(0, H, 170, 34); sg.fillStyle = '#fff'; sg.font = '900 22px sans-serif'; sg.fillText('ДО (р7)', 10, 25); sg.fillText('ПІСЛЯ (р8)', 10, H + 25);
+window.done = true;
+</script></body></html>
