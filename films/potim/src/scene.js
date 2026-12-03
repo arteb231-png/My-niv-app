@@ -118,6 +118,7 @@ const grade = new ShaderPass({
       // memories: warm, lifted blacks, soft (STYLE §4: palette per location)
       vec3 memc = vec3(0.06,0.035,0.0) + c*vec3(1.02,0.96,0.82); memc = mix(memc, vec3(dot(memc,vec3(.3,.59,.11)))*vec3(1.08,0.97,0.8), 0.25);
       c = mix(c, memc, mem);
+      c = c*0.985 + vec3(0.013,0.011,0.009); /* р14 potim: lifted blacks (crush ≤ 3) */
       vec2 d=vUv-.5; d.x*=.75; float vg = 1.-(amount+0.18*mem)*smoothstep(.2,.8,length(d)*1.4); float hk = smoothstep(0.96, 1.0, max(c.r, max(c.g, c.b))); c *= mix(vg, 1.0, hk); // р9: vignette never dims a specular to below clip
       gl_FragColor=vec4(clamp(c,0.,1.),1.); }`,
 });
@@ -312,11 +313,11 @@ const HR = rng(1515);
 const SANS = (g, size, weight = 900) => (g.font = `${weight} ${size}px Inter`);
 const glowM = (r, g, b) => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b) });
 const planks = (base, seed, w = 1024, h = 1024) => canvasTex(w, h, (g) => { g.fillStyle = base; g.fillRect(0, 0, w, h); const r = rng(seed);
-  for (let y = 0; y < h; y += 64) { g.fillStyle = `rgba(${r() * 40},${r() * 25},0,${0.18 + r() * 0.2})`; g.fillRect(0, y, w, 64); g.fillStyle = 'rgba(30,16,6,0.85)'; g.fillRect(0, y, w, 4);
-    for (let x = r() * 300; x < w; x += 220 + r() * 300) { g.fillRect(x, y, 3, 64); g.fillStyle = 'rgba(30,18,8,0.7)'; g.beginPath(); g.arc(x + 12, y + 32, 3, 0, 7); g.fill(); g.fillStyle = 'rgba(40,24,10,0.6)'; } }
+  for (let y = 0; y < h; y += 64) { g.fillStyle = r() < 0.5 ? `rgba(${r() * 40},${r() * 25},0,${0.25 + r() * 0.3})` : `rgba(230,190,140,${0.1 + r() * 0.2})`; g.fillRect(0, y, w, 64); g.fillStyle = 'rgba(30,16,6,0.75)'; g.fillRect(0, y, w, 8); /* р14: seams wide enough to survive 270 px, planks vary */
+    for (let x = r() * 300; x < w; x += 220 + r() * 300) { g.fillRect(x, y, 7, 64); g.fillStyle = 'rgba(30,18,8,0.7)'; g.beginPath(); g.arc(x + 12, y + 32, 3, 0, 7); g.fill(); g.fillStyle = 'rgba(40,24,10,0.6)'; } }
   fbm(g, w, h, seed + 1, ['rgba(90,60,30,0.4)', 'rgba(200,170,120,0.3)'], 9000, 1, 4);
   g.strokeStyle = 'rgba(60,36,16,0.25)'; g.lineWidth = 1.5; for (let i = 0; i < 260; i++) { const y = r() * h; g.beginPath(); g.moveTo(0, y); for (let x = 0; x < w; x += 40) g.lineTo(x, y + Math.sin(x * 0.02 + i) * 3); g.stroke(); } });
-const atticWood = texMat(tile(planks('#9a7048', 201), 7, 7), { bumpScale: 1.6, rough: 0.8 }); /* р14: one decisive detail fix — real plank scale */
+const atticWood = texMat(tile(planks('#9a7048', 201), 4, 4), { bumpScale: 1.6, rough: 0.8 }); /* р14: one decisive detail fix — real plank scale */
 const floorWood = texMat(tile(planks('#8a5e3a', 202), 8, 8), { bumpScale: 1.4, rough: 0.7 });
 const beamM = texMat(tile(woodTex('#6a4428', 203), 1, 3), { bumpScale: 1.0, rough: 0.7 });
 
@@ -325,6 +326,9 @@ const attic = new THREE.Group(); house.add(attic);
 mesh(new THREE.PlaneGeometry(8, 8).rotateX(-Math.PI / 2), floorWood, attic, V(0, 0, 0), { cast: false });
 const RIDGE = 3.4, EAVE = 0.6, HALFW = 3.2;
 for (const s of [-1, 1]) { const len = Math.hypot(HALFW, RIDGE - EAVE); const roof = mesh(new THREE.PlaneGeometry(len, 8), atticWood, attic, V(s * HALFW / 2, (RIDGE + EAVE) / 2, 0)); roof.rotation.set(-Math.PI / 2, s * Math.atan2(RIDGE - EAVE, HALFW), 0, 'YXZ'); roof.material.side = THREE.DoubleSide; }
+/* р14 detail: purlins along both slopes + gable studs — big, contrasty edges that survive 270 px */
+for (const s of [-1, 1]) for (const t of [0.22, 0.48, 0.74]) { const x = s * HALFW * (1 - t), y = EAVE + (RIDGE - EAVE) * t - 0.07; const p = mesh(rbox(0.1, 0.12, 8, 0.01), beamM, attic, V(x, y, 0)); p.rotation.z = s * Math.atan2(RIDGE - EAVE, HALFW); }
+for (const z of [-3.97, 3.97]) for (const x of [-2.2, -1.1, 1.1, 2.2]) { const hgt = EAVE + (RIDGE - EAVE) * (1 - Math.abs(x) / HALFW); mesh(rbox(0.09, hgt, 0.05, 0.01), beamM, attic, V(x, hgt / 2, z)); }
 for (const s of [-1, 1]) { const wall = mesh(new THREE.PlaneGeometry(2 * HALFW, RIDGE), atticWood, attic, V(0, RIDGE / 2, s * 4)); wall.rotation.y = s > 0 ? Math.PI : 0; }
 for (let z = -3.5; z <= 3.5; z += 1.0) for (const s of [-1, 1]) { const rafter = mesh(rbox(0.1, Math.hypot(HALFW, RIDGE - EAVE), 0.12, 0.02), beamM, attic, V(s * HALFW / 2, (RIDGE + EAVE) / 2 - 0.06, z)); rafter.rotation.z = s * (Math.PI / 2 - Math.atan2(RIDGE - EAVE, HALFW)); }
 mesh(rbox(0.16, 0.16, 8, 0.02), beamM, attic, V(0, RIDGE - 0.1, 0)); mesh(rbox(6.0, 0.14, 0.14, 0.02), beamM, attic, V(0, 2.1, -1.2)); // ridge + a collar beam
@@ -357,7 +361,7 @@ function drawCal(year) { const g = cal.g; g.fillStyle = '#f4efe2'; g.fillRect(0,
   g.fillStyle = '#2a1d17'; fitText(g, String(year), 220, 900, 110); g.fillText(String(year), 128, 190); g.strokeStyle = 'rgba(0,0,0,0.25)'; for (let y = 220; y < 310; y += 18) { g.beginPath(); g.moveTo(20, y); g.lineTo(236, y); g.stroke(); } cal.t.needsUpdate = true; }
 drawCal(1990);
 // Olya's wedding photo pinned to the beam (E)
-const photoTex = canvasTex(320, 400, (g, w, h) => { g.fillStyle = '#e8dcc0'; g.fillRect(0, 0, w, h); g.fillStyle = '#c8d8e8'; g.fillRect(20, 20, w - 40, h - 90);
+const photoTex = canvasTex(320, 400, (g, w, h) => { g.fillStyle = '#e8dcc0'; g.fillRect(0, 0, w, h); g.fillStyle = '#c8d8e8'; g.fillRect(20, 20, w - 40, h - 90); g.fillStyle = '#7a9a6a'; for (let x = 30; x < w - 30; x += 26) { g.beginPath(); g.arc(x, 200 + (x % 3) * 8, 22, 0, 7); g.fill(); } g.fillStyle = '#e8e0d0'; g.fillRect(130, 90, 60, 120); g.fillStyle = '#d8a030'; g.beginPath(); g.arc(160, 90, 24, Math.PI, 0); g.fill(); g.fillRect(158, 50, 4, 20); g.fillStyle = '#9a8a7a'; g.fillRect(20, 250, w - 40, 60); g.strokeStyle = '#c8b898'; g.lineWidth = 3; for (let x = 20; x < w - 20; x += 24) g.strokeRect(x, 250, 24, 14);
   g.drawImage(drawCharacter({ ...OLYA, expr: 'happy' }), 30, 30, 140, 280); g.drawImage(drawCharacter({ color: '#2a2a3a', outfit: 'vest', hair: 'short', hairColor: '#2a1d17', expr: 'smile', arms: 'down' }), 150, 30, 140, 280);
   g.fillStyle = '#5a3a22'; SANS(g, 30, 700); g.textAlign = 'center'; g.fillText('Оля + Петро', w / 2, h - 30); });
 const photo = mesh(new THREE.PlaneGeometry(0.4, 0.5), new THREE.MeshStandardMaterial({ map: photoTex, roughness: 0.6 }), attic, V(0.0, 1.75, -1.12), { cast: false });
@@ -368,6 +372,9 @@ const cardboard = (label, strike) => canvasTex(512, 320, (g, w, h) => { g.fillSt
   g.strokeStyle = 'rgba(110,70,30,0.6)'; g.lineWidth = 3; for (let x = 0; x < w; x += 10) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 8); g.stroke(); } g.fillStyle = 'rgba(200,180,140,0.8)'; g.fillRect(0, h / 2 - 22, w, 44); /* tape */
   g.strokeStyle = 'rgba(60,40,20,0.7)'; g.lineWidth = 3; g.strokeRect(20, 20, 90, 60); g.beginPath(); g.moveTo(40, 30); g.lineTo(40, 70); g.moveTo(30, 40); g.lineTo(50, 30); g.lineTo(70, 40); g.stroke(); /* «this side up» */
   g.fillStyle = 'rgba(60,40,20,0.55)'; SANS(g, 22, 700); g.textAlign = 'left'; g.fillText('КРИХКЕ', w - 140, 50); g.fillText('№ 34', 24, h - 24);
+  g.strokeStyle = 'rgba(90,60,30,0.45)'; g.lineWidth = 4; for (const [x, y, r] of [[380, 230, 34], [400, 250, 22], [90, 140, 26]]) { g.beginPath(); g.arc(x, y, r, 0.3, 5.9); g.stroke(); } /* mug rings */
+  g.fillStyle = 'rgba(236,228,206,0.95)'; g.fillRect(w - 170, h - 96, 150, 76); g.fillStyle = 'rgba(40,40,40,0.8)'; for (let k = 0; k < 4; k++) g.fillRect(w - 160, h - 86 + k * 16, 120 - k * 22, 5); for (let x = w - 160; x < w - 40; x += 5) if ((x * 7) % 3) g.fillRect(x, h - 34, 2, 10); /* shipping label + barcode */
+  g.fillStyle = 'rgba(200,180,140,0.85)'; g.save(); g.translate(0, 0); g.rotate(-0.6); g.fillRect(-40, 60, 140, 34); g.restore(); g.save(); g.translate(w, h); g.rotate(-0.6); g.fillRect(-100, -50, 140, 34); g.restore(); /* corner tapes */
   g.fillStyle = '#f4efe2'; g.save(); g.translate(w - 90, h - 70); g.rotate(-0.1); g.fillRect(-50, -26, 100, 52); g.fillStyle = '#2a3a8a'; g.font = 'italic 700 22px serif'; g.textAlign = 'center'; g.fillText('Миколине', 0, 6); g.restore();
   g.strokeStyle = 'rgba(80,50,20,0.25)'; g.lineWidth = 2; for (let i = 0; i < 30; i++) { const x = (i * 97) % w, y = (i * 53) % h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 30, y + 8); g.stroke(); } /* scuffs */
   g.fillStyle = '#2a1d17'; g.textAlign = 'center'; fitText(g, label, w - 80, 900, 120); g.fillText(label, w / 2, strike ? h / 2 - 20 : h / 2 + 40);
@@ -379,15 +386,19 @@ const openTop = new THREE.MeshBasicMaterial({ visible: false }); const boxIn = s
 const boxBody = mesh(new THREE.BoxGeometry(BW, BH, BD), [boxSide, boxSide, openTop, boxSide, boxFront, boxSide], box, V(0, BH / 2, 0)); /* р14: the top is open — a closed top hid the contents from above */
 mesh(new THREE.BoxGeometry(BW - 0.01, BH - 0.01, BD - 0.01), boxIn, box, V(0, BH / 2, 0), { cast: false }); /* the inside walls */ // the front (+z) carries the label
 const flaps = [-1, 1].map(s => { const pv = new THREE.Group(); pv.position.set(s * BW / 2, BH, 0); box.add(pv); const f = mesh(rbox(BW / 2, 0.01, BD, 0.003), boxSide, pv, V(-s * BW / 4, 0, 0)); return { pv, s }; });
-const inner = mesh(new THREE.BoxGeometry(BW - 0.03, 0.02, BD - 0.03), std(0x6a4a2a), box, V(0, BH - 0.06, 0), { cast: false }); // the visible floor of the contents
+const inner = mesh(new THREE.BoxGeometry(BW - 0.03, 0.02, BD - 0.03), new THREE.MeshStandardMaterial({ map: canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#c8bca0'; g.fillRect(0, 0, w, h); g.fillStyle = '#3a3a3a'; SANS(g, 44, 900); g.fillText('ВІСТІ', 20, 50); for (let c = 0; c < 3; c++) for (let y = 80; y < h - 10; y += 11) { g.fillStyle = `rgba(40,40,40,${0.35 + (y % 3) * 0.1})`; g.fillRect(16 + c * 166, y, 140 - ((y * 7 + c * 13) % 40), 5); } g.fillStyle = '#7a7060'; g.fillRect(190, 120, 140, 100); }), roughness: 0.9 }), box, V(0, BH - 0.06, 0), { cast: false }); /* р14 detail: the box is lined with an old newspaper */ // the visible floor of the contents
 const boxGlow = new THREE.PointLight(0xffc070, 0, 2.5, 1.6); boxGlow.position.set(0, BH + 0.15, 0); box.add(boxGlow);
 const glowDisc = mesh(new THREE.PlaneGeometry(BW - 0.04, BD - 0.04).rotateX(-Math.PI / 2), glowM(3, 2.2, 1.2), box, V(0, BH - 0.045, 0), { cast: false }); glowDisc.userData.card = true;
 function openBox(k) { flaps.forEach(({ pv, s }) => (pv.rotation.z = -s * k * 2.1)); /* flaps fold OUT, not over the box */ inner.visible = glowDisc.visible = k > 0.2; ticket.visible = book.visible = letter.visible = k > 0.5; }
 // the contents: the guitar, the ticket «МОРЕ», the English book, the letter «Олі»
 const guitar = new THREE.Group(); attic.add(guitar);
-const gBodyM = std(0xb8702e, { roughness: 0.35, envMapIntensity: 1.5 }), gNeckM = std(0x4a2a14, { roughness: 0.5 });
+const gBodyM = new THREE.MeshStandardMaterial({ map: canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#b8702e'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 3) { g.fillStyle = `rgba(${x % 9 ? 90 : 230},${x % 9 ? 50 : 160},20,${0.25 + 0.2 * Math.sin(x * 0.7)})`; g.fillRect(x + Math.sin(x) * 2, 0, 1.5, h); } }), roughness: 0.35, envMapIntensity: 1.5 }) /* р14 detail: spruce grain */, gNeckM = std(0x4a2a14, { roughness: 0.5 });
 for (const [y, r] of [[0, 0.17], [0.2, 0.13]]) { const b = mesh(new THREE.CylinderGeometry(r, r, 0.08, 28).rotateX(Math.PI / 2), gBodyM, guitar, V(0, y, 0)); }
 mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.082, 20).rotateX(Math.PI / 2), std(0x1a1008), guitar, V(0, 0.1, 0.001));
+for (const [r, c] of [[0.062, 0x2a1a0a], [0.07, 0xe8d8b0], [0.078, 0x2a1a0a]]) mesh(new THREE.TorusGeometry(r, 0.003, 4, 32), std(c), guitar, V(0, 0.1, 0.042)); /* rosette */
+for (const [y, r] of [[0, 0.17], [0.2, 0.13]]) for (const z of [0.04, -0.04]) mesh(new THREE.TorusGeometry(r, 0.005, 4, 40), std(0xf0e4c8), guitar, V(0, y, z)); /* binding */
+mesh(rbox(0.12, 0.02, 0.012, 0.004), std(0x1a1008), guitar, V(0, -0.08, 0.045)); /* bridge */
+for (let k = 1; k < 12; k++) mesh(new THREE.BoxGeometry(0.06, 0.003, 0.004), std(0xd8d0c0, { metalness: 0.8, roughness: 0.3 }), guitar, V(0, 0.82 - 0.5 * (1 - Math.pow(2, -k / 6)) * 1.05, 0.037)); /* frets */
 mesh(rbox(0.06, 0.5, 0.03, 0.01), gNeckM, guitar, V(0, 0.52, 0.02)); mesh(rbox(0.09, 0.12, 0.03, 0.01), gNeckM, guitar, V(0, 0.82, 0.02));
 const stringM = std(0xe8e4dc, { metalness: 0.9, roughness: 0.2, envMapIntensity: 3 }); for (let k = 0; k < 6; k++) mesh(new THREE.CylinderGeometry(0.0018, 0.0018, 0.78, 4), stringM, guitar, V(-0.022 + k * 0.009, 0.45, 0.045));
 function paperTex(draw) { return canvasTex(320, 200, (g, w, h) => { g.fillStyle = '#f4efe2'; g.fillRect(0, 0, w, h); draw(g, w, h); }); }
@@ -396,15 +407,31 @@ const ticketCan = dyn(320, 160); function drawTicket(age) { const g = ticketCan.
   g.fillStyle = '#2a1d17'; g.textAlign = 'left'; SANS(g, 50); g.fillText('ДО МОРЯ', 80, 70); SANS(g, 28, 700); g.fillText('Київ → Одеса', 80, 110); g.fillText('1990', 80, 142); ticketCan.t.needsUpdate = true; }
 drawTicket(0);
 const ticket = mesh(new THREE.PlaneGeometry(0.3, 0.15), new THREE.MeshStandardMaterial({ map: ticketCan.t, roughness: 0.8, side: THREE.DoubleSide }), box, V(-0.12, BH - 0.035, 0.08), { cast: false }); ticket.rotation.set(-Math.PI / 2, 0, 0.3);
-const book = mesh(new THREE.BoxGeometry(0.22, 0.04, 0.3), [std(0xf4efe2), std(0xf4efe2), new THREE.MeshStandardMaterial({ map: paperTex((g, w, h) => { g.fillStyle = '#2a6a4a'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; SANS(g, 54); g.textAlign = 'center'; g.fillText('ENGLISH', w / 2, 90); SANS(g, 30, 700); g.fillText('для початківців', w / 2, 140); }) }), std(0x2a6a4a), std(0x2a6a4a), std(0x2a6a4a)], box, V(0.15, BH - 0.035, -0.05));
+const book = mesh(new THREE.BoxGeometry(0.22, 0.04, 0.3), [std(0xf4efe2), std(0xf4efe2), new THREE.MeshStandardMaterial({ map: paperTex((g, w, h) => { g.fillStyle = '#2a6a4a'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; SANS(g, 54); g.textAlign = 'center'; g.fillText('ENGLISH', w / 2, 90); SANS(g, 30, 700); g.fillText('для початківців', w / 2, 140); g.fillStyle = '#c8282e'; g.fillRect(0, 160, w, 10); g.fillStyle = '#f2c230'; g.fillRect(0, 174, w, 6); g.fillStyle = '#1a3a2a'; g.fillRect(20, 20, 10, 40); g.fillRect(14, 10, 22, 12); g.fillStyle = '#fff'; g.fillRect(w - 50, 186, 30, 8); }) }), std(0x2a6a4a), std(0x2a6a4a), std(0x2a6a4a)], box, V(0.15, BH - 0.035, -0.05));
 book.rotation.set(0, 0.4, 0); /* flat, cover up (+y face) — р14: the first stills showed it standing up through the lid */
 const letter = mesh(new THREE.PlaneGeometry(0.24, 0.15), new THREE.MeshStandardMaterial({ map: paperTex((g, w, h) => { g.strokeStyle = '#c8b090'; g.lineWidth = 6; g.beginPath(); g.moveTo(0, 0); g.lineTo(w / 2, h * 0.55); g.lineTo(w, 0); g.stroke(); g.fillStyle = '#c8282e'; g.beginPath(); g.arc(w / 2, h * 0.55, 18, 0, 7); g.fill();
-  g.fillStyle = '#2a3a8a'; g.font = 'italic 700 40px serif'; g.textAlign = 'center'; g.fillText('Олі', w / 2, h - 30); }), roughness: 0.8, side: THREE.DoubleSide }), box, V(0.02, BH - 0.025, 0.12), { cast: false }); letter.rotation.set(-Math.PI / 2, 0, -0.2);
+  g.fillStyle = '#2a3a8a'; g.font = 'italic 700 40px serif'; g.textAlign = 'center'; g.fillText('Олі', w / 2, h - 30);
+  for (let x = -20; x < w + 20; x += 24) for (const [y0, y1] of [[0, 12], [h - 12, h]]) { g.fillStyle = (x / 24) % 2 ? '#c8282e' : '#2a4a9a'; g.beginPath(); g.moveTo(x, y0); g.lineTo(x + 12, y0); g.lineTo(x + 20, y1); g.lineTo(x + 8, y1); g.fill(); } /* airmail border */
+  g.strokeStyle = '#8a8070'; g.lineWidth = 2; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(16, 140 + k * 16 - 40); g.lineTo(90, 140 + k * 16 - 40); g.stroke(); } g.fillStyle = '#c8a040'; g.fillRect(w - 66, 12, 52, 60); g.fillStyle = '#2a6a8a'; g.fillRect(w - 60, 18, 40, 48); g.strokeStyle = '#3a3a3a'; g.lineWidth = 2; g.beginPath(); g.arc(w - 70, 66, 26, 0, 7); g.stroke(); for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(w - 130, 52 + k * 7); g.quadraticCurveTo(w - 115, 46 + k * 7, w - 100, 52 + k * 7); g.stroke(); } }), roughness: 0.8, side: THREE.DoubleSide }), box, V(0.02, BH - 0.025, 0.12), { cast: false }); letter.rotation.set(-Math.PI / 2, 0, -0.2);
 
+// р14 detail (level A: FAIL < 22 %): the attic is lived in — herbs and onions on the rafters, cobwebs, stacks of books and boxes, pictures, a rug
+const herbM = std(0x7a8a4a, { roughness: 0.9 }), onionM = std(0xc8803a, { roughness: 0.6 }), stemM = std(0x5a4a2a);
+for (let i = 0; i < 14; i++) { const x = -2.4 + (i % 7) * 0.8, z = i < 7 ? -0.6 : 1.0, top = EAVE + (RIDGE - EAVE) * (1 - Math.abs(x) / HALFW) - 0.15; const g = new THREE.Group(); g.position.set(x, top, z); attic.add(g);
+  mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.35, 4), stemM, g, V(0, -0.17, 0)); if (i % 2) for (let k = 0; k < 5; k++) mesh(new THREE.SphereGeometry(0.05, 10, 8).scale(1, 1.2, 1), onionM, g, V((k % 2 - 0.5) * 0.06, -0.38 - k * 0.07, ((k * 7) % 3 - 1) * 0.03));
+  else { const c = mesh(new THREE.ConeGeometry(0.1, 0.4, 8, 1, true), herbM, g, V(0, -0.45, 0)); c.rotation.x = Math.PI; } }
+const webM = new THREE.LineBasicMaterial({ color: 0xe8e0d0, transparent: true, opacity: 0.55 });
+for (const [x, y, z, sx] of [[-2.9, 0.9, -3.95, 1], [2.9, 0.9, -3.95, -1], [-2.9, 0.9, 3.95, 1]]) { const pts = []; for (let r = 1; r <= 4; r++) for (let k = 0; k <= 6; k++) { const a = k / 6 * Math.PI / 2; pts.push(V(x + sx * Math.cos(a) * r * 0.12, y + Math.sin(a) * r * 0.12, z)); }
+  for (let k = 0; k <= 6; k++) { const a = k / 6 * Math.PI / 2; pts.push(V(x, y, z), V(x + sx * Math.cos(a) * 0.5, y + Math.sin(a) * 0.5, z)); } const l = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), webM); attic.add(l); }
+const bookCols = [0x8a2a2a, 0x2a4a8a, 0x2a6a4a, 0xc8a040, 0x6a3a6a, 0x3a3a3a];
+for (const [x, z, n] of [[-1.0, -2.6, 9], [1.3, -2.5, 7], [-2.5, 0.2, 8], [2.4, -1.0, 6]]) for (let k = 0; k < n; k++) { const b = mesh(rbox(0.26 - (k % 3) * 0.02, 0.045, 0.2, 0.008), std(bookCols[(k + x * 3) % 6 | 0], { roughness: 0.7 }), attic, V(x + (k % 2) * 0.02, 0.025 + k * 0.047, z)); b.rotation.y = (k * 0.37) % 0.6 - 0.3; }
+for (const [x, z, w, h, ry] of [[1.2, -3.4, 0.6, 0.5, 0.2], [1.35, -3.4, 0.5, 0.4, -0.3], [-1.6, 2.6, 0.7, 0.55, 0.5], [-0.6, 3.2, 0.5, 0.5, 0.1]]) { const bx = mesh(rbox(w, h, w * 0.8, 0.03), new THREE.MeshStandardMaterial({ map: cardboard(['ЗИМОВЕ', 'ІГРАШКИ', 'ПОСУД', 'ФОТО'][Math.abs(Math.round(x * 2)) % 4], false), roughness: 0.9 }), attic, V(x, h / 2 + (w === 0.5 && x > 1 ? 0.5 : 0), z)); bx.rotation.y = ry; }
+for (const [x, y, w, h, c] of [[-1.6, 1.3, 0.5, 0.4, '#5a7a9a'], [1.9, 1.2, 0.4, 0.5, '#9a6a4a'], [-0.9, 2.3, 0.35, 0.3, '#6a8a5a']]) { const fr = mesh(rbox(w + 0.06, h + 0.06, 0.03, 0.01), beamM, attic, V(x, y, -3.97)); mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: canvasTex(128, 128, (g) => { g.fillStyle = c; g.fillRect(0, 0, 128, 128); g.fillStyle = 'rgba(255,255,255,0.4)'; g.beginPath(); g.arc(80, 40, 18, 0, 7); g.fill(); g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.moveTo(0, 128); g.lineTo(50, 60); g.lineTo(90, 100); g.lineTo(128, 70); g.lineTo(128, 128); g.fill(); }), roughness: 0.6 }), attic, V(x, y, -3.95)); }
+const rug = mesh(new THREE.PlaneGeometry(2.2, 1.5).rotateX(-Math.PI / 2), texMat(canvasTex(512, 360, (g, w, h) => { g.fillStyle = '#7a2a2a'; g.fillRect(0, 0, w, h); const c = ['#f2c230', '#2a4a7a', '#f4efe2'];
+  for (let i = 0; i < 5; i++) { g.strokeStyle = c[i % 3]; g.lineWidth = 8; g.strokeRect(14 + i * 20, 14 + i * 20, w - 28 - i * 40, h - 28 - i * 40); } for (let x = 140; x < w - 120; x += 40) for (let y = 130; y < h - 120; y += 40) { g.fillStyle = c[(x + y) % 3]; g.fillRect(x - 6, y - 6, 12, 12); } }), { bumpScale: 0.8, rough: 0.95 }), attic, V(0.3, 0.065, -0.9), { cast: false });
 // ======================= THE ZEIGARNIK BOARD (G_zeig): done vs unfinished, ×2 =======================
 const board = dyn(768, 960); const boardMesh = mesh(new THREE.PlaneGeometry(1.2, 1.5), new THREE.MeshStandardMaterial({ map: board.t, roughness: 0.85 }), attic, V(-1.3, 1.25, -2.4), { cast: false }); boardMesh.rotation.y = 0.35;
 mesh(rbox(1.3, 1.6, 0.05, 0.02), beamM, attic, V(-1.32, 1.25, -2.43)).rotation.y = 0.35;
-function drawBoard(k) { const g = board.g, w = 768, h = 960; g.fillStyle = '#2a3a32'; g.fillRect(0, 0, w, h); fbm(g, w, h, 207, ['rgba(255,255,255,0.05)', 'rgba(0,0,0,0.1)'], 3000, 2, 8);
+function drawBoard(k) { const g = board.g, w = 768, h = 960; g.fillStyle = '#3a4c42'; g.fillRect(0, 0, w, h); fbm(g, w, h, 207, ['rgba(255,255,255,0.05)', 'rgba(0,0,0,0.1)'], 3000, 2, 8);
   g.fillStyle = 'rgba(255,255,255,0.88)'; SANS(g, 54); g.textAlign = 'center'; g.fillText('ПАМ\'ЯТЬ', w / 2, 80);
   const col = (x, label, n, alpha, size) => { g.globalAlpha = alpha; g.fillStyle = '#fff'; SANS(g, 40); g.fillText(label, x, 170); for (let i = 0; i < n; i++) { g.strokeStyle = '#fff'; g.lineWidth = 6; g.strokeRect(x - size / 2, 220 + i * (size * 0.45), size, size * 0.38); } g.globalAlpha = 1; };
   col(w * 0.27, 'ЗРОБЛЕНО', 4, 0.35, 120); col(w * 0.73, 'НЕ ЗРОБЛЕНО', 4, 1, 170);
@@ -450,7 +477,7 @@ const HERO = id => id === 'A_put' ? mykY : id === 'D_wife' ? (CUR_N < CUE.NOTHIN
 let CUR_N = 0;
 // [р10] acting tracks
 mykY.track = [[0, 'sad']];
-mykO.track = [[0, 'neutral'], [CUE.NOTHING - 4, 'shy'], [CUE.PENSION + 6, 'worried'], [CUE.SCARED - 4, 'terror', 0.6], [CUE.WHY, 'worried'], [CUE.TEACH + 4, 'shock', 0.7], [CUE.CHORD - 6, 'determined'], [CUE.LAUGH - 4, 'joy', 0.9]];
+mykO.track = [[0, 'neutral'], [CUE.NOTHING - 4, 'shy'], [CUE.PENSION + 6, 'worried'], [CUE.SCARED - 4, 'terror', 0.6], [CUE.WHY + 10, 'worried'], [CUE.TEACH + 4, 'shock', 0.7], [CUE.CHORD - 6, 'determined'], [CUE.LAUGH - 4, 'joy', 0.9]];
 wife.track = [[0, 'neutral'], [CUE.RUSTLE - 6, 'listen'], [CUE.LATER2 + 4, 'eyeroll']];
 kid.track = [[0, 'happy'], [CUE.TEACH - 4, 'hope'], [CUE.FALSE + 4, 'joy', 0.9]];
 const DOT_EYES = new Set(['neutral', 'smile', 'worried', 'determined', 'smug', 'listen', 'hope']);
@@ -463,7 +490,7 @@ const syncCatch = () => { for (const c of cards) c.catchG.visible = c.group.visi
 const hemi = new THREE.HemisphereLight(0xfff0dc, 0x5a4030, 0.9); scene.add(hemi);
 const key = new THREE.DirectionalLight(0xffe0b0, 2.6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.02;
 Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 0.5, far: 30 }); scene.add(key, key.target);
-const faceL = new THREE.PointLight(0xff8438, 0, 1.4, 2); scene.add(faceL);
+const faceL = new THREE.PointLight(0xff8438, 0, 1.4, 2); scene.add(faceL); const faceL2 = new THREE.PointLight(0xff8438, 0, 1.4, 2); scene.add(faceL2);
 // moods: the attic by day (sun through the round window), the attic at night (moon + the box glows), the bedroom at night (a bedside lamp), memory (warm)
 function applyMood(m, F) {
   [hemi, key, boxGlow, bedLamp].forEach(L => (L.intensity = 0)); scene.background = new THREE.Color(0x1a1410); grade.uniforms.warm.value = 1.0; grade.uniforms.cold.value = 0; grade.uniforms.mem.value = 0;
@@ -478,7 +505,7 @@ const MOOD = id => id === 'A_put' ? 'mem' : ['C_whisper', 'I_quiet', 'I_now'].in
 
 // ======================= CAMERA (eye level or above) =======================
 let rollAmp = 0.016;
-function setFocus(dist, ap = 1) { bokeh.uniforms.focus.value = dist; bokeh.uniforms.aperture.value = 0.0006 * ap * Math.min(1.25, 2.0 / Math.max(0.6, dist)); }
+function setFocus(dist, ap = 1) { bokeh.uniforms.focus.value = dist; bokeh.uniforms.aperture.value = 0.0003 * ap * Math.min(1.25, 2.0 / Math.max(0.6, dist)); }
 function look(p, q, fov, n, ap = 1) { camera.position.copy(p); camera.lookAt(q); camera.fov = fov; camera.updateProjectionMatrix(); camera.rotateZ(rollAmp * Math.sin(n * 0.057 + 0.4)); setFocus(p.distanceTo(q), ap); }
 function keyed(n, keys, ap = 1) { let i = 0; while (i < keys.length - 2 && n > keys[i + 1][0]) i++;
   const [f0, p0, q0, v0] = keys[i], [f1, p1, q1, v1] = keys[i + 1], u = clamp01((n - f0) / (f1 - f0)), k = 0.7 * u + 0.3 * smooth(u);
@@ -502,33 +529,33 @@ function setupShot(id, n, t) { CUR_N = n;
       openBox(1); const u = smooth((n - CUE.PUT) / 26); guitar.position.lerpVectors(W_(mykY.mesh, px2local(360, 700)).add(V(0, 0, 0.25)), BOXW(-0.02, 0.47, 0), u); /* held low at his side: the face stays free */ guitar.rotation.set(-Math.PI / 2 * u, 0, 0.9 * u); guitar.scale.setScalar(lerp(1, 0.62, u));
       keyed(n, [[0, A_(0.75, 1.25, -0.5), BOXW(0, 0.8, -0.25), 46], [98, A_(0.6, 1.4, -0.75), BOXW(0, 0.7, -0.2), 44]], 0.6); break; }
     case 'B_box': { guitarInBox(); stamp = n >= CUE.Y34 ? { text: '34 РОКИ', x: 0.5, y: 0.2, k: smooth((n - CUE.Y34) / 6) } : null;
-      keyed(n, [[99, A_(1.6, 1.9, 1.6), BOXW(0, 0.3, 0), 52], [217, A_(0.9, 1.5, 0.2), BOXW(0, 0.35, 0), 46]]); break; }
+      keyed(n, [[99, A_(1.6, 1.6, 1.6), BOXW(0, 0.3, 0), 52], [217, A_(0.9, 1.5, 0.2), BOXW(0, 0.35, 0), 46]]); break; }
     case 'B_items': { openBox(1); guitarInBox(); const k = n < CUE.BOOK ? 0 : n < CUE.LETTER ? 1 : 2; const tgt = [ticket, book, letter][k].getWorldPosition(V(0, 0, 0));
-      keyed(n, [[218, A_(0.45, 1.25, -1.2), BOXW(-0.1, 0.48, 0.05), 40], [300, A_(0.5, 1.15, -1.35), BOXW(0.1, 0.48, -0.03), 38], [385, A_(0.35, 1.1, -1.45), BOXW(0.02, 0.48, 0.1), 34]], 0.5); break; }
+      keyed(n, [[218, A_(0.1, 1.25, -1.15), BOXW(-0.12, 0.48, 0.08), 38], [270, A_(0.75, 1.2, -1.35), BOXW(0.15, 0.48, -0.05), 36], [330, A_(0.2, 1.05, -1.4), BOXW(0.02, 0.48, 0.12), 32], [385, A_(1.0, 1.4, -0.9), BOXW(0, 0.45, 0), 44]], 0.5); break; }
     case 'C_whisper': { guitarInBox(); openBox(0.18 + 0.05 * Math.sin(n * 0.3)); boxGlow.intensity = 2.0 + Math.sin(n * 0.25); glowDisc.visible = true;
       keyed(n, [[386, A_(1.4, 1.4, 0.6), BOXW(0, 0.4, 0), 48], [480, A_(0.8, 1.1, -0.6), BOXW(0, 0.45, 0), 42]]); break; }
     case 'D_wife': { wife.sit(-0.3, -2.0, -1.15, 0.55, 0); mykO.group.removeFromParent(); bed.add(mykO.group); mykO.at(1.2, 0, -1.2).set({ arms: 'down', talk: talk(n, n >= CUE.NOTHING && n < 600) }); wife.set({ talk: talk(n, n >= CUE.RUSTLE - 26 && n < CUE.NOTHING - 2) });
-      keyed(n, [[481, B_(0.6, 1.5, 1.4), headOf(wife)().add(V(0.3, -0.15, 0)), 48], [545, B_(0.2, 1.55, 1.0), headOf(mykO)().add(V(-0.3, -0.15, 0)), 46], [604, B_(0.5, 1.6, 1.3), headOf(mykO)().add(V(-0.6, -0.2, 0)), 48]]); F = B_(0, 1, -1.5); break; }
+      keyed(n, [[481, B_(0.6, 1.5, 1.4), headOf(wife)().add(V(0.3, -0.15, 0)), 48], [520, B_(-0.6, 1.45, 0.6), headOf(wife)().add(V(0.2, -0.1, 0)), 42], [560, B_(0.2, 1.55, 1.0), headOf(mykO)().add(V(-0.3, -0.15, 0)), 46], [604, B_(1.4, 1.6, 1.6), B_(0.3, 0.9, -1.8), 52]]); F = B_(0, 1, -1.5); break; }
     case 'E_years': { guitarInBox(); openBox(1); const yr = Math.round(lerp(1990, 2024, smooth((n - 605) / 34))); drawCal(yr); drawTicket(smooth((n - CUE.YELLOW) / 30)); rust(smooth((n - CUE.STRINGS) / 30));
-      focusBoards = n < 640 ? [{ name: 'календар', corners: () => [V(-0.21, -0.26, 0), V(0.21, -0.26, 0), V(0.21, 0.26, 0), V(-0.21, 0.26, 0)].map(v => W_(calMesh, v)) }] : n > 735 ? [{ name: 'фото', corners: () => [V(-0.2, -0.25, 0), V(0.2, -0.25, 0), V(0.2, 0.25, 0), V(-0.2, 0.25, 0)].map(v => W_(photo, v)) }] : [];
-      keyed(n, [[605, A_(-0.9, 1.75, -0.2), A_(-1.0, 1.75, -1.12), 40], [640, A_(0.0, 1.35, -1.2), BOXW(-0.1, 0.48, 0.05), 38], [700, A_(0.3, 1.25, -1.45), BOXW(-0.05, 0.5, 0.0), 36], [745, A_(0.05, 1.75, 0.0), A_(0.0, 1.75, -1.12), 42], [790, A_(0.1, 1.72, -0.15), A_(0.0, 1.72, -1.12), 40]], 0.6); break; }
+      focusBoards = n >= 626 && n < 640 ? [{ name: 'календар', corners: () => [V(-0.21, -0.26, 0), V(0.21, -0.26, 0), V(0.21, 0.26, 0), V(-0.21, 0.26, 0)].map(v => W_(calMesh, v)) }] : n > 760 ? [{ name: 'фото', corners: () => [V(-0.2, -0.25, 0), V(0.2, -0.25, 0), V(0.2, 0.25, 0), V(-0.2, 0.25, 0)].map(v => W_(photo, v)) }] : [];
+      keyed(n, [[605, A_(-0.9, 1.75, 0.1), A_(-1.0, 1.75, -1.12), 40], [640, A_(0.0, 1.35, -1.2), BOXW(-0.1, 0.48, 0.05), 38], [700, A_(0.3, 1.25, -1.45), BOXW(-0.05, 0.5, 0.0), 36], [745, A_(0.05, 1.75, 0.3), A_(0.0, 1.75, -1.12), 42], [790, A_(0.1, 1.72, 0.15), A_(0.0, 1.72, -1.12), 40]], 0.6); break; }
     case 'F_hatch': { mykO.group.removeFromParent(); rungG.add(mykO.group); mykO.at(0, 0, 0).set({ arms: 'down' }); mykO.yaw = Math.PI; named = [{ c: mykO, f0: CUE.PENSION - 6, f1: CUE.PENSION + 18 }]; guitarInBox();
       keyed(n, [[791, A_(0.4, 1.4, -0.6), headOf(mykO)().add(V(0, -0.1, 0)), 46], [870, A_(0.9, 1.3, -0.3), headOf(mykO)().add(V(0, -0.15, 0)), 42], [937, A_(0.5, 1.4, -1.0), BOXW(0, 0.4, 0), 46]]); break; }
     case 'G_night': { mykO.group.removeFromParent(); bed.add(mykO.group); mykO.sit(0.45, -2.0, -1.15, 0.55, 0); qpop = smooth((n - CUE.WHY - 4) / 8) * (1 - smooth((n - 1058) / 4));
-      keyed(n, [[938, B_(0.9, 1.4, 0.4), headOf(mykO)().add(V(0, -0.1, 0)), 44], [1062, B_(0.7, 1.35, -0.1), headOf(mykO)().add(V(0, -0.05, 0)), 40]]); F = B_(0, 1, -1.5); break; }
+      keyed(n, [[938, B_(0.9, 1.4, 0.4), headOf(mykO)().add(V(0, -0.1, 0)), 44], [1000, B_(-0.4, 1.5, 0.2), headOf(mykO)().add(V(0.2, -0.15, 0)), 46], [1062, B_(0.7, 1.35, -0.4), headOf(mykO)().add(V(0, -0.05, 0)), 38]]); F = B_(0, 1, -1.5); break; }
     case 'G_zeig': { guitarInBox(); openBox(0.2); boxGlow.intensity = 1.5; drawBoard(smooth((n - CUE.TWICE + 4) / 10)); focusBoards = [{ name: 'дошка', corners: () => [V(-0.6, -0.75, 0), V(0.6, -0.75, 0), V(0.6, 0.75, 0), V(-0.6, 0.75, 0)].map(v => W_(boardMesh, v)) }];
       if (n > CUE.SO) focusBoards = [];
-      keyed(n, [[1063, A_(0.1, 1.45, 0.4), A_(-1.3, 1.25, -2.4), 50], [1160, A_(-0.1, 1.4, 0.1), A_(-1.3, 1.3, -2.4), 48], [1230, A_(0.6, 1.3, -0.4), BOXW(0, 0.4, 0), 44], [1299, A_(0.55, 1.1, -0.9), BOXW(0, 0.45, 0), 40]]); break; }
+      keyed(n, [[1063, A_(0.4, 1.45, 0.8), A_(-1.3, 1.25, -2.4), 50], [1160, A_(0.2, 1.4, 0.6), A_(-1.3, 1.3, -2.4), 50], [1230, A_(0.6, 1.3, -0.4), BOXW(0, 0.4, 0), 44], [1299, A_(0.55, 1.1, -0.9), BOXW(0, 0.45, 0), 40]]); break; }
     case 'H_find': { openBox(1); kid.at(0.9, 0, -1.6).set({ arms: 'hold' }); guitar.position.copy(W_(kid.mesh, px2local(256, 560)).add(V(0, 0, 0.12))); guitar.rotation.set(0, 0, 0.5); guitar.scale.setScalar(0.85);
       mykO.at(-0.4, 0, -0.9).set({ arms: 'down' }); named = [{ c: kid, f0: CUE.GRANDSON - 6, f1: CUE.GRANDSON + 14 }]; kid.set({ talk: talk(n, n >= CUE.TEACH && n < 1400) });
       keyed(n, [[1300, A_(1.6, 1.35, 0.3), headOf(kid)().add(V(-0.1, -0.15, 0)), 44], [1404, A_(0.7, 1.4, 0.5), A_(0.3, 0.9, -1.3), 50]]); break; }
     case 'H_chord': { openBox(1); mykO.sit(-0.7, -0.6, -0.4, 0.475, 0); mykO.set({ arms: 'hold' }); guitar.position.copy(W_(mykO.mesh, px2local(256, 560)).add(V(0, 0, 0.12))); guitar.rotation.set(0, 0, 0.9); guitar.scale.setScalar(0.85);
       kid.at(0.1, 0, -0.95).set({ arms: n > CUE.LAUGH ? 'laugh' : 'down' }); kid.mesh.position.y = n > CUE.LAUGH ? 0.02 * Math.abs(Math.sin(n * 0.5)) : 0; mykO.mesh.position.y += n > CUE.LAUGH ? 0.01 * Math.abs(Math.sin(n * 0.45)) : 0;
       keyed(n, [[1405, A_(0.1, 1.3, 0.9), A_(-0.4, 0.95, -0.7), 46], [1470, A_(-0.3, 1.25, 0.6), headOf(mykO)().add(V(0.15, -0.2, 0)), 42], [1519, A_(0.4, 1.35, 0.9), A_(-0.3, 0.95, -0.75), 48]]); break; }
-    case 'I_quiet': { guitar.visible = false; keyed(n, [[1520, A_(1.2, 1.5, 0.8), BOXW(0, 0.3, 0), 48], [1593, A_(0.8, 1.2, 0.1), BOXW(0, 0.3, 0), 44]]); break; }
+    case 'I_quiet': { guitar.visible = false; keyed(n, [[1520, A_(-1.2, 1.6, 0.9), BOXW(0, 0.3, 0), 50], [1593, A_(0.9, 1.3, 0.3), BOXW(0, 0.3, 0), 46]]); break; }
     case 'I_now': { guitar.visible = false; boxFront.map = n >= CUE.NOW - 26 ? boxTexNow : boxTexLater; boxFront.needsUpdate = true;
       focusBoards = [{ name: 'напис на коробці', corners: () => [V(-0.35, 0, 0.251), V(0.35, 0, 0.251), V(0.35, 0.5, 0.251), V(-0.35, 0.5, 0.251)].map(v => W_(box, v)) }];
-      keyed(n, [[1594, A_(0.45, 0.95, 0.1), BOXW(0, 0.25, 0.25), 46], [1699, A_(0.38, 0.9, -0.1), BOXW(0, 0.25, 0.25), 44]]); break; }
+      keyed(n, [[1594, A_(0.55, 1.0, 0.45), BOXW(0, 0.25, 0.25), 46], [1640, A_(0.3, 0.95, 0.25), BOXW(0, 0.25, 0.25), 44], [1699, A_(0.1, 1.05, 0.4), BOXW(0, 0.25, 0.25), 46]]); break; }
   }
   applyMood(MOOD(id), F);
   cards.forEach((c, i) => { actOn(c, n, i); placeLegs(c); });
@@ -563,7 +590,8 @@ function renderShot(s, n) {
     camera.fov = lerp(from.fov, to.fov, k2); camera.updateProjectionMatrix();
     bokeh.uniforms.focus.value = lerp(from.f, to.f, k2); bokeh.uniforms.aperture.value = lerp(from.a, to.a, k2) * (1 - 0.6 * Math.sin(Math.PI * k2));
     cards.forEach(c => { if (c.group.visible) billboard(c, camera.position); }); items.forEach(it => { if (it.group.visible) it.face(camera.position); }); }
-  // [р14] prevention: a warm face light on the hero of every shot
+  // [р14] prevention: a warm face light on the hero of every shot (two heroes in the bedroom)
+  faceL2.intensity = 0; if (s.id === 'D_wife') { const other = HERO(s.id) === wife ? mykO : wife, h2 = headOf(other)(); faceL2.position.copy(h2).add(camera.position.clone().sub(h2).normalize().multiplyScalar(0.45)); faceL2.intensity = 1.1; }
   const hero = HERO(s.id); if (hero && hero.group.visible) { const h = headOf(hero)(); faceL.position.copy(h).add(camera.position.clone().sub(h).normalize().multiplyScalar(0.45)).add(V(0.1, 0.1, 0)); faceL.color.set(0xff8438); faceL.intensity = 1.1; }
   handheld(n);
   composer.render();
