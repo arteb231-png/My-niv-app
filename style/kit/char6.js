@@ -677,6 +677,20 @@ export const PEOPLE = {
     hairFront: (R) => part(R, P((c) => { c.moveTo(-0.57, -2.1); c.quadraticCurveTo(-0.62, -2.82, 0, -2.8); c.quadraticCurveTo(0.62, -2.82, 0.57, -2.1); c.quadraticCurveTo(0.45, -2.5, -0.1, -2.52); c.quadraticCurveTo(-0.45, -2.45, -0.57, -2.1); c.closePath(); }), '#2a1a10', { tex: (c) => gloss(c, -0.25, -2.66, 0.14, 0.04, 0.3) }),
     topDetail: (R) => { for (const s of [-1, 1]) part(R, P((c) => { c.moveTo(s * 0.2, -1.8); c.lineTo(s * 0.62, -1.7); c.lineTo(s * 0.62, -0.82); c.lineTo(s * 0.08, -0.82); c.lineTo(s * 0.08, -1.4); c.closePath(); }), '#2f6ab8', { k: 0.4, lw: 0.8 }); badge(R, (c) => c.roundRect(0.1, -1.52, 0.3, 0.13, 0.02), '#f4f4f0', { tex: (c) => text(c, 'КАСА', 0.25, -1.45, 0.06, '#2f6ab8') }); },
   },
+  // [Р8] Лікар: білий халат із лацканами, блакитна сорочка, стетоскоп на шиї, окуляри, сивіючі скроні, бейдж «ЛІКАР»
+  doctor: {
+    skin: SKIN.light, brow: '#4a4040', hairCol: '#5a5250', legs: '#3a4a5a', shoe: '#2a1e16', top: '#f6f6f2', bottom: -0.78,
+    arms: { l: 'down', r: 'down' },
+    hairFront: (R) => part(R, P((c) => { c.moveTo(-0.57, -2.1); c.quadraticCurveTo(-0.62, -2.82, 0, -2.8); c.quadraticCurveTo(0.62, -2.82, 0.57, -2.1); c.quadraticCurveTo(0.52, -2.44, 0.2, -2.5); c.lineTo(-0.1, -2.42); c.quadraticCurveTo(-0.45, -2.5, -0.57, -2.1); c.closePath(); }), '#5a5250', { tex: (c) => { gloss(c, -0.2, -2.68, 0.14, 0.04, 0.3); c.fillStyle = '#b8b4b0'; c.fillRect(-0.58, -2.3, 0.08, 0.2); c.fillRect(0.5, -2.3, 0.08, 0.2); } }),
+    mustache: (R) => { for (const s of [-1, 1]) { R.g.beginPath(); R.g.roundRect(s * 0.19 - 0.1, -2.2, 0.2, 0.14, 0.04); R.g.strokeStyle = LINE; R.g.lineWidth = LW * 0.9; R.g.stroke(); R.g.fillStyle = 'rgba(200,225,255,0.18)'; R.g.fill(); } ln(R.g, (c) => { c.moveTo(-0.09, -2.15); c.lineTo(0.09, -2.15); }, 0.8); },
+    topTex: (c) => { c.beginPath(); c.moveTo(-0.16, -1.77); c.lineTo(0, -1.4); c.lineTo(0.16, -1.77); c.closePath(); c.fillStyle = '#9ac0e0'; c.fill(); ln(c, (cc) => { cc.moveTo(0, -1.4); cc.lineTo(0, -0.8); cc.roundRect(0.14, -1.1, 0.2, 0.16, 0.02); }, 0.5); dot(c, 0.04, -1.2, 0.022, '#c8c8c0'); dot(c, 0.04, -1.0, 0.022, '#c8c8c0'); },
+    topDetail: (R) => {
+      for (const s of [-1, 1]) part(R, P((c) => { c.moveTo(s * 0.16, -1.77); c.lineTo(s * 0.32, -1.74); c.lineTo(s * 0.06, -1.36); c.closePath(); }), '#e8e8e2', { k: 0.4, lw: 0.8 });
+      part(R, P((c) => { c.moveTo(-0.3, -1.74); c.quadraticCurveTo(-0.36, -1.4, -0.16, -1.3); c.lineTo(-0.13, -1.34); c.quadraticCurveTo(-0.3, -1.42, -0.25, -1.72); c.closePath(); c.moveTo(0.3, -1.74); c.quadraticCurveTo(0.34, -1.5, 0.22, -1.42); c.lineTo(0.19, -1.46); c.quadraticCurveTo(0.28, -1.52, 0.25, -1.72); c.closePath(); }), '#2a2a34', { k: 0.3, lw: 0.6 });
+      badge(R, (c) => c.arc(-0.14, -1.27, 0.07, 0, 7), '#c8ccd4', { tex: (c) => gloss(c, -0.16, -1.29, 0.03, 0.012, 0.8) });
+      badge(R, (c) => c.roundRect(0.12, -1.6, 0.26, 0.11, 0.02), '#f4f4f0', { tex: (c) => text(c, 'ЛІКАР', 0.25, -1.545, 0.055, '#2f6ab8') });
+    },
+  },
   // Манекен для конструкції
   dummy: { skin: SKIN.light, brow: '#4a3324', legs: '#7d8794', shoe: '#3d3a38', top: '#a7b0bb', arms: { l: 'down', r: 'down' }, hairFront: (R) => hairShort('#5a3a24', R) },
 };
