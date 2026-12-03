@@ -460,6 +460,9 @@ for (let r = 0; r < 2; r++) for (let i = 0; i < 7; i++) { const g = new THREE.Gr
 for (const sx of [-1, 1]) { const fl = mesh(new THREE.PlaneGeometry(0.8, 1.2, 8, 1), new THREE.MeshStandardMaterial({ map: canvasTex(128, 192, (g, w, h) => { g.fillStyle = '#2a6ac8'; g.fillRect(0, 0, w, h / 2); g.fillStyle = '#f2c230'; g.fillRect(0, h / 2, w, h / 2); }), side: THREE.DoubleSide, roughness: 0.7 }), db, V(sx * 3.4, 2.4, -4.6));
   const fp = fl.geometry.attributes.position; for (let k = 0; k < fp.count; k++) fp.setZ(k, Math.sin(fp.getX(k) * 6) * 0.05); fl.geometry.computeVertexNormals(); mesh(new THREE.CylinderGeometry(0.02, 0.02, 3.2, 8), metalM, db, V(sx * 3.4 - 0.42, 1.6, -4.6)); }
 for (let i = 0; i < 12; i++) { const l = mesh(new THREE.BoxGeometry(0.4, 0.06, 0.06), glowM(6, 5.6, 4.8), db, V(-5.5 + i, 0.03, -0.9), { cast: false }); l.userData.card = true; } /* the stage edge lights */
+for (let i = 0; i < 9; i++) { const x = -6.4 + i * 1.6; if (Math.abs(x) < 4.2) continue; const st = mesh(new THREE.BoxGeometry(0.08, 3.8, 0.04), glowM(5.5, 6, 8), db, V(x, 2.2, -5.95), { cast: false }); st.userData.card = true; }
+for (const sx of [-1, 1]) for (let i = 0; i < 6; i++) { const st = mesh(new THREE.BoxGeometry(0.04, 3.6, 0.08), glowM(5.5, 6, 8), db, V(sx * 6.95, 2.2, -5 + i * 1.8), { cast: false }); st.userData.card = true; }
+const dbPanel = mesh(new THREE.PlaneGeometry(8, 1.0), new THREE.MeshStandardMaterial({ map: tile(canvasTex(256, 64, (g, w, h) => { g.fillStyle = '#2a3a6a'; g.fillRect(0, 0, w, h); g.fillStyle = '#f2c230'; for (let x = 0; x < w; x += 32) g.fillRect(x, 0, 16, 6); g.fillStyle = '#ffffff'; for (let x = 8; x < w; x += 32) { g.beginPath(); g.arc(x, 36, 6, 0, 7); g.fill(); } }), 8, 1), roughness: 0.5 }), db, V(0, 0.5, -5.95)); /* р13: the debate back wall read 75 % empty */
 
 // ======================= ELECTION NIGHT HALL (x X_WN): 51 %, confetti, balloons =======================
 const wn = room(X_WN, 14, 12, floorGloss('#4a4a62', 131), texMat(wallTex('#3a4a8a', 'rgba(255,255,255,0.2)', 132), { bumpScale: 0.5, rough: 0.6 }));
@@ -516,13 +519,13 @@ const headOf = (c) => () => { c.mesh.updateWorldMatrix(true, false); return c.me
 const H_ = (c) => ({ name: NAMES.get(c), pos: headOf(c), r: 0.16 * (c.scale0 || 1) / 0.7, card: c });
 const CH = () => headOf(cand)(), RH = () => headOf(rival)();
 // [р10] acting tracks (STYLE §2.6): one emotional line per character, changes under a blink, holds ≥ 30 frames
-cand.track = [[0, 'determined'], [CUE.LIE + 20, 'shock', 1], [CUE.EVE, 'worried'], [CUE.H24 - 4, 'neutral'], [CUE.DUNNO - 3, 'shy'], [CUE.P3 - 3, 'worried'],
+cand.track = [[0, 'determined'], [CUE.SAYS + 10, 'shock', 1], /* the shock lands as the camera pulls back — on the full-face hook it read as a cut */ [CUE.EVE, 'worried'], [CUE.H24 - 4, 'neutral'], [CUE.DUNNO - 3, 'shy'], [CUE.P3 - 3, 'worried'],
   [CUE.PAY - 3, 'shock', 0.6], [CUE.RATING, 'sad'], [CUE.FEAR - 4, 'worried'], [CUE.SORRY - 3, 'sad'], [CUE.MORNING + 6, 'hope'], [CUE.WIN - 4, 'joy', 0.9],
   [CUE.HOW, 'smile'], [CUE.BELIEVED - 2, 'determined'], [CUE.POCKET - 6, 'smile'], [CUE.MINTS + 6, 'smug', 0.5]];
 rival.track = [[0, 'smug'], [CUE.PILL + 8, 'jackpot', 0.6], [CUE.RIVAL + 150, 'smug'], [CUE.CHAMP - 6, 'joy', 0.8], [CUE.BURIED, 'smug'], [CUE.MIXED - 8, 'facepalm', 0.9]];
-reporter.track = [[0, 'determined'], [CUE.DUNNO + 4, 'shock', 0.6], [CUE.PROM - 6, 'determined'], [CUE.P3 + 4, 'shock', 0.5], [CUE.POWER - 4, 'determined'], [CUE.PAY + 6, 'shock', 0.8]];
+reporter.track = [[0, 'determined'], [CUE.DUNNO + 4, 'shock', 0.6], [CUE.PROM + 4, 'determined'], [CUE.P3 + 4, 'shock', 0.5], [CUE.POWER - 4, 'determined'], [CUE.PAY + 6, 'shock', 0.8]];
 staff.forEach((c, k) => (c.track = [[0, 'worried'], [CUE.R7 + k * 6, 'terror', 0.8], [CUE.P51 + 10 + k * 6, 'joy', 0.8]]));
-aud.forEach((c, k) => (c.track = [[0, 'listen'], [CUE.LIE + 26 + k * 4, 'shock', 0.7], [CUE.EVE + k * 6, 'listen'], [CUE.PAY + 4 + k * 5, 'shock', 0.7], [CUE.PAY + 50 + k * 5, 'listen']]));
+aud.forEach((c, k) => (c.track = [[0, 'listen'], [CUE.SAYS + 14 + k * 4, 'shock', 0.7], [CUE.EVE + k * 6, 'listen'], [CUE.PAY + 4 + k * 5, 'shock', 0.7], [CUE.PAY + 50 + k * 5, 'listen']]));
 voters.forEach((c, k) => (c.track = [[0, 'neutral'], [CUE.PEOPLE - 20 + k * 6, 'smile']]));
 const DOT_EYES = new Set(['neutral', 'smile', 'worried', 'determined', 'smug', 'listen', 'grumpy', 'hope']);
 const catchM = new THREE.MeshBasicMaterial({ color: new THREE.Color(7, 7, 7) });
@@ -545,9 +548,9 @@ function applyMood(id, F) {
   [hemi, key, rim, practical].forEach(L => (L.intensity = 0)); scene.background = new THREE.Color(0x2a3040); scene.fog = null; grade.uniforms.warm.value = 0.8; grade.uniforms.cold.value = 0; grade.uniforms.mem.value = 0;
   const place = (L, off, col, k) => { L.position.copy(F).add(off); L.target.position.copy(F); L.color.set(col); L.intensity = k; L.target.updateMatrixWorld(); };
   const r = id[0];
-  if (r === 'A' || r === 'B' || r === 'C' || r === 'H' && id === 'H_q' || r === 'I') { hemi.color.set(0xe8ddd0); hemi.groundColor.set(0x3a3430); hemi.intensity = 0.75; place(key, V(3, 6, 5), 0xffe8cc, 2.8); place(rim, V(-4, 4, -6), 0x6a9aff, 1.6); renderer.toneMappingExposure = 0.78; grade.uniforms.cold.value = 0.0; grade.uniforms.warm.value = 1.0; }
+  if (r === 'A' || r === 'B' || r === 'C' || r === 'I') { hemi.color.set(0xe8ddd0); hemi.groundColor.set(0x3a3430); hemi.intensity = 0.75; place(key, V(3, 6, 5), 0xffe8cc, 2.8); place(rim, V(-4, 4, -6), 0x6a9aff, 1.6); renderer.toneMappingExposure = 0.78; grade.uniforms.cold.value = 0.0; grade.uniforms.warm.value = 1.0; }
   if (r === 'D') { hemi.color.set(0xeef4ff); hemi.groundColor.set(0x6a5040); hemi.intensity = 1.0; place(key, V(-2, 7, 3), 0xf4faff, 2.4); renderer.toneMappingExposure = 0.75; }
-  if (r === 'E' || id === 'H_mint') { hemi.color.set(0x8a7a90); hemi.groundColor.set(0x3a2018); hemi.intensity = 0.55; place(key, V(3, 4, 3), 0xffb870, 2.4); place(rim, V(0, 3, -6), 0x6a7aff, 1.4); practical.position.copy(F).add(V(1.2, 2.2, 1.0)); practical.color.set(0xffb060); practical.intensity = 6; renderer.toneMappingExposure = 0.78; grade.uniforms.warm.value = 1.35; }
+  if (r === 'E' || r === 'H') { hemi.color.set(0x8a7a90); hemi.groundColor.set(0x3a2018); hemi.intensity = 0.55; place(key, V(3, 4, 3), 0xffb870, 2.4); place(rim, V(0, 3, -6), 0x6a7aff, 1.4); practical.position.copy(F).add(V(1.2, 2.2, 1.0)); practical.color.set(0xffb060); practical.intensity = 6; renderer.toneMappingExposure = 0.78; grade.uniforms.warm.value = 1.35; }
   if (r === 'F') { hemi.color.set(0x404a6a); hemi.groundColor.set(0x101014); hemi.intensity = 0.35; place(key, V(0.3, 8, 1.2), 0xffd8a8, 4.0); place(rim, V(2, 3, -5), 0x5a7aff, 1.4); renderer.toneMappingExposure = 0.8; grade.uniforms.warm.value = 1.25; }
   if (r === 'G') { hemi.color.set(0xf0e8ff); hemi.groundColor.set(0x5a4060); hemi.intensity = 1.0; place(key, V(2, 7, 5), 0xfff4e4, 2.6); place(rim, V(-4, 4, -5), 0xffc0ff, 1.2); renderer.toneMappingExposure = 0.75; grade.uniforms.warm.value = 1.0; }
   if (r === 'J') { hemi.color.set(0xfff8ec); hemi.groundColor.set(0x8a7058); hemi.intensity = 1.05; place(key, V(-3, 6, 4), 0xfff0d8, 2.4); renderer.toneMappingExposure = 0.74; }
@@ -600,7 +603,7 @@ function setupShot(id, n, t) {
       reporter.at(1.5, 0, -0.75).set({ arms: 'point', talk: talk(n, (n >= CUE.BREAD && n < CUE.BREAD + 40) || (n >= CUE.PROM && n < CUE.PROM + 50) || (n >= CUE.POWER && n < CUE.POWER + 36)) }); seatAudience(n); liveBug = 1;
       if (id === 'C_prom') { drawLed(n, n >= CUE.P3 ? 'score' : 'live'); }
       if (id === 'C_bread') keyed(n, [[404, S_(2.3, 1.9, 1.4), S_(0.85, 0.85, -1.6), 50], [477, S_(2.0, 1.85, 1.1), S_(0.7, 0.85, -1.7), 48]]);
-      if (id === 'C_prom') keyed(n, [[478, S_(1.0, 1.9, 0.9), S_(0, 1.45, -3.5), 52], [562, S_(0.6, 2.0, 0.6), S_(0, 1.5, -4.2), 52]]);
+      if (id === 'C_prom') keyed(n, [[478, S_(1.0, 1.9, 0.9), S_(0, 1.2, -3.5), 52], [562, S_(0.6, 2.0, 0.6), S_(0, 1.25, -4.2), 52]]);
       if (id === 'C_power') keyed(n, [[563, S_(0.5, 1.7, 0.2), CH().add(V(0, -0.05, 0)), 44], [610, S_(-1.0, 2.2, 1.6), W_(bleachers, V(0, 0.9, 0.6)), 52], [649, S_(-1.4, 2.3, 1.8), W_(bleachers, V(0.2, 1.0, 0.9)), 50]]);
       F = S_(0, 1, -1.5); break; }
     // ---------------- D: the HQ — the rating falls ----------------
@@ -608,9 +611,9 @@ function setupShot(id, n, t) {
       keyed(n, [[650, HQ_(0.3, 1.8, 2.6), HQ_(0, 1.9, -4.8), 54], [710, HQ_(-0.6, 1.75, 1.6), HQ_(-0.2, 1.8, -4.8), 52], [764, HQ_(0.4, 1.7, 0.9), headOf(staff[1])().add(V(-0.8, -0.1, 0)), 50]]); F = HQ_(0, 1, -3); break; }
     // ---------------- E: the rival's champagne ----------------
     case 'E_champ': { rival.group.removeFromParent(); rv.add(rival.group); rival.at(1.9, 0, -1.45).set({ arms: n < CUE.CHAMP + 8 ? 'hips' : 'cup', talk: talk(n, n >= CUE.BURIED && n < CUE.BURIED + 36) });
-      named = [{ c: rival, f0: 765, f1: 790 }];
+      named = [{ c: rival, f0: 765, f1: 782 }];
       const pop = n - (CUE.CHAMP + 6); if (pop >= 0) { cork.position.set(0.3 * pop * 0.08, 0.45 + Math.min(2.5, pop * 0.12) - pop * pop * 0.002, 0); foam.visible = pop < 60; const fp = foamGeo.attributes.position; for (let i = 0; i < 300; i++) { const a = i * 2.4, sp = (i % 17) / 17; fp.setXYZ(i, Math.cos(a) * 0.04 * (pop * 0.02) * sp, 0.42 + (pop * 0.012) * sp * 3 - ((pop * 0.02) * sp) ** 2 * 2, Math.sin(a) * 0.04 * pop * 0.02 * sp); } fp.needsUpdate = true; }
-      keyed(n, [[765, RV_(0.6, 1.75, 2.0), RH().add(V(0.35, -0.25, 0)), 48], [800, RV_(1.6, 1.5, 0.2), W_(champ, V(0, 0.35, 0)), 40], [840, RV_(0.3, 1.9, 1.2), RH().add(V(0.2, -0.3, 0)), 48], [883, RV_(1.0, 1.65, 1.6), RV_(1.0, 1.2, -3.0), 54]]); F = RV_(1.5, 1, -1.5); break; }
+      keyed(n, [[765, RV_(0.6, 1.75, 2.0), RH().add(V(0.35, -0.25, 0)), 48], [800, RV_(1.4, 1.55, 0.4), W_(champ, V(-0.25, 0.4, 0)), 42], [840, RV_(0.3, 1.9, 1.2), RH().add(V(0.2, -0.3, 0)), 48], [883, RV_(1.0, 1.65, 1.6), RV_(1.0, 1.2, -3.0), 54]]); F = RV_(1.5, 1, -1.5); break; }
     // ---------------- F: the debate ----------------
     case 'F_debate': { cand.group.removeFromParent(); db.add(cand.group); cand.at(-1.6, 0, -2.6).set({ arms: 'down', talk: talk(n, n >= CUE.FEAR - 10 && n < 1050) });
       rival.group.removeFromParent(); db.add(rival.group); rival.at(1.6, 0, -2.6).set({ arms: 'crossed' }); named = [{ c: cand, f0: 920, f1: 945 }];
@@ -622,11 +625,12 @@ function setupShot(id, n, t) {
       focusBoards = n > 1100 ? [{ name: '51 %', corners: () => cornersOf(big.mesh, 1.7, 1.1) }] : []; /* the number, not the whole wall */
       keyed(n, [[1057, WN_(0.3, 2.3, 4.6), WN_(0, 2.0, -5.8), 56], [1176, WN_(0.2, 2.1, 3.6), WN_(0, 1.6, -4.5), 56]]); F = WN_(0, 1, -2.5); break; }
     // ---------------- H: how did it work? — the mint ----------------
-    case 'H_q': { mintBig.visible = false; tea.visible = true; qpop = smooth((n - CUE.HOW - 4) / 8) * (1 - smooth((n - 1244) / 4));
-      keyed(n, [[1177, S_(-0.55, 1.25, -1.35), W_(cupG, V(0, 0.08, 0)), 40], [1247, S_(-0.45, 1.18, -1.5), W_(cupG, V(0, 0.06, 0)), 36]], 0.6); F = S_(-0.4, 0.9, -1.9); break; }
-    case 'H_mint': { rival.group.removeFromParent(); rv.add(rival.group); rival.at(2.25, 0, -2.6).set({ arms: 'facepalm' }); /* behind the bar, over the packs */ mintBar.visible = n >= CUE.MINT - 20;
-      named = [{ c: rival, f0: CUE.MIXED - 18, f1: CUE.MIXED + 10 }]; focusBoards = n >= 1320 && n < CUE.MINT - 6 ? packs.map((p, i) => ({ name: ['ПРАВДА', "М'ЯТНІ"][i], corners: () => [V(-0.1, 0.061, -0.0625), V(0.1, 0.061, -0.0625), V(0.1, 0.061, 0.0625), V(-0.1, 0.061, 0.0625)].map(v => W_(p, v)) })) : [];
-      keyed(n, [[1248, RV_(1.4, 1.9, 1.2), RH().add(V(0.1, -0.4, 0)), 48], [1300, RV_(2.0, 1.85, -0.2), RH().add(V(-0.2, -0.55, 0)), 46], [1345, RV_(1.99, 1.8, -0.4), W_(bar, V(-0.41, 1.08, 0.16)), 46], [1398, RV_(2.1, 1.65, -0.7), W_(bar, V(-0.38, 1.08, 0.26)), 40]], 0.5); F = RV_(2.4, 1, -2); break; }
+    case 'H_q': { qpop = smooth((n - CUE.HOW - 4) / 8) * (1 - smooth((n - 1244) / 4)); /* р13: the question is asked over the packs — no glide between rooms */
+      rival.group.removeFromParent(); rv.add(rival.group); rival.at(3.35, 0, -2.6).set({ arms: 'hips' });
+      keyed(n, [[1177, RV_(0.9, 1.75, 1.6), RV_(1.99, 1.12, -1.85), 50], [1247, RV_(1.4, 1.9, 1.2), RV_(2.6, 1.35, -2.3), 48]]); F = RV_(2.4, 1, -2); break; }
+    case 'H_mint': { rival.group.removeFromParent(); rv.add(rival.group); rival.at(3.35, 0, -2.6).set({ arms: 'facepalm' }); /* behind the bar, over the packs */ mintBar.visible = n >= CUE.MINT - 20;
+      named = [{ c: rival, f0: CUE.MIXED - 18, f1: CUE.MIXED + 10 }]; focusBoards = n >= 1350 && n < CUE.MINT + 30 ? packs.map((p, i) => ({ name: ['ПРАВДА', "М'ЯТНІ"][i], corners: () => [V(-0.1, 0.061, -0.0625), V(0.1, 0.061, -0.0625), V(0.1, 0.061, 0.0625), V(-0.1, 0.061, 0.0625)].map(v => W_(p, v)) })) : [];
+      keyed(n, [[1248, RV_(1.4, 1.9, 1.2), RV_(2.6, 1.35, -2.3), 48], [1300, RV_(2.65, 1.95, 0.6), RV_(2.7, 1.25, -2.2), 54], [1318, RV_(2.55, 1.9, 0.35), RV_(2.65, 1.22, -2.2), 52], [1350, RV_(1.99, 1.8, -0.4), W_(bar, V(-0.41, 1.08, 0.16)), 46], [1398, RV_(2.1, 1.65, -0.7), W_(bar, V(-0.38, 1.08, 0.26)), 40]], 0.5); F = RV_(2.4, 1, -2); break; }
     // ---------------- I: placebo — the brain switch ----------------
     case 'I_brain': { brainCard.visible = switchG.visible = true; drawLed(n, 'dark'); const f = smooth((n - CUE.BRAIN + 4) / 10); lever.rotation.z = lerp(0.6, -0.6, f);
       cand.at(2.6, 0, -4.9).set({ arms: 'down' }); cand.yaw = 0;
@@ -673,7 +677,7 @@ function renderShot(s, n) {
     bokeh.uniforms.focus.value = lerp(from.f, to.f, k2); bokeh.uniforms.aperture.value = lerp(from.a, to.a, k2) * (1 - 0.6 * Math.sin(Math.PI * k2));
     cards.forEach(c => { if (c.group.visible) billboard(c, camera.position); }); items.forEach(it => { if (it.group.visible) it.face(camera.position); }); }
   // [р11] a soft warm face light on the hero of the shot
-  const hero = s.id[0] === 'E' || s.id === 'H_mint' ? rival : s.id === 'D_graph' ? staff[1] : cand;
+  const hero = s.id[0] === 'E' || s.id[0] === 'H' || s.id === 'B_pill' ? rival : s.id === 'D_graph' ? staff[1] : cand;
   if (hero.group.visible) { const h = headOf(hero)(); faceL.position.copy(h).add(camera.position.clone().sub(h).normalize().multiplyScalar(0.45)).add(V(0.1, 0.1, 0)); faceL.color.set(0xff8438); faceL.intensity = 1.2; }
   handheld(n);
   composer.render();
