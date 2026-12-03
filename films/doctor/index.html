@@ -1358,6 +1358,16 @@ function makeHedgehog() {
   return { hog, look(pz, py = 0) { pupils.forEach(([p, s]) => p.position.set(0.142, 0.1 + py * 0.008, s * 0.045 + pz * 0.013)); } };
 }
 
+// [Р8] шпалери/кахель поверх стіни: візерунок, щоб стіни не були порожніми
+function patternPlane(parent, x, y0, y1, z, w, ry, tex, tile = 0.5) {
+  const t = tex.clone(); t.needsUpdate = true; t.repeat.set(w / tile, (y1 - y0) / tile);
+  const m = mesh(new THREE.PlaneGeometry(w, y1 - y0), new THREE.MeshStandardMaterial({ map: t, roughness: 0.85 }), x, (y0 + y1) / 2, z, parent); m.rotation.y = ry; m.receiveShadow = true; return m;
+}
+const wallpaperTex = canvasTex(128, 128, (c) => { c.fillStyle = '#e8dcc4'; c.fillRect(0, 0, 128, 128); c.fillStyle = '#d4c3a2'; c.fillRect(0, 0, 40, 128); c.fillStyle = '#c9b48e'; for (const [x, y] of [[20, 24], [20, 88], [84, 56], [84, 120]]) { c.beginPath(); c.moveTo(x, y - 12); c.lineTo(x + 8, y); c.lineTo(x, y + 12); c.lineTo(x - 8, y); c.fill(); } c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(40, 0, 3, 128); });
+const tileTex = canvasTex(128, 128, (c) => { c.fillStyle = '#9ccac2'; c.fillRect(0, 0, 128, 128); c.fillStyle = '#d8ece6'; for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) { c.fillStyle = (x + y) % 2 ? '#d2e8e2' : '#c4e0d8'; c.fillRect(x * 64 + 3, y * 64 + 3, 58, 58); } });
+const ceilTex = canvasTex(128, 128, (c) => { c.fillStyle = '#c8ccc8'; c.fillRect(0, 0, 128, 128); c.fillStyle = '#f4f4f0'; c.fillRect(4, 4, 120, 120); c.fillStyle = 'rgba(120,120,110,0.25)'; for (let k = 0; k < 160; k++) c.fillRect(8 + (k * 37) % 112, 8 + (k * 53) % 112, 2, 2); });
+const stuccoTex = canvasTex(128, 128, (c) => { c.fillStyle = '#f2ece0'; c.fillRect(0, 0, 128, 128); c.strokeStyle = '#d8ccb4'; c.lineWidth = 3; c.strokeRect(10, 10, 108, 108); c.beginPath(); c.arc(64, 64, 22, 0, 7); c.stroke(); });
+
 // ================= вітальня вночі (x ≈ 0) =================
 const living = new THREE.Group(); scene.add(living);
 const SOFA = { x: -0.2, z: -1.75, seat: 0.46, front: -1.3 };
@@ -1381,6 +1391,9 @@ let clockHome, homeLaptop, floorLampL, sofaEyes = [], willPaper, willTex, willG,
   D.wall(living, { x: -3.4, z: 0.6, ry: PI / 2, w: 6.2, h: R, base: '#e8dcc4', trim: '#6a4a32', panel: '#7a6a9a' });
   D.wall(living, { x: 3.65, z: 0.6, ry: -PI / 2, w: 6.2, h: R, base: '#e8dcc4', trim: '#6a4a32', panel: '#7a6a9a' });
   mesh(new THREE.PlaneGeometry(7.6, 6.2), std(0xf2ece0), 0.1, R, 0.6, living).rotation.x = PI / 2;
+  patternPlane(living, 0.875, 0.98, R - 0.07, -2.397, 5.45, 0, wallpaperTex, 0.42); patternPlane(living, -3.1, 0.98, R - 0.07, -2.397, 0.7, 0, wallpaperTex, 0.42);
+  patternPlane(living, -3.397, 0.98, R - 0.07, 0.6, 6.2, PI / 2, wallpaperTex, 0.42); patternPlane(living, 3.647, 0.98, R - 0.07, 0.6, 6.2, -PI / 2, wallpaperTex, 0.42);
+  { const c = patternPlane(living, 0.1, 0, 6.2, 0, 7.6, 0, stuccoTex, 0.9); c.rotation.set(PI / 2, 0, 0); c.position.set(0.1, R - 0.005, 0.6); }
   // вікно на нічне місто + місяць
   D.windowView(living, { x: 1.9, y: 1.65, z: -2.36, w: 1.3, h: 1.15, kind: 'dusk' });
   mesh(new THREE.CircleGeometry(0.07, 24), new THREE.MeshBasicMaterial({ color: 0xfff4d0 }), 2.25, 2.0, -2.37, living);
@@ -1483,6 +1496,9 @@ let clockClinic, docLaptop, door, chestPiece, tubeMesh = null, corridor;
   D.wall(clinic, { x: -3.4, z: 0.6, ry: PI / 2, w: 6.2, h: R, base: '#e4efe8', trim: '#5a8a80', panel: '#8ab8b0' });
   D.wall(clinic, { x: 3.65, z: 0.6, ry: -PI / 2, w: 6.2, h: R, base: '#e4efe8', trim: '#5a8a80', panel: '#8ab8b0' });
   mesh(new THREE.PlaneGeometry(7.6, 6.2), std(0xf6f6f2), 0.1, R, 0.6, clinic).rotation.x = PI / 2;
+  patternPlane(clinic, -2.75, 0.97, 1.75, -2.197, 1.3, 0, tileTex, 0.3); patternPlane(clinic, 1.1, 0.97, 1.75, -2.197, 4.6, 0, tileTex, 0.3);
+  patternPlane(clinic, -3.397, 0.97, 1.75, 0.6, 6.2, PI / 2, tileTex, 0.3); patternPlane(clinic, 3.647, 0.97, 1.75, 0.6, 6.2, -PI / 2, tileTex, 0.3);
+  { const c = patternPlane(clinic, 0.1, 0, 6.2, 0, 7.6, 0, ceilTex, 0.6); c.rotation.set(PI / 2, 0, 0); c.position.set(0.1, R - 0.005, 0.6); }
   [[-1.0, -0.6], [1.2, -0.6], [0.1, 1.2]].forEach(([x, z]) => mesh(new THREE.BoxGeometry(1.1, 0.03, 0.5), new THREE.MeshBasicMaterial({ color: 0xfffdf6 }), x, R - 0.02, z, clinic));
   // вікно в сад, таблиця для зору, анатомія, плакати
   D.windowView(clinic, { x: 2.1, y: 1.65, z: -2.16, w: 1.1, h: 1.15, kind: 'trees', curtains: false });
