@@ -521,6 +521,7 @@ function torso(ctx, o) {
   } else if (o.outfit === 'tee') {
     ctx.fillStyle = o.trim || '#ffffff'; ctx.font = '900 46px Inter'; ctx.textAlign = 'center'; ctx.fillText(o.print || 'CREW', 256, y + 130);
   } else if (o.outfit === 'suit') { // «Таблетка правди»: a politician's suit — white shirt V, lapels, a tie, a flag pin
+    ctx.strokeStyle = shade(o.color, 1.35); ctx.globalAlpha = 0.35; ctx.lineWidth = 2; for (let px = x + 8; px < x + w; px += 14) { ctx.beginPath(); ctx.moveTo(px, y); ctx.lineTo(px, y + h); ctx.stroke(); } ctx.globalAlpha = 1; // pinstripes
     ctx.fillStyle = '#f6f4ee'; ctx.beginPath(); ctx.moveTo(222, y + 4); ctx.lineTo(290, y + 4); ctx.lineTo(256, y + 140); ctx.closePath(); ctx.fill();
     ctx.fillStyle = o.tie || '#c8282e'; ctx.beginPath(); ctx.moveTo(246, y + 10); ctx.lineTo(266, y + 10); ctx.lineTo(262, y + 26); ctx.lineTo(272, y + 120); ctx.lineTo(256, y + 140); ctx.lineTo(240, y + 120); ctx.lineTo(250, y + 26); ctx.closePath(); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
     ctx.fillStyle = shade(o.color, 0.72); for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(256 + sx * 34, y + 2); ctx.lineTo(256 + sx * 86, y + 50); ctx.lineTo(256 + sx * 12, y + 150); ctx.closePath(); ctx.fill(); }
@@ -1373,10 +1374,18 @@ export const PIRATES = [
   { color: '#e8e2d4', outfit: 'sailor', hat: 'bandana', hatColor: '#e89a20', hair: 'short', hairColor: '#8a5a2a', beard: '#8a5a2a', expr: 'smile', arms: 'down' },
 ];
 
-export const CANDIDATE = { color: '#2f3a52', outfit: 'suit', tie: '#c8282e', pin: true, hair: 'short', hairColor: '#4a3020', expr: 'neutral', arms: 'down' };
+export const CANDIDATE = { color: '#40507a', outfit: 'suit', tie: '#c8282e', pin: true, hair: 'short', hairColor: '#4a3020', expr: 'neutral', arms: 'down' };
 export const RIVAL = { color: '#5a3a5a', outfit: 'suit', tie: '#e8b830', pin: true, hair: 'bald', hairColor: '#3a2418', mustache: true, expr: 'smug', arms: 'hips' };
 export const REPORTER = { color: '#d84a5a', outfit: 'coat', hair: 'pony', hairColor: '#8a4a24', expr: 'determined', arms: 'megaphone' };
 export const STAFF = [
   { color: '#e8e2d4', outfit: 'tee', print: 'ШТАБ', trim: '#2a6ac8', hair: 'messy', hairColor: '#3a2418', glasses: true, expr: 'worried', arms: 'tablet' },
   { color: '#3a6a8a', outfit: 'cardigan', hair: 'bun', hairColor: '#6a4a2a', expr: 'worried', arms: 'phoneEar' },
+];
+export const AUDIENCE = [
+  { color: '#5a8ac8', outfit: 'cardigan', hair: 'bun', hairColor: '#8a6a4a', expr: 'neutral', arms: 'lap' },
+  { color: '#8a5a3a', outfit: 'vest', hair: 'short', hairColor: '#2a1d17', mustache: true, expr: 'neutral', arms: 'lap' },
+  { color: '#c8a040', outfit: 'tee', print: ' ', trim: '#2a1d17', hair: 'messy', hairColor: '#4a3020', glasses: true, expr: 'neutral', arms: 'lap' },
+  { color: '#6a9a5a', outfit: 'shawl', hair: 'long', hairColor: '#d8d2ca', old: true, expr: 'neutral', arms: 'lap' },
+  { color: '#d86a4a', outfit: 'hoodie', hair: 'pony', hairColor: '#3a2418', expr: 'neutral', arms: 'lap' },
+  { color: '#4a4a6a', outfit: 'coat', hair: 'bald', hairColor: '#9a8a7a', expr: 'neutral', arms: 'lap' },
 ];

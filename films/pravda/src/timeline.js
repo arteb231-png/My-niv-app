@@ -18,6 +18,7 @@ export const SUBS = [];
     else if (cur.length === 2 && !SERVICE.test(w.text)) flush();
   }
   flush();
+  if (SUBS.length > 2 && SUBS[0].text === '«Я' && SUBS[2].text.startsWith('брехав')) SUBS.splice(0, 3, { f0: SUBS[0].f0, text: '«Я вам брехав».' }); // the hook is one line (STYLE §12.2.0 р13)
   for (let i = 0; i < SUBS.length; i++) SUBS[i].f1 = i + 1 < SUBS.length ? SUBS[i + 1].f0 - 1 : Math.min(TOTAL - 1, Math.round(WORDS[WORDS.length - 1].end * FPS) + 20);
 }
 
