@@ -1,0 +1,5 @@
+node_modules/
+out/
+audio/sfx.wav
+audio/music.wav
+audio/mix.wav
