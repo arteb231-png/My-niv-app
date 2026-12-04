@@ -1,0 +1,2 @@
+# mirrors src/timeline.js CUE
+CUE = {"FIFTEEN": 22, "SIXTEEN": 73, "SOVIST": 129, "BUTTON": 165, "BORODA": 215, "MYKOLA": 251, "IDEA": 310, "TURN": 407, "WRITE": 449, "LIKES": 535, "AUTHOR": 631, "ONLY": 694, "LATER": 735}
