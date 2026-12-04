@@ -446,8 +446,8 @@ function drawPanels(t) {
     [['ЧЕМНІ', TM.chemni], ['ДІЛИЛИСЯ ІГРАШКАМИ', TM.dilylysia], ['ЇЛИ КАШКУ', TM.kashku]].forEach(([s, a], i) => { const y = -h * 0.15 + i * h * 0.19; txt(s, -w * 0.4, y, h * 0.085, t >= a ? '#2a1d17' : '#b8a890', 'left'); if (t >= a) { const k = backOut(seg(t, a, a + 0.25)); hctx.save(); hctx.translate(w * 0.36, y); hctx.scale(k, k); star(0, 0, h * 0.07); hctx.restore(); } });
   });
   // назви на подарунках
-  namePill(t, TM.kiry - 0.05, TM.miry - 0.08, W * 0.5, H * 0.2, 'ДЛЯ КІРИ', '#e8357a');
-  namePill(t, TM.miry - 0.05, TM.pomichnyk - 0.1, W * 0.5, H * 0.2, 'ДЛЯ МІРИ', '#2f8ab8');
+  namePill(t, TM.kiry - 0.05, TM.miry - 0.08, W * 0.5, H * 0.1, 'ДЛЯ КІРИ', '#e8357a');
+  namePill(t, TM.miry - 0.05, TM.pomichnyk - 0.1, W * 0.5, H * 0.1, 'ДЛЯ МІРИ', '#2f8ab8');
   // фінальний титр
   if (t >= TM.zi - 0.05) {
     const p = backOut(seg(t, TM.zi - 0.05, TM.zi + 0.35)), wob = Math.sin(t * 3) * 0.02;

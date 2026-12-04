@@ -950,6 +950,15 @@ PEOPLE.mykolai = {
 PEOPLE.kira = { ...PEOPLE.girl, top: '#f07aa8', kneeHem: '#f07aa8', shoe: '#c8306a', topTex: (c) => { for (let k = 0; k < 9; k++) dot(c, -0.4 + k * 0.1, -0.68, 0.025, '#fde4ee'); text(c, 'К', 0, -1.2, 0.3, '#ffffff'); dot(c, 0, -1.62, 0.04, '#e8352a'); } };
 PEOPLE.mira = { ...PEOPLE.girl, top: '#5ab8d8', kneeHem: '#5ab8d8', shoe: '#2f6ab8', topTex: (c) => { for (let k = 0; k < 9; k++) dot(c, -0.4 + k * 0.1, -0.68, 0.025, '#e4f6fd'); text(c, 'М', 0, -1.2, 0.3, '#ffffff'); dot(c, 0, -1.62, 0.04, '#f2c52a'); } };
 
+// Кіра — світлі кучері; Міра — блондинка з хвостиками
+const KIRA_H = '#e6bf6a', MIRA_H = '#f2d888';
+PEOPLE.kira.skin = SKIN.light; PEOPLE.kira.legs = SKIN.light; PEOPLE.kira.brow = '#b08848'; PEOPLE.kira.hairCol = KIRA_H;
+PEOPLE.kira.hairBack = (R) => { for (let k = 0; k <= 12; k++) { const a = Math.PI * (0.95 + k * 1.1 / 12), x = Math.cos(a) * 0.64, y = -2.32 + Math.sin(a) * 0.52; part(R, P((c) => c.arc(x, y, 0.14, 0, 7)), KIRA_H, { k: 0.5, lw: 0.7 }); } for (const s of [-1, 1]) for (let k = 0; k < 3; k++) part(R, P((c) => c.arc(s * (0.64 + (k % 2) * 0.05), -2.15 + k * 0.15, 0.11, 0, 7)), KIRA_H, { k: 0.5, lw: 0.7 }); };
+PEOPLE.kira.hairFront = (R) => { part(R, P((c) => { c.moveTo(-0.57, -2.15); c.quadraticCurveTo(-0.62, -2.8, 0, -2.8); c.quadraticCurveTo(0.62, -2.8, 0.57, -2.15); c.lineTo(0.5, -2.45); c.lineTo(-0.5, -2.45); c.closePath(); }), KIRA_H, { lw: 0.6 }); [[-0.46, -2.42], [-0.26, -2.47], [-0.06, -2.44], [0.14, -2.48], [0.34, -2.44], [0.5, -2.36], [-0.56, -2.25], [0.58, -2.2]].forEach(([x, y]) => part(R, P((c) => c.arc(x, y, 0.105, 0, 7)), KIRA_H, { k: 0.4, lw: 0.6, tex: (c) => ln(c, (cc) => { cc.arc(x, y, 0.06, 0.5, 3.6); }, 0.35) })); [[-0.3, -2.68], [0.0, -2.74], [0.3, -2.68]].forEach(([x, y]) => part(R, P((c) => c.arc(x, y, 0.12, 0, 7)), KIRA_H, { k: 0.4, lw: 0.6, tex: (c) => gloss(c, x - 0.04, y - 0.04, 0.05, 0.02, 0.35) })); badge(R, (c) => c.arc(0.42, -2.62, 0.07, 0, 7), '#e8357a', { lw: 0.6 }); };
+PEOPLE.mira.skin = SKIN.light; PEOPLE.mira.legs = SKIN.light; PEOPLE.mira.brow = '#c8a060'; PEOPLE.mira.hairCol = MIRA_H;
+PEOPLE.mira.hairBack = (R) => { for (const s of [-1, 1]) { part(R, P((c) => c.ellipse(s * 0.7, -2.28, 0.15, 0.27, s * 0.45, 0, 7)), MIRA_H, { k: 0.5, tex: (c) => ln(c, (cc) => { cc.moveTo(s * 0.64, -2.4); cc.quadraticCurveTo(s * 0.74, -2.26, s * 0.68, -2.1); }, 0.45) }); badge(R, (c) => c.arc(s * 0.57, -2.4, 0.05, 0, 7), '#2f8ab8', { lw: 0.6 }); } };
+PEOPLE.mira.hairFront = (R) => part(R, P((c) => { c.moveTo(-0.57, -2.1); c.quadraticCurveTo(-0.62, -2.8, 0, -2.78); c.quadraticCurveTo(0.62, -2.8, 0.57, -2.1); c.quadraticCurveTo(0.52, -2.4, 0.3, -2.42); c.lineTo(-0.3, -2.42); c.quadraticCurveTo(-0.52, -2.4, -0.57, -2.1); c.closePath(); }), MIRA_H, { tex: (c) => { gloss(c, -0.2, -2.66, 0.16, 0.04, 0.5); ln(c, (cc) => { for (const x of [-0.25, -0.08, 0.1, 0.27]) { cc.moveTo(x, -2.66); cc.lineTo(x * 1.1, -2.4); } }, 0.3); } });
+
 return { LINE, LW, INNER, SKIN, dk, lt, EX, ARM, PEOPLE, drawHand, NAMES, drawCharacter, charCanvas, hatCanvas };
 })();
 const { makeActor } = (() => {
@@ -1676,8 +1685,8 @@ function drawPanels(t) {
     [['ЧЕМНІ', TM.chemni], ['ДІЛИЛИСЯ ІГРАШКАМИ', TM.dilylysia], ['ЇЛИ КАШКУ', TM.kashku]].forEach(([s, a], i) => { const y = -h * 0.15 + i * h * 0.19; txt(s, -w * 0.4, y, h * 0.085, t >= a ? '#2a1d17' : '#b8a890', 'left'); if (t >= a) { const k = backOut(seg(t, a, a + 0.25)); hctx.save(); hctx.translate(w * 0.36, y); hctx.scale(k, k); star(0, 0, h * 0.07); hctx.restore(); } });
   });
   // назви на подарунках
-  namePill(t, TM.kiry - 0.05, TM.miry - 0.08, W * 0.5, H * 0.2, 'ДЛЯ КІРИ', '#e8357a');
-  namePill(t, TM.miry - 0.05, TM.pomichnyk - 0.1, W * 0.5, H * 0.2, 'ДЛЯ МІРИ', '#2f8ab8');
+  namePill(t, TM.kiry - 0.05, TM.miry - 0.08, W * 0.5, H * 0.1, 'ДЛЯ КІРИ', '#e8357a');
+  namePill(t, TM.miry - 0.05, TM.pomichnyk - 0.1, W * 0.5, H * 0.1, 'ДЛЯ МІРИ', '#2f8ab8');
   // фінальний титр
   if (t >= TM.zi - 0.05) {
     const p = backOut(seg(t, TM.zi - 0.05, TM.zi + 0.35)), wob = Math.sin(t * 3) * 0.02;
