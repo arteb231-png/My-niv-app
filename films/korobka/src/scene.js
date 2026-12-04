@@ -456,12 +456,13 @@ const priceC = dyn(256, 160); function drawPrice(k) { const g = priceC.g; g.fill
 drawPrice(0);
 const tag = new THREE.Group(); tag.position.set(0.3, 1.25, 0.12); ward.add(tag);
 mesh(new THREE.BoxGeometry(0.36, 0.22, 0.01), [std(0xf2c230), std(0xf2c230), std(0xf2c230), std(0xf2c230), new THREE.MeshStandardMaterial({ map: priceC.t, roughness: 0.6 }), std(0xf2c230)], tag, V(0, 0, 0));
+const festR = new THREE.Group(); stage.add(festR); /* the stage-right string: it crosses the comment board → hidden in the board shots */
 // [highlights] real practical sources: festoon strings of bare bulbs across the back curtain and down the wings, a lamp on the council table
 { const bulbM = glowM(14, 11, 7), cordM = std(0x1a1414, { roughness: 0.6 }), bulbG = new THREE.SphereGeometry(0.058, 12, 8);
-  const festoon = (pts) => { const curve = new THREE.CatmullRomCurve3(pts); mesh(new THREE.TubeGeometry(curve, 80, 0.006, 4), cordM, stage, V(0, 0, 0), { cast: false });
-    const L = curve.getLength(), k = Math.floor(L / 0.32); for (let i = 1; i < k; i++) { const p = curve.getPointAt(i / k); mesh(bulbG, bulbM, stage, p.clone().add(V(0, -0.05, 0)), { cast: false }); } };
+  const festoon = (pts, par = stage) => { const curve = new THREE.CatmullRomCurve3(pts); mesh(new THREE.TubeGeometry(curve, 80, 0.006, 4), cordM, par, V(0, 0, 0), { cast: false });
+    const L = curve.getLength(), k = Math.floor(L / 0.32); for (let i = 1; i < k; i++) { const p = curve.getPointAt(i / k); mesh(bulbG, bulbM, par, p.clone().add(V(0, -0.05, 0)), { cast: false }); } };
   for (const [y, s, z] of [[2.65, 0.4, -3.25], [3.5, 0.35, -3.2]]) for (let x0 = -3.2; x0 < 3.2; x0 += 1.6) festoon([V(x0, y, z), V(x0 + 0.8, y - s, z + 0.05), V(x0 + 1.6, y, z)]);
-  for (const sx of [-1, 1]) festoon([V(sx * 3.25, 4.2, -1.2), V(sx * 3.3, 2.6, 0.2), V(sx * 3.25, 0.9, 1.6)]);
+  for (const sx of [-1, 1]) festoon([V(sx * 3.25, 4.2, -1.2), V(sx * 3.3, 2.6, 0.2), V(sx * 3.25, 0.9, 1.6)], sx > 0 ? festR : stage);
   const lamp = new THREE.Group(); lamp.position.set(-0.55, 0.79, -0.15); table.add(lamp);
   mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.02, 16), goldM, lamp, V(0, 0.01, 0)); mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.3, 6), goldM, lamp, V(0, 0.16, 0));
   mesh(new THREE.CylinderGeometry(0.05, 0.13, 0.11, 20, 1, true), std(0x2a6a3a, { side: THREE.DoubleSide, roughness: 0.4 }), lamp, V(0, 0.33, 0), { cast: false });
@@ -580,6 +581,7 @@ const STAMPS = [[CUE.FIFTEEN, 262, '15 ГЕРОЇВ'], [CUE.REJECT + 2, 870, 'В
 function setupShot(id, n, t) { CUR_N = n;
   cards.forEach(c => { c.reset(); c.erasedFace = false; if (c.group.parent !== c.home) { c.group.removeFromParent(); c.home.add(c.group); } }); items.forEach(i => i.reset());
   rollAmp = 0.016; focusBoards = []; named = []; stamp = null; bloom.strength = 0.35; bloom.radius = 0.45; bloom.threshold = 5.0; faceL.intensity = 0;
+  festR.visible = !(id === 'J_cta' && n >= CUE.WRITE - 12); /* the cord crossed the typed idea (final render, 47–51 s) */
   spotCone.visible = pool.visible = false; pedLight.intensity = 0; ped.visible = false;
   // everyone in their place, from n (the class photo; after the council starts the generals and Mykola are at the table)
   const council = n >= CUE.GENERALS;
