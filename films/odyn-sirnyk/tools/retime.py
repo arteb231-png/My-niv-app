@@ -44,8 +44,12 @@ PRE = 1.0
 GAP = {2: .5, 4: 1.0, 5: 1.5, 8: 3.0, 11: 1.0, 13: 1.5, 14: 1.0, 17: 1.5, 18: 4.0, 20: 1.0, 21: 3.0,
        22: 1.5, 23: 4.0, 24: 5.0, 25: 1.0, 26: 1.0, 27: 1.5, 28: 2.0, 29: 4.0, 30: 3.0, 31: 1.5, 32: 6.0}
 
-words = [w for w in json.load(open(f'{ROOT}/audio/words.json'))['words']
-         if w['type'] == 'word' and not w['text'].startswith('[')]
+words, inTag = [], False  # ремарки [..] можуть бути з кількох слів
+for w in json.load(open(f'{ROOT}/audio/words.json'))['words']:
+    if w['type'] != 'word': continue
+    if w['text'].startswith('['): inTag = True
+    if not inTag: words.append(w)
+    if w['text'].endswith(']'): inTag = False
 groups, k = [], 0
 for s in SENT:
     n = len(s.split())
