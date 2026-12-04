@@ -456,6 +456,20 @@ const priceC = dyn(256, 160); function drawPrice(k) { const g = priceC.g; g.fill
 drawPrice(0);
 const tag = new THREE.Group(); tag.position.set(0.3, 1.25, 0.12); ward.add(tag);
 mesh(new THREE.BoxGeometry(0.36, 0.22, 0.01), [std(0xf2c230), std(0xf2c230), std(0xf2c230), std(0xf2c230), new THREE.MeshStandardMaterial({ map: priceC.t, roughness: 0.6 }), std(0xf2c230)], tag, V(0, 0, 0));
+// [highlights] real practical sources: festoon strings of bare bulbs across the back curtain and down the wings, a lamp on the council table
+{ const bulbM = glowM(14, 11, 7), cordM = std(0x1a1414, { roughness: 0.6 }), bulbG = new THREE.SphereGeometry(0.058, 12, 8);
+  const festoon = (pts) => { const curve = new THREE.CatmullRomCurve3(pts); mesh(new THREE.TubeGeometry(curve, 80, 0.006, 4), cordM, stage, V(0, 0, 0), { cast: false });
+    const L = curve.getLength(), k = Math.floor(L / 0.32); for (let i = 1; i < k; i++) { const p = curve.getPointAt(i / k); mesh(bulbG, bulbM, stage, p.clone().add(V(0, -0.05, 0)), { cast: false }); } };
+  for (const [y, s, z] of [[2.65, 0.4, -3.25], [3.5, 0.35, -3.2]]) for (let x0 = -3.2; x0 < 3.2; x0 += 1.6) festoon([V(x0, y, z), V(x0 + 0.8, y - s, z + 0.05), V(x0 + 1.6, y, z)]);
+  for (const sx of [-1, 1]) festoon([V(sx * 3.25, 4.2, -1.2), V(sx * 3.3, 2.6, 0.2), V(sx * 3.25, 0.9, 1.6)]);
+  const lamp = new THREE.Group(); lamp.position.set(-0.55, 0.79, -0.15); table.add(lamp);
+  mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.02, 16), goldM, lamp, V(0, 0.01, 0)); mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.3, 6), goldM, lamp, V(0, 0.16, 0));
+  mesh(new THREE.CylinderGeometry(0.05, 0.13, 0.11, 20, 1, true), std(0x2a6a3a, { side: THREE.DoubleSide, roughness: 0.4 }), lamp, V(0, 0.33, 0), { cast: false });
+  mesh(new THREE.SphereGeometry(0.035, 12, 8), bulbM, lamp, V(0, 0.29, 0), { cast: false });
+  const lampL = new THREE.PointLight(0xffc880, 2.5, 2.2, 2); lampL.position.set(0, 0.25, 0); lamp.add(lampL); }
+// [highlights] step lights: a row of small bare bulbs along the lip of each riser (seen between the heads in close shots)
+{ const stepM = glowM(13, 10, 6.5), g = new THREE.SphereGeometry(0.04, 10, 6);
+  for (let i = 1; i < RISE.length; i++) for (let x = -3.05; x <= 3.05; x += 0.26) mesh(g, stepM, stage, V(x, RISE[i] + 0.035, ROWZ[i] + 0.56), { cast: false }); }
 // ======================= CAST: the channel's heroes on the risers + the council table =======================
 const SC = 0.75;
 const MID = [MYRO, GEN_G, DENYS, PETRO, GALYA], BACK = [OREST, VITALIK, TARAS, LYUSYA, CANDIDATE];
@@ -471,7 +485,7 @@ const HEROES = new Set([sov, bor, myk]);
 const headOf = (c) => () => { c.mesh.updateWorldMatrix(true, false); return c.mesh.localToWorld(px2local(256, 296).clone()); };
 const H_ = (c) => ({ name: NAMES.get(c), pos: headOf(c), r: 0.16 * (c.scale0 || 1) / 0.7, card: c });
 let CUR_N = 0;
-const HERO = id => ({ A_erase: sov, C_rule: CUR_N > 390 ? bor : null, E_council: CUR_N > 610 && CUR_N < 700 ? bor : null, F_myk: CUR_N < 826 ? myk : null, G_threat: myk, I_mech: sov, K_final: myk })[id] || null;
+const HERO = id => ({ A_erase: sov, C_parrot: bor, E_council: CUR_N > 610 && CUR_N < 700 ? bor : null, F_myk: CUR_N < 826 ? myk : null, G_threat: myk, I_mech: sov, K_final: myk })[id] || null;
 // [р10] acting tracks: every hero has one for the whole film; changes ≥ 30 frames apart, under a blink
 sov.track = [[0, 'smug'], [62, 'angry'], [CUE.RULE + 10, 'worried'], [CUE.PEOPLE + 8, 'determined'], [CUE.PCT + 6, 'happy'], [CUE.WRITE, 'hope']];
 bor.track = [[0, 'smile'], [CUE.PARROT - 12, 'worried'], [CUE.CAPTAIN - 4, 'determined'], [CUE.NOSEA + 2, 'shock'], [CUE.REJECT - 4, 'smug'], [CUE.WHERE + 6, 'worried'], [CUE.WRITE + 20, 'hope']];
@@ -593,7 +607,9 @@ function setupShot(id, n, t) { CUR_N = n;
       keyed(n, [[0, V(-1.5, 1.6, 2.4), hd(sov, 0.08, 0.02), 44], [60, V(-1.6, 1.62, 2.35), hd(sov, 0.06, 0.06), 42], [100, V(-2.25, 1.5, 1.9), hd(sov, -0.02, -0.1), 40], [167, V(-2.55, 1.62, 2.5), hd(sov, 0.3, 0.12), 46]]); break; }
     case 'B_see': keyed(n, [[168, V(0, 2.15, 6.2), V(0, 1.45, -1.0), 50], [250, V(0.3, 2.05, 5.4), V(0.2, 1.35, -0.8), 48], [282, V(0.58, 2.4, 2.55), IBOX().add(V(0, -0.14, 0)), 40], [320, V(0.52, 2.35, 2.4), IBOX().add(V(0, -0.14, 0)), 38]]); break;
     case 'C_rule': { named = [{ c: bor, f0: CUE.PARROT + 2, f1: CUE.PARROT + 24 }];
-      keyed(n, [[321, V(-1.3, 2.8, 1.9), V(-2.0, 1.75, -2.3), 42], [378, V(-1.55, 2.7, 1.5), V(-2.0, 1.5, -2.3), 40], [400, V(0.38, 1.48, 1.55), hd(bor, 0.14, -0.1), 40], [476, V(0.16, 1.44, 1.28), hd(bor, 0.16, -0.12), 36]]); break; }
+      keyed(n, [[321, V(-1.3, 2.8, 1.9), V(-2.0, 1.75, -2.3), 42], [379, V(-1.55, 2.7, 1.5), V(-2.0, 1.5, -2.3), 40]]); break; }
+    case 'C_parrot': { named = [{ c: bor, f0: CUE.PARROT + 2, f1: CUE.PARROT + 24 }];
+      keyed(n, [[380, V(0.42, 1.5, 1.6), hd(bor, 0.14, -0.1), 41], [476, V(0.16, 1.44, 1.28), hd(bor, 0.16, -0.12), 36]]); break; }
     case 'D_button': keyed(n, [[477, V(-0.7, 1.45, 1.5), BTN().add(V(0, 0.12, 0)), 44], [CUE.BEG, V(-1.05, 1.4, 1.2), BTN().add(V(0, 0.14, 0)), 40], [597, V(-1.35, 1.5, 1.35), BTN().add(V(0, 0.2, 0)), 42]]); break;
     case 'E_council': { named = [{ c: bor, f0: CUE.CAPTAIN - 2, f1: CUE.CAPTAIN + 20 }];
       keyed(n, [[598, V(0.2, 2.35, 4.6), V(0, 1.0, 1.3), 46], [640, V(-0.25, 2.1, 3.8), hd(bor, 0, -0.28), 42], [CUE.SEA, V(-0.15, 2.0, 3.4), hd(bor, 0.05, -0.32), 40], [708, V(0.25, 1.95, 2.95), V(0.05, 0.82, 1.75), 40], [746, V(0.3, 1.85, 2.8), V(0.05, 0.8, 1.75), 38]]); break; }
@@ -601,10 +617,10 @@ function setupShot(id, n, t) { CUR_N = n;
       keyed(n, [[747, V(1.75, 1.6, 4.0), hd(myk, -0.08, -0.12), 42], [CUE.POTIM, V(1.6, 1.6, 4.0), hd(myk, 0, 0.02), 40], [CUE.REJECT + 8, V(0.8, 2.0, 4.7), V(0.35, 1.05, 1.4), 46], [875, V(0.65, 2.05, 4.9), V(0.3, 1.05, 1.4), 48]]); break; }
     case 'G_threat': { named = [{ c: myk, f0: CUE.OVERMYK, f1: CUE.OVERMYK + 20 }];
       keyed(n, [[876, V(1.65, 1.62, 3.95), hd(myk, 0, -0.08), 44], [CUE.EYES, V(1.5, 1.56, 3.75), hd(myk, 0, -0.12), 40], [969, V(1.45, 1.55, 3.62), hd(myk, 0, -0.12), 39]]); break; }
-    case 'H_hinge': keyed(n, [[970, V(0.7, 2.3, 5.6), V(0, 1.4, -0.6), 50], [CUE.NU, V(-0.4, 2.2, 5.1), V(-0.4, 1.35, -0.6), 48], [1086, V(-2.15, 1.55, 3.05), FLAT().add(V(0, 0.1, 0)), 40], [1109, V(-2.25, 1.5, 2.85), FLAT().add(V(0, 0.08, 0)), 38]]); break;
+    case 'H_hinge': keyed(n, [[970, V(0.7, 2.1, 5.6), V(0, 1.0, 0.2), 50], [CUE.NU, V(-0.4, 2.05, 5.1), V(-0.4, 0.98, 0.2), 48], [1086, V(-2.15, 1.55, 3.05), FLAT().add(V(0, 0.1, 0)), 40], [1109, V(-2.25, 1.5, 2.85), FLAT().add(V(0, 0.08, 0)), 38]]); break;
     case 'I_mech': keyed(n, [[1110, V(-1.45, 1.75, 4.1), V(-2.85, 0.95, 1.35), 44], [1200, V(-1.75, 1.65, 3.6), V(-2.85, 1.0, 1.35), 42], [CUE.PCT, V(-1.9, 1.6, 3.35), TAG().add(V(0, -0.22, 0)), 40], [1349, V(-1.55, 1.75, 3.7), V(-2.5, 1.1, 1.4), 44]]); break;
     case 'J_cta': { if (n >= CUE.WRITE - 10) focusBoards = boardFocus();
-      keyed(n, [[1350, V(0.25, 2.05, 5.1), V(0, 1.3, -0.5), 48], [CUE.WRITE - 12, V(1.4, 1.95, 4.6), BOARD(), 50], [CUE.WRITE + 8, toBoard(3.0, 0.25), BOARD(), 50], [1490, toBoard(2.75, -0.1), BOARD(), 50], [1538, toBoard(2.9, -0.3, 0.25), BOARD().add(V(0, 0.15, 0)), 50]]); break; }
+      keyed(n, [[1350, V(0.25, 1.95, 5.1), V(0, 1.0, 0.3), 48], [CUE.WRITE - 12, V(1.4, 1.95, 4.6), BOARD(), 50], [CUE.WRITE + 8, toBoard(3.0, 0.25), BOARD(), 50], [1490, toBoard(2.75, -0.1), BOARD(), 50], [1538, toBoard(2.9, -0.3, 0.25), BOARD().add(V(0, 0.15, 0)), 50]]); break; }
     case 'K_final': keyed(n, [[1539, V(1.75, 1.62, 4.15), hd(myk, -0.05, 0.02), 42], [1600, V(1.6, 1.6, 3.98), hd(myk, 0, 0.03), 40], [1679, V(1.55, 1.58, 3.88), hd(myk, 0, 0.03), 39]]); break;
   }
   cards.forEach((c, i) => { actOn(c, n, i); placeLegs(c); });
