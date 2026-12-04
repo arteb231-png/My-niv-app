@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><title>Один сірник</title>
+<style>
+ html,body{margin:0;background:#000;overflow:hidden}
+ #stage{position:relative;width:1280px;height:720px}
+ #sub{position:absolute;left:0;right:0;top:612px;text-align:center;font:900 34px Inter,sans-serif;color:#fff;
+   -webkit-text-stroke:7px #000;paint-order:stroke fill;text-shadow:0 3px 8px rgba(0,0,0,.55);letter-spacing:.2px;pointer-events:none}
+ #cred{position:absolute;left:0;right:0;top:300px;text-align:center;color:#fff;font:900 64px Inter,sans-serif;opacity:0;
+   -webkit-text-stroke:9px #2a1d17;paint-order:stroke fill}
+ #cred small{display:block;font:700 22px Inter,sans-serif;-webkit-text-stroke:5px #2a1d17;margin-top:14px;letter-spacing:2px}
+</style>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js"}}</script>
+</head><body><div id="stage"><div id="sub"></div><div id="cred">ОДИН СІРНИК<small>анімація у стилі «Картки у 3D» · довгий формат</small></div></div>
+<script type="module" src="./film.js"></script></body></html>

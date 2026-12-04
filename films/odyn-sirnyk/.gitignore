@@ -1,0 +1,7 @@
+node_modules/
+out/
+out_render.log
+audio/fx_music.wav
+audio/mix.wav
+*.mp4
+audio/voice_timed.wav
