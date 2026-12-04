@@ -557,7 +557,7 @@ key.position.set(1.8, 6.5, 6.5); key.target.position.set(0, 0.8, -0.8); key.targ
 const fill = new THREE.PointLight(0xff9a60, 4, 9, 1.6); fill.position.set(-3.5, 2.6, 3.0); scene.add(fill); /* warm side wash from the wings */
 const fillR = new THREE.PointLight(0xffb070, 3, 8, 1.6); fillR.position.set(3.6, 2.6, 3.0); scene.add(fillR); /* the comment board moved to stage right */
 const faceL = new THREE.PointLight(0xff8438, 0, 1.4, 2); scene.add(faceL); const faceL2 = new THREE.PointLight(0xff8438, 0, 1.4, 2); scene.add(faceL2);
-scene.background = new THREE.Color(0x120c0c); renderer.toneMappingExposure = 0.9;
+scene.background = new THREE.Color(0x120c0c); renderer.toneMappingExposure = 0.82; /* proxy 2: mean L* 53.8 > 52 (the festoon bulbs) */
 
 // ======================= CAMERA (eye level or above) =======================
 let rollAmp = 0.016;
