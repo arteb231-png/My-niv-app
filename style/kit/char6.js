@@ -886,3 +886,27 @@ export function hatCanvas(name, S, { light = 'left' } = {}) {
   const R = newR(c.getContext('2d'), S, c.width / 2, 0.82 * S + 2.42 * S, light);
   PEOPLE[name].hat(R); return c;
 }
+// [Миколай] Святий Миколай: біла митра із золотом і червоним хрестом, довга біла борода, червона риза із золотою облямівкою, білий омофор із хрестами, золотий посох
+PEOPLE.mykolai = {
+  skin: SKIN.light, brow: '#e8e4dc', hairCol: '#f4f2ee', legs: '#b8261e', shoe: '#4a2a1a', top: '#c8302a', bottom: -0.36, flare: 0.62, age: true, blushK: 1.4,
+  arms: { l: 'hold', r: 'down' },
+  hairFront: (R) => { for (const s of [-1, 1]) part(R, P((c) => { c.moveTo(s * 0.42, -2.5); c.quadraticCurveTo(s * 0.66, -2.45, s * 0.6, -2.0); c.quadraticCurveTo(s * 0.5, -2.2, s * 0.42, -2.5); c.closePath(); }), '#f4f2ee', { k: 0.5, lw: 0.8 }); },
+  mustache: (R) => {
+    part(R, P((c) => { c.moveTo(-0.56, -2.08); c.quadraticCurveTo(-0.66, -1.5, -0.2, -1.22); c.quadraticCurveTo(0, -1.08, 0.2, -1.22); c.quadraticCurveTo(0.66, -1.5, 0.56, -2.08); c.quadraticCurveTo(0.42, -1.9, 0.2, -1.86); c.quadraticCurveTo(0, -1.76, -0.2, -1.86); c.quadraticCurveTo(-0.42, -1.9, -0.56, -2.08); c.closePath(); }), '#f6f4f0',
+      { k: 0.45, tex: (c) => ln(c, (cc) => { for (const s of [-1, 1]) { cc.moveTo(s * 0.32, -1.75); cc.quadraticCurveTo(s * 0.3, -1.5, s * 0.14, -1.32); cc.moveTo(s * 0.12, -1.72); cc.quadraticCurveTo(s * 0.12, -1.5, s * 0.04, -1.3); } }, 0.35, '#c8c4bc') });
+    for (const s of [-1, 1]) part(R, P((c) => c.ellipse(s * 0.13, -1.945, 0.13, 0.045, s * 0.25, 0, 7)), '#f6f4f0', { k: 0.4, lw: 0.7 });
+  },
+  hat: (R) => {
+    part(R, P((c) => { c.moveTo(-0.5, -2.46); c.lineTo(-0.54, -2.95); c.quadraticCurveTo(-0.3, -3.24, 0, -3.27); c.quadraticCurveTo(0.3, -3.24, 0.54, -2.95); c.lineTo(0.5, -2.46); c.quadraticCurveTo(0, -2.52, -0.5, -2.46); c.closePath(); }), '#f6f0e0',
+      { tex: (c) => { c.fillStyle = '#e0b23a'; c.fillRect(-0.55, -2.62, 1.1, 0.1); c.fillRect(-0.04, -3.25, 0.08, 0.65); text(c, '✚', 0, -2.86, 0.22, '#c8302a'); gloss(c, -0.3, -3.0, 0.14, 0.04, 0.5); } });
+  },
+  topTex: (c) => { c.fillStyle = '#e0b23a'; c.fillRect(-0.7, -0.5, 1.4, 0.08); for (let k = 0; k < 8; k++) dot(c, -0.48 + k * 0.14, -0.7, 0.025, '#f2d27a'); },
+  topDetail: (R) => {
+    part(R, P((c) => { c.moveTo(-0.36, -1.74); c.quadraticCurveTo(0, -1.5, 0.36, -1.74); c.lineTo(0.12, -1.3); c.lineTo(0.12, -0.45); c.lineTo(-0.12, -0.45); c.lineTo(-0.12, -1.3); c.closePath(); }), '#f6f0e0',
+      { k: 0.4, lw: 0.8, tex: (c) => { [-1.0, -0.72].forEach((y) => text(c, '✚', 0, y, 0.14, '#c8302a')); } });
+  },
+  props: { l: (R, [x, y]) => { part(R, T([[x, y - 0.95], [x, y + 1.05]], 0.06), '#e0b23a', { k: 0.4, lw: 0.7 }); part(R, P((c) => { c.arc(x - 0.1, y - 1.02, 0.11, -0.2, Math.PI * 1.25, true); }), '#e0b23a', { k: 0.4, lw: 0.7 }); badge(R, (c) => c.arc(x, y - 0.92, 0.05, 0, 7), '#f2d27a'); } },
+};
+// [Миколай] Кіра й Міра (2.5 року): хвостики, сукенки різних кольорів, на сукні — перша літера імені
+PEOPLE.kira = { ...PEOPLE.girl, top: '#f07aa8', kneeHem: '#f07aa8', shoe: '#c8306a', topTex: (c) => { for (let k = 0; k < 9; k++) dot(c, -0.4 + k * 0.1, -0.68, 0.025, '#fde4ee'); text(c, 'К', 0, -1.2, 0.3, '#ffffff'); dot(c, 0, -1.62, 0.04, '#e8352a'); } };
+PEOPLE.mira = { ...PEOPLE.girl, top: '#5ab8d8', kneeHem: '#5ab8d8', shoe: '#2f6ab8', topTex: (c) => { for (let k = 0; k < 9; k++) dot(c, -0.4 + k * 0.1, -0.68, 0.025, '#e4f6fd'); text(c, 'М', 0, -1.2, 0.3, '#ffffff'); dot(c, 0, -1.62, 0.04, '#f2c52a'); } };

@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Я тільки… Святий Миколай для Кіри й Міри</title>
+<!-- Серіал «Я тільки…», привітання. STYLE3 р9. Джерело — index.src.html; `node bundle.mjs` вбудовує char6.js, acting.js, dress.js і words.json → index.html.
+     ?debug=1 — шкала; ?clean=1 — без автозапуску (експорт). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&display=block">
+<style>
+  html, body { margin: 0; height: 100%; background: #0c0a08; overflow: hidden; }
+  #stage { position: absolute; left: 50%; top: 50%; transform-origin: 0 0; }
+  #stage canvas { position: absolute; left: 0; top: 0; display: block; }
+  #debug { position: fixed; left: 8px; right: 8px; bottom: 8px; display: none; font: 12px monospace; color: #fff; }
+  #debug input { width: 100%; }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="stage"><canvas id="gl"></canvas><canvas id="hud"></canvas></div>
+<div id="debug"><input id="scrub" type="range" min="0" max="37" step="0.0333" value="0"><span id="tc"></span></div>
+<audio id="snd" src="audio.m4a" preload="auto"></audio>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+//@@CHAR6@@
+//@@ACTING@@
+//@@DRESS@@
+//@@WORDS@@
+
+const Q = new URLSearchParams(location.search);
+const W = +(Q.get('w') || 720), H = +(Q.get('h') || 1280);
+const FPS = 30, DUR = 37.0;
+
+// ================= таймінг голосу =================
+const WORDS = WORDS_RAW.filter((w) => !/^\[.*\]$/.test(w.text) && w.text !== '—');
+const norm = (s) => s.replace(/[!?,.…:«»]/g, '').toLowerCase();
+const wt = (text, nth = 0) => WORDS.filter((w) => norm(w.text) === text.toLowerCase())[nth].start;
+const TM = {
+  kiro: wt('кіро'), miro: wt('міро'), pryvit: wt('привіт'), tse: wt('це'), mykolai: wt('миколай'), pryishov: wt('прийшов'), unochi: wt('уночі'), spaly: wt('спали'),
+  vse: wt('все'), chemni: wt('чемні'), dilylysia: wt('ділилися'), kashku: wt('кашку'), obiim: wt('обіймалися'), zazyrnit: wt('зазирніть'), podushky: wt('подушки'),
+  podarunky: wt('подарунки'), kiry: wt('кіри'), miry: wt('міри'), pomichnyk: wt('помічник'), yizhachok: wt('їжачок'), tsukerky: wt('цукерки'), morkvu: wt('моркву'),
+  snihovyka: wt('сніговика'), rostit: wt('ростіть'), shchaslyvymy: wt('щасливими'), liubit: wt('любіть'), zi: wt('зі'), kiro2: wt('кіро', 1), miro2: wt('міро', 1),
+  zi2: wt('зі', 1), mykolaia: wt('миколая'),
+};
+const VEND = WORDS[WORDS.length - 1].end;
+const FUNC = new Set(['я', 'на', 'у', 'в', 'і', 'й', 'не', 'за', 'а', 'з', 'зі', 'до', 'о', 'це', 'ж', 'як', 'про', 'що', 'ви', 'ще', 'для', 'та', 'тож', 'там', 'мій', 'мої']);
+const SUBS = []; { let buf = []; for (const w of WORDS) { buf.push(w); if (FUNC.has(norm(w.text)) && buf.length < 3) continue; SUBS.push([buf[0].start - 0.05, buf.map((b) => b.text).join(' '), /!/.test(w.text) ? 1 : 0]); buf = []; } }
+// ранок настає на «зазирніть під подушки»
+const MORN = TM.zazyrnit - 0.15;
+
+// ================= утиліти =================
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+const smooth = (u) => u * u * (3 - 2 * u);
+const backOut = (u) => { const c = 1.7; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const PI = Math.PI;
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+function canvasTex(w, h, draw, srgb = true) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+const FONT = (px) => `900 ${px}px Montserrat, Inter, sans-serif`;
+const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.7, ...o });
+const RB = (w, h, d, r = 0.06) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2 - 0.001, h / 2 - 0.001, d / 2 - 0.001));
+function shadowAll(o) { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return o; }
+const mesh = (geo, mat, x = 0, y = 0, z = 0, parent) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); if (parent) parent.add(m); return m; };
+function track(keys) { return (t) => { let i = 0; for (let k = 0; k < keys.length; k++) if (keys[k][0] <= t) i = k; const a = keys[i], b = keys[i + 1]; if (!b || b[4] === 'cut') return V(a[1], a[2], a[3]); const u = smooth(seg(t, a[0], b[0])); return V(a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u, a[3] + (b[3] - a[3]) * u); }; }
+function pw(keys, t) { if (t <= keys[0][0]) return keys[0][1]; for (let k = 0; k < keys.length - 1; k++) if (t < keys[k + 1][0]) return keys[k][1] + (keys[k + 1][1] - keys[k][1]) * seg(t, keys[k][0], keys[k + 1][0]); return keys[keys.length - 1][1]; }
+function sign(text, w, h, bg, fg, px, o = {}) {
+  return canvasTex(Math.round(w * 400), Math.round(h * 400), (g, cw, ch) => {
+    g.fillStyle = bg; if (o.round) { g.beginPath(); g.roundRect(0, 0, cw, ch, ch * 0.25); g.fill(); } else g.fillRect(0, 0, cw, ch);
+    if (o.border) { g.lineWidth = ch * 0.06; g.strokeStyle = o.border; g.strokeRect(ch * 0.05, ch * 0.05, cw - ch * 0.1, ch - ch * 0.1); }
+    g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const lines = text.split('\n'); g.font = FONT(px); const mw = Math.max(...lines.map((l) => g.measureText(l).width)); if (mw > cw * 0.88) px = Math.floor(px * cw * 0.88 / mw); g.font = FONT(px); lines.forEach((l, i) => g.fillText(l, cw / 2, ch / 2 + (i - (lines.length - 1) / 2) * px * 1.05));
+  });
+}
+
+// ================= рендерер, сцена =================
+const glc = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas: glc, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x1a1614);
+const camera = new THREE.PerspectiveCamera(62, W / H, 0.05, 200);
+const key = new THREE.DirectionalLight(0xfff2e0, 2.4); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -3, near: 0.5, far: 30 }); key.shadow.bias = -0.0008; key.shadow.radius = 3; scene.add(key); scene.add(key.target);
+const hemi = new THREE.HemisphereLight(0xf0f4ff, 0x8a7a6a, 1.5); scene.add(hemi);
+const camFill = new THREE.PointLight(0xfff0e0, 2.0, 9, 1.6); scene.add(camFill);
+const D = makeDresser(THREE, { seed: 23, RoundedBoxGeometry });
+
+// ================= спільний реквізит: годинник, ноутбук, екран «ШУКАЙКО» =================
+function makeClock(parent, x, y, z, r = 0.2, rim = 0x2a2a2e) {
+  const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g);
+  mesh(new THREE.CylinderGeometry(r + 0.025, r + 0.025, 0.05, 36), std(rim, { roughness: 0.4 }), 0, 0, 0, g).rotation.x = PI / 2;
+  mesh(new THREE.CircleGeometry(r, 36), new THREE.MeshStandardMaterial({ roughness: 0.5, map: canvasTex(256, 256, (c, w) => { c.fillStyle = '#fbf8f0'; c.fillRect(0, 0, w, w); c.fillStyle = '#2a1d17'; c.font = FONT(30); c.textAlign = 'center'; c.textBaseline = 'middle'; for (let k = 1; k <= 12; k++) { const a = k / 12 * PI * 2; c.fillText(String(k), 128 + Math.sin(a) * 100, 128 - Math.cos(a) * 100); } }) }), 0, 0, 0.026, g);
+  const hp = new THREE.Group(), mp = new THREE.Group(); hp.position.z = 0.032; mp.position.z = 0.036; g.add(hp, mp);
+  mesh(new THREE.BoxGeometry(0.022, r * 0.55, 0.006), std(0x2a1d17), 0, r * 0.25, 0, hp);
+  mesh(new THREE.BoxGeometry(0.013, r * 0.85, 0.006), std(0x2a1d17), 0, r * 0.4, 0, mp);
+  mesh(new THREE.SphereGeometry(0.018, 10, 8), std(0xc8302a), 0, 0, 0.04, g);
+  return (hours) => { hp.rotation.z = -((hours % 12) / 12) * PI * 2; mp.rotation.z = -(hours % 1) * PI * 2; };
+}
+const SC = document.createElement('canvas'); SC.width = 640; SC.height = 400; const sg = SC.getContext('2d');
+const scrTex = new THREE.CanvasTexture(SC); scrTex.colorSpace = THREE.SRGBColorSpace; scrTex.anisotropy = 8;
+const hogSticker = canvasTex(128, 128, (c) => { c.fillStyle = '#f2c52a'; c.beginPath(); c.arc(64, 64, 60, 0, 7); c.fill(); c.fillStyle = '#6a4a2a'; for (let k = 0; k < 9; k++) { const a = PI * 0.9 + k * 0.16; c.beginPath(); c.moveTo(64 + Math.cos(a) * 20, 70 + Math.sin(a) * 20); c.lineTo(64 + Math.cos(a) * 48, 70 + Math.sin(a) * 40); c.lineTo(64 + Math.cos(a + 0.1) * 20, 70 + Math.sin(a + 0.1) * 20); c.fill(); } c.fillStyle = '#c8ccd4'; c.beginPath(); c.ellipse(64, 76, 34, 22, 0, 0, 7); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.arc(80, 70, 5, 0, 7); c.arc(100, 80, 5, 0, 7); c.fill(); });
+function makeLaptop(parent, x, y, z, ry, sticker) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g);
+  const body = std(0x9aa0aa, { metalness: 0.6, roughness: 0.35 });
+  mesh(RB(0.38, 0.016, 0.26, 0.006), body, 0, 0.008, 0, g);
+  mesh(new THREE.PlaneGeometry(0.33, 0.12), std(0x2a2a30), 0, 0.0165, -0.03, g).rotation.x = -PI / 2;
+  const lid = new THREE.Group(); lid.position.set(0, 0.016, -0.13); g.add(lid);
+  mesh(RB(0.38, 0.25, 0.01, 0.006), body, 0, 0.125, 0, lid);
+  const scr = mesh(new THREE.PlaneGeometry(0.35, 0.219), new THREE.MeshBasicMaterial({ map: scrTex, toneMapped: false, color: 0xcfcfcf }), 0, 0.128, 0.0055, lid);
+  if (sticker) { const s = mesh(new THREE.CircleGeometry(0.045, 24), new THREE.MeshStandardMaterial({ map: hogSticker, roughness: 0.6 }), 0.06, 0.14, -0.0055, lid); s.rotation.y = PI; }
+  mesh(new THREE.CircleGeometry(0.02, 20), new THREE.MeshBasicMaterial({ color: 0xe8ecf2 }), -0.05, 0.12, -0.0055, lid).rotation.y = PI;
+  const glow = new THREE.PointLight(0x9ad0ff, 0, 1.8, 1.8); glow.position.set(0, 0.2, 0.25); g.add(glow);
+  shadowAll(g); scr.castShadow = false;
+  return { g, lid, glow, set(open, lit) { lid.rotation.x = PI / 2 * (1 - open) - 0.28 * open; scr.visible = open > 0.5; glow.intensity = lit * open; } };
+}
+// їжак-терка (пасхалка серіалу): купол з дірками, колючки, носик, очі зі зіницями
+function makeHedgehog() {
+  const hog = new THREE.Group(); const pupils = [];
+  const metal = new THREE.MeshStandardMaterial({ color: 0xd8dce4, metalness: 0.8, roughness: 0.28, map: canvasTex(256, 128, (g) => { g.fillStyle = '#d8dce4'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#5a5e68'; for (let y = 10; y < 128; y += 16) for (let x = (y % 32) / 2; x < 256; x += 16) { g.beginPath(); g.ellipse(x, y, 4, 2.5, 0, 0, 7); g.fill(); } }) });
+  const body = mesh(new THREE.SphereGeometry(0.13, 28, 16, 0, PI * 2, 0, PI / 2), metal, 0, 0, 0, hog); body.scale.set(1.25, 0.95, 0.9);
+  mesh(new THREE.CircleGeometry(0.13, 28), std(0x8a8e98, { metalness: 0.6 }), 0, 0.001, 0, hog).rotation.x = -PI / 2;
+  const sp = std(0x6a4a2a, { roughness: 0.7 }), r = rng(31);
+  for (let k = 0; k < 26; k++) { const a = -0.3 + r() * PI * 1.25 - PI * 0.5, b = 0.35 + r() * 0.9; const d = V(-Math.abs(Math.cos(b)) * 0.85 - 0.1, Math.sin(b), Math.sin(a) * Math.cos(b) * 0.9).normalize(); const c = mesh(new THREE.ConeGeometry(0.018, 0.08, 6), sp, d.x * 0.14, d.y * 0.11 + 0.01, d.z * 0.11, hog); c.quaternion.setFromUnitVectors(V(0, 1, 0), d); }
+  const snout = mesh(new THREE.ConeGeometry(0.045, 0.09, 14), metal, 0.18, 0.05, 0, hog); snout.rotation.z = -PI / 2;
+  mesh(new THREE.SphereGeometry(0.018, 10, 8), std(0x1a1a1a, { roughness: 0.3 }), 0.225, 0.05, 0, hog);
+  for (const s of [-1, 1]) { mesh(new THREE.SphereGeometry(0.028, 14, 10), std(0xffffff, { roughness: 0.3 }), 0.12, 0.095, s * 0.045, hog); const p = mesh(new THREE.SphereGeometry(0.014, 10, 8), std(0x111111, { roughness: 0.2 }), 0.142, 0.1, s * 0.045, hog); pupils.push([p, s]); }
+  shadowAll(hog); scene.add(hog);
+  return { hog, look(pz, py = 0) { pupils.forEach(([p, s]) => p.position.set(0.142, 0.1 + py * 0.008, s * 0.045 + pz * 0.013)); } };
+}
+
+// [Р8] шпалери/кахель поверх стіни: візерунок, щоб стіни не були порожніми
+function patternPlane(parent, x, y0, y1, z, w, ry, tex, tile = 0.5) {
+  const t = tex.clone(); t.needsUpdate = true; t.repeat.set(w / tile, (y1 - y0) / tile);
+  const m = mesh(new THREE.PlaneGeometry(w, y1 - y0), new THREE.MeshStandardMaterial({ map: t, roughness: 0.85 }), x, (y0 + y1) / 2, z, parent); m.rotation.y = ry; m.receiveShadow = true; return m;
+}
+const wallpaperTex = canvasTex(128, 128, (c) => { c.fillStyle = '#e8dcc4'; c.fillRect(0, 0, 128, 128); c.fillStyle = '#d4c3a2'; c.fillRect(0, 0, 40, 128); c.fillStyle = '#c9b48e'; for (const [x, y] of [[20, 24], [20, 88], [84, 56], [84, 120]]) { c.beginPath(); c.moveTo(x, y - 12); c.lineTo(x + 8, y); c.lineTo(x, y + 12); c.lineTo(x - 8, y); c.fill(); } c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(40, 0, 3, 128); });
+const tileTex = canvasTex(128, 128, (c) => { c.fillStyle = '#9ccac2'; c.fillRect(0, 0, 128, 128); c.fillStyle = '#d8ece6'; for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) { c.fillStyle = (x + y) % 2 ? '#d2e8e2' : '#c4e0d8'; c.fillRect(x * 64 + 3, y * 64 + 3, 58, 58); } });
+const ceilTex = canvasTex(128, 128, (c) => { c.fillStyle = '#c8ccc8'; c.fillRect(0, 0, 128, 128); c.fillStyle = '#f4f4f0'; c.fillRect(4, 4, 120, 120); c.fillStyle = 'rgba(120,120,110,0.25)'; for (let k = 0; k < 160; k++) c.fillRect(8 + (k * 37) % 112, 8 + (k * 53) % 112, 2, 2); });
+const stuccoTex = canvasTex(128, 128, (c) => { c.fillStyle = '#f2ece0'; c.fillRect(0, 0, 128, 128); c.strokeStyle = '#d8ccb4'; c.lineWidth = 3; c.strokeRect(10, 10, 108, 108); c.beginPath(); c.arc(64, 64, 22, 0, 7); c.stroke(); });
+
+// ================= вітальня ввечері (x ≈ 0) =================
+const living = new THREE.Group(); scene.add(living);
+const SOFA = { x: -0.2, z: -1.75, seat: 0.46, front: -1.3 };
+let clockHome, floorLampL, sofaEyes = [], mugSteam = [], hallLight;
+{
+  const R = 2.9;
+  D.floor(living, { x: 0.1, z: 0.6, w: 7.6, d: 6.2, kind: 'planks', base: '#8a5a3a' });
+  // задня стіна з дверним прорізом у коридор [−2.75, −1.85]
+  D.wall(living, { x: -3.1, z: -2.4, w: 0.7, h: R, base: '#e8dcc4', trim: '#6a4a32', panel: '#7a6a9a', decor: false });
+  D.wall(living, { x: 0.875, z: -2.4, w: 5.45, h: R, base: '#e8dcc4', trim: '#6a4a32', panel: '#7a6a9a', skip: [[0.25, 1.85], [-2.05, -1.45], [-1.7, 0.2]] });
+  mesh(new THREE.PlaneGeometry(0.9, R - 2.1), std(0xe8dcc4, { roughness: 0.9 }), -2.3, 2.1 + (R - 2.1) / 2, -2.4, living);
+  [[-2.78, 1.05, 0.07, 2.12], [-1.82, 1.05, 0.07, 2.12], [-2.3, 2.12, 1.03, 0.07]].forEach(([x, y, w, h]) => mesh(new THREE.BoxGeometry(w, h, 0.06), std(0x6a4a32), x, y, -2.38, living));
+  // коридор за дверима: темно, нічник
+  const hall = new THREE.Group(); living.add(hall);
+  mesh(new THREE.PlaneGeometry(1.4, 1.6), std(0x6a5a4a), -2.3, 0.002, -3.2, hall).rotation.x = -PI / 2;
+  mesh(new THREE.PlaneGeometry(1.4, R), std(0x8a7a6a, { roughness: 0.95 }), -2.3, R / 2, -3.95, hall);
+  [-1, 1].forEach((s) => { const m = mesh(new THREE.PlaneGeometry(1.6, R), std(0x7a6a5a, { roughness: 0.95 }), -2.3 + s * 0.65, R / 2, -3.2, hall); m.rotation.y = -s * PI / 2; });
+  D.poster(hall, { x: -2.3, y: 1.6, z: -3.94, w: 0.35, h: 0.45, kind: 'frame' });
+  hallLight = new THREE.PointLight(0xffb070, 0.6, 3, 2); hallLight.position.set(-2.3, 0.5, -3.6); hall.add(hallLight);
+  mesh(new THREE.SphereGeometry(0.03, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd8a0 }), -2.3, 0.4, -3.93, hall);
+  D.wall(living, { x: -3.4, z: 0.6, ry: PI / 2, w: 6.2, h: R, base: '#e8dcc4', trim: '#6a4a32', panel: '#7a6a9a' });
+  D.wall(living, { x: 3.65, z: 0.6, ry: -PI / 2, w: 6.2, h: R, base: '#e8dcc4', trim: '#6a4a32', panel: '#7a6a9a' });
+  mesh(new THREE.PlaneGeometry(7.6, 6.2), std(0xf2ece0), 0.1, R, 0.6, living).rotation.x = PI / 2;
+  patternPlane(living, 0.875, 0.98, R - 0.07, -2.397, 5.45, 0, wallpaperTex, 0.42); patternPlane(living, -3.1, 0.98, R - 0.07, -2.397, 0.7, 0, wallpaperTex, 0.42);
+  patternPlane(living, -3.397, 0.98, R - 0.07, 0.6, 6.2, PI / 2, wallpaperTex, 0.42); patternPlane(living, 3.647, 0.98, R - 0.07, 0.6, 6.2, -PI / 2, wallpaperTex, 0.42);
+  { const c = patternPlane(living, 0.1, 0, 6.2, 0, 7.6, 0, stuccoTex, 0.9); c.rotation.set(PI / 2, 0, 0); c.position.set(0.1, R - 0.005, 0.6); }
+  // вікно на нічне місто + місяць
+  D.windowView(living, { x: 1.9, y: 1.65, z: -2.36, w: 1.3, h: 1.15, kind: 'dusk' });
+  mesh(new THREE.CircleGeometry(0.07, 24), new THREE.MeshBasicMaterial({ color: 0xfff4d0 }), 2.25, 2.0, -2.37, living);
+  // годинник над диваном
+  clockHome = makeClock(living, -0.95, 2.25, -2.37, 0.19);
+  // торшер праворуч від дивана
+  const fl = new THREE.Group(); fl.position.set(1.12, 0, -2.08); living.add(fl);
+  mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.03, 20), std(0x2a2a2e), 0, 0.015, 0, fl);
+  mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.55, 8), std(0x2a2a2e, { metalness: 0.5 }), 0, 0.8, 0, fl);
+  mesh(new THREE.CylinderGeometry(0.17, 0.26, 0.3, 24, 1, true), std(0xf2d8a0, { side: THREE.DoubleSide, emissive: 0x8a6a30, emissiveIntensity: 0.5 }), 0, 1.62, 0, fl);
+  floorLampL = new THREE.PointLight(0xffc890, 5, 6, 1.6); floorLampL.position.set(0, 1.5, 0.05); fl.add(floorLampL);
+  shadowAll(fl);
+  // полиці, вазони, бічний столик, коробка з-під піци, капці
+  D.shelf(living, { x: -3.22, z: -0.6, w: 1.4, h: 1.9, kind: 'home', frame: '#4a5a7a' }).rotation.y = PI / 2;
+  D.plant(living, { x: -2.95, z: -1.95, size: 1.7, kind: 'tall' });
+  [[-1.0, 0.5], [-0.8, -0.65]].forEach(([x, z], k) => { const s = mesh(RB(0.1, 0.05, 0.25, 0.03), std(0x8a5ab8, { roughness: 0.95 }), x + k * 0.12, 0.025, z, living); s.rotation.y = 0.3 + k * 0.5; s.castShadow = true; });
+  // пара над чашкою
+  const stTex = canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,0.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
+  for (let k = 0; k < 6; k++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: stTex, transparent: true, depthWrite: false, opacity: 0.35 })); mugSteam.push(s); scene.add(s); }
+}
+
+// ================= думки-бульбашки =================
+const bubbleTex = (draw) => canvasTex(360, 240, (g, w, h) => { g.fillStyle = '#fffaf0'; g.strokeStyle = '#2a1d17'; g.lineWidth = 8; g.beginPath(); g.ellipse(w / 2, 95, 168, 88, 0, 0, 7); g.fill(); g.stroke(); [[70, 200, 16], [40, 226, 9]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke(); }); g.save(); g.beginPath(); g.ellipse(w / 2, 95, 160, 80, 0, 0, 7); g.clip(); draw(g, w); g.restore(); });
+
+// ================= Миколай: дитяча кімната, два ліжечка, гірлянда, ялинка, сніг за вікном =================
+const mr = rng(612);
+const G = (x, y, z, ry = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; return g; };
+const BEDK = V(-1.45, 0, -1.98), BEDM = V(0.2, 0, -1.98), MATT = 0.42;
+const KIRA_LIE = V(BEDK.x + 0.52, MATT + 0.12, -1.9), MIRA_LIE = V(BEDM.x + 0.52, MATT + 0.12, -1.9);
+const KIRA = V(-0.75, 0, -1.05), MIRA = V(0.35, 0, -1.05), MYK = V(0.95, 0, -1.25), MYKC = V(-0.2, 0, -1.4), HOGP0 = V(-1.6, 0, -0.6), SNOWP = V(1.9, 1.11, -2.22);
+let gifts = [], garland = [], treeLights = [];
+const giftTex = (name, col) => canvasTex(128, 64, (c) => { c.fillStyle = '#fffaf0'; c.fillRect(0, 0, 128, 64); c.strokeStyle = col; c.lineWidth = 6; c.strokeRect(3, 3, 122, 58); c.fillStyle = col; c.font = '900 34px Montserrat, Inter, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(name, 64, 34); });
+function bed(p, col, col2) {
+  const g = G(p.x, 0, p.z); living.add(g);
+  const wood = std(0xf4efe6, { roughness: 0.5 });
+  mesh(RB(1.32, 0.14, 0.74, 0.03), wood, 0, 0.22, 0, g);
+  [[-0.66, 0.78], [0.66, 0.6]].forEach(([x, h]) => { mesh(RB(0.06, h, 0.76, 0.03), wood, x, h / 2, 0, g); mesh(new THREE.SphereGeometry(0.05, 12, 8), wood, x, h + 0.02, -0.34, g); mesh(new THREE.SphereGeometry(0.05, 12, 8), wood, x, h + 0.02, 0.34, g); });
+  for (let k = 0; k < 7; k++) mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.26, 8), wood, -0.5 + k * 0.165, 0.42, 0.36, g);   // бортик
+  mesh(new THREE.BoxGeometry(1.26, 0.02, 0.03), wood, 0, 0.55, 0.36, g);
+  mesh(RB(1.24, 0.12, 0.68, 0.04), std(0xfbf8f2, { roughness: 0.9 }), 0, MATT - 0.06, 0, g);
+  const bl = mesh(RB(0.92, 0.3, 0.7, 0.08), std(col, { roughness: 0.95, map: canvasTex(128, 128, (c) => { c.fillStyle = col; c.fillRect(0, 0, 128, 128); c.fillStyle = col2; for (let k = 0; k < 14; k++) { const x = (k * 37) % 128, y = (k * 59) % 128; c.beginPath(); for (let a = 0; a < 5; a++) { const r = a % 2 ? 4 : 9; c.lineTo(x + Math.cos(a * 1.257 - 1.57) * r, y + Math.sin(a * 1.257 - 1.57) * r); } c.fill(); } }) }), 0.17, MATT + 0.1, 0.0, g);
+  const pil = mesh(RB(0.34, 0.12, 0.5, 0.06), std(0xffffff, { roughness: 0.9 }), -0.43, MATT + 0.04, -0.02, g); pil.rotation.z = 0.12;
+  shadowAll(g); return { g, bl, pil };
+}
+const bedK = bed(BEDK, '#f07aa8', '#fde4ee'), bedM = bed(BEDM, '#5ab8d8', '#e4f6fd');
+// подарунки під подушками
+[[bedK, 'КІРА', '#e8357a', '#f2c52a'], [bedM, 'МІРА', '#2f8ab8', '#f2c52a']].forEach(([b, name, col, rib], i) => {
+  const g = new THREE.Group(); scene.add(g);
+  mesh(RB(0.22, 0.18, 0.22, 0.02), std(col, { roughness: 0.4 }), 0, 0.09, 0, g);
+  mesh(new THREE.BoxGeometry(0.232, 0.19, 0.04), std(rib), 0, 0.09, 0, g); mesh(new THREE.BoxGeometry(0.04, 0.19, 0.232), std(rib), 0, 0.09, 0, g);
+  [-1, 1].forEach((s) => { const lp = mesh(new THREE.TorusGeometry(0.045, 0.014, 8, 16), std(rib), s * 0.045, 0.21, 0, g); lp.rotation.set(0, PI / 2, s * 0.6); });
+  const tag = mesh(new THREE.PlaneGeometry(0.2, 0.1), new THREE.MeshBasicMaterial({ map: giftTex(name, col), toneMapped: false }), 0, 0.09, 0.121, g);
+  shadowAll(g); gifts.push({ g, b, home: b.g.position.clone().add(V(-0.43, MATT + 0.02, -0.02)), out: b.g.position.clone().add(V(-0.1, MATT + 0.17, 0.25)) });
+});
+// гірлянда над ліжками
+{ const cols = [0xff5a5a, 0xffd25a, 0x6ad86a, 0x5ab8ff, 0xff8ad8];
+  mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(-2.3, 2.2, -2.36), V(-1.4, 1.95, -2.33), V(-0.5, 2.2, -2.36), V(0.3, 1.95, -2.33), V(1.0, 2.2, -2.36)]), 40, 0.004, 4), std(0x2a3a2a), 0, 0, 0, living);
+  const cv = new THREE.CatmullRomCurve3([V(-2.3, 2.2, -2.36), V(-1.4, 1.95, -2.33), V(-0.5, 2.2, -2.36), V(0.3, 1.95, -2.33), V(1.0, 2.2, -2.36)]);
+  for (let k = 0; k < 22; k++) { const p = cv.getPoint(k / 21); const m = mesh(new THREE.SphereGeometry(0.025, 10, 8), new THREE.MeshStandardMaterial({ color: cols[k % 5], emissive: cols[k % 5], emissiveIntensity: 1.6 }), p.x, p.y - 0.03, p.z + 0.02, living); garland.push(m); } }
+// ялинка в кутку з вогниками, зіркою
+{ const t = G(2.75, 0, -1.55); living.add(t);
+  mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.22, 16), std(0xc8302a, { roughness: 0.5 }), 0, 0.11, 0, t);
+  [[0.62, 0.55, 0.45], [0.5, 0.48, 0.85], [0.36, 0.42, 1.2], [0.22, 0.34, 1.5]].forEach(([r, h, y]) => mesh(new THREE.ConeGeometry(r, h, 18), std(0x2f7a4a, { roughness: 0.8 }), 0, y, 0, t));
+  mesh(new THREE.OctahedronGeometry(0.09), new THREE.MeshStandardMaterial({ color: 0xffd84a, emissive: 0xffb02a, emissiveIntensity: 1.2 }), 0, 1.74, 0, t);
+  for (let k = 0; k < 26; k++) { const y = 0.35 + (k / 26) * 1.25, r = 0.55 * (1 - (y - 0.3) / 1.45) + 0.04, a = k * 2.4; const m = mesh(new THREE.SphereGeometry(0.03, 8, 6), new THREE.MeshStandardMaterial({ color: [0xff5a5a, 0xffd25a, 0x5ab8ff, 0xffffff][k % 4], emissive: [0xff5a5a, 0xffd25a, 0x5ab8ff, 0xffffff][k % 4], emissiveIntensity: 1.2 }), Math.cos(a) * r, y, Math.sin(a) * r, t); treeLights.push(m); }
+  shadowAll(t); }
+// килимок, іграшки: ведмедик, кубики, м'ячик
+{ const rug = mesh(new THREE.CircleGeometry(1.0, 40), std(0xf4d8e0, { roughness: 0.95, map: canvasTex(128, 128, (c) => { c.fillStyle = '#f4d8e0'; c.fillRect(0, 0, 128, 128); c.strokeStyle = '#c8e4f0'; c.lineWidth = 8; for (let r = 14; r < 64; r += 16) { c.beginPath(); c.arc(64, 64, r, 0, 7); c.stroke(); } }) }), -0.35, 0.004, -0.75, living); rug.rotation.x = -PI / 2; rug.scale.y = 0.7; rug.receiveShadow = true;
+  const ted = G(-2.55, 0, -1.1, 0.6); living.add(ted); const fur = std(0xb8834a, { roughness: 0.95 });
+  mesh(new THREE.SphereGeometry(0.13, 16, 12), fur, 0, 0.13, 0, ted); mesh(new THREE.SphereGeometry(0.1, 16, 12), fur, 0, 0.3, 0, ted); [-1, 1].forEach((s) => { mesh(new THREE.SphereGeometry(0.04, 10, 8), fur, s * 0.07, 0.39, 0, ted); mesh(new THREE.SphereGeometry(0.045, 10, 8), fur, s * 0.12, 0.05, 0.06, ted); mesh(new THREE.SphereGeometry(0.014, 8, 6), std(0x1a1a1a), s * 0.035, 0.32, 0.088, ted); });
+  mesh(new THREE.SphereGeometry(0.03, 10, 8), std(0xe8c89a), 0, 0.28, 0.09, ted); mesh(new THREE.TorusGeometry(0.06, 0.012, 6, 14), std(0xd8302a), 0, 0.22, 0.02, ted).rotation.x = PI / 2; shadowAll(ted);
+  [[1.05, -0.55, '#e8352a', 'А'], [1.2, -0.45, '#2f6ab8', 'Б'], [1.12, -0.5, '#f2c52a', 'В']].forEach(([x, z, col, L], i) => { const b = mesh(RB(0.12, 0.12, 0.12, 0.015), std(col, { roughness: 0.5, map: canvasTex(32, 32, (c) => { c.fillStyle = col; c.fillRect(0, 0, 32, 32); c.fillStyle = '#fff'; c.font = '900 22px Montserrat, Inter, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(L, 16, 17); }) }), x, 0.06 + (i === 2 ? 0.12 : 0), z, living); b.rotation.y = i * 0.5; b.castShadow = true; });
+  const ball = mesh(new THREE.SphereGeometry(0.1, 20, 14), std(0xffffff, { roughness: 0.4, map: canvasTex(64, 32, (c) => { ['#e8352a', '#f2c52a', '#2f6ab8', '#3a9a5a'].forEach((cl, k) => { c.fillStyle = cl; c.fillRect(k * 16, 0, 16, 32); }); }) }), 0.55, 0.1, -0.35, living); ball.castShadow = true;
+  // підвіконня й сніговик на ньому
+  mesh(new THREE.BoxGeometry(1.45, 0.04, 0.2), std(0xf4f2ec), 1.9, 1.07, -2.3, living);
+}
+const snowman = G(SNOWP.x, SNOWP.y, SNOWP.z); scene.add(snowman);
+{ const wht = std(0xffffff, { roughness: 0.6 }); mesh(new THREE.SphereGeometry(0.075, 16, 12), wht, 0, 0.06, 0, snowman); mesh(new THREE.SphereGeometry(0.055, 16, 12), wht, 0, 0.16, 0, snowman); mesh(new THREE.SphereGeometry(0.04, 16, 12), wht, 0, 0.24, 0, snowman);
+  [-1, 1].forEach((s) => mesh(new THREE.SphereGeometry(0.007, 8, 6), std(0x1a1a1a), s * 0.014, 0.255, 0.035, snowman)); mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.05, 12), std(0x2a2a2e), 0, 0.29, 0, snowman); mesh(new THREE.TorusGeometry(0.05, 0.012, 6, 14), std(0xd8302a), 0, 0.2, 0, snowman).rotation.x = PI / 2; shadowAll(snowman); }
+// морква (летить на ніс сніговику), кошик цукерок у їжачка
+const carrot = new THREE.Group(); { const m = mesh(new THREE.ConeGeometry(0.014, 0.08, 10), std(0xf07a2a, { roughness: 0.6 }), 0, 0, 0, carrot); m.rotation.x = PI / 2; mesh(new THREE.SphereGeometry(0.01, 6, 4), std(0x3a8a3a), 0, 0, -0.045, carrot); } scene.add(carrot);
+const candy = new THREE.Group(); scene.add(candy);
+{ mesh(new THREE.CylinderGeometry(0.1, 0.08, 0.07, 16, 1, true), std(0xc89a5a, { side: THREE.DoubleSide, roughness: 0.8 }), 0, 0.035, 0, candy); mesh(new THREE.CircleGeometry(0.08, 16), std(0xb88a4a), 0, 0.002, 0, candy).rotation.x = -PI / 2; mesh(new THREE.TorusGeometry(0.1, 0.008, 6, 16, PI), std(0xb88a4a), 0, 0.07, 0, candy);
+  for (let k = 0; k < 7; k++) { const a = k * 0.9, cl = ['#e8352a', '#f2c52a', '#3a9a5a', '#2f6ab8', '#e87ab8'][k % 5]; const c = mesh(new THREE.SphereGeometry(0.025, 10, 8), std(cl, { roughness: 0.3 }), Math.cos(a) * 0.05, 0.075, Math.sin(a) * 0.05, candy); c.scale.x = 1.5; } shadowAll(candy); }
+// мішок Миколая
+const sack = new THREE.Group(); { const s = mesh(new THREE.SphereGeometry(0.2, 18, 14), std(0xc8302a, { roughness: 0.85 }), 0, 0.18, 0, sack); s.scale.set(1, 1.15, 0.9); mesh(new THREE.TorusGeometry(0.05, 0.015, 6, 14), std(0xe0b23a), 0, 0.42, 0, sack).rotation.x = PI / 2; mesh(new THREE.ConeGeometry(0.07, 0.1, 12), std(0xc8302a), 0, 0.48, 0, sack); } shadowAll(sack); scene.add(sack);
+const hogHome = makeHedgehog(); hogHome.hog.scale.setScalar(1.1);
+// сніг за вікном
+const snowTex = canvasTex(32, 32, (g) => { const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); });
+const snow = []; for (let k = 0; k < 60; k++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: snowTex, transparent: true, depthWrite: false })); s.userData = { x: (mr() - 0.5) * 1.2, ph: mr(), v: 0.15 + mr() * 0.15, s: 0.015 + mr() * 0.02 }; scene.add(s); snow.push(s); }
+// чарівні іскри (поява Миколая, подарунки) і сердечка
+const sparkTex = canvasTex(64, 64, (g) => { g.fillStyle = '#fff'; g.beginPath(); for (let k = 0; k < 8; k++) { const a = k * PI / 4, r = k % 2 ? 8 : 30; g.lineTo(32 + Math.cos(a) * r, 32 + Math.sin(a) * r); } g.fill(); });
+const heartTex = canvasTex(64, 64, (g) => { g.fillStyle = '#ff5a8a'; g.strokeStyle = '#2a1d17'; g.lineWidth = 4; g.beginPath(); g.moveTo(32, 54); g.bezierCurveTo(4, 34, 8, 8, 32, 20); g.bezierCurveTo(56, 8, 60, 34, 32, 54); g.fill(); g.stroke(); });
+const sparks = []; for (let k = 0; k < 30; k++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: sparkTex, transparent: true, depthWrite: false, color: [0xfff4c0, 0xffd84a, 0xffffff][k % 3] })); s.userData = { a: mr() * PI * 2, b: mr() * 2 - 1, v: 0.4 + mr() * 0.6, ph: mr() }; scene.add(s); sparks.push(s); }
+const hearts = []; for (let k = 0; k < 6; k++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false })); s.userData = { ph: k / 6, x: (mr() - 0.5) * 0.4 }; scene.add(s); hearts.push(s); }
+function burst(list, c, t, t0, dur, r = 0.6, size = 0.07) { list.forEach((s) => { const d = s.userData, u = (t - t0) / dur; if (u < 0 || u > 1) { s.visible = false; return; } s.visible = true; const e = 1 - (1 - u) * (1 - u); s.position.set(c.x + Math.cos(d.a) * r * e * d.v, c.y + d.b * r * 0.6 * e + 0.2 * e, c.z + Math.sin(d.a) * r * 0.5 * e * d.v); s.scale.setScalar(size * Math.sin(u * PI) * (0.6 + d.v * 0.6)); s.material.rotation = u * 4 + d.a; }); }
+const zTex = canvasTex(64, 64, (g) => { g.font = '900 52px Montserrat, Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 8; g.strokeStyle = '#2a1d17'; g.strokeText('Z', 32, 34); g.fillStyle = '#fff'; g.fillText('Z', 32, 34); });
+const zs = []; for (let k = 0; k < 6; k++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: zTex, transparent: true, depthWrite: false, depthTest: false })); s.renderOrder = 5; scene.add(s); zs.push(s); }
+function zzz(src, on, t, size, lo, hi) { for (let k = lo; k < hi; k++) { const s = zs[k], u = (t * 0.55 + (k - lo) / 3) % 1; s.visible = on; if (!on) continue; s.position.set(src.x + u * 0.2, src.y + u * 0.4, src.z + 0.1); s.scale.setScalar(size * (0.5 + u)); s.material.opacity = Math.sin(u * PI); } }
+const dustHome = D.dust(scene, { center: V(-0.3, 1.3, -1.2), size: V(4.0, 1.6, 2.0), n: 60 });
+function cardPointL(card, hx, hy, dz, lean) { lean = THREE.MathUtils.degToRad(lean); const ry = card.grp.rotation.y, s = card.scale * HM, c = Math.cos(lean), sn = Math.sin(lean), lx = (hx * c - hy * sn) * s, ly = (hx * sn + hy * c) * s; return card.grp.position.clone().add(V(Math.cos(ry) * lx + Math.sin(ry) * dz, ly, -Math.sin(ry) * lx + Math.cos(ry) * dz)); }
+
+// ================= персонажі-картки =================
+const HM = 0.63, CS = Math.round(240 * Math.max(1, H / 1280));
+const cardCache = new Map();
+function texFor(name, st, wH) {
+  const k = name + '|' + st.key + '|' + wH; if (cardCache.has(k)) return cardCache.get(k);
+  const c = charCanvas(name, CS, { ex: st.ex, look: st.look, blink: st.blink, tilt: st.tilt, l: st.l, r: st.r, leg: st.leg, sit: st.sit ?? undefined, pose: st.pose, talk: st.talk, w: wH, light: 'left' });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; cardCache.set(k, t); return t;
+}
+const aoTex = canvasTex(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(0,0,0,0.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });
+function makeCard(name, wH = 2.9, scale = 1) {
+  const pw = wH * HM * scale, ph = 3.45 * HM * scale;
+  const mat = new THREE.MeshStandardMaterial({ alphaTest: 0.5, roughness: 0.62, side: THREE.DoubleSide });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), mat); m.position.y = ph / 2 - 0.15 * HM * scale; m.castShadow = true;
+  m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaTest: 0.5 });
+  const pivot = new THREE.Group(); pivot.add(m); const grp = new THREE.Group(); grp.add(pivot); scene.add(grp);
+  const ao = new THREE.Mesh(new THREE.PlaneGeometry(0.85 * scale, 0.38 * scale), new THREE.MeshBasicMaterial({ map: aoTex, transparent: true, depthWrite: false })); ao.rotation.x = -PI / 2; scene.add(ao);
+  return { name, wH, scale, grp, pivot, mesh: m, mat, ao };
+}
+function applyCard(card, st, pos, cp, o = {}) {
+  card.grp.visible = o.visible !== false; card.ao.visible = card.grp.visible && o.ao !== false;
+  if (!card.grp.visible) return;
+  const tex = texFor(o.texName || card.name, st, card.wH);
+  if (card.mat.map !== tex) { card.mat.map = tex; card.mesh.customDepthMaterial.map = tex; card.mat.needsUpdate = true; card.mesh.customDepthMaterial.needsUpdate = true; }
+  card.grp.position.copy(pos);
+  let ry = Math.atan2(cp.x - pos.x, cp.z - pos.z); if (o.clampY != null) ry = clamp(ry, -o.clampY, o.clampY);
+  card.grp.rotation.y = ry;
+  const mul = o.mul ?? 1; card.pivot.scale.set(mul / Math.sqrt(st.sq), mul * st.sq, mul); card.pivot.rotation.z = st.lean;
+  card.ao.position.set(pos.x, pos.y + 0.015, pos.z);
+}
+function cardPoint(card, hx, hy, dz = 0.05) { const ry = card.grp.rotation.y, s = card.scale; return card.grp.position.clone().add(V(Math.cos(ry) * hx * HM * s, hy * HM * s, -Math.sin(ry) * hx * HM * s)).add(V(Math.sin(ry) * dz, 0, Math.cos(ry) * dz)); }
+const my = makeCard('mykolai', 2.9, 1.05), ki = makeCard('kira', 2.7, 0.62), mi = makeCard('mira', 2.7, 0.62);
+
+// ================= ГРА =================
+const MY = makeActor('mykolai', [
+  { t: 0, ex: 'laugh', look: 'cam', r: 'up', take: 'small' },                                  // Кіро! Міро! Привіт!
+  { t: TM.tse - 0.1, ex: 'proud', look: 'cam', r: 'hold' },                                     // Це я — Святий Миколай
+  { t: TM.pryishov - 0.1, ex: 'sly', look: 'left', r: 'up' },                                   // прийшов уночі (тихенько)
+  { t: TM.spaly - 0.05, ex: 'smile', look: 'left', r: 'down' },
+  { t: TM.vse - 0.1, ex: 'wink', look: 'cam', r: 'up', take: 'small' },                         // я все знаю
+  { t: TM.chemni - 0.05, ex: 'proud', look: 'cam', r: 'open' },
+  { t: TM.kashku - 0.05, ex: 'laugh', look: 'cam' },
+  { t: TM.rostit - 0.1, ex: 'smile', look: 'cam', r: 'open' },                                  // побажання
+  { t: TM.liubit - 0.05, ex: 'hopeful', look: 'down' },
+  { t: TM.zi - 0.05, ex: 'laugh', look: 'cam', r: 'up', take: 'small' },                        // зі святом!
+], { seed: 12, dur: DUR, talk: [[0, VEND]] });
+const girl = (name, seed, side) => makeActor(name, [
+  { t: 0, ex: 'sigh', look: 'cam', lean: 90, l: 'down', r: 'down' },                            // сплять
+  { t: TM.obiim - 0.1, ex: 'laugh', look: side, lean: side === 'right' ? -10 : 10, l: 'down', r: 'out' },   // обіймаються
+  { t: MORN, ex: 'surprise', look: 'cam', lean: 0, l: 'down', r: 'down' },                      // ранок!
+  { t: TM.podarunky - 0.05, ex: 'saucer', look: 'cam', l: 'up', r: 'up', take: 'big' },
+  { t: (name === 'kira' ? TM.kiry : TM.miry) - 0.08, ex: 'laugh', look: 'cam', l: 'hold', r: 'hold', take: 'small' },
+  { t: TM.pomichnyk - 0.1, ex: 'hopeful', look: side === 'right' ? 'left' : 'right', l: 'hold', r: 'hold' },
+  { t: TM.tsukerky - 0.05, ex: 'laugh', look: side === 'right' ? 'left' : 'right' },
+  { t: TM.rostit - 0.1, ex: 'smile', look: 'cam', lean: 0 },
+  { t: TM.liubit - 0.05, ex: 'proud', look: side, lean: side === 'right' ? -8 : 8 },             // любіть одна одну
+  { t: TM.zi - 0.05, ex: 'laugh', look: 'cam', lean: 0, r: 'up', take: 'small' },               // зі святом!
+], { seed, dur: DUR });
+const KI = girl('kira', 21, 'right'), MI = girl('mira', 22, 'left');
+console.log('[гра]', [MY, KI, MI].flatMap((a) => a.check()).join('\n') || 'усі вирази тримаються ≥ 0.45 с');
+const HUGK = V(-0.62, 0, -1.0), HUGM = V(-0.18, 0, -1.0), BEDKF = V(-1.0, 0, -1.25), BEDMF = V(0.15, 0, -1.25);
+const myPos = track([[0, MYKC.x, 0, MYKC.z], [TM.pryishov - 0.1, 1.35, 0, -1.3, 'cut'], [TM.spaly + 0.4, 0.95, 0, -1.3], [TM.vse - 0.1, MYKC.x, 0, MYKC.z, 'cut'], [TM.rostit - 0.1, MYKC.x, 0, MYKC.z - 0.25, 'cut']]);
+const myVis = (t) => t < TM.obiim - 0.1 || t >= TM.rostit - 0.1;
+const kiPos = track([[0, KIRA_LIE.x, KIRA_LIE.y, KIRA_LIE.z], [TM.obiim - 0.1, HUGK.x, 0, HUGK.z, 'cut'], [MORN, BEDKF.x, 0, BEDKF.z, 'cut'], [TM.pomichnyk - 0.1, -0.95, 0, -0.95, 'cut'], [TM.rostit - 0.1, KIRA.x, 0, KIRA.z, 'cut']]);
+const miPos = track([[0, MIRA_LIE.x, MIRA_LIE.y, MIRA_LIE.z], [TM.obiim - 0.1, HUGM.x, 0, HUGM.z, 'cut'], [MORN, BEDMF.x, 0, BEDMF.z, 'cut'], [TM.pomichnyk - 0.1, -0.35, 0, -0.95, 'cut'], [TM.rostit - 0.1, MIRA.x, 0, MIRA.z, 'cut']]);
+const girlsSleep = (t) => t < TM.obiim - 0.1;
+// подарунки вилітають з-під подушок і зависають перед дівчатками
+gifts[0].out = V(BEDKF.x + 0.05, 0.5, BEDKF.z + 0.25); gifts[1].out = V(BEDMF.x - 0.05, 0.5, BEDMF.z + 0.25);
+
+// ================= камера =================
+const tl = gsap.timeline({ paused: true });
+const CAM = { fx: 0, fy: 1.2, fz: 0, dist: 5, yaw: 0, h: 0.4, roll: 0 };
+const shot = (at, dur, o, e = 'power2.inOut') => tl.to(CAM, { ...o, duration: dur, ease: e }, at);
+const cutTo = (at, o) => tl.set(CAM, o, at);
+const push = (at, dur, o) => tl.to(CAM, { ...o, duration: dur, ease: 'sine.inOut' }, at);
+const WIDE = { fx: -0.45, fy: 1.05, fz: -1.6, dist: 3.4, yaw: 0, h: 0.4, roll: 0 };
+const MYCU = { fx: MYKC.x + 0.05, fy: 1.55, fz: MYKC.z, dist: 1.9, yaw: 4, h: 0.15, roll: -1 };
+// S1 «Кіро! Міро! Привіт!» — Миколай з'являється в нічній кімнаті
+cutTo(0, { ...WIDE, dist: 3.8 });
+push(0, TM.tse - 0.15, { dist: 3.2 });
+// S2 «Це я — Святий Миколай»
+cutTo(TM.tse - 0.1, MYCU);
+push(TM.tse, TM.pryishov - TM.tse - 0.2, { dist: 1.65 });
+// S3 «прийшов уночі, поки ви солодко спали» — ліжечка
+cutTo(TM.pryishov - 0.1, { fx: -1.7, fy: 0.62, fz: -1.95, dist: 2.1, yaw: 4, h: 0.85, roll: 1 });
+shot(TM.pryishov + 0.2, TM.vse - TM.pryishov - 0.5, { fx: 0.35, dist: 2.4, yaw: -4, roll: -1 }, 'sine.inOut');
+// S4 «я все знаю…» — список добрих справ
+cutTo(TM.vse - 0.1, { ...MYCU, dist: 2.3 });
+push(TM.vse, TM.obiim - TM.vse - 0.2, { dist: 2.0 });
+// S5 «і міцно обіймалися»
+cutTo(TM.obiim - 0.1, { fx: -0.4, fy: 0.62, fz: -1.0, dist: 1.6, yaw: 0, h: 0.35, roll: 0 });
+// S6 ранок: «зазирніть під подушки — там подарунки!»
+cutTo(MORN, { fx: -0.45, fy: 0.75, fz: -1.65, dist: 3.5, yaw: 0, h: 0.6, roll: 0 });
+push(MORN, TM.kiry - MORN - 0.15, { dist: 3.1 });
+cutTo(TM.kiry - 0.08, { fx: BEDKF.x, fy: 0.62, fz: BEDKF.z, dist: 1.35, yaw: 8, h: 0.35, roll: -1 });
+cutTo(TM.miry - 0.08, { fx: BEDMF.x, fy: 0.62, fz: BEDMF.z, dist: 1.35, yaw: -8, h: 0.35, roll: 1 });
+// S7 помічник-їжачок із цукерками й морквою
+cutTo(TM.pomichnyk - 0.1, { fx: -0.85, fy: 0.35, fz: -0.75, dist: 2.2, yaw: 10, h: 0.7, roll: 0 });
+push(TM.pomichnyk, TM.snihovyka - TM.pomichnyk - 0.2, { dist: 1.8 });
+// S8 «для сніговика» — підвіконня
+cutTo(TM.snihovyka - 0.1, { fx: SNOWP.x, fy: SNOWP.y + 0.18, fz: SNOWP.z, dist: 0.95, yaw: -6, h: 0.25, roll: 0 });
+// S9 побажання — усі разом
+cutTo(TM.rostit - 0.1, { fx: -0.2, fy: 0.95, fz: -1.3, dist: 3.0, yaw: 0, h: 0.35, roll: 0 });
+push(TM.rostit, TM.zi - TM.rostit - 0.15, { dist: 2.6 });
+// S10 «Зі святом!» — фінал
+cutTo(TM.zi - 0.08, { fx: -0.2, fy: 1.3, fz: -1.3, dist: 3.3, yaw: 0, h: 0.3, roll: 0 });
+push(TM.zi, DUR - TM.zi, { dist: 3.6 });
+tl.set({}, {}, DUR);
+
+// ================= пост =================
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }));
+composer.addPass(new RenderPass(scene, camera));
+const bokeh = new BokehPass(scene, camera, { focus: 4, aperture: 0.0006, maxblur: 0.004 }); composer.addPass(bokeh);
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.32, 0.45, 0.92));
+composer.addPass(new OutputPass());
+const grade = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, night: { value: 0 }, dim: { value: 0 }, rw: { value: 0 }, seed: { value: 0 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float night; uniform float dim; uniform float rw; uniform float seed; varying vec2 vUv;
+    float hs(float n){ return fract(sin(n)*43758.5453); }
+    void main(){ float row=floor(vUv.y*60.0+seed*3.0); float band=step(0.82,hs(row+seed*1.7));
+      vec2 uv=vUv+vec2(rw*(0.012*sin(vUv.y*90.0+seed*5.0)+0.05*band*(hs(row)-0.5)),0.0);
+      vec3 c=vec3(texture2D(tDiffuse,uv+vec2(rw*0.008,0.0)).r,texture2D(tDiffuse,uv).g,texture2D(tDiffuse,uv-vec2(rw*0.008,0.0)).b); float l=dot(c,vec3(0.299,0.587,0.114));
+      c=mix(vec3(l),c,1.12);
+      c=c+vec3(0.03,0.012,-0.015)*smoothstep(0.45,1.0,l)+vec3(-0.012,0.0,0.025)*(1.0-smoothstep(0.0,0.4,l));
+      c=c+night*(vec3(-0.02,0.0,0.04)*(1.0-smoothstep(0.0,0.5,l)));
+      c=mix(c, c*c*(3.0-2.0*c), 0.18);
+      vec2 d=vUv-0.5; c*=1.0-(0.14+0.3*dim)*smoothstep(0.2,0.75,length(d*vec2(1.0,0.6)));
+      float lum=dot(c,vec3(0.3,0.59,0.11)); c=mix(c,vec3(lum)*vec3(0.92,1.0,1.12),rw*0.45); c*=1.0-rw*0.18*step(0.5,fract(vUv.y*320.0)); c+=rw*0.08;
+      gl_FragColor=vec4(clamp(c,0.0,1.0),1.0); }`,
+});
+composer.addPass(grade);
+
+
+// ================= HUD =================
+const hud = document.getElementById('hud'); hud.width = W; hud.height = H; const hctx = hud.getContext('2d');
+const pill = (x, y, w, h, fill = 'rgba(255,250,240,0.95)') => { hctx.fillStyle = fill; hctx.strokeStyle = '#2a1d17'; hctx.lineWidth = H * 0.004; hctx.beginPath(); hctx.roundRect(x, y, w, h, h / 2); hctx.fill(); hctx.stroke(); };
+const txt = (s, x, y, px, col = '#2a1d17', al = 'center') => { hctx.fillStyle = col; hctx.font = FONT(Math.round(px)); hctx.textAlign = al; hctx.textBaseline = 'middle'; hctx.fillText(s, x, y); };
+function star(x, y, r, col = '#f2c52a') { hctx.beginPath(); for (let k = 0; k < 10; k++) { const a = -PI / 2 + k * PI / 5, rr = k % 2 ? r * 0.45 : r; hctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } hctx.closePath(); hctx.fillStyle = col; hctx.fill(); hctx.strokeStyle = '#2a1d17'; hctx.lineWidth = r * 0.12; hctx.stroke(); }
+function namePill(t, t0, t1, cx, cy, name, col) {
+  if (t < t0 || t >= t1) return; const p = backOut(seg(t, t0, t0 + 0.3)) * (1 - smooth(seg(t, t1 - 0.2, t1)));
+  hctx.save(); hctx.translate(cx, cy); hctx.scale(p, p); hctx.rotate(cx < W / 2 ? -0.06 : 0.06);
+  const w = W * 0.36, h = H * 0.06; pill(-w / 2, -h / 2, w, h, col); txt(name, 0, h * 0.04, h * 0.5, '#fff'); star(w / 2 - h * 0.1, -h / 2, h * 0.28); hctx.restore();
+}
+function card(t, t0, t1, cy, w, h, draw, tilt = -0.02) {
+  if (t < t0 || t >= t1) return; const p = backOut(seg(t, t0, t0 + 0.3)) * (1 - smooth(seg(t, t1 - 0.2, t1)));
+  hctx.save(); hctx.translate(W / 2, cy); hctx.scale(p, p); hctx.rotate(tilt);
+  hctx.fillStyle = 'rgba(255,248,232,0.97)'; hctx.strokeStyle = '#8a5a32'; hctx.lineWidth = H * 0.005; hctx.beginPath(); hctx.roundRect(-w / 2, -h / 2, w, h, H * 0.02); hctx.fill(); hctx.stroke();
+  draw(w, h); hctx.restore();
+}
+function drawPanels(t) {
+  namePill(t, TM.kiro - 0.05, TM.tse - 0.1, W * 0.3, H * 0.16, 'КІРА', '#e8357a');
+  namePill(t, TM.miro - 0.05, TM.tse - 0.1, W * 0.7, H * 0.16, 'МІРА', '#2f8ab8');
+  // табличка «Святий Миколай»
+  if (t >= TM.tse - 0.05 && t < TM.pryishov - 0.1) { const p = backOut(seg(t, TM.tse - 0.05, TM.tse + 0.25)) * (1 - smooth(seg(t, TM.pryishov - 0.3, TM.pryishov - 0.1))); hctx.save(); hctx.translate(W / 2, H * 0.62); hctx.scale(p, p); const w = W * 0.66, h = H * 0.065; pill(-w / 2, -h / 2, w, h, '#c8302a'); txt('СВЯТИЙ МИКОЛАЙ', 0, h * 0.04, h * 0.42, '#fff4d0'); star(-w / 2 + h * 0.1, -h * 0.45, h * 0.25); star(w / 2 - h * 0.1, -h * 0.45, h * 0.25); hctx.restore(); }
+  // сувій добрих справ
+  card(t, TM.chemni - 0.1, TM.obiim - 0.1, H * 0.6, W * 0.7, H * 0.2, (w, h) => {
+    txt('ДОБРІ СПРАВИ', 0, -h * 0.37, h * 0.1, '#c8302a');
+    [['ЧЕМНІ', TM.chemni], ['ДІЛИЛИСЯ ІГРАШКАМИ', TM.dilylysia], ['ЇЛИ КАШКУ', TM.kashku]].forEach(([s, a], i) => { const y = -h * 0.15 + i * h * 0.19; txt(s, -w * 0.4, y, h * 0.085, t >= a ? '#2a1d17' : '#b8a890', 'left'); if (t >= a) { const k = backOut(seg(t, a, a + 0.25)); hctx.save(); hctx.translate(w * 0.36, y); hctx.scale(k, k); star(0, 0, h * 0.07); hctx.restore(); } });
+  });
+  // назви на подарунках
+  namePill(t, TM.kiry - 0.05, TM.miry - 0.08, W * 0.5, H * 0.2, 'ДЛЯ КІРИ', '#e8357a');
+  namePill(t, TM.miry - 0.05, TM.pomichnyk - 0.1, W * 0.5, H * 0.2, 'ДЛЯ МІРИ', '#2f8ab8');
+  // фінальний титр
+  if (t >= TM.zi - 0.05) {
+    const p = backOut(seg(t, TM.zi - 0.05, TM.zi + 0.35)), wob = Math.sin(t * 3) * 0.02;
+    hctx.save(); hctx.translate(W / 2, H * 0.115); hctx.scale(p, p); hctx.rotate(wob);
+    const w = W * 0.8, h = H * 0.12; hctx.fillStyle = '#c8302a'; hctx.strokeStyle = '#2a1d17'; hctx.lineWidth = H * 0.005; hctx.beginPath(); hctx.roundRect(-w / 2, -h / 2, w, h, H * 0.03); hctx.fill(); hctx.stroke();
+    hctx.fillStyle = '#e0b23a'; hctx.fillRect(-w / 2 + H * 0.01, h / 2 - H * 0.018, w - H * 0.02, H * 0.008);
+    txt('ЗІ СВЯТОМ', 0, -h * 0.2, h * 0.27, '#fff4d0'); txt('МИКОЛАЯ!', 0, h * 0.17, h * 0.32, '#fff');
+    for (let k = 0; k < 5; k++) star(-w / 2 + (k + 0.5) * w / 5, -h / 2 - H * 0.005, H * 0.012 * (1 + 0.3 * Math.sin(t * 5 + k)));
+    hctx.restore();
+    if (t >= TM.kiro2 - 0.1) { const q = backOut(seg(t, TM.kiro2 - 0.1, TM.kiro2 + 0.2)); hctx.save(); hctx.translate(W / 2, H * 0.215); hctx.scale(q, q); const w2 = W * 0.6, h2 = H * 0.06; pill(-w2 / 2, -h2 / 2, w2, h2); txt('КІРА  ♥  МІРА', 0, h2 * 0.04, h2 * 0.46, '#c8306a'); hctx.restore(); }
+  }
+}
+function drawSubs(t) {
+  hctx.clearRect(0, 0, W, H); drawPanels(t);
+  let i = -1; for (let k = 0; k < SUBS.length; k++) if (SUBS[k][0] <= t) i = k;
+  if (i >= 0 && t < VEND + 0.6) {
+    const [t0, text, punch] = SUBS[i];
+    const fs = Math.round(H * 0.033 * (punch && t - t0 < 6 / FPS ? 1.2 : 1));
+    hctx.font = FONT(fs); hctx.textAlign = 'center'; hctx.textBaseline = 'alphabetic'; hctx.lineJoin = 'round';
+    hctx.shadowColor = 'rgba(0,0,0,0.55)'; hctx.shadowBlur = fs * 0.25; hctx.shadowOffsetY = fs * 0.06;
+    hctx.lineWidth = fs * 0.24; hctx.strokeStyle = '#000'; hctx.strokeText(text.toUpperCase(), W / 2, H * 0.78);
+    hctx.shadowColor = 'transparent'; hctx.fillStyle = '#fff'; hctx.fillText(text.toUpperCase(), W / 2, H * 0.78);
+  }
+}
+
+// ================= кадр =================
+const EYE = 2.09 * HM;
+function render() {
+  const t = tl.time();
+  const f = V(CAM.fx, CAM.fy, CAM.fz);
+  const breathe = Math.sin(t * 1.1) * 0.015, yaw = THREE.MathUtils.degToRad(CAM.yaw + Math.sin(t * 0.7) * 1.0);
+  const cp = V(f.x + Math.sin(yaw) * CAM.dist * (1 + breathe), f.y + CAM.h, f.z + Math.cos(yaw) * CAM.dist * (1 + breathe));
+  cp.y = Math.max(cp.y, EYE * 0.7);
+  camera.position.copy(cp); camera.up.set(0, 1, 0); camera.lookAt(f.x, Math.min(f.y, cp.y), f.z);
+  camera.rotateZ(THREE.MathUtils.degToRad(CAM.roll + Math.sin(t * 0.9) * 0.5));
+  camFill.position.set(cp.x, cp.y + 0.6, cp.z);
+  // --- ніч (гірлянда, місяць) → ранок
+  const day = smooth(seg(t, MORN - 0.1, MORN + 0.5)) * (t >= TM.obiim - 0.1 && t < MORN ? 0 : 1), night = 1 - day;
+  key.position.copy(f).add(V(-4, 6, 5)); key.target.position.copy(f);
+  key.intensity = 0.65 + 0.6 * day; key.color.set(day > 0.5 ? 0xfff0d8 : 0xb8c4ff);
+  hemi.intensity = 0.7 + 0.45 * day; hemi.color.set(day > 0.5 ? 0xfff4e8 : 0xc8d0ff);
+  camFill.intensity = 1.3 + 0.4 * day; camFill.color.set(0xffd8b0);
+  floorLampL.intensity = 2.5 + 1.5 * night; hallLight.intensity = 0.4;
+  grade.uniforms.night.value = 0.15 + 0.55 * night; grade.uniforms.dim.value = night * 0.2;
+  grade.uniforms.rw.value = 0; grade.uniforms.seed.value = 0;
+  clockHome(night > 0.5 ? 2.0 + t / 60 : 8.0 + t / 60);
+  garland.forEach((m, k) => { m.material.emissiveIntensity = 0.8 + 1.2 * (0.5 + 0.5 * Math.sin(t * 3 + k * 1.3)); });
+  treeLights.forEach((m, k) => { m.material.emissiveIntensity = 0.6 + 1.0 * (0.5 + 0.5 * Math.sin(t * 2.2 + k * 2.1)); });
+  snow.forEach((s) => { const d = s.userData, u = (t * d.v + d.ph) % 1; s.position.set(1.9 + d.x + Math.sin(t + d.ph * 9) * 0.03, 2.2 - u * 1.1, -2.34); s.scale.setScalar(d.s); });
+  // --- Миколай
+  const ms = MY.at(t), mp = myPos(t), mv = myVis(t);
+  const appear = backOut(seg(t, 0.0, 0.35)); applyCard(my, ms, mp, cp, { visible: mv, mul: t < 0.35 ? Math.max(0.01, appear) : 1 });
+  burst(sparks, V(MYKC.x, 1.1, MYKC.z + 0.1), t, 0.0, 0.9, 0.7, 0.08);
+  sack.visible = mv && (t < TM.vse - 0.1 || t >= TM.rostit - 0.1); if (sack.visible) sack.position.copy(cardPoint(my, 0.85, 0, 0.1)).setY(0);
+  // --- дівчатка: сплять / обіймаються / ранок
+  const sleeping = girlsSleep(t), ks = KI.at(t), mis = MI.at(t), kp = kiPos(t), mp2 = miPos(t);
+  const gvis = t < TM.vse - 0.1 || t >= TM.obiim - 0.1;
+  applyCard(ki, ks, kp, cp, { visible: gvis, clampY: sleeping ? 0.1 : undefined });
+  applyCard(mi, mis, mp2, cp, { visible: gvis, clampY: sleeping ? 0.1 : undefined });
+  zzz(cardPointL(ki, 0.2, 2.6, 0.1, ks.lean), sleeping && gvis && t > TM.pryishov - 0.1, t, 0.08, 0, 3);
+  zzz(cardPointL(mi, 0.2, 2.6, 0.1, mis.lean), sleeping && gvis && t > TM.pryishov - 0.1, t + 0.7, 0.08, 3, 6);
+  // сердечка, коли обіймаються / «любіть одна одну»
+  const hugOn = (t >= TM.obiim - 0.1 && t < MORN) || (t >= TM.liubit - 0.05 && t < TM.zi - 0.05), hc = V((kp.x + mp2.x) / 2, 0.75, kp.z + 0.1);
+  hearts.forEach((s) => { const d = s.userData, u = (t * 0.6 + d.ph) % 1; s.visible = hugOn; if (hugOn) { s.position.set(hc.x + d.x + Math.sin(t * 2 + d.ph * 6) * 0.04, hc.y + u * 0.55, hc.z); s.scale.setScalar(0.07 * Math.sin(u * PI) + 0.02); } });
+  // --- подушки підстрибують, подарунки вилітають; потім — у руках
+  gifts.forEach((gf, i) => {
+    const b = gf.b, cardG = i ? mi : ki, st = i ? mis : ks, a = TM.podarunky - 0.1 + i * 0.12;
+    const out = t >= a ? backOut(seg(t, a, a + 0.4)) : 0, hop = t >= TM.podushky && t < a + 0.4 ? Math.abs(Math.sin((t - TM.podushky) * 9)) * 0.05 : 0;
+    b.pil.position.y = MATT + 0.04 + hop + 0.1 * Math.min(1, out); b.pil.rotation.z = 0.12 - 0.5 * Math.min(1, out);
+    gf.g.visible = t >= MORN; if (!gf.g.visible) return;
+    if (st.r === 'hold' && t >= (i ? TM.miry : TM.kiry) - 0.08) { gf.g.position.copy(cardPoint(cardG, 0, 0.95, 0.12)); gf.g.rotation.set(0, cardG.grp.rotation.y, 0); gf.g.scale.setScalar(0.85); }
+    else { gf.g.position.lerpVectors(gf.home, gf.out, Math.min(1.2, out)); gf.g.position.y += Math.sin(Math.min(1, out) * PI) * 0.25; gf.g.rotation.set(0, (1 - Math.min(1, out)) * 3 + 0.2, 0); gf.g.scale.setScalar(Math.max(0.01, Math.min(1, out * 1.3))); }
+  });
+  burst(sparks.slice(0, 15), gifts[0].out, t, TM.podarunky, 0.9, 0.5, 0.06);
+  if (t > TM.podarunky + 0.12) burst(sparks.slice(15), gifts[1].out, t, TM.podarunky + 0.12, 0.9, 0.5, 0.06);
+  // --- їжачок-помічник: заходить із кошиком цукерок; морква летить сніговику на ніс
+  const hg = hogHome.hog, hogOn = t >= TM.pomichnyk - 0.1 && t < TM.rostit - 0.1 || t >= TM.zi - 0.05;
+  hg.visible = hogOn; candy.visible = hogOn && t < TM.rostit - 0.1;
+  if (hogOn) { const wk = t < TM.rostit ? smooth(seg(t, TM.pomichnyk - 0.1, TM.yizhachok + 0.5)) : 1; const hp = t >= TM.zi - 0.05 ? V(-0.65, 0, -0.55) : V(-2.2 + 1.3 * wk, 0, -0.65); hp.y = Math.abs(Math.sin(t * 9)) * 0.02 * (wk < 1 ? 1 : 0); hg.position.copy(hp); hg.rotation.y = Math.atan2(-(cp.z - hp.z), cp.x - hp.x) * (wk < 1 ? 0 : 1) + (wk < 1 ? 0 : 0.2); candy.position.copy(hp).add(V(-0.02, 0.15, 0)); }
+  hogHome.look(0, 0.4);
+  const cf = seg(t, TM.snihovyka - 0.05, TM.snihovyka + 0.55), nose = SNOWP.clone().add(V(0, 0.25, 0.08));
+  carrot.visible = t >= TM.morkvu - 0.05 && t < TM.rostit - 0.1 || t >= TM.rostit - 0.1;
+  if (carrot.visible) { if (t < TM.snihovyka - 0.05) { const up = backOut(seg(t, TM.morkvu - 0.05, TM.morkvu + 0.3)); carrot.position.copy(hg.position).add(V(0.05, 0.25 + 0.1 * up, 0)); carrot.scale.setScalar(up * 2.2); carrot.rotation.set(0, 0, Math.sin(t * 4) * 0.3); } else { const e = smooth(cf); carrot.position.lerpVectors(V(SNOWP.x - 0.5, SNOWP.y - 0.2, SNOWP.z + 0.4), nose, e); carrot.position.y += Math.sin(e * PI) * 0.2; carrot.scale.setScalar(1); carrot.rotation.set(0, 0, (1 - e) * 6); } }
+  burst(sparks.slice(0, 10), nose, t, TM.snihovyka + 0.5, 0.7, 0.2, 0.04);
+  dustHome(t);
+  bokeh.uniforms.focus.value = cp.distanceTo(f); bokeh.uniforms.aperture.value = CAM.dist > 3 ? 0.0003 : (CAM.dist < 1.2 ? 0.0012 : 0.0006);
+  composer.render();
+  drawSubs(t);
+}
+const renderAll = render;
+
+// ================= відтворення / експорт =================
+const stage = document.getElementById('stage');
+function fit() { const s = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = `translate(${-W * s / 2}px,${-H * s / 2}px) scale(${s})`; }
+addEventListener('resize', fit); fit();
+const snd = document.getElementById('snd');
+window.OPENER = { W, H, DURATION: DUR, tl, ready: false, seek(t) { tl.pause(t, false); renderAll(); } };
+const out = document.createElement('canvas'); out.width = W; out.height = H; const octx = out.getContext('2d');
+window.renderFrame = (i) => { window.OPENER.seek(i / FPS); octx.drawImage(glc, 0, 0); octx.drawImage(hud, 0, 0); return out.toDataURL('image/jpeg', 0.94); };
+window.TIMING = { TM, SUBS, DUR };
+function start() { tl.play(0); try { snd.currentTime = 0; snd.play().catch(() => {}); } catch (e) {} }
+tl.eventCallback('onComplete', start);
+gsap.ticker.add(() => { if (!tl.paused()) renderAll(); });
+addEventListener('keydown', (e) => { if (e.key === 'r' || e.key === 'R') start(); if (e.code === 'Space') { tl.paused() ? (tl.resume(), snd.play().catch(() => {})) : (tl.pause(), snd.pause()); } });
+if (Q.get('debug')) { const d = document.getElementById('debug'); d.style.display = 'block'; const sc = document.getElementById('scrub'); sc.oninput = () => { window.OPENER.seek(+sc.value); document.getElementById('tc').textContent = (+sc.value).toFixed(2) + ' с'; }; }
+await document.fonts.load('900 40px Montserrat').catch(() => {});
+await document.fonts.ready;
+cardCache.clear();
+window.OPENER.seek(0); window.OPENER.ready = true; window.ready = true;
+if (!Q.get('clean') && !Q.get('debug')) start();
+</script>
+</body>

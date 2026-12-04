@@ -1,0 +1,224 @@
+"""Звук привітання від Святого Миколая для Кіри й Міри: нічна колискова-скринька («Щедрик»), ранкові дзвіночки, іскри, подарунки, їжачок.
+Час — з words.json. Голос змішує mix.sh. python3 audio.py fx.wav
+"""
+import json
+import re
+import sys
+import wave
+
+import numpy as np
+
+SR = 48000
+DUR = 37.0
+N = int(SR * DUR)
+rng = np.random.default_rng(6)
+mix = np.zeros(N)
+mus = np.zeros(N)
+W = [w for w in json.load(open('words.json'))['words'] if not re.match(r'^\[.*\]$', w['text']) and w['text'] != '—']
+norm = lambda s: re.sub(r'[!?,.…:«»]', '', s).lower()
+
+
+def wt(text, nth=0):
+    return [w['start'] for w in W if norm(w['text']) == text.lower()][nth]
+
+
+def env(n, a=0.005, d=0.3):
+    x = np.arange(n) / SR
+    return np.minimum(1, x / a) * np.exp(-x / d)
+
+
+def add(a, b):
+    n = max(len(a), len(b)); o = np.zeros(n); o[:len(a)] += a; o[:len(b)] += b
+    return o
+
+
+def place(sig, at, gain=1.0, buf=None):
+    buf = mix if buf is None else buf
+    i = int(at * SR); j = min(N, i + len(sig))
+    if i < 0:
+        sig = sig[-i:]; i = 0
+    if i < N and j > i:
+        buf[i:j] += sig[: j - i] * gain
+
+
+def tone(f, dur, d=0.25, kind='sine'):
+    n = int(dur * SR); x = np.arange(n) / SR
+    w = np.sin(2 * np.pi * f * x)
+    if kind == 'pluck':
+        w = w + 0.5 * np.sin(4 * np.pi * f * x) + 0.25 * np.sin(6 * np.pi * f * x)
+    if kind == 'bell':
+        w = w + 0.4 * np.sin(2 * np.pi * f * 2.76 * x) + 0.2 * np.sin(2 * np.pi * f * 5.4 * x)
+    if kind == 'piano':
+        w = w + 0.3 * np.sin(4 * np.pi * f * x) + 0.12 * np.sin(6 * np.pi * f * x) + 0.05 * np.sin(8 * np.pi * f * x)
+    return w * env(n, 0.003, d)
+
+
+def noise(dur, d=0.2):
+    n = int(dur * SR)
+    return rng.standard_normal(n) * env(n, 0.003, d)
+
+
+def lp(x, k):
+    return np.convolve(x, np.ones(k) / k, mode='same')
+
+
+def sweep(f0, f1, dur, amp=0.3):
+    n = int(dur * SR); x = np.arange(n) / SR
+    ph = 2 * np.pi * (f0 * x + (f1 - f0) * x * x / (2 * dur))
+    return np.sin(ph) * np.sin(np.pi * x / dur) * amp
+
+
+
+
+midi = lambda m: 440 * 2 ** ((m - 69) / 12)
+def lofi(t0, t1, bpm, prog, gain=0.05):
+    """нічний lo-fi: м'які акорди піаніно, приглушений бочка-снейр, шурхіт платівки"""
+    beat = 60 / bpm; t = t0; k = 0
+    while t < t1:
+        ch = prog[(k // 4) % len(prog)]
+        if k % 4 == 0:
+            for i, m in enumerate(ch[1:]):
+                place(lp(tone(midi(m), 2.4, 1.2, 'piano'), 6), t + i * 0.025, gain * 0.45, mus)
+            place(tone(midi(ch[0] - 12), 2.0, 1.0), t, gain * 1.2, mus)
+        if k % 2 == 0:
+            place(add(tone(55, 0.18, 0.08), lp(noise(0.05, 0.02), 30) * 0.4), t, gain * 1.4, mus)        # бочка
+        else:
+            place(lp(noise(0.12, 0.05), 5) * 0.5, t, gain * 0.8, mus)                                      # снейр-щітка
+        place(lp(noise(0.03, 0.01), 2) * 0.2, t + beat * 0.5, gain * 0.5, mus)
+        if k % 8 == 6:
+            place(tone(midi(ch[-1] + 12), 0.6, 0.4, 'bell'), t + beat * 0.5, gain * 0.25, mus)
+        t += beat; k += 1
+    n = int((t1 - t0) * SR)
+    cr = (rng.random(n) < 0.0009) * rng.standard_normal(n) * 0.6 + lp(rng.standard_normal(n), 60) * 0.06
+    place(cr, t0, gain * 0.6, mus)
+
+
+def bossa(t0, t1, bpm, prog, gain=0.05):
+    beat = 60 / bpm; t = t0; k = 0
+    while t < t1:
+        ch = prog[(k // 4) % len(prog)]
+        if k % 2 == 0:
+            place(tone(midi(ch[0] - 12 + (7 if k % 4 == 2 else 0)), 0.5, 0.3, 'pluck'), t, gain * 1.5, mus)
+        if k % 4 in (1, 3):
+            for m in ch[1:]:
+                place(tone(midi(m), 0.3, 0.16, 'piano'), t + beat * 0.5, gain * 0.35, mus)
+        place(lp(noise(0.05, 0.015), 2) * 0.25, t, gain * 0.5, mus); place(lp(noise(0.04, 0.01), 2) * 0.15, t + beat / 2, gain * 0.5, mus)
+        t += beat; k += 1
+
+
+
+
+
+def click(at, g=0.25):
+    place(add(lp(noise(0.02, 0.006), 2), tone(1800, 0.02, 0.008)), at, g)
+def whoosh(at, g=0.25, dur=0.25):
+    n = int(dur * SR); x = np.arange(n) / SR
+    place(lp(rng.standard_normal(n), 6) * np.sin(np.pi * x / dur) ** 2 * 0.4, at, g)
+def clink(at, g=0.1):
+    place(add(tone(2600 + rng.random() * 900, 0.25, 0.12, 'bell'), tone(4100 + rng.random() * 600, 0.15, 0.06)), at, g)
+def thud(at, g=0.25, f=90):
+    place(add(lp(noise(0.12, 0.05), 8) * 0.8, tone(f, 0.18, 0.1)), at, g)
+def plop(at, g=0.2):
+    thud(at, g * 0.6, 140); clink(at + 0.02, g * 0.5)
+def sting(at, g=0.09):
+    for i, m in enumerate([67, 72, 76, 79]):
+        place(tone(midi(m), 0.6, 0.35, 'pluck'), at + i * 0.07, g, mus)
+def babble(t0, t1, g=0.06, f0=260):
+    k = 0
+    while t0 + k * 0.12 < t1:
+        if rng.random() < 0.78: place(lp(tone(f0 + rng.random() * 120, 0.1, 0.05, 'pluck'), 3), t0 + k * 0.12, g)
+        k += 1
+
+
+
+def tick(at, g=0.06):
+    place(add(lp(noise(0.015, 0.004), 2), tone(3200, 0.015, 0.005)), at, g)
+def snore(at, g=0.12, dur=0.9):
+    n = int(dur * SR); x = np.arange(n) / SR
+    s = lp(rng.standard_normal(n), 25) * (0.5 + 0.5 * np.sin(2 * np.pi * 38 * x)) * np.sin(np.pi * x / dur) ** 2
+    place(s, at, g)
+def baa(at, g=0.12, f=520):
+    n = int(0.35 * SR); x = np.arange(n) / SR
+    place(np.sin(2 * np.pi * (f + 25 * np.sin(2 * np.pi * 14 * x)) * x) * env(n, 0.02, 0.25) * (1 + 0.4 * np.sin(2 * np.pi * 2 * f * x)), at, g)
+def sproing(at, g=0.1):
+    place(sweep(300, 900, 0.12, 0.3), at, g)
+
+# ---- музика: колискова в холодному початку й на кільці; лоу-фай удень; паніка — швидкий свінг
+
+T = {k: wt(*v) if isinstance(v, tuple) else wt(v) for k, v in dict(
+    kiro='кіро', tse='це', pryishov='прийшов', spaly='спали', vse='все', chemni='чемні', dilylysia='ділилися', kashku='кашку', obiim='обіймалися',
+    zazyrnit='зазирніть', podushky='подушки', podarunky='подарунки', kiry='кіри', miry='міри', pomichnyk='помічник', yizhachok='їжачок',
+    tsukerky='цукерки', morkvu='моркву', snihovyka='сніговика', rostit='ростіть', liubit='любіть', zi='зі', zi2=('зі', 1), mykolaia='миколая').items()}
+MORN = T['zazyrnit'] - 0.15
+
+
+def twinkle(at, g=0.05, base=84):
+    for i, m in enumerate([0, 4, 7, 12, 16]):
+        place(tone(midi(base + m), 0.5, 0.25, 'bell'), at + i * 0.045, g)
+
+
+def sleigh(t0, t1, g=0.03, beat=0.25):
+    t = t0
+    while t < t1:
+        sh = lp(noise(0.09, 0.04), 1) * 0.4
+        for f in (5200, 6300, 7400):
+            sh = add(sh, tone(f, 0.09, 0.04) * 0.15)
+        place(sh, t, g, mus); t += beat
+
+
+# --- ніч: музична скринька, остинато «Щедрика» (народна мелодія), 3/4
+beat = 0.42; t = 0.25; k = 0
+OST = [(70, 1), (69, 0.5), (70, 0.5), (67, 1)]
+BASS = [43, 43, 41, 39]   # Gm, Gm, F, Eb
+while t < MORN - 0.3:
+    for m, d in OST:
+        place(tone(midi(m + 12), d * beat * 2.5, 0.5, 'bell'), t, 0.05, mus); t += d * beat
+    if k % 2 == 0:
+        place(lp(tone(midi(BASS[(k // 2) % 4]), 2.6, 1.2, 'piano'), 4), t - 3 * beat, 0.07, mus)
+        place(lp(tone(midi(BASS[(k // 2) % 4] + 19), 2.6, 1.2, 'piano'), 4), t - 3 * beat, 0.025, mus)
+    k += 1
+# --- ранок: веселі дзвіночки, мажор, бубонці
+C, F, G, Am = [48, 64, 67, 72], [41, 65, 69, 72], [43, 62, 67, 71], [45, 64, 69, 72]
+MEL = [76, 79, 81, 79, 76, 74, 72, 74, 76, 76, 74, 72, 74, 79, 77, 76]
+bossa(MORN + 0.05, DUR - 1.2, 132, [C, F, G, C, Am, F, G, C], 0.055)
+bt = 60 / 132; t = MORN + 0.05 + bt * 8; i = 0
+while t < DUR - 2.0:
+    place(tone(midi(MEL[i % len(MEL)]), 0.4, 0.25, 'bell'), t, 0.03 if t < T['zi'] - 0.1 else 0.045, mus); t += bt; i += 1
+sleigh(MORN + 0.05, DUR - 1.0, 0.04, bt / 2)
+
+# --- ефекти
+twinkle(0.02, 0.09, 81); place(sweep(400, 2400, 0.5, 0.12), 0.0)                          # поява Миколая
+twinkle(T['tse'] - 0.1, 0.04, 88)
+whoosh(T['pryishov'] - 0.12, 0.12, 0.3)
+for k in range(5): place(lp(noise(0.05, 0.02), 30), T['pryishov'] + 0.15 + k * 0.42, 0.05)     # навшпиньки
+for k, n in enumerate(['chemni', 'dilylysia', 'kashku']):
+    place(tone(midi(84 + k * 4), 0.6, 0.3, 'bell'), T[n], 0.09); place(tone(midi(91 + k * 4), 0.4, 0.2, 'bell'), T[n] + 0.06, 0.05)
+whoosh(T['obiim'] - 0.15, 0.1)
+for k in range(4): plop(T['obiim'] + 0.1 + k * 0.32, 0.06)                                       # сердечка
+place(add(tone(midi(72), 1.2, 0.8, 'piano'), tone(midi(76), 1.2, 0.8, 'piano')), T['obiim'] + 0.05, 0.05, mus)
+twinkle(MORN, 0.07, 84); place(sweep(300, 1600, 0.6, 0.08), MORN)                                 # ранок
+for k in range(4): sproing(T['podushky'] + k * 0.17, 0.05)                                         # подушки підстрибують
+for k in range(2): plop(T['podarunky'] - 0.1 + k * 0.12, 0.2); twinkle(T['podarunky'] + k * 0.12, 0.06, 86 + k * 2)
+twinkle(T['kiry'], 0.05, 84); twinkle(T['miry'], 0.05, 88)
+for k in range(10): click(T['pomichnyk'] - 0.05 + k * 0.11, 0.05)                                  # тупотіння їжачка
+place(sweep(900, 1400, 0.15, 0.06), T['yizhachok'] + 0.1); place(sweep(1100, 1700, 0.12, 0.06), T['yizhachok'] + 0.3)   # пирхання
+for k in range(6): clink(T['tsukerky'] + k * 0.06, 0.04)                                           # цукерки
+plop(T['morkvu'] - 0.05, 0.15)
+whoosh(T['snihovyka'] - 0.1, 0.12); place(sweep(600, 1500, 0.5, 0.06), T['snihovyka'])
+thud(T['snihovyka'] + 0.5, 0.15, 180); twinkle(T['snihovyka'] + 0.55, 0.06, 91)                   # морква — на ніс
+place(add(tone(midi(76), 1.5, 1.0, 'piano'), tone(midi(79), 1.5, 1.0, 'piano')), T['liubit'], 0.05, mus)
+for k in range(3): plop(T['liubit'] + 0.2 + k * 0.3, 0.05)
+# фінальні фанфари
+for i, m in enumerate([72, 76, 79, 84]): place(tone(midi(m), 0.9 if i == 3 else 0.3, 0.6 if i == 3 else 0.2, 'bell'), T['zi'] - 0.1 + i * 0.13, 0.11, mus)
+for i in range(6): twinkle(T['zi'] + 0.4 + i * 0.6, 0.04, 84 + (i % 3) * 3)
+for m in [60, 64, 67, 72, 76]: place(tone(midi(m), 3.0, 1.6, 'piano'), T['mykolaia'] + 0.6, 0.05, mus)
+twinkle(DUR - 1.8, 0.06, 88)
+n = int(DUR * SR)
+place(lp(rng.standard_normal(n), 60) * 0.2, 0.0, 0.2)
+fade = np.ones(N); fade[-int(1.0 * SR):] = np.linspace(1, 0, int(1.0 * SR)); mus *= fade
+
+out = np.tanh((mix + mus) * 1.1) / 1.1
+st = np.stack([out, out * 0.97], axis=1)
+pcm = (st / max(1e-9, np.abs(st).max()) * 0.9 * 32767).astype(np.int16)
+with wave.open(sys.argv[1] if len(sys.argv) > 1 else 'fx.wav', 'wb') as w:
+    w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
