@@ -1813,9 +1813,10 @@ composer.addPass(grade);
 const hud = document.getElementById('hud'); hud.width = W; hud.height = H; const hctx = hud.getContext('2d');
 const pill = (x, y, w, h, fill = 'rgba(255,250,240,0.95)') => { hctx.fillStyle = fill; hctx.strokeStyle = '#2a1d17'; hctx.lineWidth = H * 0.004; hctx.beginPath(); hctx.roundRect(x, y, w, h, h / 2); hctx.fill(); hctx.stroke(); };
 const txt = (s, x, y, px, col = '#2a1d17', al = 'center') => { hctx.fillStyle = col; hctx.font = FONT(Math.round(px)); hctx.textAlign = al; hctx.textBaseline = 'middle'; hctx.fillText(s, x, y); };
-function star(x, y, r, col = '#f2c52a') { hctx.beginPath(); for (let k = 0; k < 10; k++) { const a = -PI / 2 + k * PI / 5, rr = k % 2 ? r * 0.45 : r; hctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } hctx.closePath(); hctx.fillStyle = col; hctx.fill(); hctx.strokeStyle = '#2a1d17'; hctx.lineWidth = r * 0.12; hctx.stroke(); }
+function star(x, y, r, col = '#f2c52a') { r = Math.max(0.5, r); hctx.beginPath(); for (let k = 0; k < 10; k++) { const a = -PI / 2 + k * PI / 5, rr = k % 2 ? r * 0.45 : r; hctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } hctx.closePath(); hctx.fillStyle = col; hctx.fill(); hctx.strokeStyle = '#2a1d17'; hctx.lineWidth = r * 0.12; hctx.stroke(); }
 const popIn = (t, t0, t1, d = 0.3) => backOut(seg(t, t0, t0 + d)) * (1 - smooth(seg(t, t1 - 0.2, t1)));
 function icon(kind, x, y, r) {
+  r = Math.max(0.5, r);
   const g = hctx; g.save(); g.translate(x, y); g.lineWidth = r * 0.1; g.strokeStyle = '#2a1d17';
   g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.stroke();
   const q = r * 0.62;
