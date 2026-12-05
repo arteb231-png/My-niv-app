@@ -319,10 +319,10 @@ const woodLight = () => texMat(tile(woodTex('#c8a47a', 1802), 1, 1), { bumpScale
 const woodPink = () => texMat(tile(woodTex('#d08a9c', 1803), 1, 1), { bumpScale: 0.5, rough: 0.55 });
 mesh(new THREE.PlaneGeometry(6, 7).rotateX(-Math.PI / 2), floorWood, room, V(0, 0, 0.5), { cast: false });
 const wallpaper = texMat(tile(canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#9a5a6a'; g.fillRect(0, 0, w, h); /* dusty-rose wallpaper with little stars and stripes */
-  g.fillStyle = 'rgba(255,220,230,0.16)'; for (let x = 0; x < w; x += 128) g.fillRect(x, 0, 22, h);
+  g.fillStyle = 'rgba(255,220,230,0.16)'; for (let x = 0; x < w; x += 128) g.fillRect(x, 0, 22, h); g.fillStyle = 'rgba(60,20,34,0.5)'; for (let x = 0; x < w; x += 32) g.fillRect(x, 0, 3, h); /* р14: crisp pin-stripes survive 270 px */
   const star = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); };
   for (let x = 64; x < w; x += 128) for (let y = 32; y < h; y += 96) star(x + ((y / 96) % 2) * 20, y, 13, (x + y) % 3 ? 'rgba(232,170,60,0.75)' : 'rgba(150,110,170,0.6)');
-  fbm(g, w, h, 1804, ['rgba(255,255,255,0.15)', 'rgba(120,60,70,0.12)'], 2500, 2, 5); }), 6, 3), { bumpScale: 0.3, rough: 0.9 });
+  fbm(g, w, h, 1804, ['rgba(255,255,255,0.15)', 'rgba(120,60,70,0.12)'], 2500, 2, 5); }), 9, 4), { bumpScale: 0.3, rough: 0.9 });
 for (const [x, z, ry, wd] of [[0, -3, 0, 6], [-3, 0.5, Math.PI / 2, 7], [3, 0.5, -Math.PI / 2, 7]]) { const wl = mesh(new THREE.PlaneGeometry(wd, 2.8), wallpaper, room, V(x, 1.4, z)); wl.rotation.y = ry; }
 for (const [x, z, ry, wd] of [[0, -2.98, 0, 6], [-2.98, 0.5, Math.PI / 2, 7], [2.98, 0.5, -Math.PI / 2, 7]]) { const sk = mesh(new THREE.BoxGeometry(wd, 0.12, 0.03), std(0xf4f0ea, { roughness: 0.5 }), room, V(x, 0.06, z)); sk.rotation.y = ry; } /* skirting */
 mesh(new THREE.PlaneGeometry(6, 7).rotateX(Math.PI / 2), std(0x8a7276, { roughness: 0.9 }), room, V(0, 2.8, 0.5), { cast: false });
@@ -335,14 +335,25 @@ mesh(rbox(1.05, 0.3, 2.05, 0.04), woodPink(), bedG, V(0, 0.2, 0)); mesh(rbox(1.0
 for (const sx of [-1, 1]) for (const sz of [-1, 1]) mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.1, 10), woodPink(), bedG, V(sx * 0.47, 0.05, sz * 0.95));
 mesh(rbox(0.98, 0.16, 1.95, 0.07), std(0xfaf6f2, { roughness: 0.85 }), bedG, V(0, 0.42, 0));
 const blanketTex = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#c8587a'; g.fillRect(0, 0, w, h); g.fillStyle = '#e8a0b4'; for (let x = 0; x < w; x += 64) for (let y = 0; y < h; y += 64) if ((x + y) % 128 === 0) g.fillRect(x, y, 64, 64);
-  g.strokeStyle = 'rgba(200,90,120,0.6)'; g.lineWidth = 4; for (let x = 0; x <= w; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); g.beginPath(); g.moveTo(0, x); g.lineTo(w, x); g.stroke(); } fbm(g, w, h, 1806, ['rgba(255,255,255,0.2)', 'rgba(120,40,60,0.15)'], 4000, 1, 3); });
+  g.fillStyle = 'rgba(120,30,60,0.45)'; for (let x = 8; x < w; x += 21) for (let y = 8; y < h; y += 21) { g.beginPath(); g.arc(x, y, 3.5, 0, 7); g.fill(); } /* р14: a tiny polka-dot print */
+  g.strokeStyle = 'rgba(120,40,70,0.8)'; g.lineWidth = 4; for (let x = 0; x <= w; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); g.beginPath(); g.moveTo(0, x); g.lineTo(w, x); g.stroke(); } fbm(g, w, h, 1806, ['rgba(255,255,255,0.2)', 'rgba(120,40,60,0.15)'], 4000, 1, 3); });
 const blanket = mesh(rbox(1.04, 0.07, 1.3, 0.05), texMat(blanketTex, { bumpScale: 0.8, rough: 0.9 }), bedG, V(0, 0.55, 0.3));
+// wainscot panels on the lower wall (boards with seams) + kids' drawings pinned on the walls
+{ const wain = texMat(tile(canvasTex(512, 256, (g, w, h) => { g.fillStyle = '#b07888'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(50,16,28,0.7)'; for (let x = 0; x < w; x += 64) g.fillRect(x, 0, 6, h); g.fillRect(0, 0, w, 10); fbm(g, w, h, 1809, ['rgba(255,255,255,0.12)', 'rgba(60,20,30,0.15)'], 3000, 1, 3); }), 6, 1), { bumpScale: 1.2, rough: 0.7 });
+  for (const [x, z, ry, wd] of [[0, -2.985, 0, 6], [-2.985, 0.5, Math.PI / 2, 7], [2.985, 0.5, -Math.PI / 2, 7]]) { const p = mesh(new THREE.PlaneGeometry(wd, 0.8), wain, room, V(x, 0.4, z)); p.rotation.y = ry; const r = mesh(new THREE.BoxGeometry(wd, 0.05, 0.04), std(0xe8d8dc, { roughness: 0.5 }), room, V(x, 0.82, z)); r.rotation.y = ry; }
+  const doodle = (seed, title) => canvasTex(256, 320, (g, w, h) => { const r = rng(seed); g.fillStyle = '#fffaf2'; g.fillRect(0, 0, w, h); g.lineWidth = 7; g.lineCap = 'round';
+    g.strokeStyle = '#3a8ad0'; g.beginPath(); g.moveTo(0, 260); g.quadraticCurveTo(128, 230, 256, 270); g.stroke(); g.fillStyle = '#f2c230'; g.beginPath(); g.arc(200, 60, 30, 0, 7); g.fill(); g.strokeStyle = '#f2c230'; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.beginPath(); g.moveTo(200 + Math.cos(a) * 40, 60 + Math.sin(a) * 40); g.lineTo(200 + Math.cos(a) * 55, 60 + Math.sin(a) * 55); g.stroke(); }
+    for (let i = 0; i < 3; i++) { const x = 40 + i * 70 + r() * 20, c = ['#e84a6a', '#4ab06a', '#8a4ad8'][i]; g.strokeStyle = c; g.beginPath(); g.arc(x, 170, 18, 0, 7); g.stroke(); g.beginPath(); g.moveTo(x, 188); g.lineTo(x, 240); g.moveTo(x - 20, 210); g.lineTo(x + 20, 210); g.moveTo(x, 240); g.lineTo(x - 14, 268); g.moveTo(x, 240); g.lineTo(x + 14, 268); g.stroke(); }
+    g.fillStyle = '#e84a6a'; SANS(g, 34); g.fillText(title, 18, 44); });
+  [[-2.3, 1.35, -2.97, 0.1, 1901, 'МАМА'], [-0.75, 1.45, -2.97, -0.12, 1902, 'ЗИМА'], [2.97, 1.5, -1.6, 0.06, 1903, 'Я'], [2.97, 1.45, -0.7, -0.1, 1904, 'ТАТО']].forEach(([x, y, z, rz, sd, t]) => { const p = mesh(new THREE.PlaneGeometry(0.32, 0.4), new THREE.MeshStandardMaterial({ map: doodle(sd, t), roughness: 0.9 }), room, V(x, y, z), { cast: false }); if (x > 2.9) p.rotation.y = -Math.PI / 2; p.rotateZ(rz); mesh(new THREE.SphereGeometry(0.012, 8, 6), std(0xe83a3a), p, V(0, 0.18, 0.01)); }); }
 const pillowG = new THREE.Group(); pillowG.position.set(0, 0.52, -0.72); bedG.add(pillowG); /* the pillow lifts in the morning: the note is under it */
 mesh(new THREE.SphereGeometry(0.3, 20, 10).scale(1.35, 0.32, 0.75), std(0xfff8fa, { roughness: 0.9 }), pillowG, V(0, 0.07, 0));
 // the note under the pillow
 const noteTex = canvasTex(512, 360, (g, w, h) => { g.fillStyle = '#fffaf0'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(120,150,200,0.45)'; g.lineWidth = 2; for (let y = 70; y < h; y += 44) { g.beginPath(); g.moveTo(20, y); g.lineTo(w - 20, y); g.stroke(); }
   g.fillStyle = '#c83a5a'; g.textAlign = 'center'; SANS(g, 40, 800); g.fillText('Найбільше диво —', w / 2, 100); g.fillText('це добре серце.', w / 2, 150); SANS(g, 46, 900); g.fillText('Бережи його!', w / 2, 230);
-  g.fillStyle = '#e8a020'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 14 : 32; g.lineTo(w / 2 + Math.cos(a) * r, 300 + Math.sin(a) * r); } g.closePath(); g.fill(); });
+  const st = (x, y, R, c) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? R * 0.45 : R; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.closePath(); g.fill(); };
+  st(w / 2, 300, 32, '#e8a020'); for (const [x, y, r] of [[40, 40, 16], [472, 36, 14], [60, 300, 18], [455, 296, 20], [140, 320, 10], [370, 322, 10]]) st(x, y, r, '#f0b030');
+  g.strokeStyle = '#e86a8a'; g.lineWidth = 6; g.strokeRect(6, 6, w - 12, h - 12); g.fillStyle = '#e86a8a'; for (const [x, y] of [[100, 270], [412, 270]]) { g.beginPath(); g.arc(x - 9, y, 10, 0, 7); g.arc(x + 9, y, 10, 0, 7); g.moveTo(x - 19, y + 3); g.lineTo(x, y + 26); g.lineTo(x + 19, y + 3); g.fill(); } });
 const note = mesh(new THREE.PlaneGeometry(0.34, 0.24).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: noteTex, roughness: 0.8 }), bedG, V(0.05, 0.506, -0.66), { cast: false });
 note.material.polygonOffset = true; note.material.polygonOffsetFactor = -2;
 
@@ -539,17 +550,17 @@ function setupShot(id, n, t) { CUR_N = n;
   switch (id) {
     case 'A_hook': keyed(n, [[0, V(0.92, 1.2, -1.55), BOX(0.02), 38], [81, V(0.74, 1.08, -1.82), BOX(0.0), 34]]); break;
     case 'B_wake': { named = [{ c: sof, f0: CUE.SOFIA + 4, f1: CUE.SOFIA + 22 }];
-      keyed(n, [[82, V(-0.95, 1.8, -0.55), V(-1.45, 0.55, -2.2), 46], [150, V(-1.2, 1.55, -1.0), hd(sof, 0, 0, 0.12), 40], [216, V(-1.32, 1.42, -1.3), hd(sof, 0, 0, 0.08), 36]]); break; }
-    case 'C_box': keyed(n, [[217, V(-0.45, 1.6, 0.95), V(0.3, 0.9, -2.3), 48], [CUE.BOX + 18, V(0.25, 1.38, -0.85), BOX(0.03), 42], [CUE.TAG, V(0.62, 1.08, -1.78), TAG(), 38], [410, V(0.6, 1.02, -1.92), TAG().add(V(0, -0.01, 0)), 36], [466, V(0.57, 1.0, -1.98), TAG(), 34]]); break;
+      keyed(n, [[82, V(-0.95, 1.8, -0.55), V(-1.45, 0.55, -2.2), 46], [150, V(-1.45, 1.75, -1.15), hd(sof, 0, 0, 0.05), 42], [216, V(-1.45, 1.55, -1.55), hd(sof, 0, 0, 0.03), 36]]); break; }
+    case 'C_box': keyed(n, [[217, V(-0.45, 1.6, 0.95), V(0.3, 0.9, -2.3), 48], [262, V(-0.1, 1.5, 0.2), V(0.4, 0.9, -2.4), 46], [CUE.BOX + 18, V(1.35, 1.3, -1.55), BOX(0.03), 42], [CUE.TAG, V(0.62, 1.08, -1.78), TAG(), 38], [410, V(0.6, 1.02, -1.92), TAG().add(V(0, -0.01, 0)), 36], [466, V(0.57, 1.0, -1.98), TAG(), 34]]); break;
     case 'D_open': { named = [{ c: sof, f0: 467, f1: 484 }];
-      keyed(n, [[467, V(0.85, 1.3, -0.55), V(0.3, 0.88, -2.2), 44], [CUE.UNTIE + 34, V(0.68, 1.25, -0.95), V(0.38, 0.88, -2.3), 40], [CUE.STAR, V(0.62, 1.42, -1.85), BOX(0.0), 38], [684, V(0.52, 1.36, -1.62), V(0.45, 0.96, -2.35), 40]]); break; }
-    case 'E_talk': keyed(n, [[685, V(0.52, 1.36, -1.62), V(0.45, 0.96, -2.35), 40], [CUE.WISH, V(0.88, 1.26, -0.72), V(0.25, 1.02, -2.1), 40], [CUE.THINK, V(0.62, 1.22, -1.08), V(0.36, 1.06, -2.15), 36], [860, V(0.45, 1.22, -0.98), V(0.24, 1.03, -2.08), 38]]); break;
+      keyed(n, [[467, V(0.6, 1.3, -0.45), V(0.12, 0.88, -2.2), 46], [CUE.UNTIE + 34, V(0.68, 1.25, -0.95), V(0.38, 0.88, -2.3), 40], [CUE.STAR, V(0.62, 1.42, -1.85), BOX(0.0), 38], [684, V(0.52, 1.36, -1.62), V(0.45, 0.96, -2.35), 40]]); break; }
+    case 'E_talk': keyed(n, [[685, V(0.52, 1.36, -1.62), V(0.45, 0.96, -2.35), 40], [CUE.WISH, V(0.88, 1.26, -0.72), V(0.25, 1.02, -2.1), 40], [CUE.THINK - 30, V(-0.75, 1.32, -0.55), V(0.32, 0.86, -2.2), 42], [CUE.THINK + 6, V(-0.6, 1.3, -0.7), V(0.34, 0.88, -2.2), 38], [860, V(-0.4, 1.32, -0.75), V(0.3, 0.9, -2.15), 40]]); break;
     case 'F_think': { named = [{ c: sof, f0: CUE.PONDER + 2, f1: CUE.PONDER + 20 }];
       keyed(n, [[861, V(0.15, 1.5, 0.9), V(0.0, 0.8, -1.8), 44], [CUE.DOLL + 4, V(-0.35, 1.55, 1.45), V(-0.45, 0.62, -1.4), 54], [CUE.CANDY, V(0.05, 1.55, 1.5), V(-0.1, 0.62, -1.4), 56], [1055, V(0.3, 1.45, 1.1), V(0.0, 0.72, -1.6), 50]]); break; }
-    case 'G_wish': keyed(n, [[1056, V(0.45, 1.2, -0.6), hd(sof, 0, -0.08), 40], [1125, V(0.3, 1.18, -0.85), hd(sof, 0, -0.06), 38], [1152, V(1.4, 1.5, -1.15), FRAMES, 56], [1191, V(1.3, 1.5, -1.3), FRAMES.clone().add(V(0, 0.02, 0)), 54]]); break;
+    case 'G_wish': keyed(n, [[1056, V(0.45, 1.2, -0.6), hd(sof, 0, -0.08), 40], [1122, V(0.3, 1.18, -0.85), hd(sof, 0, -0.06), 38], [1137, V(0.95, 1.2, -0.95), hd(sof, 0.4, -0.04), 40], [1155, V(1.4, 1.5, -1.15), FRAMES, 56], [1191, V(1.3, 1.5, -1.3), FRAMES.clone().add(V(0, 0.02, 0)), 54]]); break;
     case 'H_flash': keyed(n, [[1192, V(0.92, 1.3, -0.6), V(0.25, 1.04, -2.05), 44], [1260, V(0.72, 1.25, -0.95), V(0.33, 1.06, -2.1), 40], [1310, V(0.78, 1.3, -0.8), V(0.3, 1.0, -2.0), 42]]); break;
-    case 'I_note': keyed(n, [[1311, V(-0.2, 1.55, 0.3), V(-1.1, 0.8, -2.3), 46], [CUE.PILLOW, V(-0.55, 1.45, -0.75), V(-1.25, 0.7, -2.45), 42], [1398, V(-1.22, 1.28, -1.6), NOTE().add(V(0, -0.04, 0.12)), 44], [1430, V(-1.37, 1.22, -2.0), NOTE().add(V(0, -0.04, 0.13)), 44], [1510, V(-1.36, 1.18, -2.08), NOTE().add(V(0, -0.04, 0.13)), 42]]); break;
-    case 'J_final': keyed(n, [[1511, V(-1.4, 1.2, -0.55), hd(sof, 0.1, -0.3), 42], [1600, V(-1.15, 1.25, -0.35), hd(sof, 0.2, -0.28), 44], [1679, V(-0.55, 1.45, 0.6), V(0.25, 1.0, -2.2), 50]]); break;
+    case 'I_note': keyed(n, [[1311, V(-0.2, 1.55, 0.3), V(-1.1, 0.8, -2.3), 46], [CUE.PILLOW, V(-0.55, 1.45, -0.75), V(-1.25, 0.7, -2.45), 42], [1398, V(-1.22, 1.28, -1.6), NOTE().add(V(0, -0.04, 0.12)), 44], [1430, V(-1.37, 1.22, -2.0), NOTE().add(V(0, -0.04, 0.13)), 44], [1462, V(-1.3, 1.25, -2.02), NOTE().add(V(0, -0.04, 0.13)), 46], [1510, V(-0.85, 1.5, -1.3), NOTE().add(V(0.15, 0.1, 0.1)), 52]]); break;
+    case 'J_final': keyed(n, [[1511, V(-1.4, 1.2, -0.55), hd(sof, 0.1, -0.3), 42], [1580, V(-1.15, 1.25, -0.35), hd(sof, 0.2, -0.28), 44], [1620, V(-0.6, 1.45, 0.5), V(0.25, 1.0, -2.2), 50], [1679, V(-0.4, 1.5, 0.75), V(0.35, 1.05, -2.3), 50]]); break;
   }
   cards.forEach((c, i) => { actOn(c, n, i); placeLegs(c); });
   syncCatch();
