@@ -20,11 +20,11 @@ function icon(kind, x, y, r) {
 const IDEAS = [['palette', 0.2, 0.13, 'maliuie'], ['note', 0.8, 0.13, 'spivaie'], ['shoe', 0.12, 0.27, 'tantsiuie'], ['phones', 0.88, 0.27, 'spivaie'], ['bulb', 0.5, 0.08, 'vyhaduie']];
 function flyer(t, t0, t1, col, ic, title, l1, l2, stampT, stamp) {
   if (t < t0 || t >= t1) return; const p = popIn(t, t0, t1);
-  hctx.save(); hctx.translate(W / 2, H * 0.2); hctx.scale(p, p); hctx.rotate(-0.04);
+  hctx.save(); hctx.translate(W / 2, H * 0.6); hctx.scale(p, p); hctx.rotate(-0.04);
   const w = W * 0.64, h = H * 0.2; hctx.fillStyle = '#fbf8f0'; hctx.strokeStyle = '#2a1d17'; hctx.lineWidth = H * 0.004; hctx.beginPath(); hctx.roundRect(-w / 2, -h / 2, w, h, H * 0.012); hctx.fill(); hctx.stroke();
   hctx.fillStyle = col; hctx.beginPath(); hctx.roundRect(-w / 2, -h / 2, w, h * 0.3, [H * 0.012, H * 0.012, 0, 0]); hctx.fill(); hctx.stroke();
   txt(title, 0, -h * 0.35, h * 0.15, '#fff'); icon(ic, -w * 0.32, h * 0.12, h * 0.17); txt(l1, w * 0.08, h * 0.03, h * 0.1, '#2a1d17'); txt(l2, w * 0.08, h * 0.25, h * 0.085, '#6a5a4a');
-  if (t >= stampT) { const k = seg(t, stampT, stampT + 0.18), s = 2.2 - 1.2 * smooth(k); hctx.save(); hctx.translate(0, h * 0.05); hctx.rotate(-0.18); hctx.scale(s, s); hctx.globalAlpha = Math.min(1, k * 3) * 0.92; hctx.strokeStyle = '#d8302a'; hctx.lineWidth = H * 0.006; const sw = w * 0.82, sh = h * 0.34; hctx.beginPath(); hctx.roundRect(-sw / 2, -sh / 2, sw, sh, H * 0.01); hctx.stroke(); txt(stamp, 0, h * 0.01, h * 0.13, '#d8302a'); hctx.restore(); }
+  if (t >= stampT) { const k = seg(t, stampT, stampT + 0.18), s = 2.2 - 1.2 * smooth(k); hctx.save(); hctx.translate(0, h * 0.05); hctx.rotate(-0.18); hctx.scale(s, s); hctx.globalAlpha = Math.min(1, k * 3) * 0.92; hctx.strokeStyle = '#d8302a'; hctx.lineWidth = H * 0.006; const sw = w * 0.82, sh = h * 0.34; hctx.beginPath(); hctx.roundRect(-sw / 2, -sh / 2, sw, sh, H * 0.01); hctx.stroke(); txt(stamp, 0, h * 0.01, h * 0.11, '#d8302a'); hctx.restore(); }
   hctx.restore();
 }
 function drawPanels(t) {
@@ -95,25 +95,26 @@ function render() {
   grade.uniforms.rw.value = 0; grade.uniforms.seed.value = 0;
   clockHome(night ? 23.5 + t / 60 : t >= TM.subotu - 0.1 ? 17 + t / 60 : 18 + t / 60);
   // --- сцена
-  const so = stageOn(t); stage.visible = so;
+  const so = stageOn(t); stageG.visible = so;
   stageBulbs.forEach((m, k) => { m.material.emissiveIntensity = 0.8 + 1.4 * (0.5 + 0.5 * Math.sin(t * 3 + k * 1.3)); });
   const pp = backOut(seg(t, TM.kontsert - 0.3, TM.kontsert + 0.1)); poster.scale.setScalar(Math.max(0.01, pp));
-  spot.intensity = show ? 28 : 0;
+  spot.intensity = show ? 9 : 0;
   // --- Ліна
   const ls = LI.at(t), lp = liPos(t); if (show) spot.target.position.copy(lp).setY(1.0);
   applyCard(li, ls, lp, cp, { visible: !revShot(t), texName: liTex(t) });
   // --- батьки й брат
-  const ms = MO.at(t), ds = DA.at(t), bs = BR.at(t), pv = parentsOn(t), ph = phoneIn(t);
+  const stageFront = (t >= TM.zaspivala - 0.1 && t < TM.vpershe - 0.05) || (t >= TM.ya - 0.08 && t < TM.yakshcho2 - 0.08);
+  const ms = MO.at(t), ds = DA.at(t), bs = BR.at(t), pv = parentsOn(t) && !stageFront, ph = phoneIn(t);
   applyCard(mom, ms, momPos(t), cp, { visible: pv, texName: ph ? 'momPhone' : 'wife' });
   applyCard(dad, ds, dadPos(t), cp, { visible: pv, texName: ph ? 'dadPhone' : 'shopperHome' });
-  applyCard(bro, bs, broPos(t), cp, { visible: broOn(t) });
-  const aud = t >= TM.pershym - 0.1; audChairs.forEach((c) => (c.visible = aud)); ptbl.visible = aud;
+  applyCard(bro, bs, broPos(t), cp, { visible: broOn(t) && !stageFront });
+  const aud = t >= TM.pershym - 0.1 && t < TM.yakshcho2 - 0.08; audChairs.forEach((c) => (c.visible = aud)); ptbl.visible = aud;
   // телефони лягають на стіл
-  phones.forEach((g, i) => { g.visible = t >= TM.telefony; if (!g.visible) return; const from = cardPoint(i ? dad : mom, 0.4, 1.3, 0.1), to = V(PTBL.x - 0.1 + i * 0.2, 0.522, PTBL.z), e = smooth(seg(t, TM.telefony + i * 0.15, TM.telefony + 0.5 + i * 0.15)); g.position.lerpVectors(from, to, e); g.position.y += Math.sin(e * PI) * 0.15; g.rotation.set(-PI / 2 * e, i * 0.4, 0); });
+  phones.forEach((g, i) => { g.visible = t >= TM.telefony && aud; if (!g.visible) return; const from = cardPoint(i ? dad : mom, 0.4, 1.3, 0.1), to = V(PTBL.x - 0.1 + i * 0.2, 0.522, PTBL.z), e = smooth(seg(t, TM.telefony + i * 0.15, TM.telefony + 0.5 + i * 0.15)); g.position.lerpVectors(from, to, e); g.position.y += Math.sin(e * PI) * 0.15; g.rotation.set(-PI / 2 * e, i * 0.4, 0); });
   // кубики: другий стає на перший
   const b0 = V(BLK.x, 0.065, BLK.z), b1 = V(BLK.x + 0.22, 0.065, BLK.z + 0.06), e = smooth(seg(t, TM.kubyk2 - 0.25, TM.kubyk2 + 0.15));
   blocks[0].position.copy(b0); blocks[1].position.lerpVectors(b1, V(BLK.x, 0.195, BLK.z), e); blocks[1].position.y += Math.sin(e * PI) * 0.12; blocks[1].rotation.y = (1 - e) * 0.6;
-  blocks.forEach((b) => (b.visible = t < TM.pershym - 0.1));
+  blocks.forEach((b) => (b.visible = t < TM.mohla - 0.1));
   // ноти, іскри, конфеті
   const singing = (t >= TM.spivaie - 0.08 && t < TM.tantsiuie - 0.08) || (t >= TM.hrebinets - 0.08 && t < NIGHT0) || (t >= TM.zaspivala - 0.1 && t < TM.ya - 0.08 && !revShot(t));
   const nc = cardPoint(li, 0.3, 2.4, 0.15);

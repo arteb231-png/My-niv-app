@@ -1,6 +1,6 @@
 // ================= Ліна: вітальня-кухня, кубики, мольберт, домашня сцена =================
 const SINK = V(2.0, 0, -1.55), TOP = 0.775, TBL = V(2.0, 0, -0.15), DOORH = V(-2.05, 0, -1.9);
-const SITH = SOFA.seat / HM, MOMS = V(-0.75, 0, SOFA.front - 0.16), DADS = V(0.45, 0, SOFA.front - 0.16);
+const MOMS = V(-0.75, 0, SOFA.front - 0.16), DADS = V(0.45, 0, SOFA.front - 0.16);
 const mr = rng(81);
 const G = (x, y, z, ry = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; return g; };
 let slippers = [];
@@ -58,23 +58,23 @@ const rug = mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.012, 40), std(0x8ac0b0
 const blockTex = (ch, col) => canvasTex(64, 64, (c) => { c.fillStyle = col; c.fillRect(0, 0, 64, 64); c.strokeStyle = '#fff'; c.lineWidth = 5; c.strokeRect(5, 5, 54, 54); c.font = '900 40px Montserrat, Inter, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText(ch, 32, 35); });
 const blocks = [['А', '#e8357a'], ['Б', '#2f8ab8']].map(([ch, col]) => { const m = mesh(RB(0.13, 0.13, 0.13, 0.015), new THREE.MeshStandardMaterial({ map: blockTex(ch, col), roughness: 0.6 }), 0, 0, 0, scene); m.castShadow = true; return m; });
 // ---- мольберт біля вікна
-const easel = G(1.05, 0, -1.95, -0.35); living.add(easel);
+const easel = G(-1.75, 0, -1.45, 0.45); living.add(easel);
 [[-0.22, 0.12], [0.22, 0.12]].forEach(([x, r]) => { const l = mesh(new THREE.BoxGeometry(0.035, 1.45, 0.035), std(0xc8964a), x, 0.7, 0.05, easel); l.rotation.z = x > 0 ? -r : r; });
 { const l = mesh(new THREE.BoxGeometry(0.035, 1.3, 0.035), std(0xc8964a), 0, 0.62, -0.25, easel); l.rotation.x = -0.2; }
 mesh(new THREE.BoxGeometry(0.55, 0.03, 0.06), std(0xc8964a), 0, 0.72, 0.08, easel);
 const canvasArt = mesh(new THREE.PlaneGeometry(0.5, 0.62), new THREE.MeshStandardMaterial({ roughness: 0.8, map: canvasTex(200, 250, (c) => { c.fillStyle = '#fbf8f0'; c.fillRect(0, 0, 200, 250); c.fillStyle = '#2a2f6a'; c.fillRect(0, 0, 200, 150); c.fillStyle = '#f2c52a'; c.beginPath(); c.arc(140, 50, 22, 0, 7); c.fill(); c.fillStyle = '#2a2f6a'; c.beginPath(); c.arc(150, 44, 20, 0, 7); c.fill(); for (let k = 0; k < 14; k++) { c.fillStyle = '#fff'; c.fillRect((k * 53) % 200, (k * 37) % 140, 3, 3); } c.fillStyle = '#8a5ad0'; c.fillRect(0, 150, 200, 100); c.fillStyle = '#e8357a'; c.beginPath(); c.moveTo(100, 230); c.lineTo(80, 170); c.lineTo(120, 170); c.closePath(); c.fill(); c.beginPath(); c.arc(100, 160, 18, 0, 7); c.fillStyle = '#f4c8a0'; c.fill(); c.strokeStyle = '#2a1d17'; c.lineWidth = 4; c.strokeRect(2, 2, 196, 246); }) }), 0, 1.06, 0.075, easel);
 shadowAll(easel);
 // ---- домашня сцена (з суботи): простирадло-завіса, гірлянда, афіша
-const stage = new THREE.Group(); living.add(stage);
-const sheet = mesh(new THREE.PlaneGeometry(2.5, 1.95, 30, 1), std(0xf4eee2, { side: THREE.DoubleSide, roughness: 0.95, map: canvasTex(256, 64, (c) => { const gr = c.createLinearGradient(0, 0, 256, 0); for (let k = 0; k <= 12; k++) gr.addColorStop(k / 12, k % 2 ? '#f6f0e4' : '#ddd4c2'); c.fillStyle = gr; c.fillRect(0, 0, 256, 64); }) }), -0.2, 1.1, -1.25, stage);
+const stageG = new THREE.Group(); living.add(stageG);
+const sheet = mesh(new THREE.PlaneGeometry(2.5, 1.95, 30, 1), std(0xf4eee2, { side: THREE.DoubleSide, roughness: 0.95, map: canvasTex(256, 64, (c) => { const gr = c.createLinearGradient(0, 0, 256, 0); for (let k = 0; k <= 12; k++) gr.addColorStop(k / 12, k % 2 ? '#f6f0e4' : '#ddd4c2'); c.fillStyle = gr; c.fillRect(0, 0, 256, 64); }) }), -0.2, 1.1, -1.25, stageG);
 { const p = sheet.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 9) * 0.035); p.needsUpdate = true; sheet.geometry.computeVertexNormals(); }
-mesh(new THREE.CylinderGeometry(0.015, 0.015, 2.7, 8), std(0x8a8e98, { metalness: 0.6 }), -0.2, 2.08, -1.25, stage).rotation.z = PI / 2;
-const stageBulbs = []; for (let k = 0; k < 24; k++) { const u = k / 23, x = -1.45 + u * 2.5, y = 2.02 - Math.sin(u * PI * 3) ** 2 * 0.14; const b = mesh(new THREE.SphereGeometry(0.028, 10, 8), new THREE.MeshStandardMaterial({ color: ['#ffd85a', '#ff7aa8', '#7ad8ff', '#a8ff8a'][k % 4], emissive: ['#ffd85a', '#ff7aa8', '#7ad8ff', '#a8ff8a'][k % 4], emissiveIntensity: 1.5 }), x, y, -1.19, stage); stageBulbs.push(b); }
+mesh(new THREE.CylinderGeometry(0.015, 0.015, 2.7, 8), std(0x8a8e98, { metalness: 0.6 }), -0.2, 2.08, -1.25, stageG).rotation.z = PI / 2;
+const stageBulbs = []; for (let k = 0; k < 24; k++) { const u = k / 23, x = -1.45 + u * 2.5, y = 2.02 - Math.sin(u * PI * 3) ** 2 * 0.14; const b = mesh(new THREE.SphereGeometry(0.028, 10, 8), new THREE.MeshStandardMaterial({ color: ['#ffd85a', '#ff7aa8', '#7ad8ff', '#a8ff8a'][k % 4], emissive: ['#ffd85a', '#ff7aa8', '#7ad8ff', '#a8ff8a'][k % 4], emissiveIntensity: 1.5 }), x, y, -1.19, stageG); stageBulbs.push(b); }
 const posterTex = canvasTex(256, 360, (c) => { c.fillStyle = '#fff6e0'; c.fillRect(0, 0, 256, 360); c.fillStyle = '#8a5ad0'; c.fillRect(0, 0, 256, 90); c.font = '900 44px Montserrat, Inter, sans-serif'; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText('КОНЦЕРТ', 128, 62); c.fillStyle = '#e8357a'; c.font = '900 30px Montserrat, Inter, sans-serif'; c.fillText('ЛІНИ', 128, 130); c.fillStyle = '#2a1d17'; c.font = '800 24px Montserrat, Inter, sans-serif'; c.fillText('СПІВ · МАЛЮНКИ', 128, 180); c.fillText('ТАНЕЦЬ', 128, 210); c.fillStyle = '#3a8a4a'; c.font = '900 28px Montserrat, Inter, sans-serif'; c.fillText('ВХІД ВІЛЬНИЙ', 128, 270); for (let k = 0; k < 8; k++) { c.fillStyle = ['#f2c52a', '#e8357a', '#5ab8f0'][k % 3]; c.beginPath(); c.arc(20 + k * 31, 330, 9, 0, 7); c.fill(); } c.strokeStyle = '#2a1d17'; c.lineWidth = 8; c.strokeRect(4, 4, 248, 352); });
-const poster = mesh(new THREE.PlaneGeometry(0.42, 0.59), new THREE.MeshStandardMaterial({ map: posterTex, roughness: 0.8 }), -1.1, 1.35, -1.2, stage); poster.rotation.z = 0.04;
+const poster = mesh(new THREE.PlaneGeometry(0.42, 0.59), new THREE.MeshStandardMaterial({ map: posterTex, roughness: 0.8 }), -1.1, 1.35, -1.2, stageG); poster.rotation.z = 0.04;
 const spot = new THREE.SpotLight(0xfff0d0, 0, 7, 0.38, 0.5, 1.2); spot.position.set(-0.2, 2.6, 0.9); scene.add(spot); scene.add(spot.target);
 // ---- глядацька зала (стільці) і столик для телефонів
-const AUDM = V(-0.75, 0, 0.75), AUDD = V(0.35, 0, 0.75), AUDB = V(-0.2, 0, 0.55), PTBL = V(-0.2, 0, 1.25);
+const AUDM = V(-0.5, 0, 1.55), AUDD = V(0.1, 0, 1.55), AUDB = V(-0.2, 0, 1.25), PTBL = V(0.3, 0, 0.95);
 const audChair = (x, z) => { const ch = G(x, 0, z, PI); scene.add(ch); mesh(RB(0.42, 0.04, 0.42, 0.02), std(0x7a4a2a), 0, 0.44, 0, ch); mesh(RB(0.42, 0.5, 0.04, 0.02), std(0x7a4a2a), 0, 0.72, -0.2, ch); [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]].forEach(([a, b]) => mesh(new THREE.BoxGeometry(0.035, 0.42, 0.035), std(0x5a3a22), a, 0.21, b, ch)); shadowAll(ch); return ch; };
 const audChairs = [audChair(AUDM.x, AUDM.z + 0.12), audChair(AUDD.x, AUDD.z + 0.12)];
 const ptbl = G(PTBL.x, 0, PTBL.z); scene.add(ptbl); mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.03, 28), std(0xc8964a), 0, 0.5, 0, ptbl); mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.5, 10), std(0x5a3a22), 0, 0.25, 0, ptbl); shadowAll(ptbl);

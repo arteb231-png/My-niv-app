@@ -233,7 +233,7 @@ const bubbleTex = (draw) => canvasTex(360, 240, (g, w, h) => { g.fillStyle = '#f
 
 // ================= Ліна: вітальня-кухня, кубики, мольберт, домашня сцена =================
 const SINK = V(2.0, 0, -1.55), TOP = 0.775, TBL = V(2.0, 0, -0.15), DOORH = V(-2.05, 0, -1.9);
-const SITH = SOFA.seat / HM, MOMS = V(-0.75, 0, SOFA.front - 0.16), DADS = V(0.45, 0, SOFA.front - 0.16);
+const MOMS = V(-0.75, 0, SOFA.front - 0.16), DADS = V(0.45, 0, SOFA.front - 0.16);
 const mr = rng(81);
 const G = (x, y, z, ry = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; return g; };
 let slippers = [];
@@ -291,23 +291,23 @@ const rug = mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.012, 40), std(0x8ac0b0
 const blockTex = (ch, col) => canvasTex(64, 64, (c) => { c.fillStyle = col; c.fillRect(0, 0, 64, 64); c.strokeStyle = '#fff'; c.lineWidth = 5; c.strokeRect(5, 5, 54, 54); c.font = '900 40px Montserrat, Inter, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText(ch, 32, 35); });
 const blocks = [['А', '#e8357a'], ['Б', '#2f8ab8']].map(([ch, col]) => { const m = mesh(RB(0.13, 0.13, 0.13, 0.015), new THREE.MeshStandardMaterial({ map: blockTex(ch, col), roughness: 0.6 }), 0, 0, 0, scene); m.castShadow = true; return m; });
 // ---- мольберт біля вікна
-const easel = G(1.05, 0, -1.95, -0.35); living.add(easel);
+const easel = G(-1.75, 0, -1.45, 0.45); living.add(easel);
 [[-0.22, 0.12], [0.22, 0.12]].forEach(([x, r]) => { const l = mesh(new THREE.BoxGeometry(0.035, 1.45, 0.035), std(0xc8964a), x, 0.7, 0.05, easel); l.rotation.z = x > 0 ? -r : r; });
 { const l = mesh(new THREE.BoxGeometry(0.035, 1.3, 0.035), std(0xc8964a), 0, 0.62, -0.25, easel); l.rotation.x = -0.2; }
 mesh(new THREE.BoxGeometry(0.55, 0.03, 0.06), std(0xc8964a), 0, 0.72, 0.08, easel);
 const canvasArt = mesh(new THREE.PlaneGeometry(0.5, 0.62), new THREE.MeshStandardMaterial({ roughness: 0.8, map: canvasTex(200, 250, (c) => { c.fillStyle = '#fbf8f0'; c.fillRect(0, 0, 200, 250); c.fillStyle = '#2a2f6a'; c.fillRect(0, 0, 200, 150); c.fillStyle = '#f2c52a'; c.beginPath(); c.arc(140, 50, 22, 0, 7); c.fill(); c.fillStyle = '#2a2f6a'; c.beginPath(); c.arc(150, 44, 20, 0, 7); c.fill(); for (let k = 0; k < 14; k++) { c.fillStyle = '#fff'; c.fillRect((k * 53) % 200, (k * 37) % 140, 3, 3); } c.fillStyle = '#8a5ad0'; c.fillRect(0, 150, 200, 100); c.fillStyle = '#e8357a'; c.beginPath(); c.moveTo(100, 230); c.lineTo(80, 170); c.lineTo(120, 170); c.closePath(); c.fill(); c.beginPath(); c.arc(100, 160, 18, 0, 7); c.fillStyle = '#f4c8a0'; c.fill(); c.strokeStyle = '#2a1d17'; c.lineWidth = 4; c.strokeRect(2, 2, 196, 246); }) }), 0, 1.06, 0.075, easel);
 shadowAll(easel);
 // ---- домашня сцена (з суботи): простирадло-завіса, гірлянда, афіша
-const stage = new THREE.Group(); living.add(stage);
-const sheet = mesh(new THREE.PlaneGeometry(2.5, 1.95, 30, 1), std(0xf4eee2, { side: THREE.DoubleSide, roughness: 0.95, map: canvasTex(256, 64, (c) => { const gr = c.createLinearGradient(0, 0, 256, 0); for (let k = 0; k <= 12; k++) gr.addColorStop(k / 12, k % 2 ? '#f6f0e4' : '#ddd4c2'); c.fillStyle = gr; c.fillRect(0, 0, 256, 64); }) }), -0.2, 1.1, -1.25, stage);
+const stageG = new THREE.Group(); living.add(stageG);
+const sheet = mesh(new THREE.PlaneGeometry(2.5, 1.95, 30, 1), std(0xf4eee2, { side: THREE.DoubleSide, roughness: 0.95, map: canvasTex(256, 64, (c) => { const gr = c.createLinearGradient(0, 0, 256, 0); for (let k = 0; k <= 12; k++) gr.addColorStop(k / 12, k % 2 ? '#f6f0e4' : '#ddd4c2'); c.fillStyle = gr; c.fillRect(0, 0, 256, 64); }) }), -0.2, 1.1, -1.25, stageG);
 { const p = sheet.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 9) * 0.035); p.needsUpdate = true; sheet.geometry.computeVertexNormals(); }
-mesh(new THREE.CylinderGeometry(0.015, 0.015, 2.7, 8), std(0x8a8e98, { metalness: 0.6 }), -0.2, 2.08, -1.25, stage).rotation.z = PI / 2;
-const stageBulbs = []; for (let k = 0; k < 24; k++) { const u = k / 23, x = -1.45 + u * 2.5, y = 2.02 - Math.sin(u * PI * 3) ** 2 * 0.14; const b = mesh(new THREE.SphereGeometry(0.028, 10, 8), new THREE.MeshStandardMaterial({ color: ['#ffd85a', '#ff7aa8', '#7ad8ff', '#a8ff8a'][k % 4], emissive: ['#ffd85a', '#ff7aa8', '#7ad8ff', '#a8ff8a'][k % 4], emissiveIntensity: 1.5 }), x, y, -1.19, stage); stageBulbs.push(b); }
+mesh(new THREE.CylinderGeometry(0.015, 0.015, 2.7, 8), std(0x8a8e98, { metalness: 0.6 }), -0.2, 2.08, -1.25, stageG).rotation.z = PI / 2;
+const stageBulbs = []; for (let k = 0; k < 24; k++) { const u = k / 23, x = -1.45 + u * 2.5, y = 2.02 - Math.sin(u * PI * 3) ** 2 * 0.14; const b = mesh(new THREE.SphereGeometry(0.028, 10, 8), new THREE.MeshStandardMaterial({ color: ['#ffd85a', '#ff7aa8', '#7ad8ff', '#a8ff8a'][k % 4], emissive: ['#ffd85a', '#ff7aa8', '#7ad8ff', '#a8ff8a'][k % 4], emissiveIntensity: 1.5 }), x, y, -1.19, stageG); stageBulbs.push(b); }
 const posterTex = canvasTex(256, 360, (c) => { c.fillStyle = '#fff6e0'; c.fillRect(0, 0, 256, 360); c.fillStyle = '#8a5ad0'; c.fillRect(0, 0, 256, 90); c.font = '900 44px Montserrat, Inter, sans-serif'; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText('КОНЦЕРТ', 128, 62); c.fillStyle = '#e8357a'; c.font = '900 30px Montserrat, Inter, sans-serif'; c.fillText('ЛІНИ', 128, 130); c.fillStyle = '#2a1d17'; c.font = '800 24px Montserrat, Inter, sans-serif'; c.fillText('СПІВ · МАЛЮНКИ', 128, 180); c.fillText('ТАНЕЦЬ', 128, 210); c.fillStyle = '#3a8a4a'; c.font = '900 28px Montserrat, Inter, sans-serif'; c.fillText('ВХІД ВІЛЬНИЙ', 128, 270); for (let k = 0; k < 8; k++) { c.fillStyle = ['#f2c52a', '#e8357a', '#5ab8f0'][k % 3]; c.beginPath(); c.arc(20 + k * 31, 330, 9, 0, 7); c.fill(); } c.strokeStyle = '#2a1d17'; c.lineWidth = 8; c.strokeRect(4, 4, 248, 352); });
-const poster = mesh(new THREE.PlaneGeometry(0.42, 0.59), new THREE.MeshStandardMaterial({ map: posterTex, roughness: 0.8 }), -1.1, 1.35, -1.2, stage); poster.rotation.z = 0.04;
+const poster = mesh(new THREE.PlaneGeometry(0.42, 0.59), new THREE.MeshStandardMaterial({ map: posterTex, roughness: 0.8 }), -1.1, 1.35, -1.2, stageG); poster.rotation.z = 0.04;
 const spot = new THREE.SpotLight(0xfff0d0, 0, 7, 0.38, 0.5, 1.2); spot.position.set(-0.2, 2.6, 0.9); scene.add(spot); scene.add(spot.target);
 // ---- глядацька зала (стільці) і столик для телефонів
-const AUDM = V(-0.75, 0, 0.75), AUDD = V(0.35, 0, 0.75), AUDB = V(-0.2, 0, 0.55), PTBL = V(-0.2, 0, 1.25);
+const AUDM = V(-0.5, 0, 1.55), AUDD = V(0.1, 0, 1.55), AUDB = V(-0.2, 0, 1.25), PTBL = V(0.3, 0, 0.95);
 const audChair = (x, z) => { const ch = G(x, 0, z, PI); scene.add(ch); mesh(RB(0.42, 0.04, 0.42, 0.02), std(0x7a4a2a), 0, 0.44, 0, ch); mesh(RB(0.42, 0.5, 0.04, 0.02), std(0x7a4a2a), 0, 0.72, -0.2, ch); [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]].forEach(([a, b]) => mesh(new THREE.BoxGeometry(0.035, 0.42, 0.035), std(0x5a3a22), a, 0.21, b, ch)); shadowAll(ch); return ch; };
 const audChairs = [audChair(AUDM.x, AUDM.z + 0.12), audChair(AUDD.x, AUDD.z + 0.12)];
 const ptbl = G(PTBL.x, 0, PTBL.z); scene.add(ptbl); mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.03, 28), std(0xc8964a), 0, 0.5, 0, ptbl); mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.5, 10), std(0x5a3a22), 0, 0.25, 0, ptbl); shadowAll(ptbl);
@@ -351,6 +351,7 @@ function applyCard(card, st, pos, cp, o = {}) {
   card.ao.position.set(pos.x, pos.y + 0.015, pos.z);
 }
 function cardPoint(card, hx, hy, dz = 0.05) { const ry = card.grp.rotation.y, s = card.scale; return card.grp.position.clone().add(V(Math.cos(ry) * hx * HM * s, hy * HM * s, -Math.sin(ry) * hx * HM * s)).add(V(Math.sin(ry) * dz, 0, Math.cos(ry) * dz)); }
+const SITH = SOFA.seat / HM;
 const li = makeCard('lina', 2.9, 0.95), mom = makeCard('wife', 2.9, 1.0), dad = makeCard('shopperHome', 2.9, 1.04), bro = makeCard('bro', 2.7, 0.6);
 
 // ================= ГРА =================
@@ -396,7 +397,7 @@ const MO = makeActor('wife', [
   { t: TM.telefony - 0.05, ex: 'saucer', look: 'cam', r: 'down', take: 'small' },               // телефон — на стіл
   { t: TM.lino - 0.1, ex: 'hopeful', look: 'cam', r: 'open' },                                  // Ліно… це ти так умієш?
   { t: TM.ya, ex: 'smile', look: 'cam', r: 'down' },
-  { t: TM.yakshcho2 - 0.1, ex: 'laugh', look: 'cam', l: 'clap', r: 'clap' },
+  { t: TM.yakshcho2 - 0.1, ex: 'laugh', look: 'cam', l: 'clap', r: 'clap', sit: undefined },
 ], { seed: 32, dur: DUR, talk: [[TM.daleko - 0.05, TM.pizno + 0.6], [TM.lino - 0.05, TM.umiiesh + 0.75]] });
 const DA = makeActor('shopperHome', [
   { t: 0, ex: 'smile', look: 'right', sit: SITH, l: 'down', r: 'hold' },
@@ -407,7 +408,7 @@ const DA = makeActor('shopperHome', [
   { t: TM.zaspivala + 0.5, ex: 'surprise', look: 'cam' },
   { t: TM.telefony + 0.1, ex: 'realize', look: 'cam', r: 'down', take: 'small' },
   { t: TM.ya, ex: 'smile', look: 'cam' },
-  { t: TM.yakshcho2 - 0.1, ex: 'laugh', look: 'cam', l: 'clap', r: 'clap' },
+  { t: TM.yakshcho2 - 0.1, ex: 'laugh', look: 'cam', l: 'clap', r: 'clap', sit: undefined },
 ], { seed: 33, dur: DUR, talk: [[TM.tezh - 0.05, TM.pizno2 + 0.6]] });
 const BR = makeActor('bro', [
   { t: 0, ex: 'calm', look: 'down', l: 'hold', r: 'hold' },
@@ -438,12 +439,12 @@ const phoneIn = (t) => t >= TM.vdoma - 0.3 && t < TM.telefony;   // батьки
 // ---- позиції
 const LC = V(0.3, 0, -0.95), STG = V(-0.2, 0, -0.95);
 const liPos = track([[0, LC.x, 0, LC.z], [TM.uroky - 0.1, TBL.x - 0.45, 0, TBL.z - 0.35, 'cut'], [TM.posud - 0.1, SINK.x - 0.15, 0, SINK.z + 0.15, 'cut'], [TM.kimnata - 0.1, 0.7, 0, -0.9, 'cut'],
-  [TM.nikhto - 0.25, 1.2, 0, -0.75, 'cut'], [TM.znaishla - 0.1, 0.1, 0, -0.95, 'cut'], [TM.studiia - 0.15, 1.05, 0, -0.95, 'cut'], [TM.mohla - 0.1, -0.15, 0, SOFA.front - 0.16, 'cut'],
-  [TM.ale2 - 0.05, 0.3, 0, -0.95, 'cut'], [TM.hrebinets - 0.08, LC.x, 0, LC.z, 'cut'], [NIGHT0, 0.82, 0, -1.6, 'cut'], [NIGHT1, STG.x, 0, STG.z, 'cut'], [TM.subotu - 0.1, -0.65, 0, -0.95, 'cut'],
-  [TM.pershym - 0.1, STG.x, 0, STG.z, 'cut']]);
-const momPos = track([[0, MOMS.x, 0, MOMS.z], [TM.pryviv - 0.1, AUDM.x, 0, AUDM.z, 'cut']]);
-const dadPos = track([[0, DADS.x, 0, DADS.z], [TM.pryviv - 0.1, AUDD.x, 0, AUDD.z, 'cut']]);
-const broPos = track([[0, -0.2, 0, -0.62], [TM.pershym - 0.1, -1.9, 0, -0.2, 'cut'], [TM.bratt + 0.3, AUDB.x, 0, AUDB.z]]);
+  [TM.nikhto - 0.25, 1.0, 0, -0.8, 'cut'], [TM.znaishla - 0.1, 0.1, 0, -0.95, 'cut'], [TM.studiia - 0.15, 1.05, 0, -0.95, 'cut'], [TM.mohla - 0.1, -0.15, 0, SOFA.front - 0.16, 'cut'],
+  [TM.ale2 - 0.05, 0.3, 0, -0.95, 'cut'], [TM.hrebinets - 0.08, LC.x, 0, LC.z, 'cut'], [NIGHT0, -1.3, 0, -1.15, 'cut'], [NIGHT1, STG.x, 0, STG.z, 'cut'], [TM.subotu - 0.1, -0.65, 0, -0.95, 'cut'],
+  [TM.pershym - 0.1, STG.x, 0, STG.z, 'cut'], [TM.yakshcho2 - 0.08, STG.x, 0, -0.7, 'cut']]);
+const momPos = track([[0, MOMS.x, 0, MOMS.z], [TM.pryviv - 0.1, AUDM.x, 0, AUDM.z, 'cut'], [TM.yakshcho2 - 0.08, -0.95, 0, -0.85, 'cut']]);
+const dadPos = track([[0, DADS.x, 0, DADS.z], [TM.pryviv - 0.1, AUDD.x, 0, AUDD.z, 'cut'], [TM.yakshcho2 - 0.08, 0.55, 0, -0.85, 'cut']]);
+const broPos = track([[0, -0.2, 0, -0.62], [TM.pershym - 0.1, -1.9, 0, -0.2, 'cut'], [TM.bratt + 0.3, AUDB.x, 0, AUDB.z], [TM.yakshcho2 - 0.08, AUDB.x, 0, AUDB.z, 'cut'], [TM.yakshcho2 - 0.07, -0.62, 0, -0.5, 'cut']]);
 const parentsOn = (t) => (t < TM.mohla - 0.1) || t >= TM.pryviv - 0.1;
 const broOn = (t) => (t < TM.mohla - 0.1 && t >= TM.nikhto - 0.25) || t >= TM.pershym - 0.1;
 const stageOn = (t) => t >= TM.subotu - 0.1;
@@ -454,7 +455,7 @@ const CAM = { fx: 0, fy: 1.2, fz: 0, dist: 5, yaw: 0, h: 0.4, roll: 0 };
 const shot = (at, dur, o, e = 'power2.inOut') => tl.to(CAM, { ...o, duration: dur, ease: e }, at);
 const cutTo = (at, o) => tl.set(CAM, o, at);
 const push = (at, dur, o) => tl.to(CAM, { ...o, duration: dur, ease: 'sine.inOut' }, at);
-const LCU = { fx: LC.x, fy: 1.42, fz: LC.z, dist: 1.85, yaw: 0, h: 0.1, roll: 0 };
+const LCU = { fx: LC.x, fy: 1.42, fz: LC.z, dist: 2.1, yaw: 0, h: 0.1, roll: 0 };
 // S1 «Це Ліна… сто ідей»
 cutTo(0, LCU); push(0, TM.holovi - 0.2, { dist: 1.6 });
 shot(TM.holovi - 0.1, 1.2, { dist: 2.4, fy: 1.35 });
@@ -465,22 +466,22 @@ cutTo(TM.tantsiuie - 0.08, { ...LCU, fy: 1.1, dist: 2.7, yaw: 0, roll: 3 });
 cutTo(TM.vyhaduie - 0.08, { ...LCU, fy: 1.55, dist: 1.6, yaw: -4, roll: 0 });
 // S3 уроки, посуд, кімната
 cutTo(TM.uroky - 0.1, { fx: TBL.x - 0.35, fy: 1.1, fz: TBL.z - 0.3, dist: 1.9, yaw: -10, h: 0.3, roll: 0 });
-cutTo(TM.posud - 0.1, { fx: SINK.x - 0.2, fy: 1.15, fz: SINK.z + 0.1, dist: 1.9, yaw: -8, h: 0.25, roll: 0 });
+cutTo(TM.posud - 0.1, { fx: SINK.x - 0.2, fy: 1.15, fz: SINK.z + 0.1, dist: 1.9, yaw: -32, h: 0.25, roll: 0 });
 cutTo(TM.kimnata - 0.1, { fx: 0.6, fy: 1.0, fz: -1.0, dist: 2.3, yaw: 4, h: 0.3, roll: 0 });
 // S4 ніхто не помічає: усі дивляться на брата
-cutTo(TM.nikhto - 0.25, { fx: 0.25, fy: 0.95, fz: -1.15, dist: 3.6, yaw: -8, h: 0.5, roll: 0 });
-push(TM.nikhto, TM.brata - TM.nikhto - 0.2, { dist: 3.3 });
+cutTo(TM.nikhto - 0.25, { fx: 0.1, fy: 0.95, fz: -1.15, dist: 4.3, yaw: -6, h: 0.5, roll: 0 });
+push(TM.nikhto, TM.brata - TM.nikhto - 0.2, { dist: 4.0 });
 cutTo(TM.brata - 0.05, { fx: -0.1, fy: 0.5, fz: -0.62, dist: 1.5, yaw: 6, h: 0.3, roll: 0 });
 push(TM.brata, TM.aploduiut - TM.brata - 0.2, { dist: 1.2 });
 cutTo(TM.aploduiut - 0.1, { fx: -0.05, fy: 0.85, fz: -1.25, dist: 3.1, yaw: 0, h: 0.45, roll: 0 });
 // S5 волейбол → мама
 cutTo(TM.znaishla - 0.1, { fx: 0.1, fy: 1.35, fz: -0.95, dist: 1.8, yaw: 12, h: 0.1, roll: -2 });
-cutTo(TM.daleko - 0.08, { fx: MOMS.x, fy: 0.92, fz: MOMS.z, dist: 1.45, yaw: 8, h: 0.2, roll: 0 });
-push(TM.daleko, TM.studiia - TM.daleko - 0.3, { dist: 1.3 });
+cutTo(TM.daleko - 0.08, { fx: MOMS.x, fy: 1.0, fz: MOMS.z, dist: 1.85, yaw: 8, h: 0.2, roll: 0 });
+push(TM.daleko, TM.studiia - TM.daleko - 0.3, { dist: 1.65 });
 // S6 спів → тато
 cutTo(TM.studiia - 0.15, { fx: 1.05, fy: 1.35, fz: -0.95, dist: 1.8, yaw: -12, h: 0.1, roll: 2 });
-cutTo(TM.tezh - 0.08, { fx: DADS.x, fy: 0.95, fz: DADS.z, dist: 1.45, yaw: -8, h: 0.2, roll: 0 });
-push(TM.tezh, TM.mohla - TM.tezh - 0.3, { dist: 1.3 });
+cutTo(TM.tezh - 0.08, { fx: DADS.x, fy: 1.0, fz: DADS.z, dist: 1.85, yaw: -8, h: 0.2, roll: 0 });
+push(TM.tezh, TM.mohla - TM.tezh - 0.3, { dist: 1.65 });
 // S7 могла б здатися — але не здалася
 cutTo(TM.mohla - 0.1, { fx: -0.15, fy: 0.8, fz: -1.45, dist: 2.6, yaw: 0, h: 0.55, roll: 0 });
 push(TM.mohla, TM.ale2 - TM.mohla - 0.1, { dist: 2.1 });
@@ -488,26 +489,26 @@ cutTo(TM.ale2 - 0.05, { fx: 0.3, fy: 1.35, fz: -0.95, dist: 2.1, yaw: 0, h: -0.1
 push(TM.ale2, TM.hrebinets - TM.ale2 - 0.2, { dist: 1.55 });
 // S8 монтаж: гребінець / ніч / сцена
 cutTo(TM.hrebinets - 0.08, { ...LCU, dist: 1.45, yaw: 14, roll: -3 });
-cutTo(NIGHT0, { fx: 0.95, fy: 1.2, fz: -1.75, dist: 1.9, yaw: -22, h: 0.2, roll: 0 });
+cutTo(NIGHT0, { fx: -1.5, fy: 1.15, fz: -1.3, dist: 2.3, yaw: 12, h: 0.2, roll: 0 });
 push(NIGHT0, NIGHT1 - NIGHT0 - 0.1, { dist: 1.6 });
 cutTo(NIGHT1, { fx: STG.x, fy: 1.05, fz: STG.z, dist: 2.7, yaw: 0, h: 0.3, roll: 2 });
 push(NIGHT1, TM.subotu - NIGHT1 - 0.2, { dist: 2.3, roll: -2 });
 // S9 субота: гірлянда й афіша
 cutTo(TM.subotu - 0.1, { fx: -0.45, fy: 1.2, fz: -1.1, dist: 2.8, yaw: 8, h: 0.3, roll: 0 });
-shot(TM.kontsert - 0.3, 0.8, { fx: -1.0, fy: 1.35, fz: -1.15, dist: 1.25, yaw: 4 });
+shot(TM.kontsert - 0.3, 0.8, { fx: -1.2, fy: 1.35, fz: -1.15, dist: 1.25, yaw: 4 });
 // S10 першим прибіг брат, привів батьків
 cutTo(TM.pershym - 0.1, { fx: -0.7, fy: 0.75, fz: 0.25, dist: 3.2, yaw: -25, h: 0.7, roll: 0 });
-cutTo(TM.pryviv - 0.1, { fx: -0.2, fy: 0.85, fz: 0.75, dist: 1.9, yaw: 180, h: 0.3, roll: 0 });
+cutTo(TM.pryviv - 0.1, { fx: -0.2, fy: 0.8, fz: 1.5, dist: 2.5, yaw: 180, h: 0.35, roll: 0 });
 // S11 концерт
 cutTo(TM.zaspivala - 0.1, { fx: STG.x, fy: 1.15, fz: STG.z, dist: 2.9, yaw: 0, h: 0.35, roll: 0 });
 push(TM.zaspivala, TM.vpershe - TM.zaspivala - 0.1, { dist: 2.3 });
-cutTo(TM.vpershe - 0.05, { fx: -0.2, fy: 0.8, fz: 0.95, dist: 2.1, yaw: 180, h: 0.45, roll: 0 });
-cutTo(TM.lino - 0.1, { fx: AUDM.x, fy: 1.0, fz: AUDM.z, dist: 1.45, yaw: 170, h: 0.15, roll: 0 });
+cutTo(TM.vpershe - 0.05, { fx: -0.2, fy: 0.75, fz: 1.7, dist: 2.5, yaw: 180, h: 0.5, roll: 0 });
+cutTo(TM.lino - 0.1, { fx: AUDM.x, fy: 1.0, fz: AUDM.z, dist: 1.9, yaw: 170, h: 0.15, roll: 0 });
 cutTo(TM.ya - 0.08, { fx: STG.x, fy: 1.42, fz: STG.z, dist: 1.7, yaw: 0, h: 0.1, roll: 0 });
 push(TM.ya, TM.yakshcho2 - TM.ya - 0.2, { dist: 1.4 });
 // S12 фінал
-cutTo(TM.yakshcho2 - 0.08, { fx: -0.25, fy: 0.95, fz: -0.25, dist: 3.6, yaw: 50, h: 0.55, roll: 0 });
-push(TM.yakshcho2, DUR - TM.yakshcho2, { dist: 4.0, yaw: 44 });
+cutTo(TM.yakshcho2 - 0.08, { fx: -0.2, fy: 1.05, fz: -0.9, dist: 3.5, yaw: 0, h: 0.4, roll: 0 });
+push(TM.yakshcho2, DUR - TM.yakshcho2, { dist: 3.2 });
 tl.set({}, {}, DUR);
 
 // ================= пост =================
@@ -557,11 +558,11 @@ function icon(kind, x, y, r) {
 const IDEAS = [['palette', 0.2, 0.13, 'maliuie'], ['note', 0.8, 0.13, 'spivaie'], ['shoe', 0.12, 0.27, 'tantsiuie'], ['phones', 0.88, 0.27, 'spivaie'], ['bulb', 0.5, 0.08, 'vyhaduie']];
 function flyer(t, t0, t1, col, ic, title, l1, l2, stampT, stamp) {
   if (t < t0 || t >= t1) return; const p = popIn(t, t0, t1);
-  hctx.save(); hctx.translate(W / 2, H * 0.2); hctx.scale(p, p); hctx.rotate(-0.04);
+  hctx.save(); hctx.translate(W / 2, H * 0.6); hctx.scale(p, p); hctx.rotate(-0.04);
   const w = W * 0.64, h = H * 0.2; hctx.fillStyle = '#fbf8f0'; hctx.strokeStyle = '#2a1d17'; hctx.lineWidth = H * 0.004; hctx.beginPath(); hctx.roundRect(-w / 2, -h / 2, w, h, H * 0.012); hctx.fill(); hctx.stroke();
   hctx.fillStyle = col; hctx.beginPath(); hctx.roundRect(-w / 2, -h / 2, w, h * 0.3, [H * 0.012, H * 0.012, 0, 0]); hctx.fill(); hctx.stroke();
   txt(title, 0, -h * 0.35, h * 0.15, '#fff'); icon(ic, -w * 0.32, h * 0.12, h * 0.17); txt(l1, w * 0.08, h * 0.03, h * 0.1, '#2a1d17'); txt(l2, w * 0.08, h * 0.25, h * 0.085, '#6a5a4a');
-  if (t >= stampT) { const k = seg(t, stampT, stampT + 0.18), s = 2.2 - 1.2 * smooth(k); hctx.save(); hctx.translate(0, h * 0.05); hctx.rotate(-0.18); hctx.scale(s, s); hctx.globalAlpha = Math.min(1, k * 3) * 0.92; hctx.strokeStyle = '#d8302a'; hctx.lineWidth = H * 0.006; const sw = w * 0.82, sh = h * 0.34; hctx.beginPath(); hctx.roundRect(-sw / 2, -sh / 2, sw, sh, H * 0.01); hctx.stroke(); txt(stamp, 0, h * 0.01, h * 0.13, '#d8302a'); hctx.restore(); }
+  if (t >= stampT) { const k = seg(t, stampT, stampT + 0.18), s = 2.2 - 1.2 * smooth(k); hctx.save(); hctx.translate(0, h * 0.05); hctx.rotate(-0.18); hctx.scale(s, s); hctx.globalAlpha = Math.min(1, k * 3) * 0.92; hctx.strokeStyle = '#d8302a'; hctx.lineWidth = H * 0.006; const sw = w * 0.82, sh = h * 0.34; hctx.beginPath(); hctx.roundRect(-sw / 2, -sh / 2, sw, sh, H * 0.01); hctx.stroke(); txt(stamp, 0, h * 0.01, h * 0.11, '#d8302a'); hctx.restore(); }
   hctx.restore();
 }
 function drawPanels(t) {
@@ -632,25 +633,26 @@ function render() {
   grade.uniforms.rw.value = 0; grade.uniforms.seed.value = 0;
   clockHome(night ? 23.5 + t / 60 : t >= TM.subotu - 0.1 ? 17 + t / 60 : 18 + t / 60);
   // --- сцена
-  const so = stageOn(t); stage.visible = so;
+  const so = stageOn(t); stageG.visible = so;
   stageBulbs.forEach((m, k) => { m.material.emissiveIntensity = 0.8 + 1.4 * (0.5 + 0.5 * Math.sin(t * 3 + k * 1.3)); });
   const pp = backOut(seg(t, TM.kontsert - 0.3, TM.kontsert + 0.1)); poster.scale.setScalar(Math.max(0.01, pp));
-  spot.intensity = show ? 28 : 0;
+  spot.intensity = show ? 9 : 0;
   // --- Ліна
   const ls = LI.at(t), lp = liPos(t); if (show) spot.target.position.copy(lp).setY(1.0);
   applyCard(li, ls, lp, cp, { visible: !revShot(t), texName: liTex(t) });
   // --- батьки й брат
-  const ms = MO.at(t), ds = DA.at(t), bs = BR.at(t), pv = parentsOn(t), ph = phoneIn(t);
+  const stageFront = (t >= TM.zaspivala - 0.1 && t < TM.vpershe - 0.05) || (t >= TM.ya - 0.08 && t < TM.yakshcho2 - 0.08);
+  const ms = MO.at(t), ds = DA.at(t), bs = BR.at(t), pv = parentsOn(t) && !stageFront, ph = phoneIn(t);
   applyCard(mom, ms, momPos(t), cp, { visible: pv, texName: ph ? 'momPhone' : 'wife' });
   applyCard(dad, ds, dadPos(t), cp, { visible: pv, texName: ph ? 'dadPhone' : 'shopperHome' });
-  applyCard(bro, bs, broPos(t), cp, { visible: broOn(t) });
-  const aud = t >= TM.pershym - 0.1; audChairs.forEach((c) => (c.visible = aud)); ptbl.visible = aud;
+  applyCard(bro, bs, broPos(t), cp, { visible: broOn(t) && !stageFront });
+  const aud = t >= TM.pershym - 0.1 && t < TM.yakshcho2 - 0.08; audChairs.forEach((c) => (c.visible = aud)); ptbl.visible = aud;
   // телефони лягають на стіл
-  phones.forEach((g, i) => { g.visible = t >= TM.telefony; if (!g.visible) return; const from = cardPoint(i ? dad : mom, 0.4, 1.3, 0.1), to = V(PTBL.x - 0.1 + i * 0.2, 0.522, PTBL.z), e = smooth(seg(t, TM.telefony + i * 0.15, TM.telefony + 0.5 + i * 0.15)); g.position.lerpVectors(from, to, e); g.position.y += Math.sin(e * PI) * 0.15; g.rotation.set(-PI / 2 * e, i * 0.4, 0); });
+  phones.forEach((g, i) => { g.visible = t >= TM.telefony && aud; if (!g.visible) return; const from = cardPoint(i ? dad : mom, 0.4, 1.3, 0.1), to = V(PTBL.x - 0.1 + i * 0.2, 0.522, PTBL.z), e = smooth(seg(t, TM.telefony + i * 0.15, TM.telefony + 0.5 + i * 0.15)); g.position.lerpVectors(from, to, e); g.position.y += Math.sin(e * PI) * 0.15; g.rotation.set(-PI / 2 * e, i * 0.4, 0); });
   // кубики: другий стає на перший
   const b0 = V(BLK.x, 0.065, BLK.z), b1 = V(BLK.x + 0.22, 0.065, BLK.z + 0.06), e = smooth(seg(t, TM.kubyk2 - 0.25, TM.kubyk2 + 0.15));
   blocks[0].position.copy(b0); blocks[1].position.lerpVectors(b1, V(BLK.x, 0.195, BLK.z), e); blocks[1].position.y += Math.sin(e * PI) * 0.12; blocks[1].rotation.y = (1 - e) * 0.6;
-  blocks.forEach((b) => (b.visible = t < TM.pershym - 0.1));
+  blocks.forEach((b) => (b.visible = t < TM.mohla - 0.1));
   // ноти, іскри, конфеті
   const singing = (t >= TM.spivaie - 0.08 && t < TM.tantsiuie - 0.08) || (t >= TM.hrebinets - 0.08 && t < NIGHT0) || (t >= TM.zaspivala - 0.1 && t < TM.ya - 0.08 && !revShot(t));
   const nc = cardPoint(li, 0.3, 2.4, 0.15);

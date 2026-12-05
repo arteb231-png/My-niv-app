@@ -1,3 +1,4 @@
+const SITH = SOFA.seat / HM;
 const li = makeCard('lina', 2.9, 0.95), mom = makeCard('wife', 2.9, 1.0), dad = makeCard('shopperHome', 2.9, 1.04), bro = makeCard('bro', 2.7, 0.6);
 
 // ================= ГРА =================
@@ -43,7 +44,7 @@ const MO = makeActor('wife', [
   { t: TM.telefony - 0.05, ex: 'saucer', look: 'cam', r: 'down', take: 'small' },               // телефон — на стіл
   { t: TM.lino - 0.1, ex: 'hopeful', look: 'cam', r: 'open' },                                  // Ліно… це ти так умієш?
   { t: TM.ya, ex: 'smile', look: 'cam', r: 'down' },
-  { t: TM.yakshcho2 - 0.1, ex: 'laugh', look: 'cam', l: 'clap', r: 'clap' },
+  { t: TM.yakshcho2 - 0.1, ex: 'laugh', look: 'cam', l: 'clap', r: 'clap', sit: undefined },
 ], { seed: 32, dur: DUR, talk: [[TM.daleko - 0.05, TM.pizno + 0.6], [TM.lino - 0.05, TM.umiiesh + 0.75]] });
 const DA = makeActor('shopperHome', [
   { t: 0, ex: 'smile', look: 'right', sit: SITH, l: 'down', r: 'hold' },
@@ -54,7 +55,7 @@ const DA = makeActor('shopperHome', [
   { t: TM.zaspivala + 0.5, ex: 'surprise', look: 'cam' },
   { t: TM.telefony + 0.1, ex: 'realize', look: 'cam', r: 'down', take: 'small' },
   { t: TM.ya, ex: 'smile', look: 'cam' },
-  { t: TM.yakshcho2 - 0.1, ex: 'laugh', look: 'cam', l: 'clap', r: 'clap' },
+  { t: TM.yakshcho2 - 0.1, ex: 'laugh', look: 'cam', l: 'clap', r: 'clap', sit: undefined },
 ], { seed: 33, dur: DUR, talk: [[TM.tezh - 0.05, TM.pizno2 + 0.6]] });
 const BR = makeActor('bro', [
   { t: 0, ex: 'calm', look: 'down', l: 'hold', r: 'hold' },
@@ -85,12 +86,12 @@ const phoneIn = (t) => t >= TM.vdoma - 0.3 && t < TM.telefony;   // батьки
 // ---- позиції
 const LC = V(0.3, 0, -0.95), STG = V(-0.2, 0, -0.95);
 const liPos = track([[0, LC.x, 0, LC.z], [TM.uroky - 0.1, TBL.x - 0.45, 0, TBL.z - 0.35, 'cut'], [TM.posud - 0.1, SINK.x - 0.15, 0, SINK.z + 0.15, 'cut'], [TM.kimnata - 0.1, 0.7, 0, -0.9, 'cut'],
-  [TM.nikhto - 0.25, 1.2, 0, -0.75, 'cut'], [TM.znaishla - 0.1, 0.1, 0, -0.95, 'cut'], [TM.studiia - 0.15, 1.05, 0, -0.95, 'cut'], [TM.mohla - 0.1, -0.15, 0, SOFA.front - 0.16, 'cut'],
-  [TM.ale2 - 0.05, 0.3, 0, -0.95, 'cut'], [TM.hrebinets - 0.08, LC.x, 0, LC.z, 'cut'], [NIGHT0, 0.82, 0, -1.6, 'cut'], [NIGHT1, STG.x, 0, STG.z, 'cut'], [TM.subotu - 0.1, -0.65, 0, -0.95, 'cut'],
-  [TM.pershym - 0.1, STG.x, 0, STG.z, 'cut']]);
-const momPos = track([[0, MOMS.x, 0, MOMS.z], [TM.pryviv - 0.1, AUDM.x, 0, AUDM.z, 'cut']]);
-const dadPos = track([[0, DADS.x, 0, DADS.z], [TM.pryviv - 0.1, AUDD.x, 0, AUDD.z, 'cut']]);
-const broPos = track([[0, -0.2, 0, -0.62], [TM.pershym - 0.1, -1.9, 0, -0.2, 'cut'], [TM.bratt + 0.3, AUDB.x, 0, AUDB.z]]);
+  [TM.nikhto - 0.25, 1.0, 0, -0.8, 'cut'], [TM.znaishla - 0.1, 0.1, 0, -0.95, 'cut'], [TM.studiia - 0.15, 1.05, 0, -0.95, 'cut'], [TM.mohla - 0.1, -0.15, 0, SOFA.front - 0.16, 'cut'],
+  [TM.ale2 - 0.05, 0.3, 0, -0.95, 'cut'], [TM.hrebinets - 0.08, LC.x, 0, LC.z, 'cut'], [NIGHT0, -1.3, 0, -1.15, 'cut'], [NIGHT1, STG.x, 0, STG.z, 'cut'], [TM.subotu - 0.1, -0.65, 0, -0.95, 'cut'],
+  [TM.pershym - 0.1, STG.x, 0, STG.z, 'cut'], [TM.yakshcho2 - 0.08, STG.x, 0, -0.7, 'cut']]);
+const momPos = track([[0, MOMS.x, 0, MOMS.z], [TM.pryviv - 0.1, AUDM.x, 0, AUDM.z, 'cut'], [TM.yakshcho2 - 0.08, -0.95, 0, -0.85, 'cut']]);
+const dadPos = track([[0, DADS.x, 0, DADS.z], [TM.pryviv - 0.1, AUDD.x, 0, AUDD.z, 'cut'], [TM.yakshcho2 - 0.08, 0.55, 0, -0.85, 'cut']]);
+const broPos = track([[0, -0.2, 0, -0.62], [TM.pershym - 0.1, -1.9, 0, -0.2, 'cut'], [TM.bratt + 0.3, AUDB.x, 0, AUDB.z], [TM.yakshcho2 - 0.08, AUDB.x, 0, AUDB.z, 'cut'], [TM.yakshcho2 - 0.07, -0.62, 0, -0.5, 'cut']]);
 const parentsOn = (t) => (t < TM.mohla - 0.1) || t >= TM.pryviv - 0.1;
 const broOn = (t) => (t < TM.mohla - 0.1 && t >= TM.nikhto - 0.25) || t >= TM.pershym - 0.1;
 const stageOn = (t) => t >= TM.subotu - 0.1;
