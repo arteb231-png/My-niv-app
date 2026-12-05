@@ -1,0 +1,14 @@
+«Потворне дерево» — тестовий мультфільм. Усе зображення і звук згенеровано кодом цього проєкту.
+
+Сторонні матеріали:
+
+- Шрифт Inter Display Bold — Rasmus Andersson, SIL Open Font License 1.1 (https://github.com/rsms/inter). Файл: fonts/InterDisplay-Bold.otf
+- Голос оповідача і сміх — синтез мовлення Piper, модель uk_UA «ukrainian_tts» (medium), голоси lada / mykyta / tetiana.
+  Модель: https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models (vits-piper-uk_UA-ukrainian_tts-medium);
+  набір даних: https://github.com/NabuCasa/voice-datasets — CC0 (за MODEL_CARD моделі).
+- three.js r170 — MIT License (https://github.com/mrdoob/three.js).
+- Інструменти рендеру (core/render/*.mjs) і пост-обробка (core/three/post.js: глибина різкості, GTAO, bloom, віньєтка) — бібліотека Lemo-Opuscar, MIT License
+  (https://github.com/lemomo-ai/lemo-opuscar). Це власний стиль за RULEBOOK.md, не офіційний стиль Opuscar.
+- Перевірка розбірливості озвучки — Whisper base (sherpa-onnx), лише для контролю, у фільм не входить.
+
+Музика, шуми й ефекти синтезовано в mix.py (numpy): щипкові — алгоритм Карплуса–Стронга, дзвони й маримба — адитивний синтез, шуми — фільтрований білий шум.

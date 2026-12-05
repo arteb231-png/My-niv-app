@@ -1,0 +1,7 @@
+# робочі файли рендеру мультфільму
+test-video/cartoon/out/
+test-video/cartoon/stills/
+# залишки скасованої спроби з AI-генерацією відео (не використовуються)
+test-video/src/
+test-video/raw.mp4
+test-video/sheet.jpg
