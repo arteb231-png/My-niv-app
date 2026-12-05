@@ -911,6 +911,40 @@ PEOPLE.mykolai = {
 PEOPLE.kira = { ...PEOPLE.girl, top: '#f07aa8', kneeHem: '#f07aa8', shoe: '#c8306a', topTex: (c) => { for (let k = 0; k < 9; k++) dot(c, -0.4 + k * 0.1, -0.68, 0.025, '#fde4ee'); text(c, 'К', 0, -1.2, 0.3, '#ffffff'); dot(c, 0, -1.62, 0.04, '#e8352a'); } };
 PEOPLE.mira = { ...PEOPLE.girl, top: '#5ab8d8', kneeHem: '#5ab8d8', shoe: '#2f6ab8', topTex: (c) => { for (let k = 0; k < 9; k++) dot(c, -0.4 + k * 0.1, -0.68, 0.025, '#e4f6fd'); text(c, 'М', 0, -1.2, 0.3, '#ffffff'); dot(c, 0, -1.62, 0.04, '#f2c52a'); } };
 
+
+// [Р9] Ліна (ліцеїстка): довге темно-русе волосся, бузкове худі в плямах фарби, навушники на шиї, джинси, кеди
+PEOPLE.lina = {
+  skin: SKIN.light, brow: '#4a2e1c', hairCol: '#5a3a24', legs: '#3f5f8a', shoe: '#f4f4f0', top: '#9a7ad8', bottom: -0.8, blushK: 1.2,
+  arms: { l: 'down', r: 'down' },
+  hairBack: (R) => part(R, P((c) => { c.moveTo(-0.62, -2.5); c.quadraticCurveTo(-0.82, -1.9, -0.7, -1.45); c.lineTo(-0.36, -1.5); c.lineTo(-0.45, -2.2); c.lineTo(0.45, -2.2); c.lineTo(0.36, -1.5); c.lineTo(0.7, -1.45); c.quadraticCurveTo(0.82, -1.9, 0.62, -2.5); c.closePath(); }), '#5a3a24', { k: 0.5, tex: (c) => ln(c, (cc) => { for (const s of [-1, 1]) { cc.moveTo(s * 0.62, -2.2); cc.quadraticCurveTo(s * 0.72, -1.9, s * 0.62, -1.55); } }, 0.4) }),
+  hairFront: (R) => { part(R, P((c) => { c.moveTo(-0.6, -1.95); c.quadraticCurveTo(-0.66, -2.84, 0, -2.82); c.quadraticCurveTo(0.66, -2.84, 0.6, -1.95); c.quadraticCurveTo(0.5, -2.36, 0.05, -2.5); c.quadraticCurveTo(-0.35, -2.42, -0.5, -2.28); c.quadraticCurveTo(-0.56, -2.1, -0.6, -1.95); c.closePath(); }), '#5a3a24', { tex: (c) => gloss(c, -0.22, -2.66, 0.15, 0.04, 0.35) }); badge(R, (c) => c.roundRect(0.22, -2.62, 0.2, 0.07, 0.03), '#f2c52a', { lw: 0.6 }); },
+  topTex: (c) => { [[-0.3, -1.2, '#f2c52a'], [0.25, -1.0, '#3ac0a0'], [-0.1, -0.9, '#e8357a'], [0.32, -1.4, '#5ab8f0'], [-0.38, -1.5, '#f07a3a']].forEach(([x, y, col]) => { dot(c, x, y, 0.06, col); dot(c, x + 0.06, y + 0.05, 0.025, col); }); ln(c, (cc) => { cc.roundRect(-0.26, -1.05, 0.52, 0.22, 0.05); }, 0.45); },
+  topDetail: (R) => { part(R, P((c) => { c.moveTo(-0.42, -1.78); c.quadraticCurveTo(0, -1.5, 0.42, -1.78); c.lineTo(0.34, -1.7); c.quadraticCurveTo(0, -1.6, -0.34, -1.7); c.closePath(); }), '#3a3a48', { k: 0.4, lw: 0.8 }); for (const s of [-1, 1]) part(R, P((c) => c.ellipse(s * 0.38, -1.72, 0.1, 0.12, 0, 0, 7)), '#e8357a', { k: 0.4, lw: 0.8 }); },
+};
+// [Р9] Молодший брат (≈4 роки): світла скуйовджена чуприна, зелена футболка з динозавриком, шорти
+PEOPLE.bro = { ...PEOPLE.girl, skin: SKIN.light, legs: SKIN.light, brow: '#8a6a3a', hairCol: '#a07a4a', top: '#4aa86a', kneeHem: '#3a5f9a', shoe: '#2f6ab8', bottom: -0.62, flare: 0.4,
+  hairBack: null,
+  hairFront: (R) => part(R, P((c) => { c.moveTo(-0.57, -2.1); c.quadraticCurveTo(-0.66, -2.85, 0, -2.84); c.quadraticCurveTo(0.66, -2.85, 0.57, -2.1); [[0.52, -2.36], [0.4, -2.3], [0.34, -2.48], [0.2, -2.36], [0.08, -2.52], [-0.06, -2.38], [-0.2, -2.52], [-0.32, -2.36], [-0.44, -2.48], [-0.54, -2.28]].forEach((p) => c.lineTo(...p)); c.lineTo(-0.57, -2.1); c.closePath(); c.moveTo(0.05, -2.84); c.lineTo(0.12, -3.0); c.lineTo(0.18, -2.83); }), '#a07a4a', { tex: (c) => gloss(c, -0.2, -2.7, 0.14, 0.04, 0.3) }),
+  topTex: (c) => { c.beginPath(); c.ellipse(0, -1.2, 0.2, 0.12, 0, 0, 7); c.fillStyle = '#2f8a4a'; c.fill(); c.beginPath(); c.arc(0.2, -1.32, 0.07, 0, 7); c.fill(); for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(-0.1 + k * 0.1, -1.32); c.lineTo(-0.06 + k * 0.1, -1.4); c.lineTo(-0.02 + k * 0.1, -1.32); c.fillStyle = '#f2c52a'; c.fill(); } dot(c, 0.22, -1.34, 0.015, '#fff'); },
+};
+
+// Ліна з предметами: гребінець-мікрофон, флаєр, віник, тарілки, пензлик із палітрою, зошит
+const micBrush = (R, [x, y], s) => { part(R, T([[x, y + 0.08], [x - s * 0.02, y - 0.22]], 0.07), '#e8357a', { k: 0.3, lw: 0.7 }); part(R, P((c) => c.ellipse(x - s * 0.03, y - 0.32, 0.09, 0.12, 0, 0, 7)), '#f07aa8', { k: 0.3, lw: 0.7, tex: (c) => { for (let k = 0; k < 6; k++) dot(c, x - s * 0.03 + ((k % 2) - 0.5) * 0.06, y - 0.4 + Math.floor(k / 2) * 0.06, 0.014, '#2a1d17'); } }); };
+const flyerP = (col, label) => (R, [x, y], s) => part(R, P((c) => { c.save(); c.translate(x + s * 0.05, y - 0.32); c.rotate(s * 0.12); c.roundRect(-0.2, -0.26, 0.4, 0.52, 0.03); c.restore(); }), '#fbf8f0', { k: 0.3, lw: 0.8, tex: (c) => { c.save(); c.translate(x + s * 0.05, y - 0.32); c.rotate(s * 0.12); c.fillStyle = col; c.fillRect(-0.2, -0.26, 0.4, 0.13); c.beginPath(); c.arc(0, 0.04, 0.1, 0, 7); c.fill(); c.fillStyle = '#2a1d17'; c.font = '900 0.07px Montserrat, Inter, sans-serif'; c.textAlign = 'center'; c.fillText(label, 0, 0.21); c.restore(); } });
+const broomP = (R, [x, y], s) => { part(R, T([[x + s * 0.02, y - 0.55], [x + s * 0.12, y + 1.0]], 0.045), '#c8964a', { k: 0.3, lw: 0.7 }); part(R, P((c) => { c.moveTo(x + s * 0.02, y + 0.9); c.lineTo(x + s * 0.24, y + 0.9); c.lineTo(x + s * 0.34, y + 1.1); c.lineTo(x - s * 0.08, y + 1.1); c.closePath(); }), '#e8c25a', { k: 0.4, lw: 0.7, tex: (c) => ln(c, (cc) => { for (let k = 0; k < 5; k++) { cc.moveTo(x + s * (0.04 + k * 0.05), y + 0.92); cc.lineTo(x + s * (-0.04 + k * 0.08), y + 1.08); } }, 0.35) }); };
+const platesP = (R, [x, y], s) => { for (let k = 0; k < 4; k++) part(R, P((c) => c.ellipse(x - s * 0.3, y - 0.02 - k * 0.07, 0.3, 0.06, 0, 0, 7)), k % 2 ? '#8ac0d8' : '#fbf8f0', { k: 0.3, lw: 0.7 }); };
+const paletteP = (R, [x, y], s) => part(R, P((c) => c.ellipse(x + s * 0.1, y - 0.05, 0.24, 0.16, s * 0.3, 0, 7)), '#e8c896', { k: 0.3, lw: 0.7, tex: (c) => [['#e8357a', -0.08, -0.05], ['#2f8ab8', 0.04, -0.09], ['#f2c52a', 0.14, -0.02], ['#3ac0a0', 0.06, 0.06]].forEach(([col, dx, dy]) => dot(c, x + s * (0.1 + dx), y - 0.05 + dy, 0.035, col)) });
+const bookP = (R, [x, y], s) => part(R, P((c) => { c.moveTo(x - s * 0.02, y - 0.3); c.lineTo(x - s * 0.36, y - 0.36); c.lineTo(x - s * 0.36, y + 0.02); c.lineTo(x - s * 0.02, y + 0.06); c.closePath(); }), '#fbf8f0', { k: 0.3, lw: 0.7, tex: (c) => ln(c, (cc) => { for (let k = 0; k < 4; k++) { cc.moveTo(x - s * 0.08, y - 0.24 + k * 0.07); cc.lineTo(x - s * 0.3, y - 0.29 + k * 0.07); } }, 0.3) });
+PEOPLE.linaMic = { ...PEOPLE.lina, props: { r: micBrush } };
+PEOPLE.linaVolley = { ...PEOPLE.lina, props: { r: flyerP('#f07a3a', 'ВОЛЕЙБОЛ') } };
+PEOPLE.linaSing = { ...PEOPLE.lina, props: { r: flyerP('#8a5ad0', 'ВОКАЛ') } };
+PEOPLE.linaBroom = { ...PEOPLE.lina, props: { r: broomP } };
+PEOPLE.linaPlates = { ...PEOPLE.lina, props: { r: platesP } };
+PEOPLE.linaPaint = { ...PEOPLE.lina, props: { r: (R, [x, y], s) => part(R, T([[x, y + 0.05], [x + s * 0.12, y - 0.32]], 0.04), '#c8964a', { k: 0.3, lw: 0.6, tex: (c) => dot(c, x + s * 0.12, y - 0.33, 0.04, '#e8357a') }), l: paletteP } };
+PEOPLE.linaBook = { ...PEOPLE.lina, props: { r: bookP } };
+PEOPLE.linaPoster = { ...PEOPLE.lina, props: { r: (R, [x, y], s) => part(R, T([[x, y + 0.02], [x + s * 0.02, y - 0.12]], 0.05), '#d8d8d8', { k: 0.3, lw: 0.6 }) } };
+PEOPLE.momPhone = { ...PEOPLE.wife, props: { r: (R, [x, y], s) => part(R, P((c) => c.roundRect(x - 0.06, y - 0.22, 0.13, 0.22, 0.03)), '#1e1e22', { k: 0.3, tex: (c) => { c.fillStyle = '#7ab8f0'; c.fillRect(x - 0.045, y - 0.2, 0.1, 0.18); } }) } };
+PEOPLE.dadPhone = { ...PEOPLE.shopperHome, props: PEOPLE.momPhone.props };
 // Кіра — світлі кучері; Міра — блондинка з хвостиками
 const KIRA_H = '#e6bf6a', MIRA_H = '#f2d888';
 PEOPLE.kira.skin = SKIN.light; PEOPLE.kira.legs = SKIN.light; PEOPLE.kira.brow = '#b08848'; PEOPLE.kira.hairCol = KIRA_H;
