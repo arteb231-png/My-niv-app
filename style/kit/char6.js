@@ -945,6 +945,45 @@ PEOPLE.linaBook = { ...PEOPLE.lina, props: { r: bookP } };
 PEOPLE.linaPoster = { ...PEOPLE.lina, props: { r: (R, [x, y], s) => part(R, T([[x, y + 0.02], [x + s * 0.02, y - 0.12]], 0.05), '#d8d8d8', { k: 0.3, lw: 0.6 }) } };
 PEOPLE.momPhone = { ...PEOPLE.wife, props: { r: (R, [x, y], s) => part(R, P((c) => c.roundRect(x - 0.06, y - 0.22, 0.13, 0.22, 0.03)), '#1e1e22', { k: 0.3, tex: (c) => { c.fillStyle = '#7ab8f0'; c.fillRect(x - 0.045, y - 0.2, 0.1, 0.18); } }) } };
 PEOPLE.dadPhone = { ...PEOPLE.shopperHome, props: PEOPLE.momPhone.props };
+
+// [Р9] «Ожили»: Марко (11), прапрадід-козак, лицар, печерна людина, римлянин
+const glasses = (R, col = '#2a2a32') => { for (const s of [-1, 1]) { R.g.beginPath(); R.g.arc(s * 0.19, -2.09, 0.11, 0, 7); R.g.strokeStyle = col; R.g.lineWidth = LW * 1.0; R.g.stroke(); R.g.fillStyle = 'rgba(200,225,255,0.15)'; R.g.fill(); } R.g.beginPath(); R.g.moveTo(-0.08, -2.1); R.g.quadraticCurveTo(0, -2.15, 0.08, -2.1); R.g.stroke(); };
+PEOPLE.marko = {
+  skin: SKIN.light, brow: '#6a3a1a', hairCol: '#8a4a22', legs: '#3a4a62', shoe: '#e8e8e8', top: '#e0a030', bottom: -0.8, blushK: 1.3, freckles: true,
+  arms: { l: 'down', r: 'down' }, mustache: (R) => glasses(R),
+  hairFront: (R) => part(R, P((c) => { c.moveTo(-0.57, -2.1); c.quadraticCurveTo(-0.66, -2.88, 0, -2.86); c.quadraticCurveTo(0.66, -2.88, 0.57, -2.1); [[0.52, -2.36], [0.4, -2.3], [0.34, -2.5], [0.18, -2.38], [0.06, -2.56], [-0.1, -2.4], [-0.24, -2.54], [-0.36, -2.38], [-0.48, -2.46], [-0.55, -2.28]].forEach((p) => c.lineTo(...p)); c.closePath(); c.moveTo(-0.05, -2.86); c.quadraticCurveTo(0.1, -3.1, 0.2, -2.85); }), '#8a4a22', { tex: (c) => gloss(c, -0.2, -2.7, 0.14, 0.04, 0.3) }),
+  topTex: (c) => { ln(c, (cc) => { cc.moveTo(-0.14, -1.76); cc.lineTo(-0.12, -1.45); cc.moveTo(0.14, -1.76); cc.lineTo(0.12, -1.45); cc.roundRect(-0.26, -1.15, 0.52, 0.24, 0.05); }, 0.5); c.fillStyle = '#2a2a32'; c.beginPath(); c.arc(0, -1.35, 0.09, 0, 7); c.fill(); c.fillStyle = '#e0a030'; c.beginPath(); c.arc(0, -1.35, 0.05, 0, 7); c.fill(); c.strokeStyle = '#2a2a32'; c.lineWidth = 0.03; c.beginPath(); c.moveTo(0.06, -1.29); c.lineTo(0.13, -1.21); c.stroke(); },
+};
+const noteP = (R, [x, y], s) => part(R, P((c) => c.roundRect(x - s * 0.02 - 0.16, y - 0.42, 0.32, 0.42, 0.03)), '#f4e8c0', { k: 0.3, lw: 0.8, tex: (c) => { c.fillStyle = '#c8302a'; c.fillRect(x - s * 0.02 - 0.16, y - 0.42, 0.32, 0.07); ln(c, (cc) => { for (let k = 0; k < 4; k++) { cc.moveTo(x - s * 0.02 - 0.11, y - 0.28 + k * 0.06); cc.lineTo(x - s * 0.02 + 0.11, y - 0.28 + k * 0.06); } }, 0.3); } });
+PEOPLE.markoNote = { ...PEOPLE.marko, props: { r: noteP } };
+PEOPLE.kozak = {
+  skin: SKIN.mid, brow: '#3a2a1a', hairCol: '#3a2a1a', legs: '#c8302a', shoe: '#6a3a1a', boots: { top: -0.5, c: '#6a3a1a' }, top: '#f4efe4', bottom: -0.8, flare: 0.5, blushK: 1.1,
+  arms: { l: 'hip', r: 'hold' },
+  hairFront: (R) => { part(R, P((c) => { c.moveTo(-0.57, -2.15); c.quadraticCurveTo(-0.6, -2.82, 0, -2.8); c.quadraticCurveTo(0.6, -2.82, 0.57, -2.15); c.quadraticCurveTo(0.3, -2.45, 0, -2.45); c.quadraticCurveTo(-0.3, -2.45, -0.57, -2.15); c.closePath(); }), SKIN.mid, { k: 0.4, lw: 0.7, tex: (c) => gloss(c, -0.15, -2.66, 0.16, 0.04, 0.4) }); part(R, P((c) => { c.moveTo(-0.05, -2.8); c.quadraticCurveTo(-0.35, -3.05, -0.55, -2.7); c.quadraticCurveTo(-0.6, -2.5, -0.5, -2.4); c.quadraticCurveTo(-0.45, -2.62, -0.3, -2.76); c.quadraticCurveTo(-0.15, -2.85, 0.08, -2.78); c.closePath(); }), '#3a2a1a', { k: 0.4 }); },
+  mustache: (R) => { for (const s of [-1, 1]) part(R, P((c) => { c.moveTo(0, -1.94); c.quadraticCurveTo(s * 0.2, -2.02, s * 0.3, -1.9); c.quadraticCurveTo(s * 0.42, -1.75, s * 0.4, -1.6); c.quadraticCurveTo(s * 0.32, -1.78, s * 0.18, -1.86); c.quadraticCurveTo(s * 0.08, -1.9, 0, -1.88); c.closePath(); }), '#3a2a1a', { k: 0.4, lw: 0.7 }); },
+  topTex: (c) => { for (let k = 0; k < 6; k++) { const y = -1.7 + k * 0.08; c.fillStyle = k % 2 ? '#2a2a32' : '#c8302a'; c.fillRect(-0.07, y, 0.14, 0.04); } for (const s of [-1, 1]) for (let k = 0; k < 5; k++) { c.fillStyle = k % 2 ? '#c8302a' : '#2a2a32'; c.beginPath(); c.moveTo(s * 0.45, -1.6 + k * 0.1); c.lineTo(s * 0.5, -1.55 + k * 0.1); c.lineTo(s * 0.45, -1.5 + k * 0.1); c.lineTo(s * 0.4, -1.55 + k * 0.1); c.fill(); } c.fillStyle = '#2f6ab8'; c.fillRect(-0.55, -0.98, 1.1, 0.14); },
+  props: { r: (R, [x, y], s) => { part(R, P((c) => c.roundRect(x - 0.11, y - 0.26, 0.22, 0.26, 0.04)), '#e8e2d4', { k: 0.3, lw: 0.7, tex: (c) => { c.fillStyle = '#8a5a32'; c.fillRect(x - 0.09, y - 0.24, 0.18, 0.05); } }); part(R, P((c) => c.arc(x + s * 0.14, y - 0.13, 0.06, 0, 7)), '#e8e2d4', { k: 0.3, lw: 0.6 }); } },
+};
+PEOPLE.knight = {
+  skin: SKIN.light, brow: '#5a4030', hairCol: '#5a4030', legs: '#9aa0aa', shoe: '#6a707a', top: '#a8aeb8', bottom: -0.82, blushK: 1.0,
+  arms: { l: 'down', r: 'hold' }, sleeve: '#9aa0aa',
+  hat: (R) => { part(R, P((c) => { c.moveTo(-0.62, -1.95); c.quadraticCurveTo(-0.7, -3.0, 0, -2.98); c.quadraticCurveTo(0.7, -3.0, 0.62, -1.95); c.lineTo(0.48, -1.95); c.lineTo(0.48, -2.42); c.lineTo(-0.48, -2.42); c.lineTo(-0.48, -1.95); c.closePath(); }), '#b8bec8', { tex: (c) => { gloss(c, -0.25, -2.8, 0.2, 0.05, 0.6); ln(c, (cc) => { cc.moveTo(0, -2.98); cc.lineTo(0, -2.42); }, 0.5); } }); part(R, P((c) => { c.moveTo(0.05, -2.98); c.quadraticCurveTo(0.5, -3.35, 0.8, -3.0); c.quadraticCurveTo(0.45, -3.1, 0.1, -2.9); c.closePath(); }), '#c8302a', { k: 0.4 }); },
+  topTex: (c) => { c.fillStyle = '#f4f0e4'; c.fillRect(-0.32, -1.6, 0.64, 0.62); c.fillStyle = '#c8302a'; c.fillRect(-0.06, -1.55, 0.12, 0.52); c.fillRect(-0.24, -1.38, 0.48, 0.1); },
+  props: { r: (R, [x, y], s) => { part(R, P((c) => c.roundRect(x - 0.1, y - 0.22, 0.2, 0.24, 0.03)), '#fbf8f0', { k: 0.3, lw: 0.7, tex: (c) => { c.fillStyle = '#6a3a1a'; c.fillRect(x - 0.1, y - 0.12, 0.2, 0.06); } }); } },
+};
+PEOPLE.caveman = {
+  skin: SKIN.tan, brow: '#2a1a10', hairCol: '#2a1a10', legs: SKIN.tan, shoe: SKIN.tan, top: '#a8743a', bottom: -0.7, flare: 0.5, blushK: 1.0, stubble: 'rgba(40,25,15,0.6)',
+  arms: { l: 'down', r: 'up' },
+  hairFront: (R) => part(R, P((c) => { c.moveTo(-0.66, -1.8); c.quadraticCurveTo(-0.8, -3.0, 0, -2.95); c.quadraticCurveTo(0.8, -3.0, 0.66, -1.8); c.lineTo(0.55, -2.1); c.lineTo(0.5, -2.35); [[0.35, -2.42], [0.2, -2.32], [0.05, -2.46], [-0.12, -2.34], [-0.28, -2.46], [-0.45, -2.32]].forEach((p) => c.lineTo(...p)); c.lineTo(-0.55, -2.1); c.closePath(); }), '#2a1a10', { tex: (c) => ln(c, (cc) => { for (let k = 0; k < 5; k++) { cc.moveTo(-0.5 + k * 0.25, -2.85); cc.lineTo(-0.45 + k * 0.25, -2.6); } }, 0.35) }),
+  topTex: (c) => { for (let k = 0; k < 10; k++) dot(c, -0.4 + (k % 5) * 0.2, -1.4 + Math.floor(k / 5) * 0.35, 0.05, '#6a4420'); },
+  props: { r: (R, [x, y], s) => part(R, P((c) => { c.moveTo(x - 0.04, y + 0.1); c.lineTo(x + 0.04, y + 0.1); c.lineTo(x + s * 0.12, y - 0.6); c.quadraticCurveTo(x + s * 0.02, y - 0.75, x - s * 0.1, y - 0.6); c.closePath(); }), '#8a5a32', { k: 0.4 }) },
+};
+PEOPLE.roman = {
+  skin: SKIN.mid, brow: '#3a2414', hairCol: '#3a2414', legs: SKIN.mid, shoe: '#8a5a32', top: '#f4efe4', bottom: -0.55, flare: 0.62, blushK: 1.0,
+  arms: { l: 'down', r: 'out' },
+  hairFront: (R) => { part(R, P((c) => { c.moveTo(-0.57, -2.1); c.quadraticCurveTo(-0.62, -2.8, 0, -2.78); c.quadraticCurveTo(0.62, -2.8, 0.57, -2.1); [[0.45, -2.42], [0.25, -2.4], [0.05, -2.44], [-0.15, -2.4], [-0.35, -2.44], [-0.5, -2.3]].forEach((p) => c.lineTo(...p)); c.closePath(); }), '#3a2414', {}); for (let k = 0; k < 7; k++) { const a = Math.PI * (1.05 + k * 0.15); part(R, P((c) => c.ellipse(Math.cos(a) * 0.6, -2.4 + Math.sin(a) * 0.42, 0.09, 0.04, a + 1.6, 0, 7)), '#5a9a3a', { k: 0.3, lw: 0.5 }); } },
+  topTex: (c) => { c.fillStyle = '#a8302a'; c.beginPath(); c.moveTo(0.3, -1.76); c.quadraticCurveTo(-0.1, -1.2, -0.45, -0.6); c.lineTo(-0.25, -0.58); c.quadraticCurveTo(0.05, -1.15, 0.42, -1.7); c.fill(); ln(c, (cc) => { cc.moveTo(-0.2, -1.6); cc.quadraticCurveTo(0, -1.2, 0.2, -0.7); }, 0.35); },
+};
 // Кіра — світлі кучері; Міра — блондинка з хвостиками
 const KIRA_H = '#e6bf6a', MIRA_H = '#f2d888';
 PEOPLE.kira.skin = SKIN.light; PEOPLE.kira.legs = SKIN.light; PEOPLE.kira.brow = '#b08848'; PEOPLE.kira.hairCol = KIRA_H;
