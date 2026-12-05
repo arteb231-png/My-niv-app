@@ -521,7 +521,7 @@ function setupShot(id, n, t) { CUR_N = n;
   else if (n < CUE.MORNING) sof.at(0.05, 0, -1.95);
   else sof.at(-0.7, 0, -2.2);
   const A = (f0, f1) => n >= f0 && n < f1;
-  sof.set({ arms: A(CUE.CAREFUL + 6, CUE.INSIDE + 10) ? 'reach' : A(CUE.STAR + 9, CUE.SUDDEN + 20) ? 'cover' : A(CUE.PONDER, CUE.DOLL) ? 'scratch' : A(CUE.FLASH + 9, CUE.VANISH) ? 'up' : A(CUE.PILLOW - 14, CUE.NOTE) ? 'reach' : n >= CUE.THANKS ? 'hold' : 'down' });
+  sof.set({ arms: A(CUE.CAREFUL + 6, CUE.INSIDE + 10) ? 'reach' : A(CUE.STAR + 9, CUE.SUDDEN + 20) ? 'cover' : A(CUE.PONDER, CUE.DOLL) ? 'scratch' : A(CUE.FLASH + 9, CUE.VANISH) ? 'up' : A(CUE.PILLOW - 14, CUE.NOTE) ? 'reach' : n >= CUE.THANKS ? 'passportUp' : 'down' });
   // the box: ribbon off, lid up, the star inside
   const kR = smooth((n - CUE.UNTIE - 6) / 24), kL = smooth((n - CUE.INSIDE + 6) / 26);
   ribbonBody.visible = ribbonLid.visible = kR < 0.5; tails.forEach(t => (t.visible = kR < 0.5));
@@ -548,12 +548,12 @@ function setupShot(id, n, t) { CUR_N = n;
   const kP = smooth((n - CUE.PILLOW) / 22) * (morning ? 1 : 0); pillowG.rotation.x = -0.75 * kP; pillowG.position.set(0, 0.52 + 0.16 * kP, (morning ? -0.72 : -0.84) - 0.08 * kP);
   note.visible = morning && n < CUE.THANKS; noteHeld.visible = n >= CUE.THANKS;
   switch (id) {
-    case 'A_hook': keyed(n, [[0, V(0.92, 1.2, -1.55), BOX(0.02), 38], [81, V(0.74, 1.08, -1.82), BOX(0.0), 34]]); break;
+    case 'A_hook': keyed(n, [[0, V(0.92, 1.2, -1.55), BOX(-0.05), 38], [81, V(0.74, 1.08, -1.82), BOX(-0.06), 34]]); break;
     case 'B_wake': { named = [{ c: sof, f0: CUE.SOFIA + 4, f1: CUE.SOFIA + 22 }];
       keyed(n, [[82, V(-0.95, 1.8, -0.55), V(-1.45, 0.55, -2.2), 46], [150, V(-1.45, 1.75, -1.15), hd(sof, 0, 0, 0.05), 42], [216, V(-1.45, 1.55, -1.55), hd(sof, 0, 0, 0.03), 36]]); break; }
     case 'C_box': keyed(n, [[217, V(-0.45, 1.6, 0.95), V(0.3, 0.9, -2.3), 48], [262, V(-0.1, 1.5, 0.2), V(0.4, 0.9, -2.4), 46], [CUE.BOX + 18, V(1.35, 1.3, -1.55), BOX(0.03), 42], [CUE.TAG, V(0.62, 1.08, -1.78), TAG(), 38], [410, V(0.6, 1.02, -1.92), TAG().add(V(0, -0.01, 0)), 36], [466, V(0.57, 1.0, -1.98), TAG(), 34]]); break;
     case 'D_open': { named = [{ c: sof, f0: 467, f1: 484 }];
-      keyed(n, [[467, V(0.6, 1.3, -0.45), V(0.12, 0.88, -2.2), 46], [CUE.UNTIE + 34, V(0.68, 1.25, -0.95), V(0.38, 0.88, -2.3), 40], [CUE.STAR, V(0.62, 1.42, -1.85), BOX(0.0), 38], [684, V(0.52, 1.36, -1.62), V(0.45, 0.96, -2.35), 40]]); break; }
+      keyed(n, [[467, V(0.6, 1.3, -0.45), V(0.12, 0.88, -2.2), 46], [CUE.UNTIE + 34, V(0.68, 1.25, -0.95), V(0.38, 0.88, -2.3), 40], [CUE.STAR, V(0.62, 1.42, -1.85), BOX(-0.07), 38], [684, V(0.52, 1.36, -1.62), V(0.45, 0.9, -2.35), 40]]); break; }
     case 'E_talk': keyed(n, [[685, V(0.52, 1.36, -1.62), V(0.45, 0.96, -2.35), 40], [CUE.WISH, V(0.88, 1.26, -0.72), V(0.25, 1.02, -2.1), 40], [CUE.THINK - 30, V(-0.75, 1.32, -0.55), V(0.32, 0.86, -2.2), 42], [CUE.THINK + 6, V(-0.6, 1.3, -0.7), V(0.34, 0.88, -2.2), 38], [860, V(-0.4, 1.32, -0.75), V(0.3, 0.9, -2.15), 40]]); break;
     case 'F_think': { named = [{ c: sof, f0: CUE.PONDER + 2, f1: CUE.PONDER + 20 }];
       keyed(n, [[861, V(0.15, 1.5, 0.9), V(0.0, 0.8, -1.8), 44], [CUE.DOLL + 4, V(-0.35, 1.55, 1.45), V(-0.45, 0.62, -1.4), 54], [CUE.CANDY, V(0.05, 1.55, 1.5), V(-0.1, 0.62, -1.4), 56], [1055, V(0.3, 1.45, 1.1), V(0.0, 0.72, -1.6), 50]]); break; }
@@ -567,7 +567,7 @@ function setupShot(id, n, t) { CUR_N = n;
   cards.forEach(c => { if (c.group.visible) billboard(c, camera.position); });
   items.forEach(i => { if (i.group.visible) i.face(camera.position); });
   starMesh.lookAt(camera.position); halo.lookAt(camera.position);
-  if (noteHeld.visible) { const ch = W_(sof.mesh, px2local(256, 600)); noteHeld.position.copy(ch.add(camera.position.clone().sub(ch).setY(0).normalize().multiplyScalar(0.08))); noteHeld.lookAt(camera.position); }
+  if (noteHeld.visible) { const ch = W_(sof.mesh, px2local(446, 296)); noteHeld.position.copy(ch.add(camera.position.clone().sub(ch).setY(0).normalize().multiplyScalar(0.08))); noteHeld.lookAt(camera.position); }
 }
 
 // ---------- 2D overlays: the subscriber's comment (hook) and the thanks at the end ----------
@@ -635,6 +635,18 @@ function guardNamed(n) { for (const k of named) { if (n < k.f0 || n > k.f1) cont
 // [р11/р12] the camera never leaves the rooms: inside the building it stays ≥ 0.3 above the floor and ≥ 0.35 under the ceiling
 function guardCamClear(n) { const p = camera.position; if (p.y < 0.3 || p.y > 2.6 || p.z < -2.85 || Math.abs(p.x) > 2.85) console.warn(`GUARD cam-inside f=${n} (${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) (room: ceiling 2.8, walls ±3)`); }
 
+// [р15] subtitle never over in-scene text (STYLE §8 р15): every readable text is listed here
+const TEXTS = [{ name: 'tag', m: tag }, { name: 'note', m: note }, { name: 'noteHeld', m: noteHeld }];
+function shown(o) { for (; o; o = o.parent) if (!o.visible) return false; return true; }
+function guardTextSub(n, hasSub) { if (!hasSub) return;
+  for (const t of TEXTS) { if (!shown(t.m)) continue; const g = t.m.geometry; if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox; t.m.updateWorldMatrix(true, false);
+    const cs = []; for (let i = 0; i < 8; i++) cs.push(toScreen(V(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(t.m.matrixWorld)));
+    if (cs.some(c => c.z > 1)) continue;
+    const x0 = Math.max(0, Math.min(...cs.map(c => c.x))), x1 = Math.min(1, Math.max(...cs.map(c => c.x))), y0 = Math.max(0, Math.min(...cs.map(c => c.y))), y1 = Math.min(1, Math.max(...cs.map(c => c.y)));
+    const area = (x1 - x0) * (y1 - y0); if (area < 0.004) continue;
+    const ox = Math.max(0, Math.min(x1, hasSub.x1) - Math.max(x0, hasSub.x0)), oy = Math.max(0, Math.min(y1, SUB_BAND.y1) - Math.max(y0, SUB_BAND.y0));
+    if (ox * oy > 0.15 * area) console.warn(`GUARD text-under-sub f=${n} ${t.name} (${(100 * ox * oy / area).toFixed(0)} %)`); } }
+
 // ---------- render ----------
 function shotAt(n) { return SHOTS.find(s => n >= s.f0 && n <= s.f1); }
 const out = document.createElement('canvas'); out.width = W; out.height = H; document.body.appendChild(out);
@@ -646,7 +658,7 @@ function drawSub(n) {
   octx.lineJoin = 'round'; octx.lineWidth = fs * 0.24; octx.strokeStyle = '#000';
   octx.shadowColor = 'rgba(0,0,0,0.55)'; octx.shadowBlur = fs * 0.25; octx.shadowOffsetY = fs * 0.06;
   const y = H * 0.70; octx.strokeText(s.text, W / 2, y); octx.shadowColor = 'transparent'; octx.fillStyle = '#fff'; octx.fillText(s.text, W / 2, y);
-  octx.restore(); return true;
+  const tw = octx.measureText(s.text).width; octx.restore(); return { x0: 0.5 - tw / 2 / W - 0.02, x1: 0.5 + tw / 2 / W + 0.02 };
 }
 window.renderFrame = (n, { subs = true } = {}) => {
   const s = shotAt(n);
@@ -656,6 +668,7 @@ window.renderFrame = (n, { subs = true } = {}) => {
   if (n > TOTAL - 14) { octx.fillStyle = `rgba(0,0,0,${smooth((n - (TOTAL - 14)) / 13) * 0.85})`; octx.fillRect(0, 0, W, H); }
   const hasSub = subs && drawSub(n);
   if (!gliding) { guardFaces(n, visibleHeads(), hasSub); guardBoards(n, focusBoards); guardNamed(n); }
+  guardTextSub(n, hasSub);
   return out.toDataURL('image/png');
 };
 window.TOTAL = TOTAL;

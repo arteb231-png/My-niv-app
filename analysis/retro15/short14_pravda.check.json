@@ -1,0 +1,560 @@
+{
+ "film": "/home/user/My-niv-app/shorts/short14_pravda.mp4",
+ "frames": 1818,
+ "shots": [
+  {
+   "shot": 1,
+   "start": 0,
+   "end": 49,
+   "t0": 0.0,
+   "dur": 1.67,
+   "transition_in": "start",
+   "strength": 0
+  },
+  {
+   "shot": 2,
+   "start": 50,
+   "end": 148,
+   "t0": 1.67,
+   "dur": 3.3,
+   "transition_in": "dissolve~13f",
+   "strength": 0.61
+  },
+  {
+   "shot": 3,
+   "start": 149,
+   "end": 196,
+   "t0": 4.97,
+   "dur": 1.6,
+   "transition_in": "dissolve~13f",
+   "strength": 0.39
+  },
+  {
+   "shot": 4,
+   "start": 197,
+   "end": 237,
+   "t0": 6.57,
+   "dur": 1.37,
+   "transition_in": "dissolve~1f",
+   "strength": 0.69
+  },
+  {
+   "shot": 5,
+   "start": 238,
+   "end": 292,
+   "t0": 7.93,
+   "dur": 1.83,
+   "transition_in": "dissolve~13f",
+   "strength": 0.63
+  },
+  {
+   "shot": 6,
+   "start": 293,
+   "end": 413,
+   "t0": 9.77,
+   "dur": 4.03,
+   "transition_in": "dissolve~13f",
+   "strength": 0.73
+  },
+  {
+   "shot": 7,
+   "start": 414,
+   "end": 487,
+   "t0": 13.8,
+   "dur": 2.47,
+   "transition_in": "dissolve~13f",
+   "strength": 0.46
+  },
+  {
+   "shot": 8,
+   "start": 488,
+   "end": 536,
+   "t0": 16.27,
+   "dur": 1.63,
+   "transition_in": "dissolve~13f",
+   "strength": 0.41
+  },
+  {
+   "shot": 9,
+   "start": 537,
+   "end": 579,
+   "t0": 17.9,
+   "dur": 1.43,
+   "transition_in": "dissolve~5f",
+   "strength": 0.35
+  },
+  {
+   "shot": 10,
+   "start": 580,
+   "end": 592,
+   "t0": 19.33,
+   "dur": 0.43,
+   "transition_in": "dissolve~13f",
+   "strength": 0.8
+  },
+  {
+   "shot": 11,
+   "start": 593,
+   "end": 649,
+   "t0": 19.77,
+   "dur": 1.9,
+   "transition_in": "dissolve~13f",
+   "strength": 0.89
+  },
+  {
+   "shot": 12,
+   "start": 650,
+   "end": 758,
+   "t0": 21.67,
+   "dur": 3.63,
+   "transition_in": "cut",
+   "strength": 0.95
+  },
+  {
+   "shot": 13,
+   "start": 759,
+   "end": 819,
+   "t0": 25.3,
+   "dur": 2.03,
+   "transition_in": "dissolve~1f",
+   "strength": 0.81
+  },
+  {
+   "shot": 14,
+   "start": 820,
+   "end": 849,
+   "t0": 27.33,
+   "dur": 1.0,
+   "transition_in": "dissolve~13f",
+   "strength": 0.24
+  },
+  {
+   "shot": 15,
+   "start": 850,
+   "end": 888,
+   "t0": 28.33,
+   "dur": 1.3,
+   "transition_in": "dissolve~13f",
+   "strength": 0.32
+  },
+  {
+   "shot": 16,
+   "start": 889,
+   "end": 902,
+   "t0": 29.63,
+   "dur": 0.47,
+   "transition_in": "dissolve~1f",
+   "strength": 0.89
+  },
+  {
+   "shot": 17,
+   "start": 903,
+   "end": 945,
+   "t0": 30.1,
+   "dur": 1.43,
+   "transition_in": "dissolve~13f",
+   "strength": 0.31
+  },
+  {
+   "shot": 18,
+   "start": 946,
+   "end": 1027,
+   "t0": 31.53,
+   "dur": 2.73,
+   "transition_in": "dissolve~13f",
+   "strength": 0.27
+  },
+  {
+   "shot": 19,
+   "start": 1028,
+   "end": 1061,
+   "t0": 34.27,
+   "dur": 1.13,
+   "transition_in": "dissolve~13f",
+   "strength": 0.32
+  },
+  {
+   "shot": 20,
+   "start": 1062,
+   "end": 1144,
+   "t0": 35.4,
+   "dur": 2.77,
+   "transition_in": "dissolve~1f",
+   "strength": 0.81
+  },
+  {
+   "shot": 21,
+   "start": 1145,
+   "end": 1170,
+   "t0": 38.17,
+   "dur": 0.87,
+   "transition_in": "dissolve~13f",
+   "strength": 0.27
+  },
+  {
+   "shot": 22,
+   "start": 1171,
+   "end": 1217,
+   "t0": 39.03,
+   "dur": 1.57,
+   "transition_in": "dissolve~1f",
+   "strength": 0.92
+  },
+  {
+   "shot": 23,
+   "start": 1218,
+   "end": 1333,
+   "t0": 40.6,
+   "dur": 3.87,
+   "transition_in": "dissolve~13f",
+   "strength": 0.35
+  },
+  {
+   "shot": 24,
+   "start": 1334,
+   "end": 1397,
+   "t0": 44.47,
+   "dur": 2.13,
+   "transition_in": "dissolve~13f",
+   "strength": 0.27
+  },
+  {
+   "shot": 25,
+   "start": 1398,
+   "end": 1466,
+   "t0": 46.6,
+   "dur": 2.3,
+   "transition_in": "dissolve~1f",
+   "strength": 0.94
+  },
+  {
+   "shot": 26,
+   "start": 1467,
+   "end": 1541,
+   "t0": 48.9,
+   "dur": 2.5,
+   "transition_in": "dissolve~13f",
+   "strength": 0.25
+  },
+  {
+   "shot": 27,
+   "start": 1542,
+   "end": 1588,
+   "t0": 51.4,
+   "dur": 1.57,
+   "transition_in": "dissolve~1f",
+   "strength": 0.83
+  },
+  {
+   "shot": 28,
+   "start": 1589,
+   "end": 1674,
+   "t0": 52.97,
+   "dur": 2.87,
+   "transition_in": "dissolve~13f",
+   "strength": 0.22
+  },
+  {
+   "shot": 29,
+   "start": 1675,
+   "end": 1699,
+   "t0": 55.83,
+   "dur": 0.83,
+   "transition_in": "dissolve~13f",
+   "strength": 0.35
+  },
+  {
+   "shot": 30,
+   "start": 1700,
+   "end": 1810,
+   "t0": 56.67,
+   "dur": 3.7,
+   "transition_in": "cut",
+   "strength": 0.82
+  },
+  {
+   "shot": 31,
+   "start": 1811,
+   "end": 1817,
+   "t0": 60.37,
+   "dur": 0.23,
+   "transition_in": "dissolve~11f",
+   "strength": 0.97
+  }
+ ],
+ "results": [
+  {
+   "section": "1 Формат",
+   "rule": "Кадр 9:16",
+   "status": "PASS",
+   "value": "1080×1920",
+   "target": "9:16"
+  },
+  {
+   "section": "1 Формат",
+   "rule": "Роздільність 1080×1920",
+   "status": "PASS",
+   "value": "1080×1920",
+   "target": "1080×1920 (720×1280 — чернетка)"
+  },
+  {
+   "section": "1 Формат",
+   "rule": "30 fps",
+   "status": "PASS",
+   "value": "30.00",
+   "target": "30"
+  },
+  {
+   "section": "1 Формат",
+   "rule": "Тривалість",
+   "status": "PASS",
+   "value": "60.6 с",
+   "target": "55–66 с"
+  },
+  {
+   "section": "4 Світло",
+   "rule": "Середня яскравість L*",
+   "status": "PASS",
+   "value": 42.37,
+   "target": "30–52"
+  },
+  {
+   "section": "4 Світло",
+   "rule": "Контраст σL*",
+   "status": "PASS",
+   "value": 22.16,
+   "target": "15–25"
+  },
+  {
+   "section": "4 Світло",
+   "rule": "Тіні p5 L*",
+   "status": "PASS",
+   "value": 10.97,
+   "target": "10–100"
+  },
+  {
+   "section": "4 Світло",
+   "rule": "Світла p95 L*",
+   "status": "PASS",
+   "value": 86.03,
+   "target": "62–90"
+  },
+  {
+   "section": "4 Світло",
+   "rule": "Провалені пікселі %",
+   "status": "PASS",
+   "value": 2.8,
+   "target": "0–3"
+  },
+  {
+   "section": "4 Світло",
+   "rule": "Є справжній чорний % (чорна точка не піднята)",
+   "status": "PASS",
+   "value": 2.8,
+   "target": "0.2–100"
+  },
+  {
+   "section": "4 Світло",
+   "rule": "Вибиті пікселі %",
+   "status": "PASS",
+   "value": 0.96,
+   "target": "0–2.5"
+  },
+  {
+   "section": "4 Світло",
+   "rule": "Блики % (вибитих ≥ 0.9)",
+   "status": "PASS",
+   "value": 0.96,
+   "target": "0.9–100"
+  },
+  {
+   "section": "4 Світло",
+   "rule": "Блики — мінімум (р9: «Люся і Василь» 1.11 → FAIL < 0.9)",
+   "status": "PASS",
+   "value": 0.96,
+   "target": "0.9–100"
+  },
+  {
+   "section": "4 Світло",
+   "rule": "Блики — ціль (р9)",
+   "status": "WARN",
+   "value": 0.96,
+   "target": "1.1–100"
+  },
+  {
+   "section": "4 Світло",
+   "rule": "Насиченість",
+   "status": "PASS",
+   "value": 0.54,
+   "target": "0.25–0.6"
+  },
+  {
+   "section": "4 Світло",
+   "rule": "Кадри з великими чорними плямами",
+   "status": "PASS",
+   "value": "34 кадрів, від 28.53 с",
+   "target": "< 4 с сумарно"
+  },
+  {
+   "section": "13 Деталізація",
+   "rule": "Щільність деталей (контури) %",
+   "status": "PASS",
+   "value": 23.31,
+   "target": "≥ 22 (р9; оригінали 19.5–26.4)"
+  },
+  {
+   "section": "13 Деталізація",
+   "rule": "Щільність деталей — норма",
+   "status": "WARN",
+   "value": 23.31,
+   "target": "≥ 27 (р12: «Пірат без моря» 28.0)"
+  },
+  {
+   "section": "13 Деталізація",
+   "rule": "Порожні світлі площі %",
+   "status": "PASS",
+   "value": 15.4,
+   "target": "≤ 22 (р8; оригінали 9–29)"
+  },
+  {
+   "section": "13 Деталізація",
+   "rule": "Порожні площі — норма",
+   "status": "WARN",
+   "value": 15.4,
+   "target": "≤ 14 (р8: «Серце» 14.0)"
+  },
+  {
+   "section": "13 Деталізація",
+   "rule": "Порожні кадри (> 45 % пустоти)",
+   "status": "PASS",
+   "value": "1.5 с; найгірші: 34.5 с (66 %), 34.0 с (54 %), 56.0 с (54 %), 33.5 с (39 %)",
+   "target": "≤ 4 с (р8: FAIL)"
+  },
+  {
+   "section": "13 Деталізація",
+   "rule": "Порожні кадри — ціль",
+   "status": "WARN",
+   "value": "1.5 с",
+   "target": "≤ 1 с (р8: «Серце» 0.5)"
+  },
+  {
+   "section": "5 Камера",
+   "rule": "Рух камери у ≥85 % кадрів",
+   "status": "PASS",
+   "value": "98.0 %",
+   "target": "≥ 85 %"
+  },
+  {
+   "section": "5 Камера",
+   "rule": "Камера не стоїть > 36 кадрів (1.2 с)",
+   "status": "PASS",
+   "value": "немає",
+   "target": "0 таких місць"
+  },
+  {
+   "section": "6 Монтаж",
+   "rule": "Медіана плану",
+   "status": "PASS",
+   "value": "1.67 с",
+   "target": "1.0–2.0 с"
+  },
+  {
+   "section": "6 Монтаж",
+   "rule": "Плани > 4 с (дозволено 2, кожен ≤ 11 с)",
+   "status": "PASS",
+   "value": "#6 9.77 с — 4.03 с",
+   "target": "≤ 2, кожен ≤ 11 с"
+  },
+  {
+   "section": "6 Монтаж",
+   "rule": "Планів на 60 с",
+   "status": "PASS",
+   "value": "30.7",
+   "target": "28–40"
+  },
+  {
+   "section": "5.6 Жива камера",
+   "rule": "Жорстких склейок на 60 с",
+   "status": "PASS",
+   "value": "8.9 (9)",
+   "target": "≤ 12 (р8; ціль ≤ 8)"
+  },
+  {
+   "section": "5.6 Жива камера",
+   "rule": "Жорстких склейок — ціль",
+   "status": "WARN",
+   "value": "8.9",
+   "target": "≤ 8 (р8: «Серце» 7.4)"
+  },
+  {
+   "section": "5.6 Жива камера",
+   "rule": "Медіана дубля (між склейками)",
+   "status": "PASS",
+   "value": "5.02 с",
+   "target": "≥ 4.8 с (р9: FAIL)"
+  },
+  {
+   "section": "5.6 Жива камера",
+   "rule": "Медіана дубля — ціль",
+   "status": "WARN",
+   "value": "5.02 с",
+   "target": "≥ 6.0 с (р12: «Пірат без моря» 7.02)"
+  },
+  {
+   "section": "5 Камера",
+   "rule": "Глибина різкості (центр/краї, медіана)",
+   "status": "PASS",
+   "value": "3.55",
+   "target": "≤ 9 FAIL (р8: повтор 4 з 5 фільмів)"
+  },
+  {
+   "section": "5 Камера",
+   "rule": "Глибина різкості — норма",
+   "status": "WARN",
+   "value": "3.55",
+   "target": "4–7 («Ще 5 хвилин» 5.2)"
+  },
+  {
+   "section": "5 Камера",
+   "rule": "Кадри з креном %",
+   "status": "PASS",
+   "value": "61.0",
+   "target": "≥ 30 FAIL (р8)"
+  },
+  {
+   "section": "5 Камера",
+   "rule": "Кадри з креном — норма",
+   "status": "PASS",
+   "value": "61.0",
+   "target": "40–65 («Ще 5 хвилин» 60)"
+  },
+  {
+   "section": "9 Звук",
+   "rule": "Гучність LUFS",
+   "status": "PASS",
+   "value": -14.1,
+   "target": "−14 ± 2"
+  },
+  {
+   "section": "9 Звук",
+   "rule": "LRA",
+   "status": "WARN",
+   "value": 1.4,
+   "target": "1.5–4 LU"
+  },
+  {
+   "section": "9 Звук",
+   "rule": "True peak",
+   "status": "PASS",
+   "value": -3.6,
+   "target": "≤ −0.5 dBFS"
+  },
+  {
+   "section": "9 Звук",
+   "rule": "Паузи > 0.25 с",
+   "status": "WARN",
+   "value": "59.62 с (0.99)",
+   "target": "жодної"
+  }
+ ]
+}

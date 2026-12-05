@@ -73,11 +73,14 @@ function guardHeadTone(n, heads, mood, ctx, W, H) {
 // 5. [р8] Камера не завмирає всередині дубля (STYLE §5.6). «Серце» 24.7 с: переїзд 0.25 м за 3 с → 40 кадрів «стоїть» (FAIL).
 //    Викликати щокадру після встановлення камери. Поріг — як у check_style: 36 кадрів поспіль без помітного руху.
 let _camPrev = null, _camStill = 0;
-function guardCamMove(n, isCut) {
+// [р15] dist — відстань до цілі кадру (м). «Зірочка» 54 с: від'їзд 0.3 м за 2 с з 2.8 м — сторож мовчав (5 мм/кадр > 1.5 мм),
+//     а check_style побачив «стоїть» 52 кадри: масштаб мінявся на 0.15 %/кадр (поріг 0.2 %). Тепер міряємо, як бачить око:
+//     уздовж осі погляду — зміна масштабу dz/dist ≥ 0.002; поперек — кутовий зсув dlat/dist ≥ 0.0008; поворот ≥ 0.0006 рад.
+function guardCamMove(n, isCut, dist = 3) {
   const p = camera.position.clone(), q = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
   if (_camPrev && !isCut) {
-    const dp = p.distanceTo(_camPrev.p), da = q.angleTo(_camPrev.q);
-    _camStill = (dp < 0.0015 && da < 0.0006) ? _camStill + 1 : 0;   // < 1.5 мм і < 0.035° за кадр — око не бачить руху
+    const d = p.clone().sub(_camPrev.p), ax = Math.abs(d.dot(q)), lat = d.clone().sub(q.clone().multiplyScalar(d.dot(q))).length(), da = q.angleTo(_camPrev.q);
+    _camStill = (ax / dist < 0.002 && lat / dist < 0.0008 && da < 0.0006) ? _camStill + 1 : 0;
     if (_camStill === 36) console.warn(`GUARD cam-still f=${n} (36 кадрів без руху — збільшити переїзд дубля)`);
   } else _camStill = 0;
   _camPrev = { p, q };
@@ -108,3 +111,44 @@ function guardCamClear(n, solids, margin = 0.15) {
 //    Реалізація з доріжками відіграшу — style/acting.js (guardExprPop, acting-jitter).
 // 9. [р10] Фізичний контакт (STYLE §2.5 р10, вимога автора): сидячий сидить НА сидінні (промінь униз від тазу влучає
 //    в подушку), має стегна й гомілки; стоячий — стопами на підлозі (|y| ≤ 2 см). Реалізація — guardSeat у style/acting.js.
+
+// 10. [р15] Субтитр не лягає на напис у сцені (STYLE §8 р15). Повтор у 4 з 4 фільмів п'ятірки 14–17:
+//     «Таблетка правди» 48 с («робить» на «БРЕШЕ»), «Потім» 21 с (на квитку «1990»), «Ваша черга» 24 с (на «ПОТІМ»),
+//     «Порожня коробка» 15–18 с (на «ЩЕ 5 ХВ»). texts: [{ name, corners: () => [Vector3 ×4] }] — усі написи, які глядач
+//     мусить прочитати (вивіски, етикетки, записки). Перетин рамки напису зі смугою субтитрів > 15 % її площі — тривога.
+//     Лікування: ціль камери вище/нижче, або напис ближче до верху кадру; субтитр не рухаємо (§8).
+function guardTextSub(n, texts, hasSub) {
+  if (!hasSub) return;
+  for (const t of texts) {
+    const cs = t.corners().map(toScreen); if (cs.some(c => c.z > 1)) continue;
+    const x0 = Math.max(0, Math.min(...cs.map(c => c.x))), x1 = Math.min(1, Math.max(...cs.map(c => c.x)));
+    const y0 = Math.max(0, Math.min(...cs.map(c => c.y))), y1 = Math.min(1, Math.max(...cs.map(c => c.y)));
+    const area = (x1 - x0) * (y1 - y0); if (area <= 0) continue;
+    const ox = Math.max(0, Math.min(x1, SUB_BAND.x1) - Math.max(x0, SUB_BAND.x0)), oy = Math.max(0, Math.min(y1, SUB_BAND.y1) - Math.max(y0, SUB_BAND.y0));
+    if (ox * oy > 0.15 * area) console.warn(`GUARD text-under-sub f=${n} ${t.name} (${(100 * ox * oy / area).toFixed(0)} %)`);
+  }
+}
+
+// 11. [р15] Великий передній план без деталей (STYLE §13 р15). «Порожня коробка» 0, 15–18, 30 с: пласка рожева гумка
+//     на 30 % верху кадру (порожні кадри 3.5 с). Будь-який реквізит, що займає > 20 % кадру, мусить мати текстуру
+//     (шви, плями, напис, фаска) — сторож міряє частку кадру, яку займає рамка предмета; рішення — у §13.
+function guardBigProp(n, props) {
+  for (const p of props) {
+    const b = typeof p.box === 'function' ? p.box() : p.box; const cs = [];
+    for (let i = 0; i < 8; i++) cs.push(toScreen(new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z)));
+    if (cs.some(c => c.z > 1)) continue;
+    const w = Math.min(1, Math.max(...cs.map(c => c.x))) - Math.max(0, Math.min(...cs.map(c => c.x)));
+    const h = Math.min(1, Math.max(...cs.map(c => c.y))) - Math.max(0, Math.min(...cs.map(c => c.y)));
+    if (w > 0 && h > 0 && w * h > 0.2 && !p.textured) console.warn(`GUARD big-flat-prop f=${n} ${p.name} (${(100 * w * h).toFixed(0)} % кадру)`);
+  }
+}
+
+// 12. [р15] Очі не впираються у верх кадру (STYLE §5.2 р15). «Таблетка правди» 0, 6, 57 с; «Потім» 27 с: великий план,
+//     центр голови на 0.12–0.17 висоти, лоб зрізаний, низ кадру — порожній стіл. Рівень B (журнал), A — якщо < 0.12.
+function guardEyesHigh(n, heads) {
+  for (const h of heads) {
+    const c = toScreen(h.pos()); if (c.z > 1 || c.x < 0 || c.x > 1) continue;
+    const e = toScreen(h.pos().clone().add(new THREE.Vector3(0, h.r, 0))), rr = Math.abs(c.y - e.y);
+    if (rr > 0.08 && c.y < 0.2) console.warn(`GUARD eyes-high f=${n} ${h.name} y=${c.y.toFixed(2)} r=${rr.toFixed(2)}`);
+  }
+}

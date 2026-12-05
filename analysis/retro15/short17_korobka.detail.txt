@@ -1,0 +1,2 @@
+short17_korobka.mp4          flat  13.9%  p90  29.3%  empty>45%   3.5s  edge 27.26%  hues  4.5  worst [(18.5, 71), (19.0, 71), (18.0, 65)]
+                             tone: L*  48.9 (30–52)  crush 1.47% (≤ 3)  clip 1.42% (≥ 0.9 р9)  DOF  3.8 (4–7, FAIL > 9)

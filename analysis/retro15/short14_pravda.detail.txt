@@ -1,0 +1,2 @@
+short14_pravda.mp4           flat  15.4%  p90  28.2%  empty>45%   1.5s  edge 23.31%  hues  5.9  worst [(34.5, 66), (34.0, 54), (56.0, 54)]
+                             tone: L*  42.2 (30–52)  crush 2.78% (≤ 3)  clip 0.96% (≥ 0.9 р9)  DOF  3.2 (4–7, FAIL > 9)

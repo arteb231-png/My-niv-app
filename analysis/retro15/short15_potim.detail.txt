@@ -1,0 +1,2 @@
+short15_potim.mp4            flat   9.7%  p90  18.3%  empty>45%   0.0s  edge 26.78%  hues  5.1  worst [(29.0, 31), (29.5, 31), (30.0, 29)]
+                             tone: L*  42.6 (30–52)  crush 2.75% (≤ 3)  clip 2.55% (≥ 0.9 р9)  DOF  4.0 (4–7, FAIL > 9)

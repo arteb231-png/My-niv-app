@@ -1,0 +1,2 @@
+short16_cherga.mp4           flat  11.5%  p90  24.7%  empty>45%   0.0s  edge 27.83%  hues  4.6  worst [(4.0, 35), (3.5, 34), (22.5, 34)]
+                             tone: L*  47.0 (30–52)  crush 2.14% (≤ 3)  clip 2.66% (≥ 0.9 р9)  DOF  3.6 (4–7, FAIL > 9)
