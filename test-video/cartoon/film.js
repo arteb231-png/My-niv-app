@@ -117,7 +117,7 @@ const stars = (() => { const r = mulberry(99), p = []; for (let i = 0; i < 500; 
   return new THREE.Points(g, new THREE.PointsMaterial({ color: new THREE.Color(1.4, 1.5, 1.8), size: 1.6, sizeAttenuation: false, fog: false })); })();
 scene.add(stars);
 const sunG = new THREE.Group(); { const d = new THREE.Mesh(new THREE.SphereGeometry(5, 24, 16), glow(5, 3.2, 1.6)); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: new THREE.Color(2.2, 1.2, .55), blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); s.scale.set(48, 48, 1); sunG.add(d, s); sunG.position.set(-95, 9, -140); scene.add(sunG); }
-const moonG = new THREE.Group(); { const d = new THREE.Mesh(new THREE.SphereGeometry(2.4, 32, 16), glow(3.4, 3.6, 4.2)); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: new THREE.Color(.55, .7, 1.1), blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); s.scale.set(16, 16, 1); moonG.add(d, s); moonG.position.set(-13, 13.4, -44); scene.add(moonG); }
+const moonG = new THREE.Group(); { const d = new THREE.Mesh(new THREE.SphereGeometry(2.4, 32, 16), glow(2.4, 2.6, 3.1)); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: new THREE.Color(.4, .55, .9), blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); s.scale.set(10, 10, 1); moonG.add(d, s); moonG.position.set(-13, 13.4, -44); scene.add(moonG); }
 [sunG, moonG].forEach(g => g.traverse(m => { if (m.material) m.material.fog = false; }));
 
 const hemi = new THREE.HemisphereLight(); scene.add(hemi);
@@ -129,9 +129,9 @@ scene.fog = new THREE.Fog(0xffffff, 28, 150);
 
 const MODES = {
   day: { top: '#5d7fd0', mid: '#f4a58f', bot: '#f6c08a', glowC: [1.3, .65, .25], fog: '#f0b392', hemiS: '#b4b8e8', hemiG: '#86694a', hemiI: 1.45,
-         key: '#ffc890', keyI: 3.3, keyDir: [-6, 5.2, 4.5], rim: '#ffb6cc', rimI: 1.3, rimDir: [5, 4, -6], exp: 1.1, win: 0.15, warm: .3, sat: .88, lift: 'rgb(18,14,24)' },
+         key: '#ffc890', keyI: 3.3, keyDir: [-6, 5.2, 4.5], rim: '#ffb6cc', rimI: 1.3, rimDir: [5, 4, -6], exp: 1.06, win: 0.15, warm: .3, sat: 1.04, lift: 'rgb(18,14,24)' },
   night: { top: '#0a1440', mid: '#26468f', bot: '#14244a', glowC: [.12, .2, .45], fog: '#1c3166', hemiS: '#5574d4', hemiG: '#121a33', hemiI: 1.0,
-         key: '#8eaeff', keyI: 1.5, keyDir: [-5, 8, 4], rim: '#bcd2ff', rimI: 2.4, rimDir: [-4, 5, -8], exp: .93, win: 3.6, warm: -4.2, sat: .95, lift: 'rgb(10,16,34)' }
+         key: '#8eaeff', keyI: 1.5, keyDir: [-5, 8, 4], rim: '#bcd2ff', rimI: 2.4, rimDir: [-4, 5, -8], exp: .87, win: 3.6, warm: -4.6, sat: .95, lift: 'rgb(10,16,34)' }
 };
 
 // ───────────────────────── земля і світ
@@ -518,7 +518,7 @@ function setWorld(t, mode) {
   dust(ev, t);
   // зірочка над золотом; підморгування власника
   if (!night) sparkle(0, t, CU.chestOpen + .02, chest.getWorldPosition(V3(0, 0, 0)).add(V3(.05, .42, .05)), .55);
-  if (night) { const p = owner.hm.getWorldPosition(V3(0, 0, 0)); sparkle(1, t, CU.glint, p.add(V3(.1, .08, .3)), .42); }
+  if (night) { const p = owner.hm.getWorldPosition(V3(0, 0, 0)); sparkle(1, t, CU.glint, p.add(V3(.36, .22, .2)), .26); }
   // пунктир падіння скрині
   dashes.forEach((d, i) => { d.visible = !night && t > d0 + .03 && t < d1 - .02; if (d.visible) { d.position.copy(chest.position).add(V3(-.05 + i * .06, .45 + i * .03 + .1 * ((t * 6 + i * .3) % 1), 0)); d.quaternion.copy(camera.quaternion); d.material.opacity = .85; } });
 }
@@ -648,7 +648,7 @@ const SH = {
   S2: [[3.44, [8.66, 1.36, 5.05], [8.62, 1.02, 0], 40], [3.52, [8.65, 1.35, 4.92], [8.62, 1.02, 0], 40], [4.75, [8.52, 1.3, 4.4], [8.58, 1.05, 0], 40]],
   S3: [[4.35, [-7.85, 1.6, 5.4], [-9.15, .8, .5], 44], [5.45, [-7.95, 2.0, 5.75], [-9.0, .62, .3], 44], [6.15, [-7.6, 4.3, 6.5], [-9.0, .2, -2.6], 45],
        [6.92, [-7.35, 6.3, 6.3], [-9.0, 0, -3.5], 46]],
-  S4: [[CU.flight[1], [.98, 1.5, 5.6], [.62, 1.3, 0], 44], [8.35, [.86, 1.48, 5.2], [.52, 1.3, 0], 44], [9.0, [-.2, 1.44, 4.3], [-.38, 1.3, 0], 43], [9.45, [-.32, 1.42, 3.85], [-.5, 1.3, 0], 42]]
+  S4: [[CU.flight[1], [.98, 1.5, 5.6], [.62, 1.3, 0], 44], [8.6, [.84, 1.48, 5.15], [.5, 1.3, 0], 44], [9.08, [-.2, 1.44, 4.3], [-.38, 1.3, 0], 43], [9.45, [-.32, 1.42, 3.85], [-.5, 1.3, 0], 42]]
 };
 function spline(keys, t) {   // Ерміт крізь ключі з неперервною швидкістю
   const n = keys.length; if (t <= keys[0][0]) { t = keys[0][0]; } if (t >= keys[n - 1][0]) t = keys[n - 1][0];
