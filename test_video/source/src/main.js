@@ -102,31 +102,56 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const CUT = 3.72;                                                   // склейка на паузі перед «кожен маяк», спалах на 3.96
 const SHOT_A = [                                                    // всередині лантерни
   [0.00, V(0.72, 20.82, 2.22), V(-0.12, 20.32, 0.90), 70, 0.55],
-  [1.30, V(0.36, 20.80, 2.02), V(-0.22, 20.42, 0.95), 64, 0.70],
-  [2.20, V(0.80, 20.52, 1.52), V(0.40, 20.10, 0.72), 58, 1.00],
-  [2.80, V(0.88, 20.60, 1.60), V(0.36, 20.14, 0.72), 58, 1.00],
-  [3.40, V(0.50, 20.80, 2.02), V(-0.25, 20.45, 0.95), 62, 0.70],
-  [3.72, V(0.46, 20.80, 1.97), V(-0.25, 20.46, 0.95), 61, 0.70],
+  [1.15, V(0.40, 20.80, 2.04), V(-0.20, 20.40, 0.94), 65, 0.70],
+  [2.30, V(0.84, 20.56, 1.56), V(0.38, 20.12, 0.72), 58, 1.00],
+  [3.30, V(0.52, 20.80, 2.02), V(-0.25, 20.45, 0.95), 62, 0.70],
+  [3.72, V(0.44, 20.80, 1.95), V(-0.25, 20.46, 0.95), 61, 0.70],
 ];
 const SHOT_B = [                                                    // ззовні: маяк → промінь → корабель
-  [3.72, V(5.20, 22.40, 7.80), V(0.00, 20.70, 0.00), 56, 0.00],
-  [5.05, V(6.80, 27.50, 12.5), V(-4.5, 13.0, -32.0), 74, 0.00],
-  [5.80, V(5.90, 26.40, 10.2), V(-4.6, 12.0, -30.0), 73, 0.00],
-  [6.80, V(5.40, 23.20, 2.60), V(-5.0, 7.00, -27.0), 70, 0.00],
-  [7.25, V(2.50, 12.00, -12.0), V(-5.2, 2.60, -26.3), 68, 0.10],
-  [7.72, V(-4.00, 3.15, -22.0), V(-5.2, 2.30, -26.3), 64, 0.50],
-  [8.45, V(-4.45, 2.85, -23.7), V(-5.2, 2.40, -26.3), 60, 0.75],
-  [9.20, V(-4.80, 2.66, -24.75), V(-5.2, 2.32, -26.3), 58, 0.90],
+  [3.72, V(4.20, 22.40, 8.20), V(0.00, 20.70, 0.00), 56, 0.00],
+  [5.05, V(6.20, 27.50, 12.5), V(-4.5, 13.0, -32.0), 74, 0.00],
+  [6.15, V(6.70, 25.80, 7.60), V(-4.7, 11.0, -32.5), 72, 0.00],
+  [6.85, V(4.30, 19.40, -2.60), V(-5.0, 5.50, -27.5), 70, 0.00],
+  [7.40, V(-0.60, 8.60, -15.0), V(-5.2, 2.90, -26.5), 67, 0.10],
+  [7.95, V(-3.60, 3.90, -21.0), V(-5.2, 2.45, -26.3), 64, 0.45],
+  [8.55, V(-4.35, 2.95, -23.3), V(-5.2, 2.38, -26.3), 61, 0.70],
+  [9.30, V(-4.75, 2.68, -24.6), V(-5.2, 2.32, -26.3), 58, 0.90],
   [10.0, V(-4.88, 2.60, -24.85), V(-5.2, 2.30, -26.2), 58, 0.90],
 ];
-const ease = (u) => u * u * u * (u * (u * 6 - 15) + 10);
-function cr(p0, p1, p2, p3, u) { const u2 = u * u, u3 = u2 * u; return p1.clone().multiplyScalar(2).add(p2.clone().sub(p0).multiplyScalar(u)).add(p0.clone().multiplyScalar(2).sub(p1.clone().multiplyScalar(5)).add(p2.clone().multiplyScalar(4)).sub(p3).multiplyScalar(u2)).add(p1.clone().multiplyScalar(3).sub(p0).sub(p2.clone().multiplyScalar(3)).add(p3).multiplyScalar(u3)).multiplyScalar(0.5); }
+// Монотонний кубічний Ерміт (Фріч–Карлсон) за ЧАСОМ: швидкість неперервна через ключі, без зупинок і без перельотів.
+// Кінці плану: 'ease' — плавний старт/стоп, 'free' — план починається/закінчується в русі.
+function pchip(ts, ys, startMode, endMode) {
+  const n = ts.length, h = [], dl = [], m = new Array(n).fill(0);
+  for (let i = 0; i < n - 1; i++) { h.push(ts[i + 1] - ts[i]); dl.push((ys[i + 1] - ys[i]) / h[i]); }
+  for (let i = 1; i < n - 1; i++) {
+    if (dl[i - 1] * dl[i] > 0) { const w1 = 2 * h[i] + h[i - 1], w2 = h[i] + 2 * h[i - 1]; m[i] = (w1 + w2) / (w1 / dl[i - 1] + w2 / dl[i]); }
+  }
+  const endS = (h0, h1, d0, d1) => { let d = ((2 * h0 + h1) * d0 - h0 * d1) / (h0 + h1); if (d * d0 <= 0) d = 0; else if (d0 * d1 <= 0 && Math.abs(d) > Math.abs(3 * d0)) d = 3 * d0; return d; };
+  m[0] = startMode === 'ease' ? 0 : endS(h[0], h[1], dl[0], dl[1]);
+  m[n - 1] = endMode === 'ease' ? 0 : endS(h[n - 2], h[n - 3], dl[n - 2], dl[n - 3]);
+  return (t) => {
+    let i = 0; while (i < n - 2 && t > ts[i + 1]) i++;
+    const u = THREE.MathUtils.clamp((t - ts[i]) / h[i], 0, 1), u2 = u * u, u3 = u2 * u;
+    return (2 * u3 - 3 * u2 + 1) * ys[i] + (u3 - 2 * u2 + u) * h[i] * m[i] + (-2 * u3 + 3 * u2) * ys[i + 1] + (u3 - u2) * h[i] * m[i + 1];
+  };
+}
+function buildShot(K, startMode, endMode) {
+  const ts = K.map((k) => k[0]), ch = (f) => pchip(ts, K.map(f), startMode, endMode);
+  const px = ch((k) => k[1].x), py = ch((k) => k[1].y), pz = ch((k) => k[1].z);
+  const tx = ch((k) => k[2].x), ty = ch((k) => k[2].y), tz = ch((k) => k[2].z);
+  const fv = ch((k) => k[3]), ap = ch((k) => k[4]);
+  return (t) => ({ pos: V(px(t), py(t), pz(t)), tgt: V(tx(t), ty(t), tz(t)), fov: fv(t), ap: Math.max(0, ap(t)) });
+}
+const camA = buildShot(SHOT_A, 'ease', 'free'), camB = buildShot(SHOT_B, 'ease', 'free');
+const camRaw = (t) => (t < CUT ? camA(t) : camB(t));
+// Гаусове згладжування в часі (σ = 0,1 с) у межах плану: неперервне й прискорення, без «колін» на ключах.
+const SIG = 0.10, GK = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].map((k) => [k * 0.05, Math.exp(-0.5 * (k * 0.05 / SIG) ** 2)]);
+const GW = GK.reduce((a, [, w]) => a + w, 0);
 function camAt(t) {
-  const KEYS = t < CUT ? SHOT_A : SHOT_B;
-  let i = 0; while (i < KEYS.length - 2 && t > KEYS[i + 1][0]) i++;
-  const k0 = KEYS[Math.max(0, i - 1)], k1 = KEYS[i], k2 = KEYS[i + 1], k3 = KEYS[Math.min(KEYS.length - 1, i + 2)];
-  const u = THREE.MathUtils.clamp((t - k1[0]) / (k2[0] - k1[0]), 0, 1), e = ease(u);
-  return { pos: cr(k0[1], k1[1], k2[1], k3[1], e), tgt: cr(k0[2], k1[2], k2[2], k3[2], e), fov: THREE.MathUtils.lerp(k1[3], k2[3], e), ap: THREE.MathUtils.lerp(k1[4], k2[4], e), speedU: u };
+  const lo = t < CUT ? 0 : CUT, hi = t < CUT ? CUT - 1e-4 : 10;
+  const o = { pos: V(0, 0, 0), tgt: V(0, 0, 0), fov: 0, ap: 0 };
+  for (const [dt, w] of GK) { const c = camRaw(THREE.MathUtils.clamp(t + dt, lo, hi)); o.pos.addScaledVector(c.pos, w / GW); o.tgt.addScaledVector(c.tgt, w / GW); o.fov += c.fov * w / GW; o.ap += c.ap * w / GW; }
+  return o;
 }
 
 // ---------- постобробка: DOF за глибиною, bloom, тонмапінг, грейд, FXAA ----------
@@ -181,8 +206,10 @@ function update(t) {
   const hand = new THREE.Vector3(0.006 * Math.sin(2.1 * t) + 0.004 * Math.sin(3.7 * t + 1), 0.005 * Math.sin(1.7 * t + 2), 0.004 * Math.sin(2.9 * t));
   camera.position.copy(c.pos).add(bob).add(hand); camera.fov = c.fov; camera.updateProjectionMatrix();
   camera.up.set(0, 1, 0); camera.lookAt(c.tgt.clone().add(bob));
-  const moving = Math.sin(Math.PI * c.speedU);                                       // крен у русі (§13.4)
-  camera.rotateZ(THREE.MathUtils.degToRad(1.4 * Math.sin(0.8 * t + 0.5) + 0.8 * moving * Math.sin(1.3 * t)));
+  const tb = t < CUT && t + 0.05 >= CUT ? t - 0.05 : t, cb = camAt(tb), c2 = camAt(tb + 0.05), yaw = (q) => Math.atan2(q.tgt.x - q.pos.x, q.tgt.z - q.pos.z);
+  let dy = yaw(c2) - yaw(cb); dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+  const bank = 0.06 * Math.tanh(-dy / 0.05 * 0.08 / 0.06);                   // віраж: ≤ 3,4°, від кутової швидкості (§13.4)
+  camera.rotateZ(THREE.MathUtils.degToRad(1.0 * Math.sin(0.6 * t + 0.5)) + bank);
   camera.updateMatrixWorld();
   W.glitter.position.set(camera.position.x, 0, camera.position.z);                  // місячна доріжка завжди від глядача
   const camR = Math.hypot(camera.position.x, camera.position.z), outside = THREE.MathUtils.smoothstep(camR, 2.4, 3.3);
@@ -238,16 +265,37 @@ function update(t) {
 }
 
 const acc = document.createElement('canvas'); acc.width = WID; acc.height = HEI; const actx = acc.getContext('2d');
-window.renderFrame = (f, sub = 1) => {
-  if (sub <= 1) { update(f / FPS); composer.render(); return renderer.domElement.toDataURL('image/png'); }
-  actx.clearRect(0, 0, WID, HEI);
-  for (let i = 0; i < sub; i++) {                                     // розмиття руху: обтюратор 180°
-    update(f / FPS + ((i + 0.5) / sub - 0.5) * 0.5 / FPS); composer.render();
-    actx.globalAlpha = 1 / (i + 1); actx.drawImage(renderer.domElement, 0, 0);
+// Скільки пікселів зсуває кадр за час відкритого обтюратора (180°): точки на відстані фокуса і далекий фон.
+window.motionPx = (f) => {
+  const t = f / FPS, dt = 0.5 / FPS, pts = [];
+  update(t - dt / 2); const c0 = camera.clone(), fd = dof.uniforms.focus.value;
+  for (const x of [-0.9, 0, 0.9]) for (const y of [-0.9, 0, 0.9]) {
+    const dir = new THREE.Vector3(x, y, 0.5).unproject(c0).sub(c0.position).normalize();
+    pts.push([new THREE.Vector3(x, y, 0), c0.position.clone().addScaledVector(dir, fd)], [new THREE.Vector3(x, y, 0), c0.position.clone().addScaledVector(dir, 400)]);
   }
-  actx.globalAlpha = 1; return acc.toDataURL('image/png');
+  update(t + dt / 2); let mx = 0;
+  for (const [n0, w] of pts) { const n1 = w.clone().project(camera); mx = Math.max(mx, Math.hypot((n1.x - n0.x) * WID / 2, (n1.y - n0.y) * HEI / 2)); }
+  return mx;
+};
+const accF = new Float32Array(WID * HEI * 4);
+window.renderFrame = (f, sub = 1) => {
+  if (sub === 'auto') sub = THREE.MathUtils.clamp(Math.ceil(window.motionPx(f) / 2.5), 1, 12);
+  if (sub <= 1) { update(f / FPS); composer.render(); return renderer.domElement.toDataURL('image/png'); }
+  accF.fill(0);
+  for (let i = 0; i < sub; i++) {                                     // розмиття руху: обтюратор 180°, накопичення у float
+    update(f / FPS + ((i + 0.5) / sub - 0.5) * 0.5 / FPS); composer.render();
+    actx.globalAlpha = 1; actx.clearRect(0, 0, WID, HEI); actx.drawImage(renderer.domElement, 0, 0);
+    const d = actx.getImageData(0, 0, WID, HEI).data; for (let k = 0; k < d.length; k++) accF[k] += d[k];
+  }
+  const img = actx.createImageData(WID, HEI); for (let k = 0; k < accF.length; k++) img.data[k] = Math.round(accF[k] / sub);
+  actx.putImageData(img, 0, 0); return acc.toDataURL('image/png');
 };
 window.debugCam = (t) => { const c = camAt(t); return { pos: c.pos.toArray(), tgt: c.tgt.toArray() }; };
+window.camTrack = () => {                                           // для аналізу плавності
+  const out = [];
+  for (let f = 0; f < 300; f++) { update(f / FPS); out.push({ p: camera.position.toArray(), q: camera.quaternion.toArray(), fov: camera.fov, px: window.motionPx ? window.motionPx(f) : 0 }); }
+  return out;
+};
 window.ready = true;
 window.debugProj = (t) => {
   update(t);

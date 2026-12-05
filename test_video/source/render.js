@@ -1,4 +1,4 @@
-// Рендер кадрів через Chromium (WebGL). Використання: node render.js <out_dir> <from> <to> [step] [sub_window]
+// Рендер кадрів через Chromium (WebGL). Використання: node render.js <out_dir> <from> <to> [step] [auto|off]
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = __dirname;
@@ -11,7 +11,7 @@ const srv = http.createServer((q, r) => {
 (async () => {
   await new Promise((ok) => srv.listen(0, ok));
   const port = srv.address().port;
-  const [out, from, to, step = '1', blurFrom = '9999', blurTo = '-1'] = process.argv.slice(2);
+  const [out, from, to, step = '1', blur = 'auto'] = process.argv.slice(2);   // blur: auto (адаптивне розмиття руху) або off
   fs.mkdirSync(out, { recursive: true });
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
@@ -21,7 +21,7 @@ const srv = http.createServer((q, r) => {
   await page.waitForFunction('window.ready === true', null, { timeout: 120000 });
   const t0 = Date.now();
   for (let f = +from; f <= +to; f += +step) {
-    const sub = f >= +blurFrom && f <= +blurTo ? 5 : 1;
+    const sub = blur === 'off' ? 1 : 'auto';
     const url = await page.evaluate(([f, s]) => window.renderFrame(f, s), [f, sub]);
     fs.writeFileSync(path.join(out, `f${String(f).padStart(4, '0')}.png`), Buffer.from(url.split(',')[1], 'base64'));
     if (f % 10 === 0) console.log(`frame ${f} ${((Date.now() - t0) / 1000).toFixed(1)}s`);

@@ -76,7 +76,7 @@ def whoosh(dur, lo, hi, peak=0.6):
         w = np.hanning(len(chunk)); out[s0:s0 + len(chunk)] += chunk * w
     return out * e
 place(fx, whoosh(0.5, 400, 2600, 0.62), CUT - 0.31, pan=-0.2, gain=0.42)       # swish на склейку
-place(fx, whoosh(1.05, 250, 3200, 0.7), 6.80, pan=0.1, gain=0.55)                # проліт уздовж променя
+place(fx, whoosh(1.30, 250, 3200, 0.55), 6.45, pan=0.1, gain=0.55)               # проліт уздовж променя (пік швидкості ≈ 7,1 с)
 
 # ---------- спалахи маяка: «вумм» ----------
 for at in [3.96, 4.24, 5.84, 6.12, 7.72, 8.00, 9.60, 9.88]:
