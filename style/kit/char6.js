@@ -984,6 +984,39 @@ PEOPLE.roman = {
   hairFront: (R) => { part(R, P((c) => { c.moveTo(-0.57, -2.1); c.quadraticCurveTo(-0.62, -2.8, 0, -2.78); c.quadraticCurveTo(0.62, -2.8, 0.57, -2.1); [[0.45, -2.42], [0.25, -2.4], [0.05, -2.44], [-0.15, -2.4], [-0.35, -2.44], [-0.5, -2.3]].forEach((p) => c.lineTo(...p)); c.closePath(); }), '#3a2414', {}); for (let k = 0; k < 7; k++) { const a = Math.PI * (1.05 + k * 0.15); part(R, P((c) => c.ellipse(Math.cos(a) * 0.6, -2.4 + Math.sin(a) * 0.42, 0.09, 0.04, a + 1.6, 0, 7)), '#5a9a3a', { k: 0.3, lw: 0.5 }); } },
   topTex: (c) => { c.fillStyle = '#a8302a'; c.beginPath(); c.moveTo(0.3, -1.76); c.quadraticCurveTo(-0.1, -1.2, -0.45, -0.6); c.lineTo(-0.25, -0.58); c.quadraticCurveTo(0.05, -1.15, 0.42, -1.7); c.fill(); ln(c, (cc) => { cc.moveTo(-0.2, -1.6); cc.quadraticCurveTo(0, -1.2, 0.2, -0.7); }, 0.35); },
 };
+
+// [Р9] «Капусточка»: Валєрчік (болотяний велетень), щур-кухар Тьоп, кролик Петрик, снігова принцеса Сніжана — власні персонажі
+PEOPLE.valerchik = {
+  skin: '#9ac46a', brow: '#5a3a1a', hairCol: '#6a4422', legs: '#3a5a8a', shoe: '#5a3a1a', boots: { top: -0.45, c: '#5a3a1a' }, top: '#c8483a', bottom: -0.86, flare: 0.5, blushK: 1.0, blushCol: '#d88a6a',
+  arms: { l: 'down', r: 'down' },
+  hairFront: (R) => { part(R, P((c) => { c.moveTo(-0.6, -2.3); c.quadraticCurveTo(-0.66, -2.86, 0, -2.84); c.quadraticCurveTo(0.66, -2.86, 0.6, -2.3); c.quadraticCurveTo(0.45, -2.55, 0, -2.55); c.quadraticCurveTo(-0.45, -2.55, -0.6, -2.3); c.closePath(); }), '#5a7a3a', { tex: (c) => { for (let k = 0; k < 6; k++) dot(c, -0.45 + k * 0.18, -2.7 + (k % 2) * 0.06, 0.05, '#7aa04a'); } }); part(R, P((c) => { c.moveTo(0.18, -2.84); c.lineTo(0.22, -3.05); c.lineTo(0.3, -3.05); c.lineTo(0.32, -2.82); c.closePath(); }), '#f4efe0', { k: 0.4, lw: 0.6 }); part(R, P((c) => c.ellipse(0.26, -3.08, 0.17, 0.09, 0, Math.PI, 0)), '#d8302a', { k: 0.4, lw: 0.6, tex: (c) => { dot(c, 0.2, -3.12, 0.025, '#fff'); dot(c, 0.32, -3.11, 0.02, '#fff'); } }); },
+  mustache: (R) => part(R, P((c) => { c.moveTo(-0.5, -2.05); c.quadraticCurveTo(-0.55, -1.55, 0, -1.45); c.quadraticCurveTo(0.55, -1.55, 0.5, -2.05); c.quadraticCurveTo(0.3, -1.8, 0.16, -1.9); c.quadraticCurveTo(0, -1.98, -0.16, -1.9); c.quadraticCurveTo(-0.3, -1.8, -0.5, -2.05); c.closePath(); }), '#6a4422', { k: 0.4, tex: (c) => ln(c, (cc) => { cc.moveTo(-0.2, -1.7); cc.lineTo(-0.15, -1.55); cc.moveTo(0.2, -1.7); cc.lineTo(0.15, -1.55); }, 0.35) }),
+  topTex: (c) => { c.strokeStyle = 'rgba(40,20,20,0.35)'; c.lineWidth = 0.04; for (let k = -6; k <= 6; k++) { c.beginPath(); c.moveTo(k * 0.1, -1.8); c.lineTo(k * 0.1, -0.8); c.stroke(); c.beginPath(); c.moveTo(-0.6, -1.7 + (k + 6) * 0.08); c.lineTo(0.6, -1.7 + (k + 6) * 0.08); c.stroke(); } c.fillStyle = '#3a5a8a'; c.fillRect(-0.32, -1.3, 0.64, 0.5); c.fillRect(-0.3, -1.78, 0.08, 0.5); c.fillRect(0.22, -1.78, 0.08, 0.5); dot(c, -0.26, -1.3, 0.035, '#e0b23a'); dot(c, 0.26, -1.3, 0.035, '#e0b23a'); },
+};
+PEOPLE.valerchikSpoon = { ...PEOPLE.valerchik, props: { r: (R, [x, y], s) => { part(R, T([[x, y + 0.1], [x + s * 0.05, y - 0.55]], 0.05), '#c8964a', { k: 0.3, lw: 0.6 }); part(R, P((c) => c.ellipse(x + s * 0.06, y - 0.62, 0.08, 0.1, 0, 0, 7)), '#c8964a', { k: 0.3, lw: 0.6 }); } } };
+PEOPLE.tiop = {
+  skin: '#a8a4b0', brow: '#5a5660', hairCol: '#a8a4b0', legs: '#5a5660', shoe: '#e8a0a8', top: '#f4f4f0', bottom: -0.78, blushCol: '#e88a9a', blushK: 1.4,
+  arms: { l: 'hip', r: 'down' },
+  hairBack: (R) => { for (const s of [-1, 1]) part(R, P((c) => c.arc(s * 0.58, -2.65, 0.26, 0, 7)), '#a8a4b0', { k: 0.5, tex: (c) => dot(c, s * 0.58, -2.65, 0.15, '#f0a8b8') }); },
+  hat: (R) => part(R, P((c) => { c.moveTo(-0.42, -2.55); c.lineTo(-0.38, -2.8); c.quadraticCurveTo(-0.6, -3.15, -0.25, -3.3); c.quadraticCurveTo(0, -3.5, 0.25, -3.3); c.quadraticCurveTo(0.6, -3.15, 0.38, -2.8); c.lineTo(0.42, -2.55); c.closePath(); }), '#fbfbf6', { tex: (c) => ln(c, (cc) => { cc.moveTo(-0.4, -2.75); cc.lineTo(0.4, -2.75); cc.moveTo(-0.12, -3.05); cc.lineTo(-0.1, -2.8); cc.moveTo(0.12, -3.05); cc.lineTo(0.1, -2.8); }, 0.35) }),
+  mustache: (R) => { part(R, P((c) => c.ellipse(0, -1.98, 0.07, 0.05, 0, 0, 7)), '#e8708a', { k: 0.3, lw: 0.6 }); ln(R.g, (cc) => { for (const s of [-1, 1]) for (let k = -1; k <= 1; k++) { cc.moveTo(s * 0.12, -1.96 + k * 0.03); cc.lineTo(s * 0.42, -1.98 + k * 0.08); } }, 0.3); },
+  topTex: (c) => { c.fillStyle = '#d8302a'; for (let k = 0; k < 5; k++) c.fillRect(-0.32, -1.4 + k * 0.12, 0.64, 0.05); ln(c, (cc) => cc.roundRect(-0.34, -1.45, 0.68, 0.62, 0.06), 0.4); },
+  back: (R) => part(R, P((c) => { c.moveTo(0.35, -0.9); c.quadraticCurveTo(0.9, -0.8, 0.85, -0.3); c.quadraticCurveTo(0.8, -0.1, 0.95, 0.0); c.quadraticCurveTo(0.7, 0.0, 0.75, -0.3); c.quadraticCurveTo(0.8, -0.7, 0.35, -0.82); c.closePath(); }), '#e8a0b0', { k: 0.4 }),
+};
+PEOPLE.tiopNote = { ...PEOPLE.tiop, props: { r: (R, [x, y], s) => part(R, P((c) => c.roundRect(x - 0.15, y - 0.4, 0.3, 0.38, 0.03)), '#f4e8c0', { k: 0.3, lw: 0.7, tex: (c) => ln(c, (cc) => { for (let k = 0; k < 4; k++) { cc.moveTo(x - 0.1, y - 0.3 + k * 0.07); cc.lineTo(x + 0.1, y - 0.3 + k * 0.07); } }, 0.3) }) } };
+PEOPLE.petryk = {
+  skin: '#eae4dc', brow: '#8a7a6a', hairCol: '#eae4dc', legs: '#eae4dc', shoe: '#eae4dc', top: '#f08a3a', bottom: -0.78, blushCol: '#f0a0b0', blushK: 1.5,
+  arms: { l: 'down', r: 'down' },
+  hairBack: (R) => { for (const s of [-1, 1]) part(R, P((c) => c.ellipse(s * 0.26, -3.15, 0.15, 0.48, s * 0.12, 0, 7)), '#eae4dc', { k: 0.5, tex: (c) => softDot(c, s * 0.26, -3.15, 0.12, '#f4a8b8', 0.9) }); },
+  mustache: (R) => { part(R, P((c) => { c.moveTo(-0.07, -1.95); c.lineTo(0.07, -1.95); c.lineTo(0.07, -1.82); c.lineTo(-0.07, -1.82); c.closePath(); }), '#ffffff', { k: 0.3, lw: 0.6, tex: (c) => ln(c, (cc) => { cc.moveTo(0, -1.95); cc.lineTo(0, -1.82); }, 0.3) }); part(R, P((c) => c.ellipse(0, -2.0, 0.06, 0.04, 0, 0, 7)), '#f07a9a', { k: 0.3, lw: 0.5 }); },
+  topTex: (c) => { ln(c, (cc) => { cc.moveTo(-0.14, -1.76); cc.lineTo(-0.12, -1.45); cc.moveTo(0.14, -1.76); cc.lineTo(0.12, -1.45); cc.roundRect(-0.26, -1.15, 0.52, 0.24, 0.05); }, 0.5); c.fillStyle = '#3a8a3a'; c.beginPath(); c.arc(0, -1.35, 0.1, 0, 7); c.fill(); c.fillStyle = '#7ac04a'; c.beginPath(); c.arc(0, -1.35, 0.06, 0, 7); c.fill(); },
+};
+PEOPLE.snizhana = {
+  skin: SKIN.light, brow: '#2a1a10', hairCol: '#2a1a10', legs: '#e8f0fa', shoe: '#8ab0e0', top: '#c8b8f0', bottom: -0.5, flare: 0.66, blushK: 1.2,
+  arms: { l: 'down', r: 'out' },
+  hairFront: (R) => { part(R, P((c) => { c.moveTo(-0.62, -1.85); c.quadraticCurveTo(-0.7, -2.85, 0, -2.82); c.quadraticCurveTo(0.7, -2.85, 0.62, -1.85); c.lineTo(0.48, -1.85); c.quadraticCurveTo(0.5, -2.35, 0.2, -2.45); c.lineTo(-0.2, -2.45); c.quadraticCurveTo(-0.5, -2.35, -0.48, -1.85); c.closePath(); }), '#2a1a10', { tex: (c) => gloss(c, -0.25, -2.66, 0.16, 0.04, 0.4) }); part(R, P((c) => { c.moveTo(-0.42, -2.72); [[-0.32, -3.05], [-0.2, -2.8], [0, -3.2], [0.2, -2.8], [0.32, -3.05], [0.42, -2.72]].forEach((p) => c.lineTo(...p)); c.closePath(); }), '#e4f0ff', { k: 0.3, lw: 0.7, tex: (c) => { dot(c, 0, -2.95, 0.05, '#7ac0f0'); dot(c, -0.28, -2.86, 0.03, '#7ac0f0'); dot(c, 0.28, -2.86, 0.03, '#7ac0f0'); } }); },
+  topTex: (c) => { const flake = (x, y, r) => ln(c, (cc) => { for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3; cc.moveTo(x - Math.cos(a) * r, y - Math.sin(a) * r); cc.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } }, 0.35, '#ffffff'); [[-0.25, -1.4, 0.08], [0.2, -1.2, 0.1], [-0.1, -0.9, 0.07], [0.32, -0.75, 0.08], [-0.4, -0.65, 0.07]].forEach((f) => flake(...f)); c.fillStyle = '#f4f8ff'; c.fillRect(-0.6, -0.62, 1.2, 0.1); },
+};
 // Кіра — світлі кучері; Міра — блондинка з хвостиками
 const KIRA_H = '#e6bf6a', MIRA_H = '#f2d888';
 PEOPLE.kira.skin = SKIN.light; PEOPLE.kira.legs = SKIN.light; PEOPLE.kira.brow = '#b08848'; PEOPLE.kira.hairCol = KIRA_H;
