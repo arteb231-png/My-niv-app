@@ -146,13 +146,13 @@ function place(a, o, t) {
   const fl = o.flip === undefined ? 1 : o.flip;
   a.pivot.scale.set(ac.sx * (o.sx || 1) * Math.max(0.04, Math.abs(fl)), ac.sy * (o.sy || 1), 1);
   a.pivot.rotation.set(o.tiltX || 0, 0, o.lean || 0);
-  g.position.y += o.bob || 0;
+  g.position.y += o.bob || 0; a.sit = !!o.sit;
   g.updateMatrixWorld(true);
   if (a.armR) {
-    const vis = o.arms !== false && Math.abs(fl) > 0.3 && !opts.back; a.armR.show(vis); a.armL.show(vis);
+    const vis = o.arms === true || (o.arms !== false && Math.abs(fl) > 0.3 && !opts.back); a.armR.show(vis); a.armL.show(vis);
     if (vis) {
       const right = V(1, 0, 0).applyQuaternion(g.quaternion);
-      const hr = a.pivot.localToWorld((o.handR || RHAND).clone()), hl = a.pivot.localToWorld((o.handL || LHAND).clone());
+      const hr = o.handRW ? o.handRW.clone() : a.pivot.localToWorld((o.handR || RHAND).clone()), hl = o.handLW ? o.handLW.clone() : a.pivot.localToWorld((o.handL || LHAND).clone());
       a.armR(a.pivot.localToWorld(SHOULDER_R.clone()), hr, right.clone().add(V(0, -0.4, 0)), a.scale);
       a.armL(a.pivot.localToWorld(SHOULDER_L.clone()), hl, right.clone().negate().add(V(0, -0.4, 0)), a.scale);
     }
@@ -212,10 +212,10 @@ const TAKES = {
     [23.6, V(-0.92, 0.98, 0.55), V(-1.55, 1.35, -0.9), 55, 0.5], [25.5, V(-0.98, 1.0, 0.42), V(-1.6, 1.36, -0.9), 55, 0.5],
     [26.7, V(-0.55, 1.42, 0.95), V(-1.15, 1.25, -0.5), 54, 0.45], [28.7, V(-0.5, 1.45, 1.02), V(-1.15, 1.25, -0.5), 54, 0.45]] },
   T6a: { t0: 28.45, t1: 35.75, light: 'nightInt', keys: [
-    [28.2, V(-1.55, 1.22, -0.55), V(-0.6, 1.1, 1.3), 54, 0.4], [30.0, V(-1.45, 1.22, -0.35), V(-0.62, 1.05, 0.8), 52, 0.5],
-    [32.3, V(-1.45, 1.25, -0.3), V(-0.8, 1.2, 1.5), 52, 0.5], [33.3, V(-1.5, 1.32, -0.2), V(-1.15, 1.42, 2.1), 50, 0.55],
-    [34.4, V(-1.45, 1.22, -0.3), V(-0.62, 1.02, 0.8), 52, 0.5], [35.35, V(-1.42, 1.2, -0.25), V(-0.62, 1.0, 0.75), 52, 0.5],
-    [35.75, V(-1.42, 1.2, -0.25), V(-2.4, 1.15, 0.6), 54, 0.3]], end: 'free' },
+    [28.2, V(-1.5, 1.25, -0.55), V(-0.85, 1.12, 1.4), 54, 0.4], [30.0, V(-1.38, 1.24, -0.12), V(-0.88, 1.06, 1.4), 50, 0.5],
+    [32.2, V(-1.38, 1.27, -0.1), V(-0.95, 1.15, 1.5), 52, 0.5], [33.2, V(-1.42, 1.35, 0.02), V(-1.15, 1.35, 2.0), 52, 0.5],
+    [34.3, V(-1.32, 1.3, -0.05), V(-0.6, 1.3, 1.8), 52, 0.4], [35.35, V(-1.35, 1.22, -0.08), V(-0.86, 1.04, 1.4), 52, 0.5],
+    [35.75, V(-1.35, 1.22, -0.08), V(-2.4, 1.15, 0.2), 54, 0.3]], end: 'free' },
   T6b: { t0: 35.75, t1: 40.3, light: 'nightInt', keys: [
     [35.75, V(-0.55, 1.05, 0.28), V(-0.6, 1.2, -1.5), 54, 0.3], [36.1, V(-0.62, 1.1, 0.3), V(-1.82, 1.42, -1.1), 56, 0.5],
     [38.4, V(-0.66, 1.08, 0.22), V(-1.72, 1.38, -1.1), 55, 0.5], [39.5, V(-0.58, 1.08, 0.24), V(-1.4, 1.35, -0.95), 52, 0.5], [40.3, V(-0.5, 1.1, 0.3), V(-1.2, 1.3, -0.8), 54, 0.4]], start: 'free', end: 'free' },
@@ -315,6 +315,13 @@ function update(t, id) {
   for (let i = 0; i < 3; i++) { S.stockings[i].rotation.z = 0; S.stockings[i].scale.setScalar(1); }
   S.chestLid.rotation.x = 0; S.door.rotation.y = 0; S.shutters.forEach(([p, s]) => (p.rotation.y = -s * 0.92 * Math.PI)); barPiv.rotation.z = -1.45;
   S.candle.position.set(-0.4, 0.795, 0.25); pCandle.intensity = 0; S.flame.visible = true;
+  S.cat.position.y = 1.15; S.catBody.scale.set(1.3, 0.7, 1); S.catTail.rotation.z = 0.2 * Math.sin(t * 2);
+  for (let i = 0; i < 3; i++) S.stockings[i].position.y = 1.55;
+  { const night3 = id === 'T6a' || id === 'T6b', mins = night3 ? 57 + 3 * clamp((t - 28.45) / (34.17 - 28.45), 0, 1) + Math.max(0, t - 34.17) / 60 : id === 'T4' || id === 'T5' ? 22 * 60 + t : 10 * 60 + 10 + t / 60;
+    const hh = night3 ? 11 + mins / 60 : mins / 60;
+    S.clock.min.rotation.z = -mins / 60 * Math.PI * 2; S.clock.hour.rotation.z = -hh / 12 * Math.PI * 2; S.clock.pend.rotation.z = 0.25 * Math.sin(t * Math.PI * 2);
+    S.lampada.material.emissiveIntensity = 2 + 0.4 * Math.sin(t * 7); }
+  S.treeLights.forEach((b, i) => (b.material.emissiveIntensity = 1.5 + 1.5 * (0.5 + 0.5 * Math.sin(t * 3 + i * 1.7))));
   for (const w of S.winLights) w.mat.emissiveIntensity = w.near ? 0 : 1.6;
 
   // камера
@@ -357,11 +364,17 @@ function update(t, id) {
     else if (t < 2.25) { const u = (t - 1.05) / 1.2; const h0 = actors.nick.pivot.localToWorld(V(0.42, 1.88, 0.0)), h1 = V(-1.22, 1.5, 1.8); pouch.visible = true; pouch.position.copy(arc(h0, h1, 0.55, u)); pouch.rotation.set(u * 6, u * 3, 0); }
   }
   if (id === 'T2') {
-    const lid = ss(12.28, 12.55, t); S.chestLid.rotation.x = -1.95 * lid - (t > 12.55 ? 0.08 * Math.exp(-(t - 12.55) * 7) * Math.sin((t - 12.55) * 20) : 0);
+    const lid = 0.35 * ss(12.18, 12.3, t) + 0.65 * ss(12.3, 12.55, t); S.chestLid.rotation.x = -1.95 * lid - (t > 12.55 ? 0.08 * Math.exp(-(t - 12.55) * 7) * Math.sin((t - 12.55) * 20) : 0);
     place(actors.father, { pos: V(-0.48, 0, 0.5), tr: TR.father, handR: t > 6.6 && t < 8.6 ? V(0.34, 1.12, 0.1) : RHAND }, t);
     const dP = [V(0.0, 0, -0.05), V(0.42, 0, -0.28), V(0.84, 0, -0.08)];
-    ['d1', 'd2', 'd3'].forEach((n, i) => { const sad = ss(8.7, 9.1, t); place(actors[n], { pos: dP[i], tr: TR[n], lean: (i - 1) * 0.04 - sad * 0.03, sy: 1 - 0.03 * sad,
-      handR: t > 7.4 && t < 8.6 && i === 1 ? V(0.3, 1.2, 0.08) : V(0.16, 0.82, 0.08), handL: V(-0.16, 0.82, 0.08) }, t); });
+    const w3 = path([[11.25, 0.84, -0.08], [11.95, 1.0, -0.47]], t); dP[2] = V(w3[0], 0, w3[1]);
+    const edge = S.chestLid.localToWorld(V(0, 0.07, 0.6)), grab = ss(11.95, 12.22, t) * (1 - ss(12.42, 12.6, t));
+    ['d1', 'd2', 'd3'].forEach((n, i) => { const sad = ss(8.7, 9.1, t); const a = actors[n];
+      const o = { pos: dP[i], tr: TR[n], lean: (i - 1) * 0.04 - sad * 0.03, sy: 1 - 0.03 * sad, bob: i === 2 ? walkBob(t, !!w3[2]) : 0,
+        handR: t > 7.4 && t < 8.6 && i === 1 ? V(0.3, 1.2, 0.08) : V(0.16, 0.82, 0.08), handL: V(-0.16, 0.82, 0.08) };
+      if (i === 2 && grab > 0) { a.group.position.copy(o.pos); a.group.updateMatrixWorld(true); o.handRW = a.pivot.localToWorld(V(0.16, 0.82, 0.08)).lerp(edge, grab); o.lean = 0.08 * grab; }
+      if (i === 2 && t > 12.42) o.handL = V(-0.22, 1.25, 0.1);
+      place(a, o, t); });
     if (t > 12.4) {   // міль вилітає зі скрині прямо в об'єктив
       S.moth.visible = true; const u = clamp((t - 12.4) / 0.62, 0, 1);
       const p0 = V(1.6, 0.6, -1.0), fwd = V(0, 0, -1).applyQuaternion(camera.quaternion), p1 = camera.position.clone().addScaledVector(fwd, 0.07);
@@ -378,39 +391,60 @@ function update(t, id) {
       const peek = ss(13.3 + i * 0.12, 13.7 + i * 0.12, t), bow = ss(14.95, 15.2, t) - ss(15.55, 15.85, t);
       const turn = ss(15.95 + i * 0.08, 16.15 + i * 0.08, t);
       let p = base[i], walking = false;
-      if (i === 0) { const w = path([[16.1, 1.34, -1.9], [16.35, 0.72, -1.45], [16.62, 0.55, -0.35], [16.9, 1.15, 0.08], [17.2, 1.8, 0.4]], t); p = V(w[0], 0, w[1]); walking = !!w[2]; }
-      else { const w = path([[16.15, base[i].x, base[i].z], [16.9, base[i].x + 1.2, base[i].z + 0.9]], t); p = V(w[0], 0, w[1]); walking = !!w[2]; }
-      place(actors[n], { pos: p, tr: TR[n], tiltX: 0.22 * peek * (1 - turn) + 0.26 * bow, flip: 1 - 2 * turn, bob: walkBob(t + i * 0.2, walking),
-        handR: bow > 0.3 ? V(0.18, 1.62, 0.12) : RHAND, handL: LHAND }, t);
+      const routes = [[[16.1, 1.34, -1.9], [16.3, 0.82, -1.93], [16.52, 0.78, -1.15], [16.7, 0.82, -0.5], [16.9, 1.15, 0.08], [17.2, 1.8, 0.4]],
+        [[16.3, 1.77, -1.77], [16.6, 0.84, -1.93], [16.9, 0.79, -1.2], [17.2, 0.8, -0.4]], [[16.5, 2.2, -1.63], [16.9, 1.5, -1.92], [17.2, 0.85, -1.93]]];
+      const w = path(routes[i], t); p = V(w[0], 0, w[1]); walking = !!w[2];
+      const off = [-0.42, 0, 0.42][i], hold = peek * (1 - ss(15.85 + i * 0.08, 16.0 + i * 0.08, t));
+      const o = { pos: p, tr: TR[n], tiltX: 0.22 * peek * (1 - turn) + 0.26 * bow, flip: 1 - 2 * turn, bob: walkBob(t + i * 0.2, walking), handR: RHAND, handL: LHAND };
+      if (hold > 0.02) { const a = actors[n]; a.group.position.copy(p); a.group.updateMatrixWorld(true);
+        o.handRW = a.pivot.localToWorld(RHAND.clone()).lerp(S.chest.localToWorld(V(off + 0.13, 0.6, -0.31)), hold);
+        o.handLW = a.pivot.localToWorld(LHAND.clone()).lerp(S.chest.localToWorld(V(off - 0.13, 0.6, -0.31)), hold); }
+      if (bow > 0.3 && i === 1) { o.handRW = null; o.handR = V(0.18, 1.62, 0.12); }
+      place(actors[n], o, t);
     });
   }
   if (id === 'T4' || id === 'T5') {
     const n = id === 'T4' ? 0 : 1, tl = id === 'T4' ? 19.42 : 25.2, ts0 = id === 'T4' ? 17.98 : 24.45;
     const night = 1 - (id === 'T4' ? ss(20.5, 21.5, t) : ss(25.6, 26.3, t));
-    if (n === 1) stockingJolt(0, 99, 0), S.stockings[0].scale.setScalar(1.08);
+    if (n === 1) { stockingJolt(0, 99, 0); S.stockings[0].scale.setScalar(1.08); }
     stockingJolt(n, t, tl);
+    const sag = (i, tt) => { const d = t - tt; S.stockings[i].position.y = 1.55 - (d > 0 ? 0.035 + 0.03 * Math.exp(-d * 5) * Math.cos(d * 18) : 0); };
+    sag(n, tl); if (n === 1) sag(0, 0);
     if (t >= ts0 && t < tl) { const u = (t - ts0) / (tl - ts0); pouch.visible = true; pouch.position.copy(arc(V(-1.2, 1.65, 2.3), STOCK(n).add(V(0, 0.08, 0)), 0.45, u * u * (3 - 2 * u) * 0.3 + u * 0.7)); pouch.rotation.set(u * 8, u * 4, 0); }
     S.flame.visible = false;
     const who = n === 0 ? 'd1' : 'd2', te = n === 0 ? 21.9 : 26.25;
     if (t > te) {
-      const w = path([[te, -0.2, -0.1], [te + 0.55, -0.98, -0.32]], t);
-      const lift = ss(te + 0.7, te + 1.0, t);
-      place(actors[who], { pos: V(w[0], 0, w[1]), tr: TR[who], opts: { wreath: true }, bob: walkBob(t, !!w[2]), lean: 0.05 * Math.sin(t * 3) * (1 - lift),
-        handR: V(0.22, lerp(0.82, 1.35, lift), 0.12), handL: V(-0.18, lerp(0.82, 1.1, lift), 0.1) }, t);
-      pouch2.visible = lift > 0.05; pouch2.position.copy(actors[who].armR.hand.position).add(V(0, 0.09, 0)); pouch2.rotation.set(0, 0, 0);
+      const sx = STOCK(n).x + 0.5, w = path([[te, -0.15, -0.05], [te + 0.55, sx, -0.42]], t);
+      const reach = ss(te + 0.5, te + 0.7, t), lift = ss(te + 0.78, te + 1.05, t), a = actors[who], pos = V(w[0], 0, w[1]);
+      a.group.position.copy(pos); a.group.updateMatrixWorld(true);
+      const top = STOCK(n).add(V(0.03, 0.02, 0.06)), rest = a.pivot.localToWorld(V(0.2, 0.82, 0.08)), up = a.pivot.localToWorld(V(0.24, 1.38, 0.14));
+      const hR = rest.clone().lerp(top, reach * (1 - lift)).lerp(up, lift);
+      place(a, { pos, tr: TR[who], opts: { wreath: true }, bob: walkBob(t, !!w[2]), lean: 0.06 * reach * (1 - lift), handRW: hR, handL: V(-0.18, lerp(0.82, 1.1, lift), 0.1) }, t);
+      if (reach > 0.95 || lift > 0) { pouch2.visible = true; pouch2.position.copy(a.armR.hand.position).add(V(0, 0.08 - 0.06 * (1 - lift), 0)); pouch2.rotation.set(0, 0, 0); }
+      S.stockings[n].position.y = 1.55 - 0.035 * (1 - lift);
     }
     void night;
   }
   if (id === 'T6a' || id === 'T6b') {
-    S.stockings[0].scale.setScalar(1.08); S.stockings[1].scale.setScalar(1.08);
-    const shut = id === 'T6b' ? 1 : ss(32.75, 33.15, t);
-    S.shutters.forEach(([p, s]) => (p.rotation.y = -s * 0.92 * Math.PI * (1 - shut) + (shut > 0.99 && t < 33.5 ? s * 0.06 * Math.exp(-(t - 33.15) * 10) * Math.sin((t - 33.15) * 30) : 0)));
-    const bd = ss(33.15, 33.3, t); barPiv.rotation.z = -1.45 * (1 - bd) + (bd > 0.99 ? 0.05 * Math.exp(-(t - 33.3) * 9) * Math.sin((t - 33.3) * 35) : 0);
+    S.stockings[0].scale.setScalar(1.08); S.stockings[1].scale.setScalar(1.08); S.stockings[0].position.y = S.stockings[1].position.y = 1.515;
+    const shL = id === 'T6b' ? 1 : ss(32.72, 32.95, t), shR = id === 'T6b' ? 1 : ss(32.95, 33.14, t);
+    S.shutters.forEach(([p, s]) => { const sh = s < 0 ? shL : shR, te = s < 0 ? 32.95 : 33.14; p.rotation.y = -s * 0.92 * Math.PI * (1 - sh) + (sh > 0.99 && t < te + 0.4 ? s * 0.06 * Math.exp(-(t - te) * 10) * Math.sin((t - te) * 30) : 0); });
+    const bd = ss(33.16, 33.3, t); barPiv.rotation.z = -1.45 * (1 - bd) + (bd > 0.99 ? 0.05 * Math.exp(-(t - 33.3) * 9) * Math.sin((t - 33.3) * 35) : 0);
   }
   if (id === 'T6a') {
-    const doze = ss(35.0, 35.4, t);
-    const fp = V(-0.68, -0.32, 0.72);
-    place(actors.father, { pos: fp, tr: TR.father, lean: 0.1 * doze, tiltX: 0.12 * doze, handR: V(0.12, 0.98, 0.16), handL: V(-0.2, 0.86, 0.12) }, t);
+    const doze = ss(35.0, 35.4, t), a = actors.father;
+    const up = ss(32.1, 32.3, t) * (1 - ss(33.75, 34.0, t));
+    const w = path([[32.3, -0.88, 1.42], [32.62, -1.2, 1.78], [33.42, -1.2, 1.78], [33.75, -0.88, 1.42]], t);
+    const back = ss(32.28, 32.4, t) * (1 - ss(33.36, 33.48, t));
+    const fp = V(w[0], -0.32 * (1 - up), w[1]); a.group.position.copy(fp); a.group.updateMatrixWorld(true);
+    const o = { pos: fp, tr: TR.father, sit: up < 0.5, lean: 0.1 * doze, tiltX: 0.12 * doze, flip: 1 - 2 * back, bob: walkBob(t, !!w[2] && up > 0.9), handR: V(0.12, 0.98, 0.16), handL: V(-0.2, 0.86, 0.12) };
+    if (t > 32.55 && t < 33.4) {
+      const [pl] = S.shutters[0], [pr] = S.shutters[1], ww = 0.8;
+      const eL = pl.localToWorld(V(ww / 2, 0, -0.04)), eR = pr.localToWorld(V(-ww / 2, 0, -0.04)), eB = barPiv.localToWorld(V(0.85, 0, -0.03));
+      const tgt = t < 32.95 ? eL : t < 33.15 ? eR : eB, rest = a.pivot.localToWorld(V(-0.2, 0.86, 0.12)), k = ss(32.55, 32.7, t) * (1 - ss(33.3, 33.4, t));
+      o.handLW = rest.lerp(tgt, k); o.arms = true;
+    }
+    place(a, o, t);
     // свічка в руці
     S.candle.position.copy(actors.father.armR.hand.position).add(V(0, -0.02, 0)); S.table.worldToLocal(S.candle.position);
     pCandle.position.copy(actors.father.armR.hand.position).add(V(0.15, 0.3, 0.25)); pCandle.intensity = 0.35 * (1 + 0.08 * Math.sin(23 * t) * Math.sin(7 * t));
@@ -424,8 +458,10 @@ function update(t, id) {
       if (t < 38.75) { const u = (t - 38.45) / 0.3; pouch.position.set(-1.6, lerp(2.15, 1.85, u * u), -0.72); }
       else { const u = (t - 38.75) / 0.55; pouch.position.copy(arc(V(-1.6, 1.85, -0.72), STOCK(2).add(V(0, 0.08, 0)), 0.18, u)); pouch.rotation.set(u * 7, 0, u * 3); }
     }
+    const cj = t - 37.15; S.cat.position.y = 1.15 + (cj > 0 ? Math.max(0, 0.55 * Math.sin(Math.min(1, cj / 0.55) * Math.PI)) : 0);
+    S.catBody.scale.set(1.3, cj > 0 && cj < 1.2 ? 1.05 : 0.7, 1); S.catTail.rotation.z = cj > 0 && cj < 1.5 ? 1.2 : 0.2 * Math.sin(t * 2);
     if (t > 39.45) {   // батько вскакує в кадр і кидається до дверей
-      const w = path([[39.45, 0.1, -0.15], [39.7, -0.95, -0.4], [40.0, -0.95, -0.4], [40.32, -0.3, 0.55]], t);
+      const w = path([[39.45, 0.25, 0.35], [39.7, -0.95, -0.38], [40.0, -0.95, -0.38], [40.32, -0.25, 0.62]], t);
       place(actors.father, { pos: V(w[0], 0, w[1]), tr: TR.father, bob: walkBob(t, t > 40.0), handR: V(0.34, 1.55, 0.1), handL: V(-0.34, 1.55, 0.1), lean: t > 40.0 ? 0.12 : 0 }, t);
     }
   }
@@ -437,7 +473,8 @@ function update(t, id) {
       handR: t > 46.0 && t < 48.2 ? V(0.36, 1.72, 0.1) : V(0.26, 0.86, 0.06), handL: t > 46.0 && t < 48.2 ? V(-0.36, 1.72, 0.1) : V(-0.26, 0.86, 0.06), lean: t > 46.1 && t < 48 ? 0.05 * Math.sin(t * 9) : 0 }, t);
     const shush = ss(44.5, 44.75, t) - ss(45.85, 46.1, t);
     place(actors.nick, { pos: V(-0.45, 0, 4.6), tr: TR.nick, opts: { soot: 1 - 0.5 * ss(43.95, 44.6, t) },
-      handR: RHAND.clone().lerp(MOUTH.clone().add(V(0.02, -0.02, 0.1)), shush), handL: t > 46.2 && t < 48.2 ? V(-0.2, 1.48, 0.12) : LHAND, lean: t > 46.2 && t < 48 ? -0.06 : 0 }, t);
+      handR: t > 43.55 && t < 44.3 ? V(0.05, 1.05 + 0.08 * Math.sin(t * 25), 0.18) : RHAND.clone().lerp(MOUTH.clone().add(V(0.02, -0.02, 0.1)), shush),
+      handL: t > 46.2 && t < 48.2 ? V(-0.2, 1.48, 0.12) : t > 43.55 && t < 44.3 ? V(-0.06, 0.95 - 0.08 * Math.sin(t * 25), 0.18) : LHAND, lean: t > 46.2 && t < 48 ? -0.06 : 0 }, t);
     S.soot.forEach((s, i) => { const d = t - 43.95 - i * 0.02; if (d < 0) return; const a = i * 2.4; s.position.set(-0.45 + Math.cos(a) * 0.3 * Math.sqrt(d), 1.0 + Math.sin(a * 1.7) * 0.35 + 0.2 * d, 4.6 + Math.sin(a) * 0.2); s.scale.setScalar(0.1 + 0.3 * Math.sqrt(d)); s.material.opacity = Math.min(1, 3 * d) * clamp(1.4 - d * 0.9, 0, 1); });
     // сусіди: вікна засвічуються, голови в нічних ковпаках
     const near = S.neighborWins.filter((w) => Math.abs(w.group.rotation.y) < 0.01);
@@ -520,5 +557,18 @@ window.debugProj = (t) => {
 };
 const FOG = new THREE.FogExp2('#1b2440', 0.006);
 S.table = S.candle.parent;
+window.collide = (step = 0.1) => {
+  const out = [], R0 = 0.13;
+  for (let t = 0; t < END; t += step) {
+    for (const [id] of layers(t)) { update(t, id);
+      for (const k of ['father', 'd1', 'd2', 'd3', 's1', 's2', 's3', 'nick']) { const a = actors[k]; if (!a.group.visible) continue;
+        const x = a.group.position.x, z = a.group.position.z, inside = Math.abs(x) < 2.6 && Math.abs(z) < 2.3;
+        if (inside && (Math.abs(x) > 2.475 - R0 || (z < -2.075 + R0) || (z > 2.075 - R0 && !(x > 0.55 + R0 && x < 1.5 - R0)))) out.push([+t.toFixed(2), id, k, 'стіна', +x.toFixed(2), +z.toFixed(2)]);
+        S.obst.forEach(([cx, cz, hx, hz, an, kind], j) => { if ((kind === 'in') !== inside) return; if (a.sit && j === S.stoolOb) return;
+          const dx = x - cx, dz = z - cz, c = Math.cos(an), s = Math.sin(an), lx = dx * c + dz * s, lz = -dx * s + dz * c;
+          const qx = Math.max(0, Math.abs(lx) - hx), qz = Math.max(0, Math.abs(lz) - hz); if (qx * qx + qz * qz < R0 * R0) out.push([+t.toFixed(2), id, k, 'об' + j, +x.toFixed(2), +z.toFixed(2)]); });
+      } } }
+  return out;
+};
 window.S = S; window.dbg = (t) => { update(t, takeAt(t)); return S.soot.slice(0, 3).map((s) => [s.visible, s.material.opacity.toFixed(2), s.position.toArray().map((v) => v.toFixed(2)), s.scale.x.toFixed(2), s.parent ? s.parent.type : null]); };
 window.ready = true;

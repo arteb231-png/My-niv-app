@@ -176,7 +176,7 @@ function wreath(ctx, g) {                                                 // в�
 
 // ---------- батько: лисий, сива борода, латана коричнева туніка ----------
 export const fatherSpec = {
-  body: '#7a5634', bodyLight: '#a5784a', shoes: '#5a3a1e',
+  backHair: '#b3aca2', body: '#7a5634', bodyLight: '#a5784a', shoes: '#5a3a1e',
   pattern(ctx) { ctx.fillStyle = 'rgba(60,35,15,0.35)'; ctx.fillRect(0, 780, BW, 26); patches(ctx, [[300, 700, 60, 54, '#9c8a5c'], [430, 820, 54, 50, '#6c7a5a']]); },
   details(ctx) { ctx.beginPath(); ctx.moveTo(BW / 2 - 60, 615); ctx.lineTo(BW / 2, 690); ctx.lineTo(BW / 2 + 60, 615); stroke(ctx, INNER); },
   faceExtra(ctx, cx, ey) {
