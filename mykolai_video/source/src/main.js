@@ -571,4 +571,6 @@ window.collide = (step = 0.1) => {
   return out;
 };
 window.S = S; window.dbg = (t) => { update(t, takeAt(t)); return S.soot.slice(0, 3).map((s) => [s.visible, s.material.opacity.toFixed(2), s.position.toArray().map((v) => v.toFixed(2)), s.scale.x.toFixed(2), s.parent ? s.parent.type : null]); };
+window.BX = { THREE, scene, camera, update, layers, takeAt, S, actors, hemi, key, fill, grade, dofMat, renderer, FOG, snow, snowSeed, flare, FPS, END, NF, ORDER, TAKES };
+if (Q.get('bx')) await import('./export.js').then((m) => m.init(window.BX));
 window.ready = true;
