@@ -3,3 +3,5 @@ out/frames/
 out/stills/
 out/*.wav
 out/*.log
+out/subbed/
+out/fix/
