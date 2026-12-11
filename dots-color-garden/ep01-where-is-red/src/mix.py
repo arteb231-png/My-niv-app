@@ -1,12 +1,12 @@
 # Score + narration + synthesized sound effects (Paper Mario style) → mix.wav
-# Usage (repo root): .venv/bin/python styles/paper-popup/demo/mix.py [output path, default demo/mix.wav]
+# Usage: $LIB/.venv/bin/python mix.py [output path, default mix.wav]  (needs music/score.wav from score.py)
 import json, re, os, sys, numpy as np, soundfile as sf
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'mix.wav'
 from scipy.signal import butter, sosfilt, resample_poly, fftconvolve
 from scipy.ndimage import maximum_filter1d
 
-SR = 48000; DUR = 133.0; N = int(DUR * SR)
+SR = 48000; DUR = 77.5; N = int(DUR * SR)
 rng = np.random.default_rng(5)
 def bp(x, lo, hi, o=2): return sosfilt(butter(o, [lo, hi], 'band', fs=SR, output='sos'), x)
 def lp(x, f, o=2): return sosfilt(butter(o, f, 'low', fs=SR, output='sos'), x)
@@ -60,7 +60,7 @@ def swish(d, g=1., f0=500, f1=3500):
     for k in range(B):
         a, b = k * n // B, (k + 1) * n // B; fc = f0 + (f1 - f0) * (k + .5) / B
         y[a:b] = bp(x, fc * .6, min(fc * 1.6, 20000))[a:b]
-    return y * np.sin(np.pi * t / t[-1]) ** 1.5 * g
+    return y * np.clip(np.sin(np.pi * t / t[-1]), 0, 1) ** 1.5 * g
 def pop(g=1., f=700):
     t = tt(.16); x = sweep(f, f * .45, t) * ex(t, .001, .04) + bp(noise(len(t)), 1200, 5000) * ex(t, .004, .025) * .5
     return x * g
@@ -73,7 +73,7 @@ def arp(fs, gap=.07, g=1.):
     for i, f in enumerate(fs): b = bell(f, .7, 1, 1.4); i0 = int(i * gap * SR); out[i0:i0 + len(b)] += b
     return out * g
 
-G = dict(blip=4, page=6, bang=2.8, hop=2.5, spout=2.2, tink=2.5, splash=2.2, step=1.6, sparkle=1.6, clack=1.6, creak=1.6, skid=1.6, whoosh=1.6, pop=1.3)
+G = dict(blip=4, page=6, bang=2.8, hop=1.5, spout=2.2, tink=2.5, splash=2.2, step=1.6, sparkle=1.6, clack=1.6, creak=1.6, skid=1.6, whoosh=.8, pop=1.3, fill=.5, tab=.6, land=.6, roll=.6, fold=.6, thump=.8)
 def putg(buf, t, x): put(buf, t, x * G.get(ty, 1))
 EV = json.load(open('events.json'))['ev']
 C5 = 523.25
@@ -113,8 +113,19 @@ for e in EV:
         tq = tt(.7); x = lp(noise(len(tq)), 1800) * ex(tq, .01, .18) * .8
         putg(sfx, t, verb(st(norm(x, .3)), .35))
         for k in range(6): putg(sfx, t + .1 + k * .05, st(bell(C5 * 4 * [1, 1.25, 1.5, 2, 2.5, 3][k], .4, .05)))
+    elif ty == 'tab':
+        d = e.get('d', .35); x = swish(d, .25, 900, 3200) + crinkle(d, .1, 120)
+        putg(sfx, t, st(x, .1)); putg(sfx, t + d, st(tap(.12, 1300)))
+    elif ty == 'fill':
+        d = e['d']; q = tt(d); f = (C5 * (1 + e.get('n', 0) * .25)) * (1 + .5 * q / d)
+        x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * q / d) * .025 + bp(noise(len(q)), 2500, 8000) * np.sin(np.pi * q / d) * .01
+        putg(sfx, t, verb(st(x), .4))
+    elif ty == 'flood':
+        d = e['d']; q = tt(d); x = swish(d, .2, 300, 4000)
+        putg(sfx, t, verb(st(x), .3))
+        for k in range(int(d * 10)): putg(sfx, t + rng.uniform(0, d), verb(st(bell(rng.choice([C5 * 2, C5 * 2.5, C5 * 3, C5 * 4, C5 * 5]), .7, rng.uniform(.02, .05)), rng.uniform(-.8, .8)), .5))
     elif ty == 'fold':
-        for k in range(4): putg(sfx, t + k * e['d'] / 4, st(crinkle(.09, .3, 500, 2500, 10000) * ex(tt(.09), .002, .03), rng.uniform(-.3, .3)))
+        for k in range(4): putg(sfx, t + k * e.get('d', .3) / 4, st(crinkle(.09, .3, 500, 2500, 10000) * ex(tt(.09), .002, .03), rng.uniform(-.3, .3)))
     elif ty == 'whoosh':
         x = swish(.7, .3, 300, 2000); putg(sfx, t, np.stack([x * np.linspace(1.3, .3, len(x)), x * np.linspace(.3, 1.3, len(x))], 1))
     elif ty == 'splash':
@@ -167,15 +178,10 @@ def waves(d):
     q = tt(d); sw = .5 + .5 * np.sin(2 * np.pi * q / 3.4) ** 2
     return np.stack([lp(pink(len(q)), 1200) * sw, lp(pink(len(q)), 1200) * np.roll(sw, int(.7 * SR))], 1) * .02
 def rustle(d): return np.stack([bp(pink(int(d * SR)), 1500, 6000), bp(pink(int(d * SR)), 1500, 6000)], 1) * .004 * (.6 + .4 * np.sin(2 * np.pi * tt(d) / 5))[:, None]
-bed(0, 14.5, lambda d: room(d) + ticks(d) * .9, .5, 1.5)
-bed(15.5, 35.5, lambda d: birds(d, .6))
-bed(26.0, 35.8, river, 1, 1.5)
-for s in (32.02, 33.0, 33.88): put(sfx, s - .05, verb(st(swish(.55, .22, 600, 2600)), .2))
-bed(36.0, 48.8, crickets, 2, 1)
-bed(51.4, 71.8, lambda d: birds(d, 1.1) + rustle(d))
-bed(74.4, 87.0, waves, 1, 1.5)
-bed(89.6, 104.0, room, 1, .5)
-bed(104.8, DUR, lambda d: room(d) + ticks(d) * .9, 1.5, 3)
+bed(0, 48.0, lambda d: room(d) + rustle(d) * .5, .5, .8)
+bed(48.0, 50.6, room, .3, .3)
+bed(50.6, 58.6, room, .3, 1.0)
+bed(58.0, DUR, lambda d: birds(d, .9) + rustle(d) + room(d), 2.0, 2.5)
 
 # ---------- Score ----------
 mus, sr = sf.read('music/score.wav'); assert sr == SR
