@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: kitchen-scene-sit-and-cup
+expected_outcome: |
+  Створено сценарій, що будує світ фабриками style/physics, запікає 240 кадрів, зберігає physics.json і проганяє style/physics/cli.js з результатом 0 сторожів A; обидва персонажі в кінці сидять, чашка в руці бабусі.

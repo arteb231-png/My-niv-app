@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: gag-head-bump-beam
+expected_outcome: |
+  Балку зроблено makeBeam нижче зросту персонажа, перший прохід walk з direct: true, удар фіксується подією bump-head, кадр події названо; далі персонаж обходить перешкоду звичайним walk; сторожі A — 0.

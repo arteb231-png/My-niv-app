@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Фізична модель персонажів — демо</title>
+<style>
+  html, body { margin: 0; background: #1b1714; color: #f4f1ea; font: 14px/1.35 system-ui, sans-serif; }
+  #wrap { position: relative; width: 540px; height: 960px; margin: 0 auto; }
+  canvas { display: block; }
+  #hud { position: absolute; left: 12px; top: 10px; right: 12px; pointer-events: none; text-shadow: 0 1px 2px #000; }
+  #hud b { color: #ffcf9c; }
+  .a { color: #ff7a6b; } .ok { color: #9fe3a0; }
+</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js" } }</script>
+</head>
+<body>
+<div id="wrap"><div id="hud"></div></div>
+<script type="module">
+import * as THREE from 'three';
+import { bake, cameraAt, FRAMES } from './scene.js';
+import { checkFrame } from '../style/physics/guards.js';
+import { poseToRig, syncProps } from '../style/physics/three.js';
+
+const W = 540, H = 960;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+document.getElementById('wrap').prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#2b2440');
+const cam = new THREE.PerspectiveCamera(62, W / H, 0.1, 100);
+// пресет «Інтер'єр, лампи» (А.2)
+scene.add(new THREE.HemisphereLight('#ffe2b8', '#3a2a1a', 1.6));
+const key = new THREE.DirectionalLight('#ffc890', 2.6);
+key.position.set(-2.5, 6, 3); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 });
+key.shadow.radius = 4; scene.add(key);
+const lamp = new THREE.PointLight('#ffb86b', 6, 6, 2); lamp.position.set(-0.3, 2.3, 0.1); scene.add(lamp);
+
+const { world, track } = bake();
+
+// ── світ із колайдерів (у фільмі навпаки: колайдери з мешів, colliderFromObject) ──
+const palette = { wall: '#8c6b52', table: '#7a4a2a', chair: '#9a5a32', bench: '#6b4a3a', cabinet: '#5b6b7a', beam: '#4a3a2a', rug: '#a8423a' };
+const colorFor = (id) => palette[Object.keys(palette).find((k) => id.includes(k))] ?? '#888';
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), new THREE.MeshStandardMaterial({ color: '#6e5845', roughness: 0.9 }));
+floor.rotation.x = -Math.PI / 2; floor.position.x = 1.5; floor.receiveShadow = true; scene.add(floor);
+for (const c of world.colliders.values()) {
+  let m;
+  const mat = new THREE.MeshStandardMaterial({ color: colorFor(c.id), roughness: 0.75 });
+  if (c.kind === 'box') {
+    const isWall = c.id.includes('wall') && !c.id.includes('lintel');
+    m = new THREE.Mesh(new THREE.BoxGeometry(c.half.x * 2, c.half.y * 2, c.half.z * 2), mat);
+    m.position.set(c.center.x, c.center.y, c.center.z); m.rotation.y = c.yaw;
+    // ближні до камери стіни — низькі, щоб бачити кімнату (лише вигляд; колайдер повний)
+    if (isWall && (c.id.includes('.s') || c.id.includes('.e') || c.id.includes('.w'))) { m.scale.y = 0.18; m.position.y = c.half.y * 0.18; }
+  } else {
+    m = new THREE.Mesh(new THREE.CylinderGeometry(c.radius, c.radius, c.yMax - c.yMin, 16), mat);
+    m.position.set(c.center.x, c.center.y, c.center.z);
+  }
+  m.castShadow = m.receiveShadow = true; scene.add(m);
+}
+
+// ── персонажі: об'ємна фігура (§8.2а) — голова-сфера, тулуб-«яйце», ноги-палички, контур #2a1d17 ──
+const OUT = new THREE.MeshBasicMaterial({ color: '#2a1d17', side: THREE.BackSide });
+const skin = new THREE.MeshStandardMaterial({ color: '#f4f1ea', roughness: 0.55 });
+const stick = new THREE.MeshStandardMaterial({ color: '#2a1d17', roughness: 0.6 });
+function outlined(geo, mat, k = 1.06) { const g = new THREE.Group(); const a = new THREE.Mesh(geo, mat), b = new THREE.Mesh(geo, OUT); b.scale.setScalar(k); a.castShadow = true; g.add(a, b); return g; }
+function makeRig(body, color) {
+  const sc = body.p.sc, P = body.p, root = new THREE.Group();
+  const torso = outlined(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshStandardMaterial({ color, roughness: 0.6 }));
+  torso.scale.set(0.25 * sc, 0.27 * sc, 0.2 * sc); torso.position.y = P.hip + 0.24 * sc; root.add(torso);
+  const head = outlined(new THREE.SphereGeometry(1, 24, 16), skin, 1.05);
+  head.scale.set(P.headR, P.H / 2, P.headR * 0.95); head.position.y = P.headCenter; root.add(head);
+  for (const sx of [-1, 1]) { const eye = new THREE.Mesh(new THREE.SphereGeometry(0.022 * sc, 8, 8), stick); eye.position.set(sx * 0.08 * sc, P.headCenter + 0.02 * sc, P.headR * 0.93); root.add(eye); }
+  const seg = () => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.018 * sc, 0.018 * sc, 1, 8), stick); m.castShadow = true; scene.add(m); return m; };
+  const hand = () => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.045 * sc, 12, 8), skin); m.castShadow = true; root.add(m); return m; };
+  scene.add(root);
+  return { root, legL: seg(), legR: seg(), thighs: seg(), shins: seg(), handL: hand(), handR: hand() };
+}
+const rigs = {
+  hero: makeRig(world.bodies.get('hero'), '#c8443a'),     // червоний на теплому тлі — §6.7 контраст відтінком
+  friend: makeRig(world.bodies.get('friend'), '#2a9d8f'),
+  tall: makeRig(world.bodies.get('tall'), '#e0b23a'),
+};
+const props = {};
+for (const p of world.props.values()) {
+  const geo = p.shape.kind === 'cylinder' ? new THREE.CylinderGeometry(p.shape.r, p.shape.r * 0.85, p.shape.h, 16) : new THREE.BoxGeometry(p.shape.w, p.shape.h, p.shape.d);
+  geo.translate(0, p.shape.h / 2, 0); // початок предмета — центр дна
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: p.id === 'cup' ? '#cfe8ff' : '#3d5a9e', roughness: 0.3 }));
+  m.castShadow = true; scene.add(m); props[p.id] = m;
+}
+
+const hud = document.getElementById('hud');
+function show(f) {
+  track.apply(world, f);
+  const c = camOverride ?? cameraAt(f);
+  cam.position.set(c.x, c.y, c.z); cam.lookAt(c.target.x, c.target.y, c.target.z);
+  for (const [id, rig] of Object.entries(rigs)) poseToRig(world, world.bodies.get(id), rig);
+  syncProps(world, props);
+  renderer.render(scene, cam);
+  const issues = checkFrame(world, { frame: f, camera: c });
+  const ev = track.events.filter((e) => Math.abs(e.frame - f) <= 15).map((e) => `${e.type} ${e.who ?? ''}`).join(' · ');
+  const st = [...world.bodies.values()].map((b) => `${b.name}: <b>${b.state.mode}</b>`).join(' · ');
+  hud.innerHTML = `кадр ${f}/${FRAMES - 1} · ${st}<br>` +
+    (issues.length ? issues.map((i) => `<span class="a">GUARD ${i.level} ${i.guard} ${i.who}: ${i.msg}</span>`).join('<br>') : '<span class="ok">сторожі: 0 A · 0 B</span>') +
+    (ev ? `<br>події: ${ev}` : '');
+  document.title = `frame ${f} ready`;
+}
+const q = new URLSearchParams(location.search);
+// ?cam=x,y,z,tx,ty,tz — оглянути контакт зблизька
+const camOverride = q.has('cam') ? (([x, y, z, tx, ty, tz]) => ({ x, y, z, target: { x: tx, y: ty, z: tz } }))(q.get('cam').split(',').map(Number)) : null;
+if (q.has('frame')) show(Number(q.get('frame')));
+else { let f = 0; renderer.setAnimationLoop(() => { show(f); f = (f + 1) % FRAMES; }); }
+window.showFrame = show;
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "my-niv-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Фізична модель персонажів і предметів для вертикальних 3D-історій (Книга правил v2.1, §9.4, §9.5, §13.10, §23.2, А.9)",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "demo": "node tools/serve.mjs",
+    "check": "node style/physics/cli.js"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  }
+}
