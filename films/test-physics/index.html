@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><title>test-physics</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js" } }</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { buildWorld, script, cameraAt, FRAMES } from './scene.js';
+import { checkFrame } from '../../style/physics/guards.js';
+import { poseToRig, syncProps, applySquash } from '../../style/physics/three.js';
+
+const q = new URLSearchParams(location.search);
+const W = Number(q.get('w') ?? 720), H = Math.round(W * 16 / 9);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#1c1a2a');
+const cam = new THREE.PerspectiveCamera(72, W / H, 0.1, 60);
+
+// світло: пресет «Інтер'єр, лампи» (А.2) + вікно
+scene.add(new THREE.HemisphereLight('#ffe2b8', '#3a2a1a', 1.5));
+const key = new THREE.DirectionalLight('#ffc890', 2.4); key.position.set(-1.5, 5, -4);
+key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 });
+key.shadow.radius = 5; key.shadow.bias = -0.0004; scene.add(key);
+const lamp = new THREE.PointLight('#ffb86b', 5, 5, 2); lamp.position.set(-0.6, 2.2, -0.45); lamp.castShadow = true; scene.add(lamp);
+const fill = new THREE.PointLight('#ffcf9c', 1.2, 4, 2); scene.add(fill); // тепле на обличчя з боку камери (А.8)
+
+const world = buildWorld();
+const track = script(buildWorld()).bake(FRAMES);
+
+// ── декорації з колайдерів + оздоблення ──
+function tex(draw, w = 256, h = 256, rep = [1, 1]) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const wallTex = tex((g, w, h) => { g.fillStyle = '#c9a77a'; g.fillRect(0, 0, w, h); g.fillStyle = '#b8936a';
+  for (let x = 0; x < w; x += 32) for (let y = 0; y < h; y += 32) { g.beginPath(); g.arc(x + 16, y + 16, 4, 0, 7); g.fill(); } }, 256, 256, [6, 4]);
+const floorTex = tex((g, w, h) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#7a5636' : '#6e4c2f'; g.fillRect(0, i * h / 8, w, h / 8); g.fillStyle = '#4a3220'; g.fillRect(0, i * h / 8, w, 2); } }, 256, 256, [5, 5]);
+const rugTex = tex((g, w, h) => { g.fillStyle = '#a8423a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#e8c070'; g.lineWidth = 10; g.strokeRect(18, 18, w - 36, h - 36);
+  g.fillStyle = '#2f5d7c'; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.beginPath(); g.arc(48 + i * 53, 48 + j * 53, 12, 0, 7); g.fill(); } });
+const woodTex = tex((g, w, h) => { g.fillStyle = '#8a5530'; g.fillRect(0, 0, w, h); g.strokeStyle = '#6a3e20';
+  for (let y = 0; y < h; y += 9) { g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w / 3, y + 5, w * 2 / 3, y - 5, w, y + 2); g.stroke(); } });
+const mat = (o) => new THREE.MeshStandardMaterial({ roughness: 0.75, ...o });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), mat({ map: floorTex }));
+floor.rotation.x = -Math.PI / 2; floor.position.x = 2; floor.receiveShadow = true; scene.add(floor);
+const ceil = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 4.2), mat({ color: '#d8c8b0' })); ceil.rotation.x = Math.PI / 2; ceil.position.y = 2.7; scene.add(ceil);
+const look = { wall: { map: wallTex }, table: { map: woodTex }, chair: { map: woodTex }, counter: { color: '#e4ddd0' }, fridge: { color: '#dfe7ea', roughness: 0.35 }, rug: { map: rugTex } };
+for (const c of world.colliders.values()) {
+  const k = Object.keys(look).find((n) => c.id.includes(n)) ?? 'wall';
+  const m = c.kind === 'box'
+    ? new THREE.Mesh(new THREE.BoxGeometry(c.half.x * 2, c.half.y * 2, c.half.z * 2), mat(look[k]))
+    : new THREE.Mesh(new THREE.CylinderGeometry(c.radius, c.radius, c.yMax - c.yMin, 12), mat(look[k]));
+  m.position.set(c.center.x, c.center.y, c.center.z); if (c.kind === 'box') m.rotation.y = c.yaw;
+  m.castShadow = m.receiveShadow = true; scene.add(m);
+}
+// вікно з небом і вулицею (північна стіна) — практичне джерело (§5.3)
+const sky = tex((g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#f6b26b'); gr.addColorStop(1, '#ffe3b0'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#6a4a5a'; for (let i = 0; i < 9; i++) { const bh = 40 + (i * 37) % 70; g.fillRect(i * 30, h - bh, 26, bh); }
+  g.fillStyle = '#ffd27a'; for (let i = 0; i < 9; i++) g.fillRect(i * 30 + 8, h - 30, 6, 8); });
+const win = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.0), new THREE.MeshBasicMaterial({ map: sky }));
+win.position.set(0.6, 1.6, -1.99); scene.add(win);
+const frameM = mat({ color: '#f0ebe0' });
+for (const [w2, h2, x, y] of [[1.3, 0.06, 0.6, 2.1], [1.3, 0.06, 0.6, 1.1], [0.06, 1.0, 0.0, 1.6], [0.06, 1.0, 1.2, 1.6], [0.04, 1.0, 0.6, 1.6]]) {
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w2, h2, 0.06), frameM); b.position.set(x, y, -1.95); scene.add(b);
+}
+const shade = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.22, 24, 1, true), new THREE.MeshStandardMaterial({ color: '#ffcc88', emissive: '#ffaa55', emissiveIntensity: 1.5, side: THREE.DoubleSide }));
+shade.position.set(-0.6, 2.3, -0.45); scene.add(shade);
+// дрібниці на стільниці (не колайдери: декор у межах верху)
+for (let i = 0; i < 3; i++) { const j = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.18, 12), mat({ color: ['#c0392b', '#e8c070', '#3a7a5a'][i] })); j.position.set(-2.2, 0.99, 0.1 + i * 0.16); j.castShadow = true; scene.add(j); }
+
+// ── персонажі: голова-сфера з 2D-обличчям, тулуб-яйце, ноги-палички, контур #2a1d17 (§8) ──
+const OUT = new THREE.MeshBasicMaterial({ color: '#2a1d17', side: THREE.BackSide });
+const skin = mat({ color: '#f4f1ea', roughness: 0.5 });
+const ink = mat({ color: '#2a1d17' });
+function outlined(geo, m, k = 1.06) { const g = new THREE.Group(); const a = new THREE.Mesh(geo, m), b = new THREE.Mesh(geo, OUT); b.scale.setScalar(k); a.castShadow = true; g.add(a, b); return g; }
+function makeRig(body, color, extra) {
+  const sc = body.p.sc, P = body.p, root = new THREE.Group();
+  const torso = outlined(new THREE.SphereGeometry(1, 24, 16), mat({ color, roughness: 0.6 }));
+  torso.scale.set(0.25 * sc, 0.27 * sc, 0.2 * sc); torso.position.y = P.hip + 0.24 * sc; root.add(torso);
+  const head = outlined(new THREE.SphereGeometry(1, 24, 16), skin, 1.05);
+  head.scale.set(P.headR, P.H / 2, P.headR * 0.95); head.position.y = P.headCenter; root.add(head);
+  for (const sx of [-1, 1]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.024 * sc, 8, 8), ink); eye.position.set(sx * 0.08 * sc, P.headCenter + 0.02 * sc, P.headR * 0.92); root.add(eye);
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.06 * sc, 0.012 * sc, 0.01), ink); brow.position.set(sx * 0.08 * sc, P.headCenter + 0.075 * sc, P.headR * 0.86); root.add(brow);
+  }
+  const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.04 * sc, 0.007 * sc, 6, 16, Math.PI), ink);
+  mouth.rotation.z = Math.PI; mouth.position.set(0, P.headCenter - 0.06 * sc, P.headR * 0.9); root.add(mouth);
+  extra?.(root, P, sc);
+  const seg = () => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.02 * sc, 0.02 * sc, 1, 8), ink); m.castShadow = true; scene.add(m); return m; };
+  const hand = () => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.045 * sc, 12, 8), skin); m.castShadow = true; root.add(m); return m; };
+  scene.add(root);
+  return { root, legL: seg(), legR: seg(), thighs: seg(), shins: seg(), handL: hand(), handR: hand() };
+}
+const rigs = {
+  granny: makeRig(world.bodies.get('granny'), '#8e3b8f', (r, P, sc) => { // фіолетова сукня, сивий пучок
+    const bun = outlined(new THREE.SphereGeometry(0.09 * sc, 16, 12), mat({ color: '#d9d4cc' })); bun.position.set(0, P.headTop + 0.02, -0.08 * sc); r.add(bun); }),
+  kid: makeRig(world.bodies.get('kid'), '#e0b23a', (r, P, sc) => { // жовта футболка, синя кепка
+    const cap = outlined(new THREE.SphereGeometry(P.headR * 1.02, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat({ color: '#2f6db5' })); cap.position.y = P.headCenter + 0.02 * sc; r.add(cap); }),
+  uncle: makeRig(world.bodies.get('uncle'), '#2a9d8f', (r, P, sc) => { // бірюзовий, вуса
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.16 * sc, 0.03 * sc, 0.02), ink); m.position.set(0, P.headCenter - 0.035 * sc, P.headR * 0.93); r.add(m); }),
+};
+const props = {};
+for (const p of world.props.values()) {
+  const geo = new THREE.CylinderGeometry(p.shape.r, p.shape.r * 0.85, p.shape.h, 18); geo.translate(0, p.shape.h / 2, 0);
+  const m = new THREE.Mesh(geo, mat({ color: p.id === 'cup' ? '#f2f2f2' : '#9aa4ad', roughness: 0.25, metalness: p.id === 'pot' ? 0.2 : 0 }));
+  m.castShadow = true; scene.add(m); props[p.id] = m;
+}
+
+// підготовка і відскок (§11.3) на подіях фізики: присідання 6 кадрів, відскок ~16 кадрів
+const squashEvents = track.events.filter((e) => ['bump-head', 'land', 'sit', 'grab'].includes(e.type));
+const force = { 'bump-head': 1, land: 0.7, sit: 0.35, grab: 0.35 };
+function squashY(id, f) {
+  let sy = 1;
+  for (const e of squashEvents) if (e.who === id) {
+    const d = f - e.frame, s = force[e.type];
+    if (d >= -6 && d < 0) sy *= 1 - 0.03 * s * Math.sin(Math.PI * (d + 6) / 12);
+    else if (d >= 0 && d < 16) sy *= 1 + 0.05 * s * Math.exp(-d / 6) * Math.cos(d / 2.2);
+  }
+  return sy;
+}
+// ефекти: зірочки над головою дядька після удару, клуб пилу при приземленні
+const stars = new THREE.Group(); scene.add(stars);
+for (let i = 0; i < 5; i++) { const s = new THREE.Mesh(new THREE.OctahedronGeometry(0.05), new THREE.MeshBasicMaterial({ color: '#ffe066' })); stars.add(s); }
+const dust = new THREE.Group(); scene.add(dust);
+for (let i = 0; i < 8; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), new THREE.MeshStandardMaterial({ color: '#d8c8b0', transparent: true })); dust.add(s); }
+
+window.renderFrame = (f) => {
+  track.apply(world, f);
+  const c = cameraAt(f);
+  cam.position.set(c.x, c.y, c.z); cam.lookAt(c.target.x, c.target.y, c.target.z);
+  cam.rotation.z += 0.02 * Math.sin(f / 40); // легкий крен (§13.4)
+  fill.position.set(c.x * 0.7 + c.target.x * 0.3, 1.5, c.z * 0.7 + c.target.z * 0.3);
+  for (const [id, rig] of Object.entries(rigs)) { const b = world.bodies.get(id); const pose = poseToRig(world, b, rig); applySquash(rig.root, pose, squashY(id, f) * (1 + 0.007 * Math.sin(f / 15.3 + id.length))); }
+  syncProps(world, props);
+  const bump = track.events.find((e) => e.type === 'bump-head'), u = world.bodies.get('uncle');
+  stars.visible = bump && f >= bump.frame && f < bump.frame + 45;
+  if (stars.visible) stars.children.forEach((s, i) => { const a = f / 6 + i * 1.256; s.position.set(u.state.x + Math.cos(a) * 0.25, u.p.height + 0.12, u.state.z + Math.sin(a) * 0.25); s.rotation.y = f / 5; });
+  const land = track.events.find((e) => e.type === 'land' && e.who === 'kid'), k = world.bodies.get('kid');
+  dust.visible = land && f >= land.frame && f < land.frame + 24;
+  if (dust.visible) { const t = (f - land.frame) / 24; dust.children.forEach((s, i) => { const a = i * 0.785; s.position.set(k.state.x + Math.cos(a) * (0.15 + 0.35 * t), 0.06 + 0.05 * t, k.state.z + Math.sin(a) * (0.15 + 0.35 * t)); s.scale.setScalar(0.6 + t); s.material.opacity = 0.8 * (1 - t); }); }
+  renderer.render(scene, cam);
+  const issues = checkFrame(world, { frame: f, camera: c }).filter((i) => i.level === 'A');
+  return { url: renderer.domElement.toDataURL('image/jpeg', 0.93), A: issues.length };
+};
+window.track = track;
+document.title = 'ready';
+</script></body></html>

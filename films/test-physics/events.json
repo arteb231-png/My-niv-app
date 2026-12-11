@@ -1,0 +1,54 @@
+[
+ {
+  "frame": 55,
+  "type": "grab",
+  "who": "granny",
+  "prop": "cup"
+ },
+ {
+  "frame": 56,
+  "type": "late",
+  "who": "granny",
+  "action": "sit",
+  "by": 1
+ },
+ {
+  "frame": 127,
+  "type": "sit",
+  "who": "granny",
+  "seat": "chairA.seat"
+ },
+ {
+  "frame": 220,
+  "type": "bump-head",
+  "who": "uncle",
+  "with": "kitchen.wall.e.lintel"
+ },
+ {
+  "frame": 229,
+  "type": "stuck",
+  "who": "uncle",
+  "at": {
+   "x": 2.956,
+   "z": 0.6
+  }
+ },
+ {
+  "frame": 230,
+  "type": "late",
+  "who": "uncle",
+  "action": "walk",
+  "by": 5
+ },
+ {
+  "frame": 255,
+  "type": "jump",
+  "who": "kid"
+ },
+ {
+  "frame": 268,
+  "type": "land",
+  "who": "kid",
+  "on": "floor"
+ }
+]

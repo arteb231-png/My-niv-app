@@ -1,0 +1,10 @@
+import { writeFileSync } from 'node:fs';
+import { buildWorld, script, cameraAt, FRAMES } from './scene.js';
+import { saveBake } from '../../style/physics/cli.js';
+const w = buildWorld();
+const track = script(w).bake(FRAMES);
+const here = (p) => new URL(p, import.meta.url).pathname;
+saveBake(here('physics.json'), buildWorld(), track);
+writeFileSync(here('cam.json'), JSON.stringify(Array.from({ length: FRAMES }, (_, f) => { const c = cameraAt(f); return { x: c.x, y: c.y, z: c.z }; })));
+writeFileSync(here('events.json'), JSON.stringify(track.events, null, 1));
+for (const e of track.events) console.log(`f=${String(e.frame).padStart(4, '0')} ${e.type} ${e.who ?? ''} ${e.with ?? e.prop ?? e.seat ?? ''}`);
