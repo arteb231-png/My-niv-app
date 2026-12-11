@@ -239,7 +239,7 @@ const LINES = { uncle: [15.2, 17.2], granny: [19.0, 21.3] };
 // вираз: [кадр, ім'я]. Кожна зміна — під кліпанням (§8.5).
 const EXPR = {
   uncle: [[0, 'neutral'], [35, 'pain'], [80, 'grumpy'], [250, 'neutral'], [307, 'pain'], [327, 'grin'], [690, 'beam'], [780, 'cold'], [925, 'puzzled'], [990, 'neutral'], [1308, 'grin'], [1432, 'pain'], [1447, 'beam']],
-  granny: [[0, 'calm'], [520, 'meh'], [560, 'calm'], [780, 'cold'], [925, 'knowing'], [990, 'calm'], [1308, 'smile']],
+  granny: [[0, 'calm'], [540, 'meh'], [568, 'calm'], [780, 'cold'], [925, 'knowing'], [990, 'calm'], [1308, 'smile']],
 };
 const exprAt = (id, f) => { let e = EXPR[id][0][1]; for (const [k, n] of EXPR[id]) if (f >= k) e = n; return e; };
 function blinkAt(id, f) {
@@ -355,7 +355,7 @@ function stageFrame(f) {
     applyFace(id, rig, f);
     // знизування плечима (бабуся, «знизує плечима» ≈ 17,5 с), тремтіння від холоду
     rig.body.position.set(0, 0, 0);
-    const shr = id === 'granny' ? Math.max(0, Math.sin(Math.PI * (f - 522) / 22)) * (f >= 522 && f < 544 ? 1 : 0) : 0;
+    const shr = id === 'granny' ? Math.max(0, Math.sin(Math.PI * (f - 542) / 22)) * (f >= 542 && f < 564 ? 1 : 0) : 0;
     rig.body.position.y = shr * 0.035;
     if (shr) { rig.handL.position.y += shr * 0.08; rig.handR.position.y += shr * 0.08; }
     if (s.season === 'winter' && f < 925) rig.body.position.x = 0.004 * Math.sin(f * 2.1 + id.length);

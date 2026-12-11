@@ -6,9 +6,11 @@ import { mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const dir = new URL('./', import.meta.url).pathname, out = dir + 'out/', fr = out + 'frames/';
 const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) ?? `=${d}`).split('=')[1];
-const W = Number(arg('w', 720)), only = arg('frames', '') ? arg('frames', '').split(',').map(Number) : null;
+const W = Number(arg('w', 720));
+const span = arg('range', '') ? arg('range', '').split('-').map(Number) : null; // --range=500-641: перемалювати шматок у out/frames і зібрати заново
+const only = arg('frames', '') ? arg('frames', '').split(',').map(Number) : null;
 mkdirSync(out, { recursive: true });
-if (!only) { rmSync(fr, { recursive: true, force: true }); mkdirSync(fr, { recursive: true }); }
+if (!only && !span) { rmSync(fr, { recursive: true, force: true }); mkdirSync(fr, { recursive: true }); }
 const PORT = 8098;
 const srv = spawn(process.execPath, [dir + '../../tools/serve.mjs', String(PORT)], { stdio: 'ignore' });
 await new Promise((r) => setTimeout(r, 500));
@@ -20,7 +22,7 @@ await page.goto(`http://localhost:${PORT}/films/low-door/index.html?w=${W}`);
 await page.waitForFunction(() => document.title === 'ready', null, { timeout: 180000 });
 const { FRAMES, FPS } = await import('./scene.js');
 let A = 0; const band = [];
-for (const f of only ?? Array.from({ length: FRAMES }, (_, i) => i)) {
+for (const f of only ?? (span ? Array.from({ length: span[1] - span[0] + 1 }, (_, i) => span[0] + i) : Array.from({ length: FRAMES }, (_, i) => i))) {
   const r = await page.evaluate((f) => window.renderFrame(f), f);
   A += r.A; if (r.band.length) band.push(`${f}:${r.band.join('+')}`);
   writeFileSync(only ? `${out}f${String(f).padStart(4, "0")}.jpg` : `${fr}${String(f).padStart(4, '0')}.jpg`, Buffer.from(r.url.split(',')[1], 'base64'));
@@ -93,7 +95,7 @@ segs.forEach((g, i) => {
 sfx.forEach((e, i) => { const ms = Math.round(e.t * 1000);
   parts.push(`aevalsrc='${e.gain}*(${src[e.kind]})':d=${lens[e.kind]}:s=48000,adelay=${ms}|${ms},apad=whole_dur=${dur}[s${i}]`); labels.push(`[s${i}]`); });
 // голос головний: решта на −12 дБ під ним (мікс), потім гучність −14 LUFS (§16.1)
-const filter = `${parts.join(';')};${labels.slice(1).join('')}amix=inputs=${labels.length - 1}:normalize=0,volume=0.35[fx];[v][fx]amix=inputs=2:normalize=0,aformat=channel_layouts=stereo,loudnorm=I=-14:TP=-2:LRA=7[a]`;
+const filter = `${parts.join(';')};${labels.slice(1).join('')}amix=inputs=${labels.length - 1}:normalize=0,volume=0.35[fx];[v][fx]amix=inputs=2:normalize=0,aformat=channel_layouts=stereo,loudnorm=I=-12.6:TP=-2:LRA=7,alimiter=limit=0.79:level=false[a]`;
 writeFileSync(out + 'filter.txt', filter);
 execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', `${fr}%04d.jpg`, '-i', dir + 'audio/voice.mp3',
   '-filter_complex_script', out + 'filter.txt', '-map', '0:v', '-map', '[a]', '-t', String(dur),
