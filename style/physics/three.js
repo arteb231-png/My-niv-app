@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 import { BoxCollider, CylinderCollider } from './colliders.js';
-import { bodyPose } from './body.js';
+import { bodyPose, DUCK } from './body.js';
 
 const _box = new THREE.Box3(), _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler();
 
@@ -113,6 +113,7 @@ function toLocal(parent, p) {
  * а таз — від подушки. Викликати після poseToRig. sy — масштаб по висоті (0,97 … 1,05).
  */
 export function applySquash(root, pose, sy) {
+  sy *= 1 - DUCK * (pose.duck || 0); // пригнувся — фігура нижча (а колайдер уже нижчий у фізиці)
   const sx = 1 / Math.sqrt(sy);
   const sitting = pose.mode === 'sit' || pose.mode === 'sitting';
   const pivotY = sitting ? pose.pelvis.y : pose.origin.y;

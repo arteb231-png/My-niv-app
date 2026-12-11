@@ -12,7 +12,10 @@
 // до камери край картки не встромляється в стіну чи шафу («ребро в текстурі»).
 
 export const SEAT_SINK = 0.015; // таз утоплений у подушку на 1,5 см (А.9)
-export const SEATED_HIP = 0.86; // низ тазу над основою сидячого, у sc (А.9: seatY = подушка − 0,86·sc)
+export const SEATED_HIP = 0.86;
+export const DUCK = 0.25; // пригинання: зріст зменшується до 75 % (прохід під низьким одвірком)
+/** Поточна висота тіла з урахуванням пригинання. */
+export const bodyHeight = (body, s = body.state) => body.p.height * (1 - DUCK * (s.duck || 0)); // низ тазу над основою сидячого, у sc (А.9: seatY = подушка − 0,86·sc)
 
 export function proportions(sc = 1, hat = 0) {
   const H = 0.45 * sc;
@@ -107,16 +110,18 @@ export function bodyPose(body, state = body.state, seatCol = null, groundY = 0, 
         if (g >= s.y - P.step && g <= s.y + P.step) pose.feet[i].y = g + l;
       }
     }
-    pose.torso = { x: s.x, z: s.z, y0: s.y + P.step, y1: s.y + P.height, r: P.radius };
+    pose.torso = { x: s.x, z: s.z, y0: s.y + P.step, y1: s.y + bodyHeight(body, s), r: P.radius };
     pose.pelvis = at(0, P.hip, 0);
   }
 
   const base = pose.mode === 'sit' || pose.mode === 'sitting' ? pose.pelvis.y - SEATED_HIP * P.sc : s.y;
   pose.bodyLift = s.mode === 'walk' ? 0.04 * P.headTop * Math.abs(Math.sin(Math.PI * 2 * (s.phase || 0))) : 0; // підскок 3–5 % (§11.8)
   pose.tilt = s.mode === 'walk' ? (6 * Math.PI / 180) * Math.sin(Math.PI * 2 * (s.phase || 0)) : 0;               // нахил ±6°
-  pose.chin = { x: s.x, y: base + P.chin, z: s.z };
-  pose.head = { x: s.x, y: base + P.headCenter + pose.bodyLift, z: s.z, r: P.headR };
-  pose.top = base + P.height + pose.bodyLift;
+  const dk = P.height - bodyHeight(body, s); // пригнувся: голова нижче на dk
+  pose.duck = s.duck || 0;
+  pose.chin = { x: s.x, y: base + P.chin - dk, z: s.z };
+  pose.head = { x: s.x, y: base + P.headCenter + pose.bodyLift - dk, z: s.z, r: P.headR };
+  pose.top = base + bodyHeight(body, s) + pose.bodyLift;
   const handY = base + P.shoulder - 0.45 * P.arm;
   const hold = (side) => (s.held && s.held[side] ? 1 : 0);
   pose.hands = {

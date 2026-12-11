@@ -1,0 +1,91 @@
+[
+ {
+  "frame": 35,
+  "type": "bump-head",
+  "who": "uncle",
+  "with": "hut.wall.e.lintel",
+  "shot": "A1"
+ },
+ {
+  "frame": 44,
+  "type": "stuck",
+  "who": "uncle",
+  "at": {
+   "x": 2.828,
+   "z": 0.3
+  },
+  "shot": "A1"
+ },
+ {
+  "frame": 307,
+  "type": "bump-head",
+  "who": "uncle",
+  "with": "hut.wall.e.lintel",
+  "shot": "A2"
+ },
+ {
+  "frame": 316,
+  "type": "stuck",
+  "who": "uncle",
+  "at": {
+   "x": 2.828,
+   "z": 0.2991
+  },
+  "shot": "A2"
+ },
+ {
+  "frame": 333,
+  "type": "grab",
+  "who": "granny",
+  "prop": "teapot",
+  "shot": "B"
+ },
+ {
+  "frame": 385,
+  "type": "place",
+  "who": "granny",
+  "prop": "teapot",
+  "on": "table.top",
+  "shot": "B"
+ },
+ {
+  "frame": 390,
+  "type": "contact",
+  "who": "uncle",
+  "with": "hut.wall.e.a",
+  "shot": "B"
+ },
+ {
+  "frame": 440,
+  "type": "sit",
+  "who": "granny",
+  "seat": "bench.seat",
+  "shot": "B"
+ },
+ {
+  "frame": 654,
+  "type": "late",
+  "who": "uncle",
+  "action": "face",
+  "by": 16,
+  "shot": "C"
+ },
+ {
+  "frame": 777,
+  "type": "late",
+  "who": "uncle",
+  "action": "face",
+  "by": 3,
+  "shot": "D"
+ },
+ {
+  "frame": 1441,
+  "type": "stuck",
+  "who": "uncle",
+  "at": {
+   "x": 2.828,
+   "z": 0.2943
+  },
+  "shot": "I"
+ }
+]

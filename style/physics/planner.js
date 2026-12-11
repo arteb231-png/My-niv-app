@@ -3,11 +3,11 @@
 // A* з 8 сусідами → «натягування нитки» (прямі відрізки, де коло вільне на всьому шляху).
 
 // circles — додаткові перешкоди (інші персонажі, що стоять чи сидять): [{ x, z, r }]
-export function planPath(world, body, from, to, { cell = 0.1, ignore = null, clearance = 0.02, maxNodes = 400000, circles = [] } = {}) {
+export function planPath(world, body, from, to, { cell = 0.1, ignore = null, clearance = 0.02, maxNodes = 400000, circles = [], height = null } = {}) {
   const P = body.p;
   const r = P.radius + clearance;
   const y = from.y ?? body.state.y;
-  const y0 = y + 0.005, y1 = y + P.height, stepTop = y + P.step;
+  const y0 = y + 0.005, y1 = y + (height ?? P.height), stepTop = y + P.step;
   const free = (x, z) => world.circleFree(x, z, r, y0, y1, ignore, stepTop)
     && circles.every((c) => Math.hypot(x - c.x, z - c.z) >= c.r + r);
 

@@ -8,6 +8,7 @@
 // Дії (ставляться на кадр початку, виконуються по черзі для кожного персонажа):
 //   walk(id, to, {start, speed | arrive, direct}) — іде в точку чи до предмета, обходить перешкоди;
 //                                           direct: true — навпростець (гег: впирається в балку)
+//                                           duck: true — пригнувшись (низькі двері); випрямляється, лише коли над головою вільно
 //   sit(id, seatId, {start, spot})          — підходить, розвертається, сідає (А.9)
 //   stand(id, {start})                      — встає з сидіння
 //   grab(id, propId, {start, hand})         — підходить, бере предмет; той прикріплений до кисті (§9.4)
@@ -16,7 +17,7 @@
 //   jump(id, {start, height, forward})      — стрибок (єдиний випадок, коли обидві ноги в повітрі)
 //   face(id, target, {start, frames})       — повернутися до точки чи на кут
 
-import { bodyPose, forward, SEATED_HIP, SEAT_SINK } from './body.js';
+import { bodyPose, forward, SEATED_HIP, SEAT_SINK, DUCK, bodyHeight } from './body.js';
 import { seatSpots } from './furniture.js';
 import { planPath } from './planner.js';
 import { smooth } from './colliders.js';
@@ -50,6 +51,18 @@ export class Simulation {
   drop(who, propId, o = {}) { return this._push(who, { kind: 'drop', propId, ...o }); }
   jump(who, o = {}) { return this._push(who, { kind: 'jump', height: 0.35, forward: 0, ...o }); }
   face(who, target, o = {}) { return this._push(who, { kind: 'face', target, frames: 8, ...o }); }
+  /** Персонаж уже сидить у першому кадрі дубля (без анімації посадки). */
+  seated(who, seatId, { spot = null } = {}) { (this.initial ??= []).push({ who, seatId, spot }); return this; }
+
+  _placeSeated({ who, seatId, spot }) {
+    const w = this.world, body = w.bodies.get(who), seat = w.colliders.get(seatId);
+    if (!seat?.seat) throw new Error(`${seatId} — не сидіння`);
+    const spots = seatSpots(seat);
+    const taken = new Set([...w.bodies.values()].filter((o) => o !== body && o.state.seat === seat.id).map((o) => o.state.seatSpot));
+    const sp = spot != null ? spots[spot] : spots.find((x) => !taken.has(x.index));
+    Object.assign(body.state, { x: sp.x, z: sp.z, y: seat.yMax - SEAT_SINK - SEATED_HIP * body.p.sc, yaw: seat.yaw,
+      mode: 'sit', seat: seat.id, seatSpot: sp.index, blend: 1 });
+  }
 
   event(type, who, data = {}) { this.events.push({ frame: this.frame, type, who, ...data }); }
 
@@ -57,11 +70,12 @@ export class Simulation {
   bake(frames) {
     const track = new Track(this.fps);
     const w = this.world;
+    for (const it of this.initial ?? []) this._placeSeated(it);
     for (const b of w.bodies.values()) {
       if (b.state.mode !== 'stand') continue;
       // стартова розстановка в предметі — виштовхнути і записати (автор має знати)
       const P = b.p, s = b.state;
-      const r = w.resolveCircle(s.x, s.z, P.radius, s.y + 0.005, s.y + P.height, null, s.y + P.step);
+      const r = w.resolveCircle(s.x, s.z, P.radius, s.y + 0.005, s.y + bodyHeight(b), null, s.y + P.step);
       if (Math.hypot(r.x - s.x, r.z - s.z) > 1e-4) {
         this.event('start-overlap', b.id, { with: r.contacts.map((c) => c.id), moved: r4(Math.hypot(r.x - s.x, r.z - s.z)) });
         s.x = r.x; s.z = r.z;
@@ -92,6 +106,7 @@ export class Simulation {
         if (done) { q.shift(); a.done = true; }
       }
       if (body.state.mode === 'air') this._air(body);
+      this._unduck(body, a && a.active && !a.done && a.duck);
       this._syncHeld(body);
     }
     w.separateBodies();
@@ -136,6 +151,7 @@ export class Simulation {
         const prop = w.props.get(a.propId);
         if (!prop) throw new Error(`немає предмета ${a.propId}`);
         if (prop.state.heldBy && prop.state.heldBy !== body.id) { this.event('grab-fail', body.id, { prop: prop.id, why: 'у чужих руках' }); a.fail = true; return; }
+        if (body.state.mode === 'sit') { a.phase = 'seated'; break; } // сидячи — лише дотягнутися, без ходьби й повороту
         a.phase = 'walk';
         this._planWalk(body, a, { x: prop.state.x, z: prop.state.z }, body.p.reach * 0.95);
         break;
@@ -144,6 +160,7 @@ export class Simulation {
         const prop = w.props.get(a.propId);
         if (prop?.state.heldBy !== body.id) { this.event('place-fail', body.id, { prop: a.propId, why: 'не в руках' }); a.fail = true; return; }
         a.target = this._placeTarget(body, prop, a.onto);
+        if (body.state.mode === 'sit') { a.phase = 'seated'; break; }
         a.phase = 'walk';
         this._planWalk(body, a, a.target, body.p.reach * 0.75);
         break;
@@ -218,7 +235,7 @@ export class Simulation {
           const prop = w.props.get(a.propId);
           a.yaw = Math.atan2(prop.state.x - s.x, prop.state.z - s.z);
         }
-        if (!this._turnStep(body, a.yaw)) return false;
+        if (a.phase !== 'seated' && !this._turnStep(body, a.yaw)) return false;
         const prop = w.props.get(a.propId);
         const pose = bodyPose(body, { ...s, held: { [a.hand]: prop.id } });
         const dh = Math.hypot(prop.state.x - pose.hands[a.hand].x, prop.state.z - pose.hands[a.hand].z);
@@ -238,7 +255,7 @@ export class Simulation {
           a.phase = 'turn';
           a.yaw = Math.atan2(a.target.x - s.x, a.target.z - s.z);
         }
-        if (!this._turnStep(body, a.yaw)) return false;
+        if (a.phase !== 'seated' && !this._turnStep(body, a.yaw)) return false;
         const prop = w.props.get(a.propId);
         const spot = this._freeSpot(prop, a.target, a.onto);
         if (!spot) { this.event('place-fail', body.id, { prop: prop.id, why: 'немає місця' }); return true; }
@@ -310,7 +327,7 @@ export class Simulation {
     const s = body.state;
     const res = a.direct
       ? { path: [{ x: s.x, z: s.z }, { x: target.x, z: target.z }], reached: true }
-      : planPath(this.world, body, { x: s.x, z: s.z, y: s.y }, target, { ignore: this._heldIgnore(body), circles: this._obstacleCircles(body, target) });
+      : planPath(this.world, body, { x: s.x, z: s.z, y: s.y }, target, { ignore: this._heldIgnore(body), circles: this._obstacleCircles(body, target), height: a.duck ? body.p.height * (1 - DUCK) : null });
     a.path = res.path; a.wp = 1; a.v = a.v ?? 0; a.stopAt = stopAt; a.goal = target;
     a.stuck = 0; a.replans = a.replans ?? 0;
     // ціль усередині меблів (склянка на столі) — нормально, якщо кінець шляху в межах досяжності
@@ -365,10 +382,20 @@ export class Simulation {
     return false;
   }
 
+  /** Пригинання: під час walk({duck}) — униз за 6 кадрів; після — угору, лише якщо над головою вільно. */
+  _unduck(body, ducking) {
+    const s = body.state, w = this.world, P = body.p;
+    if (ducking) { s.duck = Math.min(1, (s.duck || 0) + 1 / 6); return; }
+    if (!s.duck) return;
+    const next = Math.max(0, s.duck - 1 / 6);
+    const h = P.height * (1 - DUCK * next);
+    if (w.circleFree(s.x, s.z, P.radius, s.y + 0.005, s.y + h, this._heldIgnore(body), s.y + P.step)) s.duck = next;
+  }
+
   _turnStep(body, yaw) {
     const s = body.state, d = angDiff(s.yaw, yaw), m = TURN_RATE * this.dt;
     if (Math.abs(d) <= m) { s.yaw = yaw; return true; }
-    s.yaw += Math.sign(d) * m; s.mode = 'stand';
+    s.yaw += Math.sign(d) * m; if (s.mode !== 'sit') s.mode = 'stand';
     return false;
   }
 
@@ -378,7 +405,7 @@ export class Simulation {
     for (const c of contacts) {
       now.add(c.id);
       if (prev.has(c.id)) continue;
-      const head = c.yMin > s.y + 0.6 * P.height;
+      const head = c.yMin > s.y + 0.6 * bodyHeight(body);
       this.event(head ? 'bump-head' : 'contact', body.id, { with: c.id });
     }
     body._contactIds = now;
@@ -401,9 +428,9 @@ export class Simulation {
       const room = w.roomAt(s.x, s.z);
       let ceil = room ? room.ceiling : Infinity;
       for (const c of w.solids({ ignore: this._heldIgnore(body) })) {
-        if (c.yMin >= s.y + P.height - 1e-6 && c.penetrateCircle(s.x, s.z, P.radius)) ceil = Math.min(ceil, c.yMin);
+        if (c.yMin >= s.y + bodyHeight(body) - 1e-6 && c.penetrateCircle(s.x, s.z, P.radius)) ceil = Math.min(ceil, c.yMin);
       }
-      if (ny + P.height > ceil) { ny = ceil - P.height; s.vy = 0; this.event('bump-head', body.id, { with: 'overhead' }); }
+      if (ny + bodyHeight(body) > ceil) { ny = ceil - bodyHeight(body); s.vy = 0; this.event('bump-head', body.id, { with: 'overhead' }); }
     }
     const g = w.groundAt(s.x, s.z, s.y + 1e-3, { radius: P.footSpread * 2, ignore: this._heldIgnore(body) });
     if (ny <= g.y) {
@@ -495,7 +522,7 @@ export class Simulation {
     for (const b of w.bodies.values()) {
       const s = b.state;
       f.bodies[b.id] = { x: r4(s.x), y: r4(s.y), z: r4(s.z), yaw: r4(s.yaw), mode: s.mode, phase: r4(s.phase || 0),
-        seat: s.seat, seatSpot: s.seatSpot, blend: r4(s.blend || 0), held: { ...s.held } };
+        seat: s.seat, seatSpot: s.seatSpot, blend: r4(s.blend || 0), duck: r4(s.duck || 0), held: { ...s.held } };
     }
     f.props = {};
     for (const p of w.props.values()) {

@@ -328,3 +328,49 @@ test('стілець присунуто до столу: підходить зб
   assert.equal(res.A, 0, summarize(res.issues).join('\n'));
   assert.equal(t.frame(149).bodies.h.mode, 'sit');
 });
+
+test('низькі двері: високий без duck б\'ється, з duck проходить і випрямляється за дверима', () => {
+  const mk = (duck) => {
+    const w = new PhysicsWorld();
+    const { colliders, room } = makeRoom({ minX: -3, maxX: 0, minZ: -2, maxZ: 2, ceiling: 2.6, door: { side: 'e', at: 0, width: 0.9, height: 1.75 } });
+    w.add(colliders).addRoom(room);
+    w.addBody(new CharacterBody({ id: 'u', x: 2, z: 0, sc: 1.1 }));
+    const t = new Simulation(w).walk('u', { x: -1.5, z: 0 }, { duck, direct: !duck }).bake(150);
+    return { w, t };
+  };
+  const a = mk(false);
+  assert.ok(a.t.frame(149).bodies.u.x > 0, 'без пригинання не пройшов');
+  assert.ok(a.t.events.some((e) => e.type === 'bump-head'));
+  const b = mk(true);
+  const last = b.t.frame(149).bodies.u;
+  assert.ok(last.x < -1.4, `пройшов: x=${last.x}`);
+  assert.equal(last.duck, 0, 'випрямився всередині');
+  assert.equal(checkTrack(b.w, b.t).A, 0, summarize(checkTrack(b.w, b.t).issues).join('\n'));
+});
+
+test('сидячи на лаві: seated() з першого кадру, взяти чашку й поставити — не встаючи і не крізь лаву', () => {
+  const w = new PhysicsWorld();
+  w.add(makeTable({ id: 'table', x: 0, z: 0, w: 1.2, d: 0.7 }));
+  w.add(makeBench({ id: 'bench', x: 0, z: -0.62, yaw: 0, width: 1.3, places: 2, backH: 0.78 }));
+  w.addProp(new Prop({ id: 'cup', x: 0.3, y: 0.74, z: -0.15, shape: { kind: 'cylinder', r: 0.04, h: 0.09 } }));
+  w.addBody(new CharacterBody({ id: 'g', x: 0, z: 0, sc: 0.9 }));
+  const t = new Simulation(w).seated('g', 'bench.seat', { spot: 1 })
+    .grab('g', 'cup', { start: 5 }).place('g', 'cup', { x: 0.1, z: -0.1 }, { start: 40 }).bake(80);
+  assert.equal(t.frame(0).bodies.g.mode, 'sit');
+  assert.ok(t.events.some((e) => e.type === 'grab') && t.events.some((e) => e.type === 'place'), JSON.stringify(t.events));
+  assert.ok([0, 20, 79].every((f) => t.frame(f).bodies.g.mode === 'sit'), 'не встає');
+  const res = checkTrack(w, t);
+  assert.equal(res.A, 0, summarize(res.issues).join('\n'));
+});
+
+test('довгий предмет у руці у вузькому прорізі: тіло не заходить у стіну', () => {
+  const w = new PhysicsWorld();
+  const { colliders, room } = makeRoom({ minX: -3, maxX: 0, minZ: -2, maxZ: 2, ceiling: 2.6, door: { side: 'e', at: 0.3, width: 0.9, height: 1.75 } });
+  w.add(colliders).addRoom(room);
+  w.add(makeBlock({ id: 'barrel', x: 1.2, z: -0.95, w: 0.5, d: 0.5, h: 0.8, walkable: true }));
+  w.addProp(new Prop({ id: 'saw', x: 1.2, y: 0.8, z: -0.95, shape: { kind: 'box', w: 0.1, d: 0.6, h: 0.03 } }));
+  w.addBody(new CharacterBody({ id: 'u', x: 1.9, z: -0.6, sc: 1.1 }));
+  const t = new Simulation(w).grab('u', 'saw').walk('u', { x: -1.0, z: 0.4 }, { start: 30, duck: true, speed: 0.9 }).bake(200);
+  const res = checkTrack(w, t);
+  assert.equal(res.issues.filter((i) => i.level === 'A' && i.guard === 'penetration' && i.who === 'u').length, 0, summarize(res.issues).join('\n'));
+});

@@ -5,7 +5,7 @@
 // тіл, з якими є перекриття по висоті. Ковзання вздовж стіни виходить само собою.
 
 import { BoxCollider, CylinderCollider, colliderFromJSON, yOverlap } from './colliders.js';
-import { CharacterBody, bodyPose } from './body.js';
+import { CharacterBody, bodyPose, bodyHeight } from './body.js';
 
 export class Prop {
   /** Реквізит: склянка, табличка, телефон. shape: { kind:'box', w,d,h } або { kind:'cylinder', r,h }. */
@@ -136,14 +136,23 @@ export class PhysicsWorld {
     for (let i = 0; i < n; i++) {
       let x = s.x + dx / n, z = s.z + dz / n;
       // стопи + сходинка: на низьке walkable стають, у решту впираються
-      const res = this.resolveCircle(x, z, P.radius, s.y + 0.005, s.y + P.height, ign, s.y + P.step);
+      const body0 = () => this.resolveCircle(x, z, P.radius, s.y + 0.005, s.y + bodyHeight(body), ign, s.y + P.step);
+      let res = body0();
       x = res.x; z = res.z;
-      // предмети в руках теж не проходять крізь стіни: тягнуть тіло назад
-      for (const e of extra) {
-        const ex = x + e.ox, ez = z + e.oz;
-        const er = this.resolveCircle(ex, ez, e.r, s.y + e.y0, s.y + e.y1, ign);
-        x += er.x - ex; z += er.z - ez;
-        res.contacts.push(...er.contacts);
+      // предмети в руках теж не проходять крізь стіни: тягнуть тіло назад.
+      // Поштовх від предмета може загнати тіло в іншу стіну (вузький проріз) — тому тіло
+      // розв'язуємо знову, і останнє слово за тілом: персонаж ніколи не в стіні.
+      for (let it = 0; it < 3 && extra.length; it++) {
+        let moved = false;
+        for (const e of extra) {
+          const ex = x + e.ox, ez = z + e.oz;
+          const er = this.resolveCircle(ex, ez, e.r, s.y + e.y0, s.y + e.y1, ign);
+          if (Math.hypot(er.x - ex, er.z - ez) > 1e-6) moved = true;
+          x += er.x - ex; z += er.z - ez;
+          all.push(...er.contacts);
+        }
+        res = body0(); x = res.x; z = res.z;
+        if (!moved) break;
       }
       s.x = x; s.z = z;
       all.push(...res.contacts);
@@ -166,7 +175,7 @@ export class PhysicsWorld {
       let any = false;
       for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
         const a = list[i], b = list[j], sa = a.state, sb = b.state;
-        if (!yOverlap(sa.y, sa.y + a.p.height, sb.y, sb.y + b.p.height)) continue;
+        if (!yOverlap(sa.y, sa.y + bodyHeight(a), sb.y, sb.y + bodyHeight(b))) continue;
         const dx = sb.x - sa.x, dz = sb.z - sa.z, d = Math.hypot(dx, dz) || 1e-6;
         const R = a.p.radius + b.p.radius;
         if (d >= R) continue;
