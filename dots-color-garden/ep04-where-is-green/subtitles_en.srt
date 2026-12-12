@@ -1,0 +1,51 @@
+1
+00:00:04,400 --> 00:00:08,800
+Hello again! It's Dot. Look, the sun is yellow!
+
+2
+00:00:08,700 --> 00:00:13,260
+But look! Oh no! The hills lost their green!
+
+3
+00:00:13,900 --> 00:00:17,420
+Let's help the hills find green! Pull the tab!
+
+4
+00:00:18,300 --> 00:00:23,180
+What's green? A frog! A hoppy green frog!
+
+5
+00:00:25,000 --> 00:00:29,000
+Pull again! A turtle! A little green turtle!
+
+6
+00:00:31,200 --> 00:00:35,440
+One more! A cactus! A big green cactus!
+
+7
+00:00:37,400 --> 00:00:39,240
+Can you say green?
+
+8
+00:00:41,100 --> 00:00:43,660
+Green! Great job!
+
+9
+00:00:44,200 --> 00:00:48,040
+Hmm. The hills still need a little more green.
+
+10
+00:00:50,400 --> 00:00:53,600
+Look! Over there! A green crayon!
+
+11
+00:00:56,000 --> 00:01:00,000
+Green! The hills are green again! Hooray!
+
+12
+00:01:01,900 --> 00:01:08,140
+Green frog. Green turtle. Green cactus. And green hills!
+
+13
+00:01:11,000 --> 00:01:14,520
+Next time, let's find orange! Bye-bye!
