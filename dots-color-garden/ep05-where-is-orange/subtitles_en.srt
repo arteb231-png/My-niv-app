@@ -1,0 +1,51 @@
+1
+00:00:04,400 --> 00:00:08,880
+Hello again! It's Dot. Look, the hills are green!
+
+2
+00:00:08,700 --> 00:00:13,500
+But look! Oh no! The fox lost its orange!
+
+3
+00:00:13,900 --> 00:00:17,340
+Let's help the fox find orange! Pull the tab!
+
+4
+00:00:18,300 --> 00:00:23,180
+What's orange? A carrot! A crunchy orange carrot!
+
+5
+00:00:25,000 --> 00:00:29,640
+Pull again! A pumpkin! A big orange pumpkin!
+
+6
+00:00:31,200 --> 00:00:35,680
+One more! A butterfly! A pretty orange butterfly!
+
+7
+00:00:37,400 --> 00:00:39,320
+Can you say orange?
+
+8
+00:00:41,100 --> 00:00:43,980
+Orange! Great job!
+
+9
+00:00:44,200 --> 00:00:48,440
+Hmm. The fox still needs a little more orange.
+
+10
+00:00:50,400 --> 00:00:53,680
+Look! Over there! An orange crayon!
+
+11
+00:00:56,000 --> 00:00:59,920
+Orange! The fox is orange again! Hooray!
+
+12
+00:01:01,600 --> 00:01:08,560
+Orange carrot. Orange pumpkin. Orange butterfly. And orange fox!
+
+13
+00:01:11,000 --> 00:01:14,360
+Next time, let's find purple! Bye-bye!
