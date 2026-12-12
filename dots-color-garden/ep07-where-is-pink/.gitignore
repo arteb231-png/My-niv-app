@@ -1,0 +1,8 @@
+src/node_modules/
+src/out/
+src/stills/
+src/assets/
+src/voices/*.wav
+*.mp4
+src/music/*.wav
+src/mix.wav
