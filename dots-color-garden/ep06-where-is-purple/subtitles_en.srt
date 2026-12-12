@@ -1,0 +1,51 @@
+1
+00:00:04,400 --> 00:00:08,800
+Hello again! It's Dot. Look, the fox is orange!
+
+2
+00:00:08,700 --> 00:00:13,580
+But look up! Oh no! The rainbow lost its purple!
+
+3
+00:00:13,900 --> 00:00:17,420
+Let's help the rainbow find purple! Pull the tab!
+
+4
+00:00:18,300 --> 00:00:23,100
+What's purple? Grapes! Yummy purple grapes!
+
+5
+00:00:25,000 --> 00:00:29,720
+Pull again! An eggplant! A shiny purple eggplant!
+
+6
+00:00:31,200 --> 00:00:35,120
+One more! A balloon! A big purple balloon!
+
+7
+00:00:37,400 --> 00:00:39,080
+Can you say purple?
+
+8
+00:00:41,100 --> 00:00:43,740
+Purple! Great job!
+
+9
+00:00:44,200 --> 00:00:48,360
+Hmm. The rainbow still needs a little more purple.
+
+10
+00:00:50,400 --> 00:00:53,600
+Look! Over there! A purple crayon!
+
+11
+00:00:56,000 --> 00:01:00,080
+Purple! The rainbow is purple again! Hooray!
+
+12
+00:01:01,600 --> 00:01:08,160
+Purple grapes. Purple eggplant. Purple balloon. And purple rainbow!
+
+13
+00:01:11,000 --> 00:01:14,440
+Next time, let's find pink! Bye-bye!
