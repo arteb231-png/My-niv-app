@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Модельний лист — «Чикаго підняли на домкратах»</title>
+<style>
+  body { margin: 0; background: #f4ecdf; color: #2a1d17; font: 15px/1.4 system-ui, sans-serif; }
+  #sheet { width: 2340px; padding: 36px 40px 60px; box-sizing: border-box; }
+  h1 { margin: 0 0 4px; font-size: 34px; }
+  h2 { margin: 30px 0 6px; font-size: 22px; border-bottom: 2px solid #2a1d17; padding-bottom: 4px; }
+  .note { margin: 0 0 10px; color: #6a5646; }
+  .grid { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cell { background: #fffaf2; border: 1px solid #d8c8b0; border-radius: 6px; padding: 6px; }
+  .cell canvas { display: block; border-radius: 4px; }
+  .lb { font-size: 13px; margin-top: 4px; max-width: 380px; }
+  .faces .lb { text-align: center; }
+  .ok { color: #23946a; } .bad { color: #d8403a; } .tg { color: #8a7a6a; font-size: 12px; }
+  .cards { display: flex; gap: 24px; margin-top: 14px; }
+  .card { background: #fffaf2; border: 1px solid #d8c8b0; border-radius: 8px; padding: 12px 16px; flex: 1; }
+  .card code { font-size: 13px; background: #f1e6cf; padding: 2px 6px; border-radius: 4px; }
+  .sw { display: inline-flex; align-items: center; gap: 6px; margin: 6px 12px 0 0; font-size: 12px; }
+  .sw i { width: 22px; height: 22px; border-radius: 4px; border: 1px solid #2a1d17; display: inline-block; }
+</style>
+<script type="importmap">{ "imports": { "three": "./node_modules/three/build/three.module.js" } }</script>
+</head>
+<body>
+<div id="sheet">
+  <h1>«Чикаго підняли на домкратах» — модельний лист персонажів</h1>
+  <div class="note">Стиль Б «печиво» · Three.js r170, ACES Filmic, експозиція 0,95 · контур #2a1d17 оберненою оболонкою · шкіра: еталон #f3e4c5, вхід рушія #f4dcbc (відкалібровано за заміром L*, b*)</div>
+  <div class="cards">
+    <div class="card">
+      <b>Інженер Чесбро</b> — головний, холодна домінанта<br>
+      <code>Т2-Б4-В·сюртук-Д4-П1-Г5-Р3-НЖ7-З1-Н2-Ф2-А8-К зелений/кремовий-Ч3-У4-О0-Ір3 · Пс2-Бр3-Рт1 · бакенбарди</code><br>
+      <span class="sw"><i style="background:#2e6a5a"></i>сюртук #2e6a5a</span>
+      <span class="sw"><i style="background:#f1e6cf"></i>сорочка #f1e6cf</span>
+      <span class="sw"><i style="background:#1f1814"></i>бант</span>
+      <span class="sw"><i style="background:#3a3a44"></i>циліндр, штани</span>
+      <span class="sw"><i style="background:#9a5630"></i><i style="background:#5a2c18"></i>волосся, бакенбарди</span>
+      <span class="sw"><i style="background:#4a7ab8"></i>креслення</span>
+    </div>
+    <div class="card">
+      <b>Бригадир</b> — другорядний, тепла домінанта<br>
+      <code>Т3-Б4-В·сорочка+шлейки-Д3-П3-Г6-Р1-НЖ7-З1-Н2-Ф1-А9-К помаранчевий/коричневий-Ч0-У1-О0-Ір1 · Пс1-Бр4-Рт2 · вуса</code><br>
+      <span class="sw"><i style="background:#e0742a"></i>сорочка #e0742a</span>
+      <span class="sw"><i style="background:#5a3a22"></i>шлейки</span>
+      <span class="sw"><i style="background:#d8403a"></i>хустка</span>
+      <span class="sw"><i style="background:#8a8478"></i>кашкет</span>
+      <span class="sw"><i style="background:#9a3e1a"></i>вуса</span>
+      <span class="sw"><i style="background:#d8b04a"></i>латунь: свисток, ґудзики шлейок</span>
+    </div>
+  </div>
+</div>
+<script type="module" src="./sheet.js"></script>
+</body>
+</html>
