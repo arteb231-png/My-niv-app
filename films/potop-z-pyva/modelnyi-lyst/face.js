@@ -30,6 +30,9 @@ const P = {
   'закоханість':{ eye: 'open', pupil: 1.25, bigShine: 1, mouth: 'smile', blush: 1, bDy: 0.02 },
   'серця':      { eye: 'hearts', mouth: 'bigsmile', blush: 1, bDy: 0.03 },
   'блюдця':     { eye: 'saucer', mouth: 'o', bDy: 0.07 },
+  // службові: кліпання й позіх (не входять у 17)
+  'кліп':       { eye: 'sleep', mouth: 'rest' },
+  'позіх':      { eye: 'sleep', mouth: 'o', bIn: 0.02, bDy: 0.02, scale: 1 },
 };
 
 const X = (u) => u * S;

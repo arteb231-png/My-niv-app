@@ -129,6 +129,16 @@ function poseData(pose, T) {
     d.arms['-1'] = [new THREE.Vector3(-sh, top - 0.2, 0), new THREE.Vector3(-sh - 0.12, top - 0.5, 0.05), new THREE.Vector3(-0.12, top - 0.6, 0.2)];
     d.hold = new THREE.Vector3(-0.02, top - 0.58, 0.3);
   }
+  if (pose === 'raise') { // права рука вгору (голосування)
+    d.arms['1'] = [new THREE.Vector3(sh, top - 0.2, 0), new THREE.Vector3(sh + 0.16, top + 0.15, 0), new THREE.Vector3(sh + 0.1, top + 0.62, 0.05)];
+  }
+  if (pose === 'cling') { // обидві руки до стовпа збоку
+    d.arms['1'] = [new THREE.Vector3(sh, top - 0.2, 0), new THREE.Vector3(sh + 0.25, top - 0.1, 0), new THREE.Vector3(sh + 0.45, top + 0.05, 0)];
+    d.arms['-1'] = [new THREE.Vector3(-sh, top - 0.2, 0), new THREE.Vector3(-sh + 0.1, top - 0.35, 0.2), new THREE.Vector3(sh + 0.4, top - 0.35, 0.1)];
+  }
+  if (pose === 'armsup') { // руки вгору від страху
+    for (const s of [-1, 1]) d.arms[s] = [new THREE.Vector3(s * sh, top - 0.2, 0), new THREE.Vector3(s * (sh + 0.25), top + 0.05, 0), new THREE.Vector3(s * (sh + 0.3), top + 0.45, 0)];
+  }
   if (pose === 'sit') {
     const seat = T.legs * 0.55;
     d.lift = seat - (T.legs - 0.02);
@@ -159,7 +169,7 @@ export function buildCharacter(spec, pose = 'stand') {
   spec.dress && spec.dress(body, pts, top, T);
 
   // ноги (штани НЖ7 + відворот) і черевики-капсули
-  for (const s of [-1, 1]) {
+  if (!spec.noLegs) for (const s of [-1, 1]) {
     const L = P.legs[s].map((v) => v.clone().add(new THREE.Vector3(0, 0, 0)));
     const { curve } = tube(root, L, spec.legR, std(spec.trousers));
     tubePart(root, curve, 0.9, 1.0, spec.legR + 0.018, std(spec.trousersCuff || spec.trousers));
@@ -174,7 +184,8 @@ export function buildCharacter(spec, pose = 'stand') {
     tubePart(upper, curve, spec.cuffAt[0], spec.cuffAt[1], 0.082, std(spec.cuff));
     glove(upper, A[A.length - 1], s);
   }
-  if (P.hold && spec.prop) { const pr = spec.prop(upper); pr.position.copy(P.hold); }
+  let prop = null;
+  if (P.hold && spec.prop) { prop = spec.prop(upper); prop.position.copy(P.hold); }
   if (P.stool) {
     const st = add(root, new THREE.CylinderGeometry(0.32, 0.3, 0.1, 32), std('#8a5a32'));
     st.position.set(0, P.stool - 0.05, -0.1);
@@ -191,7 +202,7 @@ export function buildCharacter(spec, pose = 'stand') {
 
   root.scale.z = 0.25; // режим Б: уся група сплющена
   root.traverse((o) => { if (o.isMesh && o.userData.outline) o.castShadow = false; });
-  return { root, head, faceMat, top, height: head.position.y + P.lift + 0.5 };
+  return { root, head, faceMat, top, prop, upper, height: head.position.y + P.lift + 0.5 };
 }
 
 // ---------- конкретні герої ----------
@@ -317,3 +328,60 @@ export const NACHALNYK = {
     parent.add(g); return g;
   },
 };
+
+// ---------- масовка (книга §8.6 п. 4: простий одяг, пастель, без прикмет і бликів) ----------
+const TYPES = { T1: { torso: 1.15, width: 0.86, legs: 1.0 }, T2: { torso: 1.35, width: 0.72, legs: 1.2 }, T3: { torso: 1.1, width: 1.15, legs: 0.8 }, T4: { torso: 0.8, width: 0.75, legs: 0.7 }, T5: { torso: 1.1, width: 0.95, legs: 0.9 } };
+const HAIRC = { black: ['#4a3a30', '#2a1d17'], brown: ['#8a4a2a', '#5a2c18'], red: ['#d0642a', '#9a3e1a'], blond: ['#e6bf6a', '#a9782f'], fair: ['#c89a5a', '#8a6430'], grey: ['#c8c4c0', '#8e8a86'] };
+
+function hairStyle(head, style, col) {
+  const m = gradientMat(col[0], col[1]);
+  if (style === 'bald') {
+    for (const s of [-1, 1]) { const h = add(head, new THREE.SphereGeometry(0.16, 20, 14), m); h.scale.set(0.55, 1.15, 1.1); h.position.set(s * 0.45, -0.04, -0.05); }
+    return;
+  }
+  add(head, new THREE.SphereGeometry(0.525, 40, 20, Math.PI / 2 + 0.95, Math.PI * 2 - 1.9, 0, 1.75), m);
+  add(head, new THREE.SphereGeometry(0.53, 40, 20, 0, Math.PI * 2, 0, style === 'fringe' ? 1.02 : 0.88), m);
+  if (style === 'bun') { const b = add(head, new THREE.SphereGeometry(0.19, 20, 14), m); b.position.set(0, 0.5, -0.12); }
+  if (style === 'curls') for (let i = 0; i < 7; i++) { const a = -1.4 + i * 0.47; const c = add(head, new THREE.SphereGeometry(0.13, 14, 10), m); c.position.set(Math.sin(a) * 0.48, 0.2 + Math.cos(a) * 0.25, -0.05 + Math.cos(a) * 0.15); }
+  if (style === 'long') for (const s of [-1, 1]) { const l = add(head, new THREE.CapsuleGeometry(0.12, 0.45, 4, 12), m); l.position.set(s * 0.44, -0.25, -0.08); }
+}
+function hatStyle(head, kind, col) {
+  if (!kind) return;
+  const m = gradientMat(col, new THREE.Color(col).multiplyScalar(0.62).getStyle(), -0.3, 0.4);
+  if (kind === 'flat') { // кашкет-«восьмиклинка»
+    const d = add(head, new THREE.SphereGeometry(0.57, 40, 20, 0, Math.PI * 2, 0, 0.9), m); d.position.y = 0.04; d.scale.set(1.04, 0.85, 1);
+    const br = add(head, new THREE.SphereGeometry(0.3, 24, 12), m); br.scale.set(1.15, 0.16, 0.55); br.position.set(0, 0.33, 0.42);
+  } else if (kind === 'bowler' || kind === 'top') {
+    const d = add(head, kind === 'top' ? new THREE.CylinderGeometry(0.36, 0.38, 0.7, 40) : new THREE.SphereGeometry(0.4, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), m);
+    d.position.y = kind === 'top' ? 0.62 : 0.3;
+    const brim = add(head, new THREE.TorusGeometry(0.47, 0.05, 10, 48), m); brim.rotation.x = Math.PI / 2; brim.position.y = 0.3; brim.scale.set(1, 1, 0.8);
+    const disc = add(head, new THREE.CylinderGeometry(0.47, 0.47, 0.03, 40), m, { outline: false }); disc.position.y = 0.3;
+  } else if (kind === 'bonnet') { // чепчик зі стрічкою
+    const d = add(head, new THREE.SphereGeometry(0.58, 40, 20, Math.PI / 2 + 0.75, Math.PI * 2 - 1.5, 0, 1.9), m);
+    const bow = add(head, new THREE.SphereGeometry(0.09, 12, 10), std('#f1e6cf')); bow.scale.set(1.8, 0.8, 0.8); bow.position.set(0.32, -0.38, 0.32);
+  } else if (kind === 'beret') {
+    const d = add(head, new THREE.SphereGeometry(0.55, 40, 16), m); d.scale.set(1.08, 0.32, 1); d.position.set(0.06, 0.4, 0); d.rotation.z = -0.15;
+  }
+}
+
+export function massSpec(o) {
+  const T = TYPES[o.T || 'T1'];
+  return {
+    name: o.name || 'масовка', T, noLegs: !!o.noLegs,
+    legR: o.skirt ? 0.03 : 0.075, trousers: o.skirt ? '#2a1d17' : (o.bottom || '#5a5a64'), boots: '#5a2a1c',
+    sleeve: o.top, cuff: o.cuff || o.top, cuffAt: [0.85, 0.92],
+    torsoMat: () => std(o.top),
+    face: { iris: o.iris || '#784e28', brows: o.brows || 'Бр2', browColor: o.browColor || '#3a2418', mouthRest: o.female ? 'Рт3' : (o.mouth || 'Рт1'), eyeV: 0.47, mouthV: 0.26, skin: SKIN, lashes: !!o.female, mustache: o.mustache },
+    dress(body, pts, top, T2) {
+      if (o.skirt) { // НЖ: спідниця-трапеція до щиколоток
+        const w = radiusAt(pts, T2.legs + 0.1) + 0.02;
+        add(body, new THREE.LatheGeometry([new THREE.Vector2(w * 1.45, 0.18), new THREE.Vector2(w * 1.2, T2.legs * 0.6), new THREE.Vector2(w, T2.legs + 0.12), new THREE.Vector2(0, T2.legs + 0.15)], 48), std(o.bottom || '#7a6a8a'));
+      }
+      if (o.apron) { const a = add(body, new THREE.BoxGeometry(0.42, 0.75, 0.03), std('#f1e6cf')); a.position.set(0, T2.legs + 0.2, radiusAt(pts, T2.legs + 0.4) + 0.02); }
+      if (o.collar) { const c = add(body, new THREE.TorusGeometry(radiusAt(pts, top - 0.06) * 0.85, 0.04, 8, 32), std(o.collar)); c.rotation.x = Math.PI / 2; c.position.y = top - 0.06; }
+    },
+    hair: (head) => hairStyle(head, o.hair || 'cap', HAIRC[o.hairColor || 'brown']),
+    hat: (head) => hatStyle(head, o.hat, o.hatColor || '#6a5a4a'),
+    prop(parent) { const g = new THREE.Group(); parent.add(g); return g; },
+  };
+}
