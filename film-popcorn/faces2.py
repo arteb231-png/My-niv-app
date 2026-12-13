@@ -16,6 +16,8 @@ PEOPLE = {
     # Касир: Ір1 карі, Бр4 кущисті, Рт7 з ямочками, О3 вуса
     'K': dict(iris=(0x78, 0x4e, 0x28), brows='Бр4', mouth='Рт7', moustache=(0x2a, 0x1d, 0x17), skin=(0xf3, 0xe4, 0xc5)),
     # Учений: Ір5 горіхові, Бр6 навскіс, Рт1 малий, О2 квадратні окуляри (борода — геометрією)
+    # Масовка: Ір6, Бр1 тонкі, Рт1 малий
+    'M': dict(iris=(0x3a, 0x2a, 0x22), brows='Бр1', mouth='Рт1', skin=(0xf3, 0xe4, 0xc5)),
     'U': dict(iris=(0x9a, 0x7a, 0x3a), brows='Бр6', mouth='Рт1', glasses='square', brow_col=(0x8e, 0x8a, 0x86), skin=(0xf3, 0xe4, 0xc5)),
 }
 

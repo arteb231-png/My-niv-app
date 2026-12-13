@@ -313,11 +313,11 @@ IMG_CACHE = {}
 
 
 def pose(ch, face_dir, x=0.0, z=0.0, rot=0.0, roll=0.0, sq=0.0, tilt=0.0, arms=None, legs=(0, 0),
-         expr='neutral', look=None, blink=0, talk=None, shadow=None):
+         expr='neutral', look=None, blink=0, talk=None, shadow=None, y=0.0, leglen=None, floor=0.0, breath=0.0):
     r = ch.root
-    r.location = (x, 0, z)
+    r.location = (x, y, z)
     r.rotation_euler = (0, math.radians(roll), math.radians(rot))
-    r.scale = (1 + sq * 0.6, FLAT, 1 - sq)
+    r.scale = (1 + sq * 0.6, FLAT, 1 - sq + breath)
     ch.neck.rotation_euler = (0, math.radians(tilt), 0)
     arms = arms or ch.rest
     dirs = {}
@@ -326,7 +326,7 @@ def pose(ch, face_dir, x=0.0, z=0.0, rot=0.0, roll=0.0, sq=0.0, tilt=0.0, arms=N
         dirs[k] = pose_arm(ch, ch.arms[k], ch.S[k], E, W)
     sg = {'l': -1, 'r': 1}
     for i, k in enumerate('lr'):
-        f = pose_leg(ch, ch.legs[k], ch.hip[k], ch.leglen, legs[i], sg[k])
+        f = pose_leg(ch, ch.legs[k], ch.hip[k], leglen or ch.leglen, legs[i], sg[k])
         if ch.pcuff:
             set_curve(ch.pcuff[k], [(f[0], -0.005, f[1] + 0.05), (f[0], -0.005, f[1] + 0.13)])
     p = faces2.face_png(face_dir, ch.who, expr, look, blink, talk)
@@ -334,8 +334,8 @@ def pose(ch, face_dir, x=0.0, z=0.0, rot=0.0, roll=0.0, sq=0.0, tilt=0.0, arms=N
         IMG_CACHE[p] = bpy.data.images.load(p)
     ch.face_img.image = IMG_CACHE[p]
     if shadow is not None:
-        shadow.location = (x, -0.02, 0.003)
-        k = 1.0 / (1 + 2.5 * z)
+        shadow.location = (x, y - 0.02, floor + 0.004)
+        k = 1.0 / (1 + 2.5 * max(0.0, z - floor + (0 if leglen is None else 0)))
         shadow.scale = (0.55 * k, 0.28 * k, 1)
     return dirs
 
@@ -344,3 +344,34 @@ def hand_pos(ch, side, arms, dirs, off=0.08):
     E, W = arms[side]
     d = dirs[side]
     return (W[0] + d.x * off, W[1] + d.z * off)
+
+
+# ---------------------------------------------------------------- масовка
+def build_M(name, body_hex, hair_l, hair_d, style=0):
+    """Масовка: Б + простий В, приглушені кольори, без аксесуарів, прикмет і бликів."""
+    ch = Char(); ch.name = name; ch.who = 'M'
+    ch.root = empty(name + '_root'); ch.root.scale = (1, FLAT, 1)
+    prof = body_prof(0.86, 1.15, 0.93)
+    ch.prof = prof
+    mesh_obj(name + '_body', revolve_bm(catmull(prof)), C_LINE, mat(name + '_b', body_hex, edge=0.43, dark=0.8), parent=ch.root)
+    ch.neck = empty(name + '_neck', ch.root, (0, 0, 2.08))
+    ch.head_z = 0.41
+    ch.face_m, ch.face_img = face_mat(name + '_face', '#f3e4c5')
+    mesh_obj(name + '_head', sphere_bm(0.5, u=40, v=20), C_LINE, ch.face_m, parent=ch.neck, loc=(0, 0, ch.head_z))
+    hair = hair_mat(name + '_hair', hair_l, hair_d, 0.3, -0.1)
+    if style == 0:
+        keep = lambda p: (p.z > 0.15 + 0.03 * math.cos(p.x * 14)) if p.y < 0 else p.z > -0.25
+    elif style == 1:
+        keep = lambda p: (p.z > 0.22) if p.y < 0 else p.z > -0.45
+    else:
+        keep = lambda p: (p.z > 0.1 - 0.25 * abs(p.x)) if p.y < 0 else p.z > -0.35
+    mesh_obj(name + '_hair', sphere_bm(0.52, u=40, v=20, keep=keep), C_LINE, hair, parent=ch.neck, loc=(0, 0, ch.head_z))
+    sl = mat(name + '_sl', body_hex, edge=0.06, dark=0.8)
+    ch.arms = {s: build_arm(ch, s, sl, sl, 0.07) for s in 'lr'}
+    ch.S = {'l': (-0.4, 1.86), 'r': (0.4, 1.86)}
+    ch.legs = {s: build_leg(ch, s, MAT_INK, 0.017, taper=0.76) for s in 'lr'}
+    ch.pcuff = None
+    ch.hip = {'l': (-0.17, 1.0), 'r': (0.17, 1.0)}
+    ch.leglen = 0.88
+    ch.rest = {'l': ((-0.56, 1.52), (-0.6, 1.17)), 'r': ((0.56, 1.52), (0.6, 1.17))}
+    return ch
