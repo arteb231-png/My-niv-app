@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Ідеальне листування: персонажі</title>
+<style>html,body{margin:0;background:#111}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { buildCharacter, INK } from './character.js';
+import { CAST } from './chars.js';
+import { EXPRESSIONS } from './face.js';
+
+const q = new URLSearchParams(location.search);
+const view = q.get('view') || 'line';
+const W = +(q.get('w') || 1920), Hh = +(q.get('h') || 1080);
+const rot = THREE.MathUtils.clamp(+(q.get('rot') || 0), -35, 35); // режим Б: не більше ±35°
+const preset = q.get('preset') || 'sheet';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, Hh); renderer.setPixelRatio(1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.95;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const PI = Math.PI;
+// Пресети світла (книга А.2 + відбите світло: Hemisphere ≈ 1,2·π, Ambient ≈ 0,3·π)
+const PRESETS = {
+  sheet: { bg: 0xefe4d2, ground: 0xe0cfb2, key: [0xfff2e0, 2.4, [-4, 7, 8]], hemi: [0xfff4e6, 0xb8956a, 1.2 * PI], amb: 0.3 * PI },
+  day:   { bg: 0xcfe2f2, ground: 0xc9bfa8, key: [0xc4d8ff, 2.6, [-4, 8, 7]], hemi: [0xb4ceff, 0xa4a6a2, 1.2 * PI], amb: 0.3 * PI },
+  cafe:  { bg: 0x7a4a30, ground: 0x9a6a48, key: [0xffe2c0, 2.4, [-3, 6, 6]], hemi: [0xffe6c8, 0x8a6a50, 1.2 * PI], amb: 0.25 * PI },
+  night: { bg: 0x1c2238, ground: 0x2a2a38, key: [0x8fa6d8, 1.0, [4, 7, 3]], hemi: [0x3a4a78, 0x1a1410, 0.6 * PI], amb: 0.12 * PI,
+           fill: [0xffb070, 1.1] },
+  dawn:  { bg: 0xe8a070, ground: 0xb07a58, key: [0xffc898, 2.5, [-6, 3, 6]], hemi: [0xffe0c4, 0x6a4a3a, 1.1 * PI], amb: 0.25 * PI },
+};
+const P = PRESETS[preset];
+scene.background = new THREE.Color(P.bg);
+const key = new THREE.DirectionalLight(P.key[0], P.key[1]);
+key.position.set(...P.key[2]); key.castShadow = true;
+key.shadow.mapSize.set(4096, 4096); key.shadow.normalBias = 0.02;
+Object.assign(key.shadow.camera, { left: -7, right: 7, top: 7, bottom: -3, near: 0.5, far: 40 });
+scene.add(key);
+scene.add(new THREE.HemisphereLight(P.hemi[0], P.hemi[1], P.hemi[2]));
+scene.add(new THREE.AmbientLight(0xffffff, P.amb));
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: P.ground, roughness: 1 }));
+ground.rotation.x = -PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+let camera;
+const probes = [];
+
+function silhouette(root) {
+  const black = new THREE.MeshBasicMaterial({ color: 0x000000 });
+  root.traverse((o) => { if (o.isMesh) { if (o.userData.isBlob) o.visible = false; else o.material = black; } });
+}
+
+if (view === 'line' || view === 'sil') {
+  const ids = (q.get('ids') || 'vin,vona,podruha,barysta').split(',');
+  const xs = ids.map((_, i) => (i - (ids.length - 1) / 2) * 1.75);
+  ids.forEach((id, i) => {
+    const c = buildCharacter(CAST[id], { expression: q.get('expr') || 'нейтральна' });
+    c.position.x = xs[i]; c.rotation.y = THREE.MathUtils.degToRad(rot);
+    if (view === 'sil') silhouette(c);
+    scene.add(c);
+  });
+  if (view === 'sil') { scene.background = new THREE.Color(0xffffff); ground.visible = false; }
+  camera = new THREE.PerspectiveCamera(24, W / Hh, 0.1, 100);
+  camera.position.set(0, 1.6, 12.5); camera.lookAt(0, 1.55, 0);
+}
+
+if (view === 'expr') {
+  const id = q.get('char') || 'vin';
+  const cols = 6, cw = 1.45, ch = 1.6;
+  ground.visible = false;
+  EXPRESSIONS.forEach((ex, i) => {
+    const c = buildCharacter(CAST[id], { expression: ex, headOnly: true });
+    const col = i % cols, row = Math.floor(i / cols);
+    c.position.set((col - (cols - 1) / 2) * cw, -c.userData.headY - row * ch, 0);
+    c.rotation.y = THREE.MathUtils.degToRad(rot);
+    scene.add(c);
+  });
+  const hw = cols * cw / 2, hh = hw * Hh / W;
+  camera = new THREE.OrthographicCamera(-hw, hw, hh, -hh, 0.1, 100);
+  camera.position.set(0, -ch + 0.05, 20); camera.lookAt(0, -ch + 0.05, 0);
+}
+
+if (view === 'tone') {
+  const ids = ['vin', 'vona'];
+  ids.forEach((id, i) => {
+    const c = buildCharacter(CAST[id]);
+    c.position.x = (i - 0.5) * 1.6; c.rotation.y = THREE.MathUtils.degToRad(rot);
+    scene.add(c); probes.push({ id, c });
+  });
+  if (P.fill) { // уночі: м'яке тепле підсвічування з боку камери
+    const f = new THREE.DirectionalLight(P.fill[0], P.fill[1]); f.position.set(0, 2.2, 12); scene.add(f);
+  }
+  camera = new THREE.PerspectiveCamera(24, W / Hh, 0.1, 100);
+  camera.position.set(0, 2.1, 9); camera.lookAt(0, 2.0, 0);
+}
+
+renderer.render(scene, camera);
+scene.updateMatrixWorld(true);
+const out = [];
+for (const { id, c } of probes) {
+  const head = c.userData.head;
+  for (const [lx, ly] of [[0, -0.12], [-0.1, -0.1], [0.1, -0.1]]) {
+    const lz = Math.sqrt(0.25 - lx * lx - ly * ly);
+    const v = new THREE.Vector3(lx, ly, lz).applyMatrix4(head.matrixWorld).project(camera);
+    out.push({ id, x: Math.round((v.x * 0.5 + 0.5) * W), y: Math.round((0.5 - v.y * 0.5) * Hh) });
+  }
+}
+window.__probe = out;
+window.__done = true;
+</script>
+</body>
+</html>
