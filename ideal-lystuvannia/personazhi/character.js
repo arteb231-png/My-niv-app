@@ -27,7 +27,7 @@ export function std(color, o = {}) {
 }
 const LATUN = () => std(0xd8b04a, { metalness: 0.55, roughness: 0.28 });
 const BLIK = new THREE.MeshBasicMaterial({ color: 0xffffff });
-const INKM = new THREE.MeshBasicMaterial({ color: INK });
+export const INKM = new THREE.MeshBasicMaterial({ color: INK });
 
 const outlineMat = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
 outlineMat.onBeforeCompile = (sh) => {
@@ -43,7 +43,7 @@ function outlined(mesh) {
   mesh.add(o);
   return mesh;
 }
-function M(geo, mat, { outline = true, shadow = true } = {}) {
+export function M(geo, mat, { outline = true, shadow = true } = {}) {
   const m = new THREE.Mesh(geo, mat);
   m.castShadow = shadow;
   if (outline) outlined(m);
@@ -137,7 +137,7 @@ function tubeAlong(points, r, mat, opts) {
 function alignY(obj, dir) {
   obj.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
 }
-function blik(parent, pos, r = 0.013) {
+export function blik(parent, pos, r = 0.013) {
   const b = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), BLIK);
   b.position.copy(pos); parent.add(b); return b;
 }
@@ -203,8 +203,8 @@ export function buildCharacter(spec, { expression = 'нейтральна', head
   head.userData.isHead = true;
   headG.add(head);
   root.userData.head = head; root.userData.headG = headG; root.userData.faceCanvas = faceCanvas;
-  root.userData.setExpression = (name) => {
-    drawFace(faceCanvas, { ...spec.face, skinFace: spec.skinFaceHex }, name);
+  root.userData.setExpression = (name, opts) => {
+    drawFace(faceCanvas, { ...spec.face, skinFace: spec.skinFaceHex }, name, opts);
     faceTex.needsUpdate = true;
   };
   buildHair(headG, spec);
@@ -253,10 +253,34 @@ export function buildCharacter(spec, { expression = 'нейтральна', head
     neck.position.y = torsoTop; neck.scale.z = HEAD_Z; body.add(neck);
   }
   if (spec.apron) {
-    const ap = M(new THREE.BoxGeometry(0.62, 0.95, 0.02), std(spec.apron));
-    ap.position.set(0, bottom + 0.35, frontZ(bottom + 0.6) + 0.03); body.add(ap);
+    // фартух: нагрудник + спідничка (одна фігура), лямка на шию, кишеня, зав'язки
+    const yTop = torsoTop - 0.3, yBot = bottom - 0.32, yW = bottom + 0.42;
+    const sh = new THREE.Shape();
+    const bw = 0.17, ww = 0.31, hw = 0.34, r = 0.05;
+    sh.moveTo(-bw, yTop); sh.lineTo(bw, yTop);
+    sh.quadraticCurveTo(bw + 0.02, yW + 0.12, ww, yW);
+    sh.lineTo(hw, yBot + r); sh.quadraticCurveTo(hw, yBot, hw - r, yBot);
+    sh.lineTo(-hw + r, yBot); sh.quadraticCurveTo(-hw, yBot, -hw, yBot + r);
+    sh.lineTo(-ww, yW); sh.quadraticCurveTo(-bw - 0.02, yW + 0.12, -bw, yTop);
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.02, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2 });
+    const z0 = Math.max(frontZ(yW), frontZ(bottom + 0.5)) + 0.004;
+    const apM = std(spec.apron, { roughness: 0.95 });
+    const ap = M(geo, apM); ap.position.z = z0; body.add(ap);
+    const dark = col(spec.apron).multiplyScalar(0.82);
+    const pk = new THREE.Shape(); const px = 0.13, py0 = yW - 0.32, py1 = yW - 0.12;
+    pk.moveTo(-px, py1); pk.lineTo(px, py1); pk.lineTo(px, py0 + 0.03); pk.quadraticCurveTo(px, py0, px - 0.03, py0);
+    pk.lineTo(-px + 0.03, py0); pk.quadraticCurveTo(-px, py0, -px, py0 + 0.03); pk.closePath();
+    const pocket = M(new THREE.ShapeGeometry(pk), std(dark), { outline: false, shadow: false });
+    pocket.position.z = z0 + 0.03; body.add(pocket);
+    const seam = new THREE.Mesh(new THREE.BoxGeometry(0.008, py1 - py0, 0.004), INKM);
+    seam.position.set(0, (py0 + py1) / 2, z0 + 0.034); body.add(seam);
+    const tie = new THREE.Mesh(new THREE.BoxGeometry(2 * ww + 0.06, 0.035, 0.01), std(dark));
+    tie.position.set(0, yW, z0 + 0.03); body.add(tie);
+    for (const sgn of [-1, 1]) {
+      const strap = tubeAlong([[sgn * bw * 0.8, yTop, z0 + 0.01], [sgn * 0.16, torsoTop - 0.08, frontZ(torsoTop - 0.1) + 0.02], [sgn * 0.12, torsoTop + 0.04, 0.05]], 0.016, std(dark), { outline: false });
+      body.add(strap);
+    }
   }
-
   // ---- Низ ----
   const legX = 0.13 * Math.min(1.25, sx);
   let legTopY = bottom + 0.08;
@@ -307,6 +331,7 @@ export function buildCharacter(spec, { expression = 'нейтральна', head
 
   // ---- Деталі з бликом ----
   for (const d of spec.details || []) addDetail(body, d, { torsoTop, bottom, frontZ, torsoR, root });
+  root.userData.body = body;
 
   // контактна тінь (м'яка пляма)
   const shadowTex = blobTexture();
@@ -325,6 +350,9 @@ function buildArm(body, spec, s, pose, { T, torsoTop, shoulderY, sx, sy, torsoR 
   const sw = torsoR(shoulderY) - 0.06;
   const S = new THREE.Vector3(s * sw, shoulderY, 0);
   let E, W;
+  const armG = new THREE.Group(); armG.position.copy(S); body.add(armG);
+  const inner = new THREE.Group(); inner.position.copy(S).negate(); armG.add(inner);
+  body.userData['arm' + (s > 0 ? 'L' : 'R')] = { g: armG, inner, shoulder: S.clone() };
   if (pose === 'phone') {
     E = new THREE.Vector3(s * (sw + 0.16), shoulderY - 0.48, 0.02);
     W = new THREE.Vector3(s * (sw + 0.3), shoulderY - 0.18, 0.1);
@@ -340,13 +368,13 @@ function buildArm(body, spec, s, pose, { T, torsoTop, shoulderY, sx, sy, torsoR 
   const cuffType = spec.cuff || 'rib';
   let cuffAt = W, prev = E;
   if (cuffType === 'rolled') { // Р3: рукав до ліктя, далі передпліччя
-    body.add(tubeAlong([S.toArray(), S.clone().lerp(E, 0.6).toArray(), E.toArray()], sleeveR, sleeveMat));
+    inner.add(tubeAlong([S.toArray(), S.clone().lerp(E, 0.6).toArray(), E.toArray()], sleeveR, sleeveMat));
     const roll = M(new THREE.TorusGeometry(sleeveR + 0.005, 0.025, 10, 24), std(spec.sleeve || spec.top));
-    roll.position.copy(E); alignY(roll, new THREE.Vector3(0, 0, 1)); roll.rotation.x = Math.PI / 2; body.add(roll);
-    body.add(tubeAlong([E.toArray(), W.toArray()], 0.04, std(spec.skin)));
+    roll.position.copy(E); alignY(roll, new THREE.Vector3(0, 0, 1)); roll.rotation.x = Math.PI / 2; inner.add(roll);
+    inner.add(tubeAlong([E.toArray(), W.toArray()], 0.04, std(spec.skin)));
   } else {
-    body.add(tubeAlong([S.toArray(), E.toArray(), W.toArray()], sleeveR, sleeveMat));
-    const sph = M(new THREE.SphereGeometry(sleeveR, 16, 12), sleeveMat); sph.position.copy(S); body.add(sph);
+    inner.add(tubeAlong([S.toArray(), E.toArray(), W.toArray()], sleeveR, sleeveMat));
+    const sph = M(new THREE.SphereGeometry(sleeveR, 16, 12), sleeveMat); sph.position.copy(S); inner.add(sph);
   }
   const dir = W.clone().sub(prev).normalize();
   // манжет
@@ -354,17 +382,17 @@ function buildArm(body, spec, s, pose, { T, torsoTop, shoulderY, sx, sy, torsoR 
   const cuffCol = cuffType === 'turn' ? (spec.cuffColor || spec.accent) : (spec.cuffColor || spec.sleeve || spec.top);
   if (cuffType !== 'rolled') {
     const cuff = M(new THREE.CylinderGeometry(cr, cr * (cuffType === 'wide' ? 1.15 : 1), 0.07, 24), std(cuffCol, spec.fabric === 'rib' ? { normalMap: ribNormalMap(14) } : {}));
-    cuff.position.copy(cuffAt); alignY(cuff, dir); body.add(cuff);
+    cuff.position.copy(cuffAt); alignY(cuff, dir); inner.add(cuff);
   }
   // рукавичка: овал 0.17 + кулька-палець
   const gm = std(0xfaf6ee, { roughness: 0.6 });
   const glove = M(new THREE.SphereGeometry(0.085, 24, 16), gm);
   glove.scale.set(0.95, 1.1, 0.85);
   const gp = cuffAt.clone().add(dir.clone().multiplyScalar(0.1));
-  glove.position.copy(gp); body.add(glove);
+  glove.position.copy(gp); inner.add(glove);
   const thumb = M(new THREE.SphereGeometry(0.034, 12, 10), gm);
-  thumb.position.copy(gp).add(new THREE.Vector3(-s * 0.075, 0.02, 0.02)); body.add(thumb);
-  if (pose === 'phone') body.userData.phoneHand = gp.clone();
+  thumb.position.copy(gp).add(new THREE.Vector3(-s * 0.075, 0.02, 0.02)); inner.add(thumb);
+  if (pose === 'phone') body.userData.phoneSide = s > 0 ? 'L' : 'R';
   body.userData['hand' + (s > 0 ? 'L' : 'R')] = gp.clone();
   body.userData['wrist' + (s > 0 ? 'L' : 'R')] = { pos: cuffAt.clone(), dir };
 }
@@ -398,6 +426,7 @@ function addDetail(body, d, { torsoTop, bottom, frontZ, torsoR, root }) {
   }
   if (d.type === 'watch') {
     const w = body.userData['wrist' + d.side];
+    const body0 = body; body = body0.userData['arm' + d.side].inner;
     const ring = M(new THREE.TorusGeometry(0.07, 0.016, 10, 24), std(0x6e3820));
     ring.position.copy(w.pos).add(w.dir.clone().multiplyScalar(-0.06));
     alignY(ring, new THREE.Vector3(0, 0, 1)); ring.lookAt(ring.position.clone().add(w.dir)); body.add(ring);
@@ -406,7 +435,9 @@ function addDetail(body, d, { torsoTop, bottom, frontZ, torsoR, root }) {
     blik(body, face.position.clone().add(new THREE.Vector3(0.012, 0.012, 0.012)), 0.009);
   }
   if (d.type === 'phone') {
-    const hp = body.userData.phoneHand;
+    const side = d.side || body.userData.phoneSide;
+    const hp = body.userData['hand' + side];
+    const arm = body.userData['arm' + side];
     const g = new THREE.Group();
     const ph = M(new THREE.BoxGeometry(0.13, 0.23, 0.03), std(0x2a2d36, { roughness: 0.3 }));
     g.add(ph);
@@ -420,10 +451,12 @@ function addDetail(body, d, { torsoTop, bottom, frontZ, torsoR, root }) {
     blik(g, new THREE.Vector3(0.04, 0.09, 0.02), 0.01);
     g.position.copy(hp).add(new THREE.Vector3(0, 0.12, 0.09));
     g.rotation.z = -0.12;
-    body.add(g);
+    arm.inner.add(g);
+    root.userData.phone = { g, scr };
   }
   if (d.type === 'bag') {
     const hp = body.userData['hand' + d.side];
+    body = body.userData['arm' + d.side].inner;
     const bag = M(new THREE.BoxGeometry(0.34, 0.26, 0.1), std(d.color));
     bag.position.copy(hp).add(new THREE.Vector3(0, -0.2, 0.02)); body.add(bag);
     const strap = tubeAlong([[hp.x - 0.1, hp.y - 0.08, 0.02], [hp.x, hp.y + 0.02, 0.03], [hp.x + 0.1, hp.y - 0.08, 0.02]], 0.014, std(0x6e3820), { outline: false });
@@ -431,6 +464,19 @@ function addDetail(body, d, { torsoTop, bottom, frontZ, torsoR, root }) {
     const clasp = M(new THREE.BoxGeometry(0.06, 0.04, 0.02), LATUN());
     clasp.position.copy(bag.position).add(new THREE.Vector3(0, 0.04, 0.06)); body.add(clasp);
     blik(body, clasp.position.clone().add(new THREE.Vector3(0.015, 0.01, 0.012)), 0.008);
+  }
+  if (d.type === 'cup') {
+    const hp = body.userData['hand' + d.side];
+    body = body.userData['arm' + d.side].inner;
+    const g = new THREE.Group();
+    const cupM = std(0xe3a98e, { roughness: 0.4 });
+    g.add(M(new THREE.CylinderGeometry(0.075, 0.058, 0.12, 24), cupM));
+    const coffee = new THREE.Mesh(new THREE.CircleGeometry(0.066, 24), std(0x6e3820));
+    coffee.rotation.x = -Math.PI / 2; coffee.position.y = 0.055; g.add(coffee);
+    const handle = M(new THREE.TorusGeometry(0.035, 0.012, 8, 16), cupM); handle.position.x = -d.side_s * 0.085; g.add(handle);
+    const saucer = M(new THREE.CylinderGeometry(0.12, 0.09, 0.02, 24), cupM); saucer.position.y = -0.07; g.add(saucer);
+    g.position.copy(hp).add(new THREE.Vector3(0, 0.13, 0.06));
+    body.add(g);
   }
   if (d.type === 'zip') {
     const z = new THREE.Mesh(new THREE.BoxGeometry(0.018, torsoTop - bottom - 0.45, 0.01), INKM);
@@ -481,7 +527,7 @@ function buildHair(headG, spec) {
   }
   if (H.style === 'spiky') {
     add(new THREE.SphereGeometry(0.53, 48, 24, 0, 2 * PI, 0, 0.33 * PI));
-    add(new THREE.SphereGeometry(0.525, 48, 24, PI - 0.5, PI + 1.0, 0, 0.56 * PI));
+    add(new THREE.SphereGeometry(0.528, 48, 24, PI - 0.75, PI + 1.5, 0, 0.6 * PI));
     for (let i = 0; i < 9; i++) {
       const th = 0.12 * PI + (i % 3) * 0.08 * PI, ph = F - 1.2 + (i / 8) * 2.4;
       const p = spherePt(0.54, th, ph);

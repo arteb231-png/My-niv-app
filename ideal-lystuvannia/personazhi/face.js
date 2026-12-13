@@ -37,6 +37,9 @@ const EX = {
   'закоханість': { eye: 'open', lid: 0.38, lowLid: 0.15, gaze: [0, 0.1], brow: [0.02, 0.15], mouth: 'smile', blush: 1.0 },
   'серця':       { eye: 'hearts', brow: [0.04, 0.1], mouth: 'grin', blush: 1.0 },
   'блюдця':      { eye: 'saucer', brow: [0.07, 0.08], mouth: 'o', blush: 0.2 },
+  // службові для губ під репліку
+  'мова':        { eye: 'open', lowLid: 0.12, brow: [0.02, 0.08], mouth: 'o', blush: 0.6 },
+  'мова2':       { eye: 'open', lowLid: 0.12, brow: [0.02, 0.08], mouth: 'smile', blush: 0.6 },
 };
 
 const S = 1024;
@@ -51,8 +54,9 @@ function eyeLayout(ps) {
 
 const LW = U(0.013); // внутрішні лінії: 60 % контуру
 
-export function drawFace(canvas, spec, exprName) {
-  const e = EX[exprName] || EX['нейтральна'];
+export function drawFace(canvas, spec, exprName, opts = {}) {
+  let e = EX[exprName] || EX['нейтральна'];
+  if (opts.blink && ['open', 'saucer'].includes(e.eye)) e = { ...e, eye: 'closed', lid: 0, lowLid: 0 };
   const ctx = canvas.getContext('2d');
   canvas.width = S; canvas.height = S;
   ctx.clearRect(0, 0, S, S);

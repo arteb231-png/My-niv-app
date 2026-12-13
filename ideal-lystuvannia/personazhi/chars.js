@@ -55,13 +55,13 @@ export const CAST = {
   // МАСОВКА (бариста в кафе). Пастель −30 %, без прикмет і бликів.
   barysta: {
     name: 'Бариста', role: 'масовка', masovka: true,
-    code: 'Т3-Б4-В0-Д2-П2-Г1-Р3-НЖ7-З0-Н1-Ф0-А0-К(пастель)-Ч2-У0-О0-Ір6 · Пс1 Бр1 Рт1',
+    code: 'Т3-Б4-В0-Д2-П2-Г1-Р3-НЖ7-З0-Н1-Ф0-А7(чашка, фартух)-К(пастель)-Ч2-У0-О0-Ір6 · Пс1 Бр1 Рт1',
     t: 3, fit: 2, skin: SKIN, skinFaceHex: SKIN_HEX,
     top: 0x8fbab8, cuff: 'rolled', apron: 0xd6ccb8, accent: 0xe6dccb,
     bottom: 'pants', bottomColor: 0x8a8f99,
     hair: { style: 'spiky', light: 0xc8c4c0, dark: 0x8e8a86 },
     face: { ir: 6, ps: 1, br: 1, rt: 1 },
-    poses: { L: 'down', R: 'down' },
-    details: [],
+    poses: { L: 'hip', R: 'phone' },
+    details: [{ type: 'cup', side: 'R', side_s: -1 }],
   },
 };
