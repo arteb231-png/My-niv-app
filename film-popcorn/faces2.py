@@ -19,6 +19,12 @@ PEOPLE = {
     # Масовка: Ір6, Бр1 тонкі, Рт1 малий
     'M': dict(iris=(0x3a, 0x2a, 0x22), brows='Бр1', mouth='Рт1', skin=(0xf3, 0xe4, 0xc5)),
     'U': dict(iris=(0x9a, 0x7a, 0x3a), brows='Бр6', mouth='Рт1', glasses='square', brow_col=(0x8e, 0x8a, 0x86), skin=(0xf3, 0xe4, 0xc5)),
+    # «Селище без знаків»: тракторист (Ір1, Бр4, Рт2, вуса), жінка з коровою (Ір3 зелені, Бр1, Рт2, вії),
+    # корова (великі темні очі, без рота — рот на морді геометрією), курка (дрібні очі, без рота — дзьоб геометрією)
+    'T': dict(iris=(0x6a, 0x48, 0x2a), brows='Бр4', mouth='Рт2', moustache=(0x5a, 0x3a, 0x22), skin=(0xf2, 0xdf, 0xc2)),
+    'Z': dict(iris=(0x5a, 0x7a, 0x4a), brows='Бр1', mouth='Рт2', lashes=True, skin=(0xf3, 0xe4, 0xc5)),
+    'C': dict(iris=(0x3a, 0x2a, 0x22), brows='Бр1', mouth='Рт1', nomouth=True, lashes=True, skin=(0xf6, 0xf1, 0xe6), noblush=True),
+    'H': dict(iris=(0xc0, 0x7a, 0x20), brows='Бр1', mouth='Рт1', nomouth=True, skin=(0xf6, 0xec, 0xd8), noblush=True),
 }
 
 # 17 виразів: очі (лів, прав), погляд, брови (нахил лів/прав, зсув лів/прав), рот, додатки
@@ -270,7 +276,8 @@ def face_png(cache_dir, who, expr='neutral', look=None, blink=0, talk=None):
     bd = ImageDraw.Draw(bl)
     for s in (-1, 1):
         ellipse(bd, s * 0.27, -0.13, 0.075, 0.042, fill=(0xf0, 0xaa, 0xa0, int(255 * min(1, 0.55 * blush + 0.1))))
-    img.alpha_composite(bl)
+    if not cfg.get('noblush') or blush > 0.5:
+        img.alpha_composite(bl)
     d = ImageDraw.Draw(img)
     if cfg.get('freckles'):
         for s in (-1, 1):
@@ -287,9 +294,15 @@ def face_png(cache_dir, who, expr='neutral', look=None, blink=0, talk=None):
         elif blink == 1 and k in ('open', 'dots', 'small', 'saucer'):
             k = 'tired' if k != 'saucer' else 'half'
         eye(d, cfg, s, k, lk)
+        if cfg.get('lashes') and k not in ('closed', 'happy', 'squeeze', 'heart'):
+            ex = s * EYE_X
+            for j, (ax, az, bx, bz) in enumerate(((0.06, 0.07, 0.1, 0.105), (0.08, 0.045, 0.125, 0.07))):
+                line(d, [(ex + s * ax, EYE_Z + az), (ex + s * bx, EYE_Z + bz)], w=LW * 0.75)
         brow(d, cfg, s, tilt[i], bdz[i])
     m = e['mouth'] if talk is None else {'A': 'grin', 'O': 'o', 'E': 'teeth', 'M': 'line'}[talk]
-    if cfg.get('moustache'):
+    if cfg.get('nomouth'):
+        pass
+    elif cfg.get('moustache'):
         mouth(d, cfg, m)
         col = cfg['moustache'] + (255,)
         for s in (-1, 1):
