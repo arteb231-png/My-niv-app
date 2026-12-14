@@ -1,0 +1,73 @@
+{
+ "line_front": [],
+ "line_34": [],
+ "line_profile": [],
+ "line_back": [],
+ "sil": [],
+ "expr_providnytsia": [],
+ "expr_pasazhyr": [],
+ "tone_night": [
+  {
+   "id": "providnytsia",
+   "x": 306,
+   "y": 506
+  },
+  {
+   "id": "providnytsia",
+   "x": 277,
+   "y": 500
+  },
+  {
+   "id": "providnytsia",
+   "x": 336,
+   "y": 500
+  },
+  {
+   "id": "pasazhyr",
+   "x": 774,
+   "y": 315
+  },
+  {
+   "id": "pasazhyr",
+   "x": 745,
+   "y": 310
+  },
+  {
+   "id": "pasazhyr",
+   "x": 803,
+   "y": 310
+  }
+ ],
+ "tone_day": [
+  {
+   "id": "providnytsia",
+   "x": 306,
+   "y": 506
+  },
+  {
+   "id": "providnytsia",
+   "x": 277,
+   "y": 500
+  },
+  {
+   "id": "providnytsia",
+   "x": 336,
+   "y": 500
+  },
+  {
+   "id": "pasazhyr",
+   "x": 774,
+   "y": 315
+  },
+  {
+   "id": "pasazhyr",
+   "x": 745,
+   "y": 310
+  },
+  {
+   "id": "pasazhyr",
+   "x": 803,
+   "y": 310
+  }
+ ]
+}
