@@ -1,15 +1,4 @@
-<!DOCTYPE html>
-<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
-<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
-<body><script type="module">
-import * as M from './main.js';
-import { renderer } from '../../engine/stage.js';
-import { makeCaptions } from '../../engine/captions.js';
-const cap = await (await fetch('./captions.json')).json();
-const drawCap = makeCaptions(cap);
-const out = document.createElement('canvas'); out.width = 1080; out.height = 1920; const octx = out.getContext('2d');
-window.TOTAL = M.TOTAL; window.KEYF = M.KEYF;
-window.renderFrame = async f => { await M.frame(f); octx.drawImage(renderer.domElement, 0, 0); drawCap(octx, f, 1080, 1920); return out.toDataURL('image/jpeg', 0.93); };
-await document.fonts.load('bold 76px "DejaVu Sans"');
-window.READY = true;
-</script></body></html>
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+</head><body><script type="module" src="./main.js"></script></body></html>

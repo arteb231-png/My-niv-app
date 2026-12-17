@@ -1,1 +1,65 @@
-{"name":"teacher","shirt":"#6f9a6a","buttons":true,"skirt":"#8a8f9a","hair":"#8a3b24","hairStyle":"ponytail","glasses":true,"blush":true,"waist":0.1,"chest":0.13,"seed":2}
+{
+ "name": "пан Остап — teacher",
+ "body": {
+  "torso": 0.36,
+  "upperArm": 0.25,
+  "foreArm": 0.25,
+  "thigh": 0.36,
+  "shin": 0.36,
+  "headR": 0.18,
+  "torsoW": 0.86,
+  "limbW": 0.78,
+  "taper": 0.85
+ },
+ "head": {
+  "shape": "tallOval",
+  "skin": "#efdcc4",
+  "hair": {
+   "style": "short",
+   "color": "#3a2a24"
+  }
+ },
+ "face": {
+  "eyes": "oval",
+  "brows": "thin",
+  "blush": 0.4,
+  "extras": [
+   "moustache-small"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "jacket",
+   "color": "#3f6b6a",
+   "shirt": "#f3ead8",
+   "tie": "#b8322a"
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#5d5866"
+  },
+  "shoes": {
+   "type": "shoes",
+   "color": "#3a2620"
+  }
+ },
+ "accessories": [
+  {
+   "type": "glasses",
+   "style": "square",
+   "color": "#211712"
+  },
+  {
+   "type": "bag",
+   "color": "#8d5e31"
+  }
+ ],
+ "motion": {
+  "walkBounce": 0.5,
+  "lean": -0.02,
+  "energy": 0.8,
+  "idleSway": 0.5,
+  "armSwing": 0.6,
+  "stride": 1.1
+ }
+}

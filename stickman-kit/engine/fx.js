@@ -1,77 +1,32 @@
-// FX. Card FX (burst, slam, stars, dust, crumbs, ghost, gossip) draw on a character card canvas
-// in card pixels around a card-local point. World FX: makeLeaves, shake, ballistic, fire/smoke planes.
-import { THREE } from './engine.js';
-import { INK, toPx, rng } from '../rig/rig.js';
-
-const line = (ctx, pts, w = 6, col = INK) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); };
-
-// impact rays around a card point; t: 0..1 life
-export function burst(ctx, F, at, t, f, col = INK, R = 170) {
-  const [cx, cy] = toPx(at, F), r = rng(Math.floor(f / 2) + 9);
-  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + r() * 0.2, r0 = R * (0.7 + 0.5 * t), r1 = r0 + R * (0.35 + r() * 0.35) * (1 - t * 0.6); line(ctx, [[cx + Math.cos(a) * r0, cy + Math.sin(a) * r0], [cx + Math.cos(a) * r1, cy + Math.sin(a) * r1]], 10 * (1 - t) + 2, col); }
+// engine/fx.js — cartoon effects for hybrid films.
+// Card-drawn fx (burst ring, stars, dust) are fields of the fx object passed to InkMan.draw, in LOCAL card coords.
+// World fx (falling leaves, floating motes) are 3D meshes.
+import * as THREE from 'three';
+import { sstep } from '../rig/anim.js';
+import { mulberry } from './engine.js';
+export { emptyFx } from './stage.js';
+// impact burst ring on the card (e.g. a bonk, a kick): p = local card point
+export function burst(fx,f,f0,p,dur=9){ if(f>=f0&&f<f0+dur){ fx.catch=(f-f0)/dur; fx.catchP=p; } }
+export function slam(fx,f,f0,p,dur=9){ if(f>=f0&&f<f0+dur){ fx.slam=(f-f0)/dur; fx.slamP=p; } }
+// twinkling stars around p between f0 and f1
+export function stars(fx,f,f0,f1,p,fade=6){ if(f>=f0&&f<f1){ fx.sparkle=Math.max(fx.sparkle,sstep(f0,f0+fade,f)*(1-sstep(f1-fade,f1,f))); fx.sparkleP=p; } }
+// speed lines / smear ghost around a fast move
+export function ghost(fx,f,f0,f1){ fx.ghost=Math.max(fx.ghost,sstep(f0,f0+3,f)*(1-sstep(f1-3,f1,f))); }
+// dust puffs kicked up at ground level near x0 (card-local x)
+export function dust(fx,f,f0,x0,n=3,dur=12){ for(let i=0;i<n;i++){ const t=(f-f0-i*2)/dur; if(t<0||t>1) continue; fx.dust.push({p:[x0+(i-1)*0.16*(1+t),0.03+t*0.08],r:0.025+t*0.04,i:i+f0,a:1-t}); } }
+// crumbs / small specks flying off a point (bites, crunches)
+export function crumbs(fx,f,f0,p,n=4,dur=10){ if(f<f0||f>=f0+dur) return; for(let i=0;i<n;i++){ const t=(f-f0)/dur; fx.dust.push({p:[p[0]+i*0.03,p[1]+t*0.1*(i%2?1:-0.5)],r:0.012+0.008*i,i:900+i,a:1-t}); } }
+// falling leaves in the world: call drop(f) every frame
+export function makeLeaves(stage,n=18,col='#6aa544'){ const S=stage, leaves=[]; const mat=S.toon(col,{side:THREE.DoubleSide});
+  for(let i=0;i<n;i++){ const m=new THREE.Mesh(new THREE.CircleGeometry(0.035,5),mat); m.scale.set(1.4,0.7,1); m.visible=false; S.add(m,{cast:false}); leaves.push(m); }
+  // events: [{f0, n, center:[x,y,z], spread}]
+  return function drop(f,events){ let k=0; for(const ev of events){ for(let j=0;j<(ev.n??leaves.length)&&k<leaves.length;j++,k++){ const m=leaves[k]; const t=f-ev.f0-(j%5)*3;
+      if(t<0||t>70){ m.visible=false; continue; } m.visible=true; const r=mulberry(k*31+7); const sp=ev.spread??0.9, c=ev.center;
+      m.position.set(c[0]-sp+r()*2*sp+Math.sin(t*0.12+k)*0.12+t*0.004, Math.max(0.01,c[1]-t*0.03), c[2]-0.4+r()*0.9); m.rotation.set(t*0.1+k,t*0.07,t*0.13); } }
+    for(;k<leaves.length;k++) leaves[k].visible=false; };
 }
-export function slam(ctx, F, at, t) { const [cx, cy] = toPx(at, F); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) line(ctx, [[cx + s * (30 + t * 60), cy - i * 18], [cx + s * (90 + t * 120), cy - 10 - i * 30]], 7 * (1 - t) + 2); }
-export function stars(ctx, F, at, f) {
-  const [cx, cy] = toPx(at, F);
-  for (let i = 0; i < 4; i++) { const a = f * 0.2 + i * Math.PI / 2, x = cx + Math.cos(a) * 80, y = cy + Math.sin(a) * 26; ctx.fillStyle = '#f2c94c'; ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); for (let k = 0; k < 10; k++) { const b = k / 10 * Math.PI * 2 - Math.PI / 2, r = k % 2 ? 7 : 17; ctx.lineTo(x + Math.cos(b) * r, y + Math.sin(b) * r); } ctx.closePath(); ctx.fill(); ctx.stroke(); }
-}
-export function dust(ctx, F, at, t, col = '#cbb894') {
-  const [cx, cy] = toPx(at, F), r = rng(4);
-  for (let i = 0; i < 7; i++) { const a = Math.PI + r() * Math.PI, d = 40 + t * 140 * (0.5 + r()); ctx.globalAlpha = 1 - t; ctx.fillStyle = col; ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.5, 14 + t * 22, 0, 7); ctx.fill(); ctx.stroke(); }
-  ctx.globalAlpha = 1;
-}
-export function crumbs(ctx, F, at, t) { const [cx, cy] = toPx(at, F), r = rng(8); for (let i = 0; i < 10; i++) { ctx.fillStyle = '#c99a5a'; ctx.fillRect(cx + (r() - 0.5) * 120 * t * 2, cy + t * t * 300 * r(), 7, 7); } }
-// fading after-image lines (speed / shiver)
-export function ghost(ctx, F, at, t) { const [cx, cy] = toPx(at, F); for (let i = 0; i < 3; i++) line(ctx, [[cx - 80 - i * 14, cy - 60 + i * 50], [cx - 30 - i * 14, cy - 60 + i * 50]], 5, `rgba(28,21,16,${0.6 * (1 - t)})`); }
-// whisper symbols streaming out of a mouth toward the facing direction
-export function gossip(ctx, F, at, t, f) {
-  const [cx, cy] = toPx(at, F), syms = ['?', '!', '#', '@', '*', '!?'], r = rng(Math.floor(f / 3) + 3);
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  for (let i = 0; i < 6; i++) {
-    const p = (t * 1.6 + i / 6) % 1, x = cx + F * p * 330, y = cy - 20 - Math.sin(p * Math.PI) * 150 + (r() - 0.5) * 6;
-    ctx.globalAlpha = Math.sin(p * Math.PI);
-    if (i % 2) { ctx.font = 'bold 64px DejaVu Sans'; ctx.lineWidth = 8; ctx.strokeStyle = '#fffaf0'; ctx.strokeText(syms[i], x, y); ctx.fillStyle = i % 4 === 1 ? '#c2304a' : INK; ctx.fillText(syms[i], x, y); }
-    else { const pts = []; for (let k = 0; k < 18; k++) { const a = k * 0.9; pts.push([x - 26 + k * 3 + Math.cos(a) * 10, y + Math.sin(a) * 10]); } line(ctx, pts, 5); }
-  }
-  ctx.globalAlpha = 1;
-}
-
-// ---- world FX ----
-export function shake(f, f0, dur = 10, amp = 0.06) { const d = f - f0; if (d < 0 || d >= dur) return [0, 0, 0]; const k = amp * (1 - d / dur); return [Math.sin(d * 2.7) * k, Math.cos(d * 3.3) * k, Math.sin(d * 1.9) * k * 0.5]; }
-// position along a throw: p0, v (m/s), g; t seconds
-export function ballistic(p0, v, t, g = 9.8) { return [p0[0] + v[0] * t, p0[1] + v[1] * t - 0.5 * g * t * t, p0[2] + v[2] * t]; }
-// camera-facing ink sprite plane with its own canvas
-export function sprite(scene, w, h, px = 512) {
-  const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * h / w);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
-  m.userData.noNormal = true; m.renderOrder = 4; m.visible = false; scene.add(m);
-  return { m, t, ctx: c.getContext('2d'), W: c.width, H: c.height, show(cam, x, y, z) { m.position.set(x, y, z); m.quaternion.copy(cam.quaternion); m.visible = true; } };
-}
-export function drawFlames(s, f, k, amt) {
-  const { ctx, W, H } = s; ctx.clearRect(0, 0, W, H);
-  for (let layer = 0; layer < 3; layer++) {
-    const col = ['#e2552b', '#f29a2e', '#f8d35a'][layer], sc = [1, 0.72, 0.45][layer];
-    for (let i = 0; i < 5; i++) {
-      const bx = W * (0.15 + 0.7 * i / 4), hh = H * 0.85 * amt * sc * (0.65 + 0.35 * Math.sin(f * 0.45 + i * 2.1 + k)), sw = Math.sin(f * 0.3 + i + k) * 20 * sc, bw = W * 0.13 * sc + 10;
-      ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(bx - bw, H - 5); ctx.quadraticCurveTo(bx - bw * 0.9, H - hh * 0.55, bx + sw, H - hh); ctx.quadraticCurveTo(bx + bw * 0.9, H - hh * 0.5, bx + bw, H - 5); ctx.closePath(); ctx.fill();
-      if (layer === 0) { ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke(); }
-    }
-  }
-  s.t.needsUpdate = true;
-}
-export function drawSmoke(s, f, amt) {
-  const { ctx, W, H } = s; ctx.clearRect(0, 0, W, H);
-  for (let i = 0; i < 14; i++) { const p = (f * 0.008 + i / 14) % 1, x = W * (0.3 + 0.4 * ((i * 37) % 10) / 10) + Math.sin(p * 6 + i) * 20 + p * 80, y = H * (0.95 - p * 0.9), r = (30 + p * 80) * amt; ctx.globalAlpha = 0.85 * (1 - p) * amt; ctx.fillStyle = '#5b524c'; ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke(); }
-  ctx.globalAlpha = 1; s.t.needsUpdate = true;
-}
-export function drawTumbleweed(s, f) {
-  const { ctx, W, H } = s, r = rng(5); ctx.clearRect(0, 0, W, H); ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(-f * 0.25);
-  for (let i = 0; i < 26; i++) { const a0 = r() * 7, a1 = a0 + 1 + r() * 2.5, rr = W * (0.18 + r() * 0.2); ctx.strokeStyle = i % 3 ? '#8a6a3c' : INK; ctx.lineWidth = i % 3 ? 5 : 3; ctx.beginPath(); ctx.arc((r() - 0.5) * 20, (r() - 0.5) * 20, rr, a0, a1); ctx.stroke(); }
-  ctx.restore(); s.t.needsUpdate = true;
-}
-// falling leaves around a point (world)
-export function makeLeaves(scene, n = 12) {
-  const ms = []; for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.08), new THREE.MeshBasicMaterial({ color: '#8a9a3c', side: THREE.DoubleSide })); m.userData.noNormal = true; m.visible = false; scene.add(m); ms.push(m); }
-  return (f, x, z, on) => ms.forEach((m, i) => { m.visible = on; const t = (f * 0.01 + i / n) % 1; m.position.set(x + Math.sin(i * 7 + t * 6) * 1.5, 4 - t * 4, z + Math.cos(i * 3) * 1.2); m.rotation.set(t * 9 + i, t * 5, 0); });
-}
+// decaying oscillation after a hit (tree shake, wobble): sum over hits of a*exp(-k t)*sin(w t)
+export function shake(f,hits){ let s=0; for(const [f0,a,k,w] of hits) if(f>=f0) s+=a*Math.exp(-(f-f0)*k)*Math.sin((f-f0)*w); return s; }
+// ballistic flight from p0 to p1 in T frames (y up), returns position; G in m/frame^2 (9.8/900 at 30 fps)
+export const G=9.8/900;
+export function ballistic(p0,p1,T,t,g=G){ const vy0=(p1[1]-p0[1]+0.5*g*T*T)/T, u=t/T; return [p0[0]+(p1[0]-p0[0])*u, p0[1]+vy0*t-0.5*g*t*t, p0[2]+(p1[2]-p0[2])*u]; }

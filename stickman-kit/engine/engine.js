@@ -1,121 +1,62 @@
-// Toon/texture helpers, character card, ink + hatching + paper post-pass.
-import * as THREE from 'three';
-import { CARD_M, CARD_PX, PPM, GROUND_PX, drawCharacter } from '../rig/rig.js';
-export { THREE };
-
-let gradMap;
-export function grad() {
-  if (gradMap) return gradMap;
-  gradMap = new THREE.DataTexture(new Uint8Array([92, 92, 92, 255, 178, 178, 178, 255, 255, 255, 255, 255]), 3, 1, THREE.RGBAFormat);
-  gradMap.minFilter = gradMap.magFilter = THREE.NearestFilter; gradMap.needsUpdate = true; return gradMap;
+// engine/engine.js — renderer, toon materials, canvas textures, the ink/hatching/paper post-pass, character card
+// No GPU needed: runs on SwiftShader in headless Chromium. Deterministic: all noise is seeded by frame number.
+export function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+export function createRenderer(THREE,W,H){ const r=new THREE.WebGLRenderer({antialias:false, preserveDrawingBuffer:true});
+  r.setPixelRatio(1); r.setSize(W,H); document.body.appendChild(r.domElement);
+  r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate=false; return r; }
+export function makeCtex(THREE){ return function ctex(w,h,draw,rep=[1,1],srgb=true){ const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'); draw(g,w,h);
+  const t=new THREE.CanvasTexture(c); if(srgb) t.colorSpace=THREE.SRGBColorSpace; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rep[0],rep[1]); t.anisotropy=8; return t; }; }
+export function makeToon(THREE){ const grad=new THREE.DataTexture(new Uint8Array([70,70,70,255,150,150,150,255,255,255,255,255]),3,1); grad.minFilter=grad.magFilter=THREE.NearestFilter; grad.needsUpdate=true;
+  return (color,o={})=>new THREE.MeshToonMaterial({color,gradientMap:grad,...o}); }
+// a flat character card: the 2D InkMan canvas on a plane that casts a real shadow and gets ink edges in the post pass
+export function makeCard(THREE, man, CARD_W, CARD_H){ const tex=new THREE.CanvasTexture(man.c); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=8; tex.generateMipmaps=true;
+  const card=new THREE.Mesh(new THREE.PlaneGeometry(CARD_W,CARD_H), new THREE.MeshBasicMaterial({map:tex,transparent:true,alphaTest:0.04,side:THREE.DoubleSide,fog:false}));
+  card.castShadow=true; card.receiveShadow=false;
+  card.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:tex,alphaTest:0.5,side:THREE.DoubleSide});
+  card.userData.nmat=new THREE.ShaderMaterial({ uniforms:{map:{value:tex}}, side:THREE.DoubleSide,
+    vertexShader:'varying vec2 vUv; void main(){vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'uniform sampler2D map; varying vec2 vUv; void main(){ if(texture2D(map,vUv).a<0.5) discard; gl_FragColor=vec4(0.5,0.5,1.0,1.0);}' });
+  card.userData.tex=tex; return card; }
+// ink edges (depth+normal), screen-space hatching in shadows, bloom on HDR highlights, distance haze, paper grain, vignette, grade
+export function makePost(THREE, renderer, camera, W, H){
+  // ---------- post (ink lines, hatching, paper) ----------
+  const nRT=new THREE.WebGLRenderTarget(W,H,{depthTexture:new THREE.DepthTexture(W,H),type:THREE.UnsignedByteType});
+  const mRT=new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:4});
+  const normalMat=new THREE.MeshNormalMaterial();
+  const postMat=new THREE.ShaderMaterial({ uniforms:{tColor:{value:mRT.texture},tNormal:{value:nRT.texture},tDepth:{value:nRT.depthTexture},res:{value:new THREE.Vector2(W,H)},cn:{value:camera.near},cf:{value:camera.far},fr:{value:0},ink:{value:new THREE.Color('#211712')}},
+    vertexShader:'varying vec2 vUv; void main(){vUv=uv; gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:[
+    'uniform sampler2D tColor,tNormal,tDepth; uniform vec2 res; uniform float cn,cf,fr; uniform vec3 ink; varying vec2 vUv;',
+    'float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float vn(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),u.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),u.x),u.y);}',
+    'float lin(float d){ float z=d*2.-1.; return 2.*cn*cf/(cf+cn-z*(cf-cn)); }',
+    'void main(){ vec2 px=1./res; vec2 g=gl_FragCoord.xy; float bo=floor(fr/2.);',
+    ' vec2 wob=(vec2(vn(g*0.02+bo*1.7),vn(g*0.02+31.+bo*1.3))-0.5)*2.*px*3.2; vec2 uv=vUv+wob;',
+    ' float dc=lin(texture2D(tDepth,uv).r); vec3 nc=texture2D(tNormal,uv).rgb*2.-1.; float ed=0.,en=0.; float r=2.8;',
+    ' for(int i=0;i<8;i++){ float a=float(i)*0.7853982; vec2 o=vec2(cos(a),sin(a))*r*px; float d=lin(texture2D(tDepth,uv+o).r); ed=max(ed,abs(d-dc)/dc); vec3 n=texture2D(tNormal,uv+o).rgb*2.-1.; en=max(en,1.-dot(nc,n)); }',
+    ' float far=smoothstep(10.,70.,dc); float edge=max(smoothstep(0.05,0.11,ed),smoothstep(0.3,0.6,en)); edge*=(1.-far*0.85);',
+    ' vec3 col=texture2D(tColor,vUv).rgb;',
+    ' float dd=lin(texture2D(tDepth,vUv).r); float sk0=step(0.9995, texture2D(tDepth,vUv).r); col=mix(col, vec3(1.0,0.62,0.55)*0.95, smoothstep(5.,45.,dd)*0.3*(1.-sk0));',
+    ' vec3 bl=vec3(0.); for(int i=0;i<28;i++){ float a=float(i)*2.39996; vec2 o=vec2(cos(a),sin(a))*(3.+float(i)*1.9)*px; vec3 c2=texture2D(tColor,vUv+o).rgb; bl+=max(c2-vec3(1.1),0.)*(1.-float(i)/30.); } col+=bl*0.14*vec3(1.0,0.78,0.5);',
+    ' float lum=dot(col,vec3(0.2126,0.7152,0.0722));',
+    ' float sky=step(0.9995, texture2D(tDepth,vUv).r);',
+    ' float hv=(g.x+g.y)/11.+vn(g*0.025)*0.9; float l1=1.-smoothstep(0.05,0.13,abs(fract(hv)-0.5));',
+    ' float hv2=(g.x-g.y)/13.+vn(g*0.03+7.)*0.9; float l2=1.-smoothstep(0.05,0.12,abs(fract(hv2)-0.5));',
+    ' float brk=smoothstep(0.25,0.55,vn(g*vec2(0.012,0.03)+bo*0.3));',
+    ' float s1=1.-smoothstep(0.07,0.15,lum), s2=1.-smoothstep(0.025,0.055,lum);',
+    ' float hatch=(l1*s1+l2*s2*0.9)*brk*(1.-far)*(1.-sky)*0.55;',
+    ' vec3 inkL=ink; col=mix(col,inkL*0.9+col*0.25,clamp(hatch,0.,1.)); col=mix(col,inkL,edge*0.9);',
+    ' col=col/(1.+col*0.2); col=pow(max(col,0.),vec3(1./2.2)); float lg=dot(col,vec3(0.3,0.59,0.11)); col=mix(col, mix(vec3(0.25,0.18,0.32),vec3(1.0,0.93,0.8),lg), 0.22*(1.-sky));',
+    ' float paper=vn(g*0.5)*0.5+vn(g*0.12)*0.35+vn(g*vec2(0.02,0.9))*0.15; col*=0.94+0.1*paper;',
+    ' vec2 q=vUv-0.5; col*=mix(0.86,1.04,smoothstep(0.9,0.3,length(q*vec2(1.0,0.8))));',
+    ' col=mix(col,col*vec3(1.03,0.98,0.95),0.5); gl_FragColor=vec4(col,1.); }'].join('\n'), depthTest:false, depthWrite:false });
+  const postScene=new THREE.Scene(); const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),postMat); quad.frustumCulled=false; postScene.add(quad); const postCam=new THREE.Camera();
+  function render(scene, L0, f){ postMat.uniforms.fr.value=f;
+    const saved=L0.map(m=>m.material); L0.forEach(m=>m.material=m.userData.nmat||normalMat);
+    camera.layers.set(0); renderer.setRenderTarget(nRT); renderer.setClearColor(new THREE.Color(0.5,0.5,1.0),1); renderer.clear(); renderer.render(scene,camera);
+    L0.forEach((m,i)=>m.material=saved[i]);
+    camera.layers.enableAll(); renderer.shadowMap.needsUpdate=true; renderer.setRenderTarget(mRT); renderer.setClearColor(0x000000,1); renderer.clear(); renderer.render(scene,camera);
+    renderer.setRenderTarget(null); renderer.render(postScene,postCam); }
+  return { mat:postMat, render };
 }
-const cache = {};
-export function toon(color, extra = {}) { const k = color + JSON.stringify(extra); return cache[k] || (cache[k] = new THREE.MeshToonMaterial({ color, gradientMap: grad(), ...extra })); }
-export function toonTex(tex) { return new THREE.MeshToonMaterial({ map: tex, gradientMap: grad() }); }
-export function canvasTex(w, h, draw) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
-}
-
-// ---------- character card ----------
-// a flat transparent card that casts a real shadow + a soft contact shadow under the feet
-export class CharacterCard {
-  constructor(scene, spec) {
-    this.spec = spec;
-    this.canvas = document.createElement('canvas'); this.canvas.width = this.canvas.height = CARD_PX;
-    this.ctx = this.canvas.getContext('2d');
-    this.tex = new THREE.CanvasTexture(this.canvas); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = 4;
-    const geo = new THREE.PlaneGeometry(CARD_M, CARD_M); geo.translate(0, CARD_M / 2 - (CARD_PX - GROUND_PX) / PPM, 0);
-    this.mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: this.tex, transparent: true, alphaTest: 0.08, side: THREE.DoubleSide }));
-    this.mesh.castShadow = true; this.mesh.renderOrder = 2; this.mesh.userData.card = true;
-    this.mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: this.tex, alphaTest: 0.5 });
-    const nm = new THREE.MeshBasicMaterial({ color: 0x8080ff, map: this.tex, alphaTest: 0.5, side: THREE.DoubleSide });
-    nm.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb = vec3(0.5,0.5,1.0);'); };
-    this.mesh.userData.normalMat = nm;
-    scene.add(this.mesh);
-    const cs = canvasTex(128, 128, g => { const r = g.createRadialGradient(64, 64, 4, 64, 64, 62); r.addColorStop(0, 'rgba(40,25,15,0.62)'); r.addColorStop(1, 'rgba(40,25,15,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
-    this.contact = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.45), new THREE.MeshBasicMaterial({ map: cs, transparent: true, depthWrite: false }));
-    this.contact.rotation.x = -Math.PI / 2; this.contact.renderOrder = 1; this.contact.userData.noNormal = true; scene.add(this.contact);
-    this.show(false);
-  }
-  show(v) { this.mesh.visible = v; this.contact.visible = v; }
-  // st: actor state {x,z,F,p,...}; draws the character then extra card FX
-  draw(st, f, yaw, extra) {
-    this.show(true);
-    this.mesh.position.set(st.x, st.yw || 0, st.z); this.mesh.rotation.y = yaw;
-    const s = this.spec.scale || 1; this.contact.position.set(st.x, 0.012, st.z); this.contact.scale.setScalar(s * (1 - Math.min(0.6, (st.yw || 0) + (st.p.y || 0) * 1.5)));
-    this.ctx.clearRect(0, 0, CARD_PX, CARD_PX);
-    const sk = drawCharacter(this.ctx, { ...this.spec, ...(st.specOver || {}) }, st.p, { facing: st.F, f, ...st.opts });
-    if (extra) extra(this.ctx, sk);
-    this.tex.needsUpdate = true;
-    return sk;
-  }
-}
-
-// ---------- post ----------
-export const POST_FRAG = /* glsl */`
-uniform sampler2D tColor, tDepth, tNormal; uniform vec2 res; uniform float near, far, seed, fogNear, fogFar;
-varying vec2 vUv;
-float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
-float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
-  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
-float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*noise(p); p*=2.03; a*=.5; } return v; }
-float lin(vec2 uv){ float z = texture2D(tDepth, uv).x; return (near*far)/(far - z*(far-near)); }
-void main(){
-  vec2 px = 1./res;
-  vec2 wob = (vec2(noise(vUv*res/38. + seed), noise(vUv*res/38. + seed + 17.)) - .5) * 2.4 * px;
-  vec2 uv = vUv + wob;
-  vec3 col = texture2D(tColor, vUv).rgb;
-  float d = lin(uv), o = 1.7;
-  float lap = abs(lin(uv - vec2(o,0.)*px) + lin(uv + vec2(o,0.)*px) + lin(uv + vec2(0.,o)*px) + lin(uv - vec2(0.,o)*px) - 4.*d) / max(d, 0.5);
-  float edge = smoothstep(0.016, 0.045, lap);
-  vec3 nl = texture2D(tNormal, uv - vec2(o,0.)*px).xyz*2.-1., nr = texture2D(tNormal, uv + vec2(o,0.)*px).xyz*2.-1.;
-  vec3 nu = texture2D(tNormal, uv + vec2(0.,o)*px).xyz*2.-1., nd = texture2D(tNormal, uv - vec2(0.,o)*px).xyz*2.-1.;
-  edge = max(edge, smoothstep(0.18, 0.5, (1.-dot(nl,nr)) + (1.-dot(nu,nd))));
-  float fogF = smoothstep(fogNear, fogFar, d);
-  edge *= (1. - fogF*0.92) * (0.75 + 0.35*noise(vUv*res/6. + seed*3.));
-  float lum = dot(col, vec3(.299,.587,.114)); vec2 sp = vUv*res;
-  float h1 = smoothstep(.55, .25, lum) * step(.5, fract((sp.x + sp.y)/9.));
-  float h2 = smoothstep(.36, .16, lum) * step(.5, fract((sp.x - sp.y)/9.));
-  float hatch = max(h1, h2) * (1.-fogF) * (0.35 + 0.4*noise(sp/22.));
-  col = mix(col, col*0.55, hatch*0.55);
-  col = mix(col, vec3(.11,.085,.065), clamp(edge,0.,1.));
-  col *= 0.93 + 0.09*fbm(vUv*res/3.2) + 0.03*noise(vec2(vUv.x*res.x/1.4, vUv.y*res.y/60.));
-  col = mix(col, col*vec3(1.03,0.99,0.92), 0.5);
-  vec2 q = vUv - .5; col *= 1. - dot(q*vec2(1.2,0.8), q*vec2(1.2,0.8))*0.55;
-  gl_FragColor = vec4(col, 1.);
-  #include <colorspace_fragment>
-}`;
-
-export class InkPost {
-  constructor(renderer, W, H) {
-    this.r = renderer;
-    const dt = new THREE.DepthTexture(W, H); dt.type = THREE.UnsignedIntType;
-    this.rtC = new THREE.WebGLRenderTarget(W, H, { depthTexture: dt }); this.rtC.texture.colorSpace = THREE.SRGBColorSpace;
-    this.rtN = new THREE.WebGLRenderTarget(W, H);
-    this.nmat = new THREE.MeshNormalMaterial();
-    this.mat = new THREE.ShaderMaterial({
-      uniforms: { tColor: { value: this.rtC.texture }, tDepth: { value: dt }, tNormal: { value: this.rtN.texture }, res: { value: new THREE.Vector2(W, H) }, near: { value: 0.1 }, far: { value: 600 }, seed: { value: 0 }, fogNear: { value: 30 }, fogFar: { value: 150 } },
-      vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: POST_FRAG,
-    });
-    this.scene = new THREE.Scene(); this.scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat));
-    this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  }
-  render(scene, camera, f) {
-    const u = this.mat.uniforms; u.seed.value = Math.floor(f / 3) * 1.37; u.near.value = camera.near; u.far.value = camera.far;
-    u.fogNear.value = scene.fog.near; u.fogFar.value = scene.fog.far;
-    this.r.setRenderTarget(this.rtC); this.r.render(scene, camera);
-    const saved = [];
-    scene.traverse(o => {
-      if (!o.isMesh) return; saved.push([o, o.material, o.visible]);
-      if (o.userData.noNormal) o.visible = false;
-      else if (o.userData.normalMat) o.material = o.userData.normalMat;
-      else if (o.material.transparent) o.visible = false;
-      else o.material = this.nmat;
-    });
-    const fog = scene.fog; scene.fog = null;
-    this.r.setRenderTarget(this.rtN); this.r.setClearColor(0x8080ff); this.r.clear(); this.r.render(scene, camera);
-    scene.fog = fog; for (const [o, m, v] of saved) { o.material = m; o.visible = v; }
-    this.r.setRenderTarget(null); this.r.render(this.scene, this.cam);
-  }
-}
+// load a character spec named in the page URL (?spec=specs/foo.json); defaults to the hero
+export async function loadSpecFromURL(){ const q=new URLSearchParams(location.search); const s=q.get('spec'); if(!s) return {}; const r=await fetch('/'+s); return await r.json(); }
