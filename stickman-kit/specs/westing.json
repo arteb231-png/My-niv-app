@@ -1,0 +1,8 @@
+{"name":"Вестингауз",
+ "body":{"torso":0.34,"upperArm":0.22,"foreArm":0.22,"thigh":0.28,"shin":0.28,"headR":0.21,"torsoW":1.25,"limbW":1.0,"taper":0.9},
+ "head":{"shape":"wide","skin":"#f2d6bd","hair":{"style":"short","color":"#8d8580"}},
+ "face":{"eyes":"sleepy","brows":"bushy","browColor":"#8d8580","blush":0.6,"extras":["moustache"]},
+ "clothes":{"top":{"type":"jacket","color":"#3f7a46","shirt":"#f6f1e6","tie":"#8a2a3c"},
+  "bottom":{"type":"trousers","color":"#2f3a30"},"shoes":{"type":"shoes","color":"#1f1a1a"}},
+ "accessories":[{"type":"hat","color":"#26222c","band":"#3f7a46"}],
+ "motion":{"walkBounce":0.5,"lean":0,"energy":0.8,"idleSway":0.5,"armSwing":0.6,"stride":0.9}}

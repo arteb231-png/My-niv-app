@@ -1,0 +1,8 @@
+{"name":"Томас Едісон",
+ "body":{"torso":0.33,"upperArm":0.22,"foreArm":0.22,"thigh":0.27,"shin":0.27,"headR":0.215,"torsoW":1.35,"limbW":1.0,"taper":0.9},
+ "head":{"shape":"circle","skin":"#f0d3bb","hair":{"style":"short","color":"#d9d5cf"}},
+ "face":{"eyes":"oval","brows":"bushy","browColor":"#8a8078","blush":0.7,"extras":["wrinkles"]},
+ "clothes":{"top":{"type":"jacket","color":"#b8692c","shirt":"#f6f1e6","tie":"#2a1d17"},
+  "bottom":{"type":"trousers","color":"#4a3a2c"},"shoes":{"type":"shoes","color":"#2a1d17"}},
+ "accessories":[],
+ "motion":{"walkBounce":0.5,"lean":-0.04,"energy":0.9,"idleSway":0.6,"armSwing":0.6,"stride":0.9}}

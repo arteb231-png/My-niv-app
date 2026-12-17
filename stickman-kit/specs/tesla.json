@@ -1,0 +1,8 @@
+{"name":"Нікола Тесла",
+ "body":{"torso":0.35,"upperArm":0.24,"foreArm":0.24,"thigh":0.33,"shin":0.33,"headR":0.19,"torsoW":0.82,"limbW":0.85,"taper":0.9},
+ "head":{"shape":"tallOval","skin":"#f2dcc2","hair":{"style":"short","color":"#1c1416"}},
+ "face":{"eyes":"oval","brows":"brush","blush":0.4,"extras":["moustache-small"]},
+ "clothes":{"top":{"type":"jacket","color":"#3e3f9a","shirt":"#f6f1e6","tie":"#1d1a22"},
+  "bottom":{"type":"trousers","color":"#2a2838"},"shoes":{"type":"shoes","color":"#1f1a1a"}},
+ "accessories":[],
+ "motion":{"walkBounce":0.7,"lean":0.06,"energy":1.1,"idleSway":0.7,"armSwing":0.9,"stride":1.1}}
