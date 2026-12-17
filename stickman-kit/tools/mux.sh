@@ -5,7 +5,7 @@
 set -euo pipefail
 FR=${1:?frames dir}; OUT=${2:?out.mp4}; WAV=${3:-}; FPS=${FPS:-30}; MAXMB=${MAXMB:-40}
 command -v ffmpeg >/dev/null || { echo "ffmpeg not found (run ./setup.sh)"; exit 1; }
-N=$(ls "$FR"/f*.png | wc -l); FIRST=$(ls "$FR"/f*.png | head -1 | sed -E 's/.*f0*([0-9]+)\.png/\1/'); [ -z "$FIRST" ] && FIRST=0
+N=$(ls "$FR"/f*.png | wc -l); FIRST=$(ls "$FR"/f*.png | sed -n 1p | sed -E 's/.*f0*([0-9]+)\.png/\1/'); [ -z "$FIRST" ] && FIRST=0
 DUR=$(python3 -c "print(f'{$N/$FPS:.3f}')")
 mkdir -p "$(dirname "$OUT")"
 if [ -n "$WAV" ] && [ -f "$WAV" ]; then
