@@ -4,15 +4,12 @@
 <body><script type="module">
 import * as M from './main.js';
 import { renderer } from '../../engine/stage.js';
-const out = document.createElement('canvas'); out.width = 1080; out.height = 1920;
-const octx = out.getContext('2d');
-window.TOTAL = M.TOTAL;
-window.renderFrame = async (f, q = 0.93) => {
-  M.frame(f);
-  octx.drawImage(renderer.domElement, 0, 0);
-  M.drawCaption(octx, f, 1080, 1920);
-  return out.toDataURL('image/jpeg', q);
-};
-await document.fonts.load('bold 78px "DejaVu Sans"');
+import { makeCaptions } from '../../engine/captions.js';
+const cap = await (await fetch('./captions.json')).json();
+const drawCap = makeCaptions(cap);
+const out = document.createElement('canvas'); out.width = 1080; out.height = 1920; const octx = out.getContext('2d');
+window.TOTAL = M.TOTAL; window.KEYF = M.KEYF;
+window.renderFrame = async f => { await M.frame(f); octx.drawImage(renderer.domElement, 0, 0); drawCap(octx, f, 1080, 1920); return out.toDataURL('image/jpeg', 0.93); };
+await document.fonts.load('bold 76px "DejaVu Sans"');
 window.READY = true;
 </script></body></html>
