@@ -1,0 +1,8 @@
+{"name":"друг-лікар",
+ "body":{"torso":0.32,"upperArm":0.22,"foreArm":0.22,"thigh":0.29,"shin":0.29,"headR":0.19,"torsoW":0.9,"limbW":0.9,"taper":0.9},
+ "head":{"shape":"circle","skin":"#f3e0c8","hair":{"style":"tufts","color":"#a5642e"}},
+ "face":{"eyes":"oval","brows":"brush","browColor":"#8a4e22","blush":0.8,"extras":["freckles"]},
+ "clothes":{"top":{"type":"jacket","color":"#c98f2a","shirt":"#f6f1e6","tie":"#2a3a6a"},
+  "bottom":{"type":"trousers","color":"#5a4a3c"},"shoes":{"type":"shoes","color":"#3a2620"}},
+ "accessories":[{"type":"glasses","style":"square","color":"#211712"}],
+ "motion":{"walkBounce":1.0,"lean":0.1,"energy":1.1,"idleSway":1.0,"armSwing":1.0,"stride":1.0}}

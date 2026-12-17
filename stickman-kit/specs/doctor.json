@@ -1,0 +1,8 @@
+{"name":"лікар — Земмельвайс",
+ "body":{"torso":0.33,"upperArm":0.23,"foreArm":0.23,"thigh":0.3,"shin":0.3,"headR":0.2,"torsoW":0.95,"limbW":0.9,"taper":0.9},
+ "head":{"shape":"egg","skin":"#f2dcc2","hair":{"style":"short","color":"#2e1f18"}},
+ "face":{"eyes":"oval","brows":"bushy","blush":0.5,"extras":["moustache","beard-stubble"]},
+ "clothes":{"top":{"type":"jacket","color":"#1f8a85","shirt":"#f6f1e6","tie":"#1d1a22"},
+  "bottom":{"type":"trousers","color":"#3b3a48"},"shoes":{"type":"shoes","color":"#2a1d17"}},
+ "accessories":[],
+ "motion":{"walkBounce":0.8,"lean":0.08,"energy":1.0,"idleSway":0.8,"armSwing":0.9,"stride":1.0}}

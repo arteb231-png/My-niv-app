@@ -1,0 +1,7 @@
+{"name":"священник",
+ "body":{"torso":0.34,"upperArm":0.21,"foreArm":0.21,"thigh":0.3,"shin":0.3,"headR":0.18,"torsoW":1.0,"limbW":0.85,"taper":0.9},
+ "head":{"shape":"tallOval","skin":"#eed8c0","hair":{"style":"none","color":"#9a9090"}},
+ "face":{"eyes":"sleepy","brows":"thin","browColor":"#9a9090","blush":0.3,"extras":["wrinkles"]},
+ "clothes":{"top":{"type":"dress","color":"#2a2734"},"bottom":{"type":"none","length":0.5,"flare":0.05},"shoes":{"type":"shoes","color":"#1a1616"}},
+ "accessories":[{"type":"sash","color":"#c9a23a"}],
+ "motion":{"walkBounce":0.3,"lean":0.02,"energy":0.6,"idleSway":0.4,"armSwing":0.3,"stride":0.8}}

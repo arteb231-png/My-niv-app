@@ -1,0 +1,8 @@
+{"name":"колега-джентльмен",
+ "body":{"torso":0.34,"upperArm":0.22,"foreArm":0.22,"thigh":0.27,"shin":0.27,"headR":0.21,"torsoW":1.3,"limbW":1.0,"taper":0.9},
+ "head":{"shape":"wide","skin":"#f0d3bb","hair":{"style":"none","color":"#5a4a40"}},
+ "face":{"eyes":"sleepy","brows":"bushy","browColor":"#6a5a50","blush":0.7,"extras":["moustache","wrinkles"]},
+ "clothes":{"top":{"type":"jacket","color":"#8a2a3c","shirt":"#f6f1e6","tie":"#e0b84a"},
+  "bottom":{"type":"trousers","color":"#2f2a36"},"shoes":{"type":"shoes","color":"#1f1a1a"}},
+ "accessories":[{"type":"hat","color":"#26222c","band":"#8a2a3c"},{"type":"glasses","style":"round","color":"#b88a2a"}],
+ "motion":{"walkBounce":0.4,"lean":-0.06,"energy":0.7,"idleSway":0.5,"armSwing":0.5,"stride":0.9}}
