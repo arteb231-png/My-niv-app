@@ -36,7 +36,10 @@ window.renderView=function(f=4){
   for(let i=0;i<n;i++){ const man=men[i], card=cards[i]; let name=slots[Math.min(i,slots.length-1)]; let flip=false; if(name.startsWith('flip:')){ flip=true; name=name.slice(5); } man.view='side'; if(name.startsWith('front:')){ man.view='front34'; name=name.slice(6); }
     const emo=emos[i]||(name==='neutral'||['happy','surprised','angry','sad'].includes(name)?name:(name==='action'||name==='proud'||name==='wave'?'happy':'neutral'));
     const x=(i-(n-1)/2)*spacing; const p=keyPose(name,man.prop,man.spec.motion,0,f+i*7,{cane:!!has(man.spec,'cane')}); const R=rig(p,man.prop);
-    man.draw(f,R,null,null,{[emo]:1},0,{speed:0,ghost:0,bang:0,slam:null,catch:null,sparkle:0,dust:[]},0);
+    // life preview params: &ffx=red_face,sweat,... (per slot, '-' = none) &talk=0,0.5,1 (mouth per slot) &blink=0,1 &breathe=0
+    const ffx=(Q.get('ffx')||'').split(',')[i], tk=(Q.get('talk')||'').split(',')[i], bl=+((Q.get('blink')||'').split(',')[i]||0);
+    man.setLife({blink:false, breathe:+(Q.get('breathe')??1), talk:tk&&tk!=='-'?()=>+tk:null, faceFx:ffx&&ffx!=='-'?()=>ffx.split('+').map(n=>({name:n,k:1,t:14})):null});
+    man.draw(f,R,null,null,{[emo]:1},bl,{speed:0,ghost:0,bang:0,slam:null,catch:null,sparkle:0,dust:[]},0);
     card.userData.tex.needsUpdate=true; card.position.set(x,Y0+CARD_H/2,0); card.scale.x=flip?-1:1;
     // contact shadow decal under the feet
     if(!card.userData.dec){ const d=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:cTex,transparent:true,depthWrite:false,fog:false})); d.rotation.x=-Math.PI/2; d.layers.set(1); scene.add(d); card.userData.dec=d; }

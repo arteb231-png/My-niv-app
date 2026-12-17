@@ -12,7 +12,7 @@ export const DEFAULT_SPEC={
   },
   head:{ shape:'bean',  // bean | circle | egg | square | tallOval | wide
     skin:'#f4e6cb', skinLight:'#fff8e8', skinShade:'#b8a3bf',
-    hair:{ style:'tufts', color:'#211712' } // tufts | none | short | bob | pigtails | bun | oseledets ; ribbon:'#hex' for pigtails
+    hair:{ style:'tufts', color:'#211712' } // tufts | none | short | bob | pigtails | bun | oseledets | twobuns | curls ; ribbon:'#hex' for pigtails/twobuns
   },
   face:{ eyes:'oval',   // oval (with highlights) | dot | sleepy | button
     brows:'brush',      // brush | thin | bushy | none
@@ -34,7 +34,7 @@ export const DEFAULT_SPEC={
       color:'#f6efe2', sole:'#fffaf2', far:'#6c6480', farSole:'#7e7690', accent:null }
   },
   accessories:[ {type:'cap', color:'#e8a12a', dark:'#b86d17'} ],
-  // cap | hat | wreath | headscarf | glasses | scarf | backpack | bag | cape | cane | sash
+  // cap | hat | panama{color,band} | sunhat{color,band,flower,tilt} | wreath | headscarf | glasses{style,color,tint:'#hex' = sunglasses} | scarf | backpack | bag | cape | cane | sash
   palette:{ ink:'#211712', far:'#33293d', rim:'#ffb257', paper:'#f4e6cb', ornament:'#d23a2e', cream:'#f6e7c8', lid:'#f6e8cf',
     farOrnament:'#6e2a35', farAccent:'#2a3566', farLace:'#7a6a3a', farSoleLine:'#3e3850' },
   motion:{ walkBounce:1.0, lean:0.13, energy:1.0, idleSway:1.0, armSwing:1.0, stride:1.0 }

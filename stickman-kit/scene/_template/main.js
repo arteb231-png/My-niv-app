@@ -1,57 +1,78 @@
 // scene/{{NAME}}/main.js — film scene scaffolded by make_scene.py (setting: {{SETTING}}, actors: {{CHARS}}).
 // Hybrid style: flat hand-inked 2D characters on cards, billboarded 60% toward the camera, inside a volumetric 3D ink/paper world.
-// URL params: ?a=specs/<a>.json&b=specs/<b>.json&c=specs/<c>.json
+// URL params: ?a=specs/<a>.json&b=...&c=...  &vo=<timing json>  &draft=1  &w=..&h=.. (render.py --aspect / --draft)
 import * as THREE from 'three';
 import { rig, sstep } from '../../rig/anim.js';
 import { createStage, emptyFx } from '../../engine/stage.js';
 import { stars, dust, makeLeaves, shake } from '../../engine/fx.js';
-import { buildStory, TOTAL, KEYF, B } from './story.js';
+import { loadTiming } from '../../engine/timeline.js';
+import { autoCamera, actorSubject, groupSubject, pointSubject, impactShake, dutch, punchIn } from '../../engine/camera.js';
+import { buildStory } from './story.js';
+import { installProps } from '../../engine/props.js';
 
 const SETTING='{{SETTING}}';
-const S=createStage({setting:SETTING});
-S.buildSetting(SETTING);
+const S=createStage({setting:SETTING, autoHaze:true});
+const built=S.buildSetting(SETTING);
+// WORLD (engine/world.js) — 3-plane world: foreground parallax at the frame edges, textured midground + seeded clutter,
+// layered horizon / real window views, ambient life (clouds, sway, birds, dust, crowd), time of day, sunbeams, weather.
+// Keys: timeOfDay morning|day|sunset|evening|night · weather clear|rain|snow|fog|leaves · seed · density 0..2 · foreground auto|none|branch|fence|
+// doorframe|table_edge|chair_back|shelf_edge|hanging_lamp|bus_rail · horizon auto|village|city|hills|field|coast · crowd 0..12 · sunbeams auto|true|false.
+// URL overrides: &time=night&weather=rain&seed=3&density=1.2&fg=branch&horizon=hills&crowd=6&beams=1   (&world=0 = old plain look)
+const WORLD={{WORLD}};
+const world=S.buildWorld(WORLD);
 const actors=await S.loadActors({{DEFAULTS}});
-const story=buildStory(actors.map(a=>({P:a.man.prop, M:a.man.spec.motion, spec:a.man.spec})));
-const N=actors.length;
-
-// depth of each actor's card (small offsets avoid z-fighting; put an actor BEHIND a prop by giving it a smaller z)
+const T=await loadTiming(S.Q.get('vo')||'{{VO}}',{seconds:{{SECONDS}}, ids:['hook','meet','react','bye']});
+const story=buildStory(actors.map(a=>({P:a.man.prop, M:a.man.spec.motion, spec:a.man.spec})), T);
+const {B,TOTAL}=story; const N=actors.length;
+// LIFE: lip-sync + face FX tracks from story.js (auto-blink + idle breathing are on by default; man.setLife({blink:false,breathe:0}) to stop)
+actors.forEach((a,i)=>a.man.setLife({talk:story.actors[i].talk||null, faceFx:story.actors[i].faceFx||null}));
+// PROPS (engine/props.js): S.prop('cake',x,y,z,{s,ry}) places one; actors[i].hold('phone',{hand:'L',from,to}) puts one in a hand
+installProps(S,actors);
+// e.g. actors[0].hold('phone',{from:B.meet,to:B.react});  S.prop('mug',0.6,0,0.5);
 const ZS = N===1 ? [0] : N===2 ? [0.0, 0.05] : [-0.05, 0.05, 0.0];
 
-// ---------- camera: [frame,[tx,ty,tz, azimuth°, elevation°, distance, fov]] ----------
-// Rules: azimuth 14–40° off side-on (never ~0 for long), low / looking up (negative elevation) for heroic or impact moments,
-// slow orbit or dolly so parallax shows depth, push-in on the twist/payoff. Frame so the actors fill 35–55% of the height
-// and nobody is cut off (widen distance for two-shots).
-const wide = N===1 ? 3.4 : N===2 ? 4.5 : 6.3;   // 9:16 is narrow: at FOV 42 the frame is only ~0.43·distance wide — widen for two-/three-shots
-const CAM=[
-  [0,            [0.0, 0.78, -0.2, 36, 2,  wide+0.2, 42]],
-  [B.meet,       [0.0, 0.82, -0.2, 28, 0,  wide,     42]],
-  [B.react,      [0.0, 0.92, -0.2, 22, -8, wide-0.35,42]],
-  [B.bye,        [0.0, 0.88, -0.2, 28, -4, wide-0.15,42]],
-  [TOTAL,        [0.0, 0.90, -0.2, 36, -8, wide-0.35,42]],
-];
-S.setCamera(CAM);
+// ---------- camera: autoCamera (engine/camera.js) — book rules built in (docs: SKILL.md §2a) ----------
+// One beat = one composition: {at, size:'EWS|WS|MS|MCU|CU|ECU|INSERT', subj, move:'push|pull|crane|arc|drift|flyby|master|hold', az?, cut?, whip?}
+// autoCamera frames each size from the actors' real heights (frameShot), adds 15–24-frame moves between beats, fills gaps > 3.5 s with
+// composition beats, keeps eye level (never below the shoulders), FOV 72 (CU 62, ECU/INSERT 60), arcs around people, and returns
+// warnings in cam.warn. Put beats on the first syllable of the key word: story.TL.word(lineId, 'слово').
+// Check with:  python3 tools/cam_log.py --scene <name>     (every book threshold, ok/WARN/FAIL, seconds)
+const AI=S.actorInfo, XS = N===1 ? [0.0] : N===2 ? [-0.45, 0.45] : [-0.8, 0.0, 0.8];   // the story's final positions
+const A=XS.map((x,i)=>actorSubject(AI[i],x,ZS[i],{id:i}));
+const all=A.length>1?groupSubject(...A):A[0];
+const cam=autoCamera([
+  {at:0, size:'MCU', subj:A[0], first:'flyin', move:'push', az:26, label:'hook'},                  // the first frame already moves
+  {at:B.meet, size:'WS', subj:all, move:'crane', az:30, label:'meet: wide'},
+  {at:B.meet+Math.round((B.react-B.meet)*0.6), size:'MS', subj:all, move:'drift', az:22, label:'two-shot'},
+  {at:B.react, size:'CU', subj:A[A.length-1], move:'push', az:30, label:'react CU'},
+  {at:B.bye, size:'MS', subj:all, move:'pull', az:28, label:'bye: pull back'},
+],{total:TOTAL});
+S.setCamera(cam.keys,{plan:cam.plan, people:cam.people});
+if(cam.warn.length) console.warn('autoCamera:',cam.warn.join(' | '));
+impactShake(S,{at:story.TL.at('react',0.55),frames:10,amp:0.5});   // shake ONLY on an impact, ≤ 0.5 s
 
-const leaves = SETTING==='yard' ? makeLeaves(S,14) : null;   // example world fx; call leaves(f,[{f0,n,center,spread}]) to drop leaves;
+const leaves = SETTING==='yard' ? makeLeaves(S,14) : null;
 const prev=(i,f)=> f>0 ? rig(story.actors[i].pose(f).p, actors[i].man.prop) : null;
 
-window.META={total:TOTAL, keys:KEYF, C:0, beats:B, setting:SETTING, actors:N};
+window.META={camPlan:cam.plan, camWarn:cam.warn, total:TOTAL, keys:story.KEYF, captions:story.TL.captions, C:0, beats:B, setting:SETTING, actors:N, vo:T.source||null, placeholderTiming:!!T.placeholder, hookWarn:story.TL.hookWarn, missingShots:story.TL.missing};
 window.renderFrame=async function(f,hero){
   S.applyCamera(f,hero);
-  const psi=S.yawCard(f);
+  if(built&&built.busScroll) built.busScroll(f);
   if(leaves) leaves(f,[]);
+  const qa=[];
   actors.forEach((a,i)=>{
     const st0=story.actors[i], s=st0.pose(f), R=rig(s.p,a.man.prop), e=st0.emo(f);
     const st={F:s.F, cx:R.hip[0], z:ZS[i]};
     const fx=emptyFx();
-    // placeholder fx: a small burst when the reaction starts, stars on the goodbye
-      stars(fx,f,B.bye+6,TOTAL,[R.head[0]+0.3,R.head[1]+0.25]);
-    const Rp=prev(i,f-1), Rpp=prev(i,f-2);
-    a.man.draw(f,R,Rp,Rpp,e.w,e.blink,fx,R.hip[0]);
+    stars(fx,f,B.bye+6,TOTAL,[R.head[0]+0.3,R.head[1]+0.25]);
+    a.man.draw(f,R,prev(i,f-1),prev(i,f-2),e.w,e.blink,fx,R.hip[0]);
     S.placeCard(a.card,st,f);
     S.footShadows(i*2,st,s.p,f);
-    // example of a prop contact point in WORLD space through the card transform (hand, head top ...):
-    //   const handW = S.cardW(st,f,R.handR);  const n = S.cardNormal(f);  // n = card normal, to offset a held prop in front of the card
+    S.updateProps(f,i,st,R);   // held props follow the hand
+    qa.push({st,R,P:a.man.prop,card:a.card});   // card -> pixel-accurate QA mask
+    //   const handW = S.cardW(st,f,R.handR);  const n = S.cardNormal(f);   // prop contact point in WORLD space
   });
+  S.qa(f,qa);                // logs actor screen boxes for tools/qa_frames.py
   S.POST.render(S.scene,S.L0,f);
   return true;
 };

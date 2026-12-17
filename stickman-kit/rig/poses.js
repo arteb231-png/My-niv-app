@@ -1,10 +1,12 @@
 // rig/poses.js — reusable key poses for stills/sheets, scaled by the character's proportions and motion personality
 import { clamp } from './anim.js';
+import { GESTURES, GESTURE_KEY_U, gesturePose } from './gestures.js';
 const shOf=(P,hip,lean,sq=1)=>[hip[0]+Math.sin(lean)*P.LT*0.84*sq, hip[1]+Math.cos(lean)*P.LT*0.84*sq];
 const pull=(root,t,max)=>{ const dx=t[0]-root[0], dy=t[1]-root[1], d=Math.hypot(dx,dy); return d>max?[root[0]+dx/d*max, root[1]+dy/d*max]:t; };
-export const POSES=['stand','walk','action','proud','wave','neutral','happy','surprised','angry','sad'];
+export const POSES=['stand','walk','action','proud','wave','neutral','happy','surprised','angry','sad'];   // + every rig/gestures.js name
 // name: a POSES entry; P: prop {LT,LUA,LLA,LTH,LSH,HR}; M: spec.motion; x: hip x; f: frame (idle sway / boil); opt.cane: near hand holds a cane
 export function keyPose(name,P,M,x=0,f=0,opt={}){
+  if(GESTURES[name]) return gesturePose(name,P,M,1,x,opt.u??GESTURE_KEY_U[name],f,opt);   // gestures library (rig/gestures.js)
   const Lg=P.LTH+P.LSH, A=P.LUA+P.LLA, k=Lg/0.535, E=M.energy;
   const stand=0.03+Lg*0.975; const sway=Math.sin(f*0.12)*0.012*M.idleSway;
   let hip=[x+sway,stand], lean=M.lean*0.55, tilt=-0.04, sq=1, footL=[x+0.1*k,0,0], footR=[x-0.08*k,0,0], hL, hR;

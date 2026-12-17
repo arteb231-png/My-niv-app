@@ -176,3 +176,199 @@ python3 engine/render.py --scene <name> --keys --out out/<name>_keys && python3 
 python3 engine/render.py --scene <name> --all --out out/<name>_film --mp4 out/<name>.mp4 --fps 30    # only after approval
 ```
 Scaffold tests: `scene/teststreet` (3 actors), `scene/testroom` (2), `scene/testyard` (1), `scene/testroof` (2). Skill text: `SKILL_films.md`; characters-skill patch: `SKILL_characters_patch.md`.
+
+## 11. Upgrade: voice-first, generator, gestures, locations, camera presets, QA, output (Dec 17, 2026)
+All general-purpose (no character or scene is hard-coded).
+
+**Voice-first** (`tools/vo.py`, `tools/subs.py`, `tools/stress_uk.json`, `engine/timeline.js`)
+- script JSON → stress/respelling (shared map + script "stress" + --stress file; per-engine dict allowed) → risky-word report (homographs, Latin, digits, caps, names, long words) → TTS → trim + measure each line (silencedetect also finds internal gaps) → target fit → WAV + timing JSON + .srt.
+- Engines: gemini (Charon, key only from $GEMINI_API_KEY, PCM s16le 24 kHz) | edge (uk-UA-OstapNeural, mp3). auto = Gemini for all lines, any failure → edge for ALL lines (never mixed). Parts cached per engine in <out>_parts/<engine>/ keyed by a hash of text+style+voice.
+- Fit: > target+3 % → internal gaps to --max-gap (0.6), pauses toward --min-pause (0.15), optional --max-speed atempo; leftovers reported in characters to cut; < target−10 % reported (--fill). Hook: phrase 1 > ~3 s → warning in the report and timing JSON (hookWarn).
+- `loadTiming(path,{seconds,ids})` falls back to a placeholder timing (placeholder:true) when the file is missing; `voiceTimeline(T,PLAN,{lead})` → TOTAL, shots, shot(id), shotAt(f), at(id,u), keys (3 per shot), captions, lineAt(f), hookWarn.
+
+**Characters** (`tools/new_character.py`, `rig/gestures.js`, `face/faces.js`)
+- Generator: parameters age/build/head/hair/headwear/facial/glasses/top/bottom/shoes/extras/stripes/skin/eyes/hue; --random --seed --count --prefix; 240 candidates per slot scored for distance to existing specs and within the cast (hue < 50° −6, same headwear −3, same hair −2, same head −1, same age+build −1.5). Elders never get pigtails/twobuns; adults/elders rarely shorts. Writes a "generated" block into each spec. --sheet / --cast-sheet (specs must be inside the kit root).
+- New face presets joy, laugh (tears 0.35), fear, rage, cry (tears 1), shock; aliases via `emoName`; `EMOTION_NAMES`. Tears are drawn by character.js (streams + animated drop).
+- Gestures: run, jump, fall, point, shrug, facepalm, wave, cry, laugh, cheer, think, bow, scared, angry_stomp, sit_ground. `gesturePose(name,P,M,F,x,u,f,o)`; storykit `gesture()`, `act()`, `emotion()`; keyPose accepts gesture names (sheet slots). Hand-to-face target sits below hat brims (faceAt).
+
+**Picture** (`engine/locations.js`, `engine/camera.js`, `engine/stage.js`, `tools/qa_frames.py`)
+- Locations school, shop, hospital, field, kitchen, bus (INDOOR set → room light/fog). Bus: no furniture between lens and aisle; `built.busScroll(f)` slides the outside.
+- Camera presets dollyIn/dollyOut/orbit/flyThrough/whip/snapCut/shotKeys (key lists) and handheld/punchIn/impactShake (per-frame fx applied inside applyCamera; deterministic noise).
+- `createStage({autoHaze:true})` scales fog near/far with camera distance/4. `S.qa(f,[{st,R,P}])` sets window.QA_INFO (actor screen boxes); render.py --keys writes qa.jsonl + captions.json; qa_frames.py flags SMALL (< 30 % height), CUT, LOWCON (< 0.11 contrast) with fix hints.
+- Template camera: wide = 3.4 / 4.5 / 6.3 by cast size, group shots at ≈ wide·0.8 (QA-clean on a 3-actor school test except the deliberate punch-in and the walk-in frame).
+
+**Output** (`engine/render.py`, `tools/mux.sh`, `tools/cover.py`, `tools/reframe.sh`, `tools/contact_sheet.py`)
+- render.py --draft (half size, ?draft=1 → 1024 shadow map), --step N (mp4 at fps/N), --aspect 9:16|16:9|1:1|4:5 (vertical FOV kept), --vo.
+- mux.sh: bash nullglob array (fixes exit 141 from `ls | head` under pipefail), concat list (frame gaps OK), SUBS=<srt> burn-in with the libass subtitles filter (style from subs.style_for), SUBPOS, KEEP_SRT, phone copy < MAXMB.
+- cover.py: frame or folder (--pick first|mid|last|N), --title/--sub banner, --badge, --size WxH crop. reframe.sh: 9:16 → 1:1 / 4:5 crop (16:9 = re-render).
+- doctor.py: environment (ffmpeg, libass, silencedetect, edge-tts, key), core files, py_compile, vo --check/--silent, generator, subs, test render, qa_frames; --fast skips the render.
+
+```bash
+python3 tools/vo.py scripts/<name>.json --out out/<name>_vo --target 30
+python3 tools/new_character.py --random --seed 5 --count 3 --prefix ep --cast-sheet out/ep_cast.png
+python3 make_scene.py <name> --chars ep_1,ep_2,ep_3 --setting school --vo out/<name>_vo_timing.json
+python3 engine/render.py --scene <name> --keys --draft --out out/<name>_keys_draft && python3 tools/qa_frames.py out/<name>_keys_draft
+python3 engine/render.py --scene <name> --all --out out/<name>_film --skip-existing
+SUBS=out/<name>_vo.srt KEEP_SRT=1 tools/mux.sh out/<name>_film out/<name>.mp4 out/<name>_vo.wav
+python3 tools/cover.py out/<name>_keys_draft --pick mid --title "…" --badge "1 або 2" --size 1080x1920 --out out/<name>_cover.png
+```
+
+## 12. Camera fix: never-static default (Dec 17, 2026)
+Feedback on the test film «Солоний тортик»: the camera felt almost static. Measured with `tools/cam_log.py` (before): per second the azimuth moved only ~0.5–1.8° and the distance ~0–1 %; the authored `dollyIn` went 4.35 → 4.30 (1 %), orbits swept 6°, the end shot 4°/1 %, handheld amp 0.3 (≈0.5°), punchIn amount 0.10. Cause: preset amplitudes were shrunk by QA-driven framing and shots held near-fixed keys between presets. There was no default motion.
+
+Fix (engine level, all scenes):
+- `cameraLife()` in `engine/camera.js`, applied in `stage.applyCamera` after the camera FX: azimuth ±5°·k triangle arc (period 250 f), elevation ±1.1°·k, distance ±6.5 %·k (period 300 f), target drift ±0.07 m·k. Intensity k: subtle 0.6, normal 1.0, dynamic 1.4 (default), off 0; `?cam=`, `createStage({cameraIntensity})`, `S.setCameraLife()`.
+- `S.holdCamera(f0,f1,fade=8)` for a deliberate still camera.
+- Whip smear in `engine/engine.js` post shader (uniform `smear`): |Δaz| > 1.6°/frame → horizontal blur 0.009·Δaz of the width, max 0.14.
+- handheld default amp 0.5 → 0.8, multipliers 1.6/1.0 → 2.4/1.5.
+- `S.camState` and `window.__stage` exposed for tools; new `tools/cam_log.py` per-shot motion report.
+- cake: hook reframed (target x −0.22 → 0.04, d +0.1) to keep the dad inside during the arc; punchIn 0.10 → 0.18.
+Result on cake: every shot ok; azimuth sweeps 6.6–17.6° per shot, distance change 6–37 %, mean speed 13–28 %/s, no still stretch.
+
+
+## 13. Camera rule book (Dec 17, 2026) — supersedes the camera parts of §11–12
+Source: the user's «ЄДИНА КНИГА ПРАВИЛ» v2.1 (§13 camera, §14 cuts/composition, §23 thresholds, А.6–А.7 spline, А.12 motion blur). Verbatim excerpts with line numbers are in `docs/camera_source_excerpts.md`. The checklist for authors is SKILL.md §2a. This section covers the internals.
+
+**engine/camera.js**
+- [ ] `CAM`: FOV 72 / CU 62 / ECU 60 / INSERT 60, TRANS 15–24 frames, FAST 4–8, WHIP_MAX 4, SHAKE_MAX 15, STILL_MAX 36 (target 24), MOVING_MIN 0.9, cuts ≤ 10/60 s (target 8), bare cuts ≤ 3, median take ≥ 5 s (target 7), compositions 28–40/60 s with a maximum gap of 3.5 s, static > 4 s at most twice, shot ≤ 11 s, roll 1–4° in 45–65 % of frames, ANG_JERK 4°/s, GEOM_CLEAR 0.15, CEIL_CLEAR 0.2, TARGET_MIN_Y 0.3.
+- [ ] Subjects: `actorSubject(S.actorInfo[i],x,z,{id})` (h, eye, shoulder, hr from the spec), `groupSubject(...)`, `pointSubject([x,y,z],size)`.
+- [ ] `frameShot(size,subj,{az,fov,dx,dy,margin})`: frame height Hf per size.
+
+  | Size | Hf | Target (ty) |
+  |---|---|---|
+  | EWS | h/0.10 | |
+  | WS | h/0.40 | 0.55h |
+  | MS | h/0.56 | |
+  | MCU | h/0.78 | eye − 0.13·Hf |
+  | CU | face 50 % W | eye − 0.12·Hf |
+  | ECU | face 65 % W | eye − 0.06·Hf (eyes at about 44 %) |
+  | INSERT | size/0.35 | |
+
+  - d = Hf / (2·tan(fov/2)). Camera height = eye + 0.06, so el = asin((camY − ty)/d).
+  - WS/MS/EWS then grow d by 4 % steps until `fits()` passes: every member's box (±(0.1 + 1.3·hr), feet to head top) projects inside the frame with a 10 % margin.
+- [ ] `moveEnd(v,move,{k,dir,sec})`: rate-based hold moves.
+
+  | Move | Rate |
+  |---|---|
+  | push | 4.5°/s + 8 % closer |
+  | pull | 3.5°/s + 7 % back |
+  | crane | el +7, ty +0.12 |
+  | arc | 7°/s |
+  | drift | 4°/s |
+  | flyby | 0.25 m/s |
+  | master | 5°/s |
+  | hold | none |
+
+  The hold end of a group shot is re-fitted with `fits()`.
+- [ ] `autoCamera(beats,{total})`:
+  - fills gaps > 3.5 s with composition beats (±14° arc, scale 0.76);
+  - transition length = clamp(14 + 3·travel, 15, 24) frames, starting 0.75·trans before `at`;
+  - handles cut (a key 1 frame earlier, ease 'cut'), whip (3–4 frames, ease 'whip') and first:'flyin' (d ×1.45, az +12, arriving at frame 12);
+  - clamps az to 10..42 and guards overlapping beats;
+  - **person detours**: it builds the real spline, finds every frame closer than 0.4 m to a person, pushes the middle of each run out (d ×1.12, el +3, repeated), and checks again (up to 6 passes);
+  - returns `{keys, plan, warn, people}`, where plan entries are `{start, arrive, size, subj:[ids], …}`.
+- [ ] `splineTrack(keys)`:
+  - PCHIP per channel, then a Gaussian with σ 3 frames inside each take;
+  - takes split at cuts (Δf ≤ 1 or 'cut') and whips;
+  - whip frames use a cubic ease-in-out;
+  - boundary frames stay exact.
+- [ ] Life: `cameraLife` gives az ±2.5°·k, el ±0.8, distance ±4 %, target drift 0.04 m and breathing of about 1 cm. Intensity defaults to `normal`. `cameraRoll(f,yawRate)` = 1.7·sin(2πf/170 + 0.7) + 1.5·tanh(yawRate/25).
+- [ ] FX:
+  - `handheld` is now a smooth drift plus roll;
+  - `punchIn` attack is clamped to 4–8 frames;
+  - `impactShake` runs ≤ 15 frames and adds roll;
+  - `dutch(S,{from,to,deg})`.
+
+**engine/stage.js**
+- [ ] `setCamera(keys,{interp:'legacy'|'spline', plan, people})`. Spline is the default, and legacy keeps the old per-segment easing.
+- [ ] `camPose(f)` is pure (track + FX + life + guards + roll) and is used by `applyCamera`, `camInfo(f)` and the motion blur.
+- [ ] Guards:
+  - camera height ≥ the tallest actor's shoulder (eye-level rule);
+  - ≤ `built.ceiling` − 0.2 (`roomShell` sets the ceiling);
+  - ≥ 0.15 m from solid meshes (`buildSolids`, Box3);
+  - ≥ 0.4 m from people (`people` from autoCamera).
+- [ ] Motion blur: `motion(f)` computes the near and far screen motion from `camPose(f−1)` itself, so it is deterministic with interleaved workers. The post shader blurs per pixel with mv = far + (near − far)·focus/depth, ×0.5 for a 180° shutter, with 16 taps on whips.
+- [ ] DOF:
+  - focus = d;
+  - aperture = 0.0085·min(1.25, 2/max(0.6, d)), ×1.4 when fov < 66;
+  - 16-tap gather, with the CoC capped at 0.009·H.
+- [ ] `QA_INFO` adds size, subj, transit, fov, roll and camGuard. `S.qa()` adds the head circle (hx, hy, hr) per actor.
+- [ ] `loadActors` fills `S.actorInfo[i]={h,eye,shoulder,hr}` from each spec.
+
+**engine/timeline.js**: `TL.word(lineId, word, off)` estimates a word's first syllable from its syllable share of the measured line, skipping pauses.
+
+**tools/cam_log.py**
+- [ ] Reads `S.camInfo` for every frame, with no pixels; one scene takes seconds.
+- [ ] Book checks, each reported as ok, WARN or FAIL:
+  - moving % (≥ 90) and longest still (≤ 36; target 24);
+  - cuts + whips per 60 s (≤ 10; target 8) and median take (≥ 5 s; target 7);
+  - composition changes (28–40/60 s), maximum composition (≤ 3.5 s ok, 11 s FAIL) and static compositions > 4 s (≤ 2);
+  - roll 1–4° in 45–65 % of frames;
+  - angular jerk (> 4°/s per frame) and speed jerk (> 10 % + 0.1 m/s), warnings only, as in the book;
+  - first frame moving and whip ≤ 4 frames;
+  - camera inside geometry or a person, ceiling clamps and eye-guard raises;
+  - mean screen speed in % W per frame (indoor dialogue 1.1–1.9, informative).
+- [ ] Composition change: a cut or whip, or since the last anchor a scale change ≥ 25 %, a view turn ≥ 25°, or a target move ≥ 0.5 m, with a 15-frame refractory period. `--json` writes everything.
+- [ ] Scenes that don't use stage.js (rooftop, orchard) are skipped politely.
+
+**tools/qa_frames.py**
+- [ ] The shot type comes from the plan size.
+- [ ] Level A: SMALL (WS/MS < 30 %, WS < 25 %, EWS exempt), CUT, HEADCUT (head radius ×1.15, ×1.0 in ECU), HIGHEYE, SUBBAND (eyes or mouth in 62–78 %), LOWCON.
+- [ ] Level B: EDGE (bystanders in MS/MCU, frames in transit), EYEHIGH20, DOF ratio (info only: flat cards measure around 1).
+
+**Conflicts with the older house style** (the book wins; see the SKILL.md §2a table):
+- FOV 42–46 → 72;
+- low camera → eye level;
+- 35–55 % height → depends on the shot size;
+- "nothing cut" → "no head cut";
+- nervous handheld → impact-only shake;
+- dollyIn 15–25 % everyday → push 3–10 % + arc (dollyIn kept for the payoff);
+- life dynamic → normal.
+
+**Cake v3 results** (re-planned with autoCamera):
+- Beats: 15 plus 2 fillers. Shot types: CU, ECU, MS, MCU, WS, INSERT ×3, crane, pull, fly-by, whip, dutch.
+- The jars moved onto a front-left side table, so the camera no longer flies through the boy.
+- cam_log: CAMERA OK. Moving 96 %, longest still 14 frames, 3 cuts/whips (6/60 s), median take 6.4 s (warning, target 7), max composition 3.4 s, roll 51 %, 0 frames inside geometry or people.
+- qa_frames on a 90-frame draft scan: 0 HEADCUT/CUT/SMALL; LOWCON only on the A/B plate frames.
+
+## 14. Upgrade: SFX, living characters, smooth camera, captions, pixel QA, props, age outfits (Dec 17, 2026)
+- **tools/sfx.py**: numpy synthesis at 48 kHz mono.
+  - `synth(name,var,rate)` returns float32. `LIB` maps a name to (fn, default dB, description).
+  - `mix(voice,cues,frames,fps,duck=6)`: sum the SFX → duck by 6 dB where the voice RMS is high → soft limiter at −1 dBFS.
+  - `cues_from_scene()` reads `META.sfx` plus the whips in `META.camPlan` ('whip' at each whip's start frame).
+- **tools/lipsync.py**: `envelope(wav,fps)` = 0.45·level(−26…−10 dBFS) + 0.55·syllable contrast vs. the local max (±9 frames). Silence below −42 dBFS → 0. vo.py stores it as `T.lipsync={fps,source,env}`.
+- **rig/character.js life layer**: `man.life={blink,breathe,seed,talk,faceFx}`, with `setLife`, `setTalk(fn)` and `setFaceFx(fn)`.
+  - `breathe(R,f)` offsets the chest, neck and head (hands stay fixed).
+  - `lifeFace(F,f,blink)` adds the auto-blink and quantises talk into closed/mid/open. The auto-blink is suppressed when happyArc>0.5, tears>0.5, eyeH<0.8 or lidAngry>1.05.
+  - `drawFaceFx(list,'under'|'over')`: the red_face tint goes under the hair; the lines, sweat, steam, sparks, hearts and ?/! go over it.
+  - storykit: `talkTrack(T,lines,o)`, `fx(name,f0,f1,{k,fade})`, `faceFx(...events)`.
+  - Sheet URL params: `&ffx=`, `&talk=`, `&blink=`, `&breathe=`.
+- **camera.js**: `jerkFrames(keys,{fps,lim})` lists the frames that break the book's jerk limits.
+  - `smoothMoves` runs inside autoCamera, up to 40 passes. It widens each offending transition (k0−2, k1+1), bounded by the other keys ±2 and by k1 ≤ at + TRANS_LONG/2.
+  - The plan's start/arrive are updated. Constants: `CAM.SPD_JERK=[0.1,0.1]`, `TRANS_LONG=45`.
+  - stage.js: soft guards (softplus knee 0.12 m). `addCameraFx(fn,range)` marks intentional frames, and `camInfo().intentional` lets cam_log.py skip them.
+- **subs.py write_ass**: PlayRes = the video size.
+  - One Dialogue per word; each shows the full cue with the active word in `\1c&H4AD8FF&`.
+  - Portrait font 0.039·H, outline 0.09·fs, shadow 0.035·fs, and maxc = (W−100)/(0.68·fs) characters per line.
+  - mux.sh builds the .ass when `<SUBS base>_timing.json` exists.
+- **Pixel QA**: `qaMask(card,headWorld,headR)` in stage.js draws the card canvas at 48×96 and projects every opaque cell (alpha ≥ 60) through `card.matrixWorld`.
+  - It returns `{x0,y0,x1,y1,h,cov,headOut,headY,edges}`.
+  - Occlusion by other meshes is ignored (it measures the planar card only).
+- **engine/props.js**: builders return {g, grip}; a held prop is re-centred on its grip.
+  - `S.updateProps` places it at `cardW(st,f,hand+off) + cardNormal·depth` (near hand 0.07, far hand −0.02), yaw = yawCard.
+- **new_character.py**: `OUTFIT[age]` holds weighted pools (top/bottom/shoes/headwear/extras/glasses) and saturation/value ranges.
+  - `--ages` cycles the ages over --count. Explicit flags override the pools.
+
+## 15. Universal 3-plane World & Atmosphere system (Dec 17, 2026)
+
+New modules: `engine/world.js` (`buildWorld`, `WORLD_DEFAULTS`, `worldOptsFromQuery`, `CROWD_Z`), `engine/world_layers.js` (`foregroundLayer`, `midgroundDetail`, `horizonLayer`, `windowViews`, `ambientLife`, `FOREGROUND_NAMES`, `HORIZON_NAMES`), `engine/atmosphere.js` (`TIME`, `TIME_NAMES`, `WEATHER_NAMES`, `makeSkyMaterial`, `applyTime`, `makeLamps`, `makeSunbeams`, `makeWeather`, `layer1`, `glowTex`), `engine/textures.js` (`TEX_NAMES`, `paintTexture`, `makeTexture(THREE,name,{seed,size,rep,tint,grime,ao,ink})`).
+
+- **Stage hooks:** `S.buildWorld(opts)` merges `createStage({world})`, opts and URL params and returns `{opts,info,parts,update}` (also `window.WORLD_INFO`); `S.setFogBase(near,far)`, `S.hemi`, `S.sky`, `S.setting`. `applyCamera` calls `world.update(f,30)` and builds the world lazily when URL world params are present. Camera solids skip `userData.noSolid`.
+- **Post pass:** new uniforms `hazeCol`, `hazeAmt`, `moodMul`, `moodAdd` (defaults = previous look).
+- **Locations:** room / `roomShell` set `built.room`; `windowPane` glass carries `userData.window` and goes to `built.windows`; `ceilingLamp` is a swaying group in `built.lamps`; bus windows scroll.
+- **Foreground anchoring:** world-space element at the averaged unprojected NDC corner over camera poses f±36 within the current take: real parallax, but it stays at the frame edge.
+- **Window views:** shader with parallax layers at 40/12/4 m behind the glass (sky matches the time of day; weather painted in).
+- **Seed variation:** seed≠1 shifts the hue of mid-size coloured props (greens kept) and re-dresses textured walls/floors.
+- **Back-compat:** opt-in only; without `buildWorld` or URL params old scenes render as before (`cake`, `orchard` verified).
+- **Scaffold:** `make_scene.py --time --weather --seed --density --foreground --horizon --crowd --sunbeams` → `const WORLD={...}` in main.js. Doctor: "world system" check.
+- **Previews:** `out/preview_world_planes.png`, `out/preview_world_time.png`, `out/preview_world_weather.png`.

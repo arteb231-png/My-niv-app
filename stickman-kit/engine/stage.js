@@ -6,11 +6,19 @@
 //   world builders: receding ground, paths, grass tufts, fences/rails/kerbs in depth, volumetric trees, houses with
 //   side walls, buildings, benches, foreground framing clumps, hills/trees/village backgrounds with haze
 //   contact-shadow decals, the ink/paper post-pass
-//   setting presets: yard | street | room | rooftop
+//   setting presets: yard | street | room | rooftop | school | shop | hospital | field | kitchen | bus (engine/locations.js) | empty
+//   o.autoHaze: thin the fog on wide shots (camera distance > 4 m) so far characters keep their contrast
+//   camera FX hooks (engine/camera.js presets): S.addCameraFx(fn(f,c)->c) — handheld shake, punch-in, whip ...
+//   ?draft=1 in the URL: smaller shadow maps (render.py --draft)
 import * as THREE from 'three';
 import { track, clamp, lerp } from '../rig/anim.js';
 import { makePost, makeCard, mulberry } from './engine.js';
 import { InkMan, CARD_W, CARD_H, Y0 } from '../rig/character.js';
+import { cameraLife, cameraRoll, splineTrack, CAMERA_INTENSITY, CAM } from './camera.js';
+const D2R=Math.PI/180;
+import { buildLocation, LOCATION_NAMES, INDOOR } from './locations.js';
+import { buildWorld as _buildWorld, worldOptsFromQuery } from './world.js';
+export const SETTINGS=['yard','street','room','rooftop','empty',...LOCATION_NAMES];
 
 export function createStage(o={}){
   const Q=new URLSearchParams(location.search);
@@ -20,7 +28,7 @@ export function createStage(o={}){
   renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate=false;
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera(o.fov||42, W/H, 0.1, 400);
-  const indoor=o.setting==='room';
+  const indoor=INDOOR.has(o.setting); const DRAFT=!!Q.get('draft');
   scene.fog=new THREE.Fog(new THREE.Color(o.fogColor||(indoor?'#e9dcc4':'#e6d9c2')), ...(o.fog||(indoor?[7,30]:[9,55])));
   const rnd=mulberry(o.seed||4242);
   function ctex(w,h,draw,rep=[1,1]){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h);
@@ -31,9 +39,9 @@ export function createStage(o={}){
   function add(m,{cast=true,recv=true}={}){ m.traverse(x=>{ if(x.isMesh){ x.castShadow=cast; x.receiveShadow=recv; L0.push(x);} }); scene.add(m); return m; }
   // ---------- light ----------
   const sunDir=new THREE.Vector3(...(o.sunDir||(indoor?[-0.55,0.75,0.6]:[-0.62,0.52,0.58]))).normalize();
-  const sun=new THREE.DirectionalLight(o.sunColor||'#ffd49a',o.sunI??3.3); scene.add(sun); scene.add(sun.target); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+  const sun=new THREE.DirectionalLight(o.sunColor||'#ffd49a',o.sunI??3.3); scene.add(sun); scene.add(sun.target); sun.castShadow=true; sun.shadow.mapSize.set(DRAFT?1024:2048,DRAFT?1024:2048);
   const sc=sun.shadow.camera; const sr=o.shadowRadius||6; sc.left=-sr; sc.right=sr; sc.top=sr; sc.bottom=-sr; sc.near=1; sc.far=50; sun.shadow.bias=-0.0006; sun.shadow.normalBias=0.025;
-  scene.add(new THREE.HemisphereLight(o.skyLight||'#bcd7ff', o.groundLight||'#7d7048', o.hemiI??1.9));
+  const hemi=new THREE.HemisphereLight(o.skyLight||'#bcd7ff', o.groundLight||'#7d7048', o.hemiI??1.9); scene.add(hemi);
   // ---------- sky ----------
   const skyMat=new THREE.ShaderMaterial({ side:THREE.BackSide, depthWrite:false, fog:false, uniforms:{},
     vertexShader:'varying vec3 vD; void main(){ vD=normalize(position); vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position=p.xyww; }',
@@ -73,7 +81,7 @@ export function createStage(o={}){
   function ground(kind='grass',size=120){ const m=new THREE.Mesh(new THREE.PlaneGeometry(size,size),toon('#ffffff',{map:tex[kind]||kind})); m.rotation.x=-Math.PI/2; return add(m,{cast:false}); }
   function path(a,b,w=1.1,kind='path',y=0.003){ const L=Math.hypot(b[0]-a[0],b[1]-a[1]); const m=new THREE.Mesh(new THREE.PlaneGeometry(L,w),toon('#ffffff',{map:tex[kind]}));
     m.rotation.x=-Math.PI/2; m.rotation.z=Math.atan2(b[1]-a[1],b[0]-a[0]); m.position.set((a[0]+b[0])/2,y,(a[1]+b[1])/2); return add(m,{cast:false}); }
-  function tuft(x,z,s=1){ const g=new THREE.Group(); const n=4+((x*7+z*3)|0)%3; for(let k=0;k<n;k++){ const c=new THREE.Mesh(new THREE.ConeGeometry(0.02*s,(0.13+0.07*rnd())*s,4),tuftMat[k%3]); c.position.set((k-n/2)*0.028*s,0.065*s,(rnd()-0.5)*0.04*s); c.rotation.z=(k-n/2)*0.25; c.rotation.x=(rnd()-0.5)*0.4; g.add(c); } g.position.set(x,0,z); g.rotation.y=rnd()*3; return add(g,{cast:false}); }
+  function tuft(x,z,s=1){ const g=new THREE.Group(); const n=4+((x*7+z*3)|0)%3; for(let k=0;k<n;k++){ const c=new THREE.Mesh(new THREE.ConeGeometry(0.02*s,(0.13+0.07*rnd())*s,4),tuftMat[k%3]); c.position.set((k-n/2)*0.028*s,0.065*s,(rnd()-0.5)*0.04*s); c.rotation.z=(k-n/2)*0.25; c.rotation.x=(rnd()-0.5)*0.4; g.add(c); } g.position.set(x,0,z); g.rotation.y=rnd()*3; g.userData.sway=0.5; return add(g,{cast:false}); }
   function scatterTufts(n,box,s=[0.8,1.5],skip=null){ for(let i=0;i<n;i++){ const x=box[0]+rnd()*(box[2]-box[0]), z=box[1]+rnd()*(box[3]-box[1]); if(skip&&skip(x,z)) continue; tuft(x,z,s[0]+rnd()*(s[1]-s[0])); } }
   function flowers(n,box,skip=null){ for(let i=0;i<n;i++){ const x=box[0]+rnd()*(box[2]-box[0]), z=box[1]+rnd()*(box[3]-box[1]); if(skip&&skip(x,z)) continue;
     const f=new THREE.Mesh(new THREE.SphereGeometry(0.025,6,4),toon(['#f4f0e0','#f3c13a','#d8352a','#a77fd8'][i%4])); f.position.set(x,0.09,z); add(f,{cast:false}); const st=new THREE.Mesh(new THREE.CylinderGeometry(0.004,0.004,0.09,4),tuftMat[0]); st.position.set(x,0.045,z); add(st,{cast:false}); } }
@@ -108,7 +116,7 @@ export function createStage(o={}){
       p.position.set(Math.cos(a)*rr*s,(0.35+rnd()*0.5)*s,Math.abs(Math.sin(a))*rr*s*0.8+0.05); canopy.add(p); }
     g.position.set(x,0,z); g.rotation.y=o.ry||0; add(g); g.userData.canopy=canopy; return g; }
   // ---------- houses / buildings with visible side walls and roof volume ----------
-  function windowOn(gp,frame='#3d5e9e',glass='#7fa3d8',shutters=true){ const fr=new THREE.Mesh(new THREE.BoxGeometry(0.66,0.66,0.04),toon(frame)); gp.add(fr); const wn=new THREE.Mesh(new THREE.BoxGeometry(0.52,0.52,0.05),toon(glass)); wn.position.z=0.01; gp.add(wn);
+  function windowOn(gp,frame='#3d5e9e',glass='#7fa3d8',shutters=true){ const fr=new THREE.Mesh(new THREE.BoxGeometry(0.66,0.66,0.04),toon(frame)); gp.add(fr); const wn=new THREE.Mesh(new THREE.BoxGeometry(0.52,0.52,0.05),toon(glass)); wn.position.z=0.01; wn.userData.extWindow=true; gp.add(wn);
     if(shutters){ const s1=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.62,0.04),toon('#d2463a')); s1.position.set(-0.45,0,0.02); gp.add(s1); const s2=s1.clone(); s2.position.x=0.45; gp.add(s2); } return gp; }
   function house(x,z,o={}){ const w=o.w??3.0, h=o.h??1.85, d=o.d??2.1, g=new THREE.Group();
     const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),toon('#ffffff',{map:o.wall==='brick'?tex.brick:tex.wall})); body.position.y=h/2; g.add(body);
@@ -120,7 +128,7 @@ export function createStage(o={}){
     { const gp=new THREE.Group(); windowOn(gp); gp.position.set(w/2+0.01,h*0.6,d*0.15); gp.rotation.y=Math.PI/2; g.add(gp); }
     const door=new THREE.Mesh(new THREE.BoxGeometry(0.06,1.3,0.65),toon('#8a5a32')); door.position.set(w/2+0.02,0.65,-d*0.26); g.add(door);
     if(o.chimney){ const c=new THREE.Mesh(new THREE.BoxGeometry(0.35,0.9,0.35),toon('#ffffff',{map:tex.brick})); c.position.set(w*0.25,h+1.3,-d*0.2); g.add(c); }
-    g.position.set(x,0,z); g.rotation.y=o.ry??0.6; return add(g); }
+    g.position.set(x,0,z); g.rotation.y=o.ry??0.6; g.userData.sway=1; return add(g); }
   function building(x,z,o={}){ const w=o.w??3.2, h=o.h??4.2, d=o.d??3.0, g=new THREE.Group(); const col=o.color||'#e6c9a0';
     const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),toon(col)); body.position.y=h/2; g.add(body);
     const plinth=new THREE.Mesh(new THREE.BoxGeometry(w+0.08,0.45,d+0.08),toon('#8d7f70')); plinth.position.y=0.225; g.add(plinth);
@@ -148,7 +156,7 @@ export function createStage(o={}){
   // ---------- backgrounds with haze ----------
   function hills(n=7,z=-26){ const hillMat=[toon('#88a85a'),toon('#7c9c56'),toon('#9bb46a')]; for(let i=0;i<n;i++){ const m=new THREE.Mesh(new THREE.SphereGeometry(1,24,12),hillMat[i%3]); m.scale.set(9+i*2,2.2+(i%3),5); m.position.set(-24+i*8.5,-0.6,z-(i%3)*7); add(m,{cast:false}); } }
   function lollipop(x,z,s,col){ const g=new THREE.Group(); const t=new THREE.Mesh(new THREE.CylinderGeometry(0.07*s,0.11*s,1.2*s,7),toon('#6e4e34')); t.position.y=0.6*s; g.add(t);
-    for(let k=0;k<3;k++){ const b=new THREE.Mesh(new THREE.IcosahedronGeometry((0.55-k*0.1)*s,1),toon(col)); b.position.set((k-1)*0.3*s,(1.45+k*0.25)*s,(k%2-0.5)*0.3*s); g.add(b); } g.position.set(x,0,z); return add(g); }
+    for(let k=0;k<3;k++){ const b=new THREE.Mesh(new THREE.IcosahedronGeometry((0.55-k*0.1)*s,1),toon(col)); b.position.set((k-1)*0.3*s,(1.45+k*0.25)*s,(k%2-0.5)*0.3*s); g.add(b); } g.position.set(x,0,z); g.userData.sway=1; return add(g); }
   function bgTrees(n=16,box=[-10,-20,10,-6],skip=null){ for(let i=0;i<n;i++){ const x=box[0]+rnd()*(box[2]-box[0]), z=box[1]+rnd()*(box[3]-box[1]); if(skip&&skip(x,z)) continue; lollipop(x,z,0.9+rnd()*0.8,['#5f9a3e','#4f8a35','#6aa544'][i%3]); } }
   function village(n=7,z=-16){ for(let i=0;i<n;i++){ const g=new THREE.Group(); const b=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.1,1.2),toon('#f1e6cf')); b.position.y=0.55; g.add(b); const r=new THREE.Mesh(new THREE.ConeGeometry(1.25,0.9,4),toon('#b98d4a')); r.rotation.y=Math.PI/4; r.scale.set(1,1,0.75); r.position.y=1.55; g.add(r);
     g.position.set(-12+i*3.8,0,z-(i%2)*3); g.rotation.y=rnd()*0.8-0.4; add(g); } }
@@ -156,7 +164,7 @@ export function createStage(o={}){
     if(i%3===0){ const c=new THREE.Mesh(new THREE.BoxGeometry(0.4,1.2,0.4),toon('#8d7f70')); c.position.set(m.position.x+0.4,h+0.6,m.position.z); add(c,{cast:false}); } } }
   // ---------- setting presets ----------
   const built={};
-  function buildSetting(name){
+  function buildSetting(name){ lastSetting=name;
     if(name==='yard'){
       ground('grass'); path([-4.5,0.1],[4.5,0.1],1.15); path([-1.0,-0.4],[-2.6,-4.4],0.9);
       const onPath=(x,z)=>Math.abs(z-0.1)<0.62&&x>-3&&x<3;
@@ -184,12 +192,12 @@ export function createStage(o={}){
       const left=new THREE.Mesh(new THREE.BoxGeometry(0.2,4.2,9),wl); left.position.set(-4.2,2.1,0.7); add(left);
       const right=new THREE.Mesh(new THREE.BoxGeometry(0.2,4.2,9),wl); right.position.set(4.6,2.1,0.7); add(right);
       // ceiling: closes the top of the frame when the low camera looks up (otherwise the black clear colour shows)
-      const ceil=new THREE.Mesh(new THREE.BoxGeometry(9.0,0.15,8.4),toon('#efe3cf')); ceil.position.set(0.2,3.55,0.5); add(ceil,{cast:false});
+      const ceil=new THREE.Mesh(new THREE.BoxGeometry(9.0,0.15,8.4),toon('#efe3cf')); ceil.position.set(0.2,3.55,0.5); add(ceil,{cast:false}); built.ceiling=3.47;
       for(const bx of [-2.6,2.8]){ const beam=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.22,8.4),toon('#7a5234')); beam.position.set(bx,3.38,0.5); add(beam); }
       for(const [x,z,w,d] of [[0,-3.48,14,0.06],[-4.08,0.7,0.06,9],[4.48,0.7,0.06,9]]){ const b=new THREE.Mesh(new THREE.BoxGeometry(w,0.22,d),toon('#7a5234')); b.position.set(x,0.11,z); add(b); }
       // window with light patch on the back wall
       const wf=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.7,0.08),toon('#6b4a30')); wf.position.set(-1.4,2.1,-3.47); add(wf);
-      const wg=new THREE.Mesh(new THREE.BoxGeometry(1.3,1.5,0.09),new THREE.MeshBasicMaterial({color:'#bfe0f5'})); wg.position.set(-1.4,2.1,-3.46); add(wg,{cast:false});
+      const wg=new THREE.Mesh(new THREE.BoxGeometry(1.3,1.5,0.09),new THREE.MeshBasicMaterial({color:'#bfe0f5'})); wg.position.set(-1.4,2.1,-3.46); wg.userData.window={w:1.3,h:1.5}; add(wg,{cast:false}); built.room={zb:-3.5,xl:-4.1,xr:4.5,hc:3.47}; built.windows=[wg];
       for(const [dx,dy,w,h] of [[0,0,0.05,1.5],[0,0,1.3,0.05]]){ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,0.1),toon('#6b4a30')); m.position.set(-1.4+dx,2.1+dy,-3.44); add(m,{cast:false}); }
       // door on the right wall side of the back wall, picture, shelf
       const door=new THREE.Mesh(new THREE.BoxGeometry(0.95,2.1,0.08),toon('#8a5a32')); door.position.set(2.4,1.05,-3.46); add(door);
@@ -227,19 +235,101 @@ export function createStage(o={}){
       crate(-2.4,1.4,1.3); crate(2.5,1.6,1.1,-0.2);
     } else if(name==='empty'){
       // sky + sun only: build a custom location in the scene's main.js (ground(), path(), house(), building(), tree() ...)
-    } else throw new Error('unknown setting '+name+' (yard|street|room|rooftop|empty)');
+    } else if(LOCATION_NAMES.includes(name)){ buildLocation(self,name,built);
+    } else throw new Error('unknown setting '+name+' ('+SETTINGS.join('|')+')');
+    if(built.ceiling!=null&&guard.ceil==null) guard.ceil=built.ceiling;
     return built;
   }
 
   // ---------- camera ----------
-  // keys: [frame, [tx,ty,tz, azimuth°, elevation°, distance, fov], ease?] ; az>0 = camera on the right-front; el<0 = low, looking up
-  let camT=null;
-  function setCamera(keys){ camT=track(keys); }
+  // keys: [frame, [tx,ty,tz, azimuth°, elevation°, distance, fov], ease?] ; az>0 = camera on the right-front; el>0 = camera above the target
+  // setCamera builds a TIME SPLINE (engine/camera.js splineTrack: PCHIP + Gaussian σ 0.1 s per take); {interp:'legacy'} = old per-segment easing
+  let camT=null, camTrack=null;
+  let camPlan=null; const planAt=f=>{ if(!camPlan) return null; let s=camPlan[0]; for(const p of camPlan){ if((p.start+p.arrive)/2<=f) s=p; } return s; }; const shotSizeAt=f=>{ const p=planAt(f); return p?p.size:null; };
+  function setCamera(keys,op={}){ if(op.plan) camPlan=op.plan; if(op.people) guard.people=op.people; if(op.interp==='legacy'){ camT=track(keys); camTrack={takes:[],cuts:[],whips:[]}; } else { camTrack=splineTrack(keys,op); camT=camTrack.at; } }
   const camAt=f=>camT(f);
-  function applyCamera(f,hero=false){ const c=camT(f); const az=THREE.MathUtils.degToRad(c[3]), el=THREE.MathUtils.degToRad(c[4]); const d=hero?c[5]*0.8:c[5];
-    camera.fov=c[6]; camera.updateProjectionMatrix();
-    camera.position.set(c[0]+d*Math.sin(az)*Math.cos(el), c[1]+d*Math.sin(el), c[2]+d*Math.cos(az)*Math.cos(el)); camera.lookAt(c[0],c[1],c[2]); camera.updateMatrixWorld();
-    sun.position.set(c[0]+sunDir.x*20,sunDir.y*20,sunDir.z*20); sun.target.position.set(c[0],0,0); sun.target.updateMatrixWorld(); return c; }
+  const camFx=[]; const addCameraFx=(fn,range)=>{ if(range) fn.range=range; camFx.push(fn); return fn; };
+  const intentional=f=>camFx.some(fx=>fx.range&&f>=fx.range[0]&&f<=fx.range[1]);   // impact shake etc.: deliberate jerks (excluded by cam_log, §23.1)
+  const fog0=[scene.fog.near,scene.fog.far];
+  // camera life ("never static" floor + breathing + roll): ?cam=subtle|normal|dynamic|off or createStage({cameraIntensity})
+  let lifeName=Q.get('cam')||o.cameraIntensity||'normal'; const holds=[]; let rollOn=o.cameraRoll??true;
+  const holdCamera=(f0,f1,fade)=>holds.push([f0,f1,fade]);
+  const setCameraLife=(op={})=>{ if(op.intensity) lifeName=op.intensity; if(op.roll!=null) rollOn=op.roll; };
+  // guards (book §13.5, §13.10): camera never below the shoulders of the actors, ≤ ceiling−0.2 m, never inside geometry
+  const guard={min:null, ceil:null, clear:CAM.GEOM_CLEAR, fixCeil:true};
+  const setCameraGuard=(op={})=>Object.assign(guard,op);
+  let solids=null;
+  function buildSolids(){ solids=[]; const cards=new Set(L0); scene.updateMatrixWorld(true);
+    scene.traverse(m=>{ if(!m.isMesh||cards.has(m)||!m.visible||!(m.layers.mask&1)) return; if(m.userData.noSolid) return; let p=m.parent; while(p){ if(p===camera||p.userData.noSolid) return; p=p.parent; }
+      const mt=Array.isArray(m.material)?m.material[0]:m.material; if(mt&&mt.transparent) return; const b=new THREE.Box3().setFromObject(m); if(!isFinite(b.min.x)) return;
+      const s=b.getSize(new THREE.Vector3()); if(s.x>60||s.z>60) return; solids.push({b,name:m.name||m.geometry.type}); }); }
+  const isCut=f=>camTrack&&(camTrack.cuts.includes(f)||camTrack.whips.some(w=>f>w[0]&&f<=w[1]));
+  // pure camera pose for frame f (track + FX + life + guards + roll) — used by applyCamera and by tools (S.camInfo)
+  function camPose(f,hero=false){ let c=camT(f).slice(); c[7]=0; for(const fx of camFx) c=fx(f,c)||c;
+    c=cameraLife(c,f,CAMERA_INTENSITY[lifeName]??CAMERA_INTENSITY.normal,holds);
+    const az=c[3]*D2R, el=c[4]*D2R, d=hero?c[5]*0.8:c[5];
+    const pos=[c[0]+d*Math.sin(az)*Math.cos(el), c[1]+d*Math.sin(el), c[2]+d*Math.cos(az)*Math.cos(el)];
+    const g={raised:0, ceil:0, inside:null};
+    // SOFT clamps (smooth knee, k = 0.12 m): a hard clamp leaves a corner in the height curve = a visible speed jerk (§23.1)
+    const KN=guard.knee??0.12, sp=x=>x>20?x:Math.log1p(Math.exp(x));
+    if(guard.min!=null&&pos[1]<guard.min+3*KN){ const y=guard.min+KN*sp((pos[1]-guard.min)/KN); if(pos[1]<guard.min) g.raised=+(guard.min-pos[1]).toFixed(3); pos[1]=Math.max(pos[1],y); }
+    if(guard.ceil!=null&&pos[1]>guard.ceil-CAM.CEIL_CLEAR-3*KN){ const top=guard.ceil-CAM.CEIL_CLEAR, y=top-KN*sp((top-pos[1])/KN); if(pos[1]>top) g.ceil=+(pos[1]-top).toFixed(3); if(guard.fixCeil) pos[1]=Math.min(pos[1],y); }
+    if(solids){ const v=new THREE.Vector3(...pos); for(const s of solids){ if(s.b.distanceToPoint(v)<guard.clear){ g.inside=s.name; break; } } }
+    if(guard.people) for(const q of guard.people){ if(Math.hypot(pos[0]-q.x,pos[2]-q.z)<(q.r??0.25)+guard.clear&&pos[1]<(q.h??1.3)+0.15){ g.inside='person'; break; } }
+    // roll: c[7] from FX (dutch, impact) + slow constant roll + turn roll from the track's yaw rate (no turn roll across cuts)
+    let yr=0; if(!isCut(f)&&!isCut(f+1)) yr=(camT(f+1)[3]-camT(f-1)[3])*15;
+    const roll=c[7]+(rollOn?cameraRoll(f,yr):0);
+    return {c,pos,tgt:[c[0],c[1],c[2]],fov:c[6],roll,d,g}; }
+  const _pc=new THREE.PerspectiveCamera(42,W/H,0.1,400);
+  const setCam=(cam,p)=>{ cam.fov=p.fov; cam.updateProjectionMatrix(); cam.position.set(...p.pos); cam.up.set(0,1,0); cam.lookAt(...p.tgt); cam.rotateZ(-p.roll*D2R); cam.updateMatrixWorld(); };
+  // screen motion between f-1 and f (uv units) of a point at the focus distance and of a point at infinity (180° shutter blur)
+  function motion(f,p){ if(isCut(f)&&!camTrack.whips.some(w=>f>w[0]&&f<=w[1])) return {near:[0,0],far:[0,0]}; const q=camPose(f-1);
+    setCam(_pc,q); const pr=v=>{ const w=v.clone().project(_pc); return [w.x*0.5,w.y*0.5]; };
+    const tg=new THREE.Vector3(...p.tgt); const fw=tg.clone().sub(new THREE.Vector3(...p.pos)).normalize(); const far=new THREE.Vector3(...p.pos).add(fw.multiplyScalar(400));
+    const a0=pr(tg), b0=pr(far); setCam(_pc,p); const a1=pr(tg), b1=pr(far);
+    return {near:[a1[0]-a0[0],a1[1]-a0[1]],far:[b1[0]-b0[0],b1[1]-b0[1]]}; }
+  let lastCam=null, lastPose=null;
+  function applyCamera(f,hero=false){ if(!self.world&&!worldTried){ worldTried=true; const qo=worldOptsFromQuery(Q); if(qo) buildWorldNow(qo); } if(!solids) buildSolids(); const p=camPose(f,hero); const c=p.c;
+    if(o.autoHaze){ const k=Math.max(1,c[5]/4); scene.fog.near=fog0[0]*k; scene.fog.far=fog0[1]*Math.pow(k,1.25); }
+    setCam(camera,p);
+    if(POST){ const U=POST.mat.uniforms; const mv=motion(f,p); const whipNow=camTrack&&camTrack.whips.some(w=>f>w[0]&&f<=w[1]);
+      U.mbNear.value.set(mv.near[0]*0.5,mv.near[1]*0.5); U.mbFar.value.set(mv.far[0]*0.5,mv.far[1]*0.5); U.mbTaps.value=whipNow?16:12;
+      U.focus.value=p.d; U.aperture.value=dofOn?dofBase*Math.min(1.25,2.0/Math.max(0.6,p.d))*(c[6]<66?1.4:1.0):0; }
+    sun.position.set(c[0]+sunDir.x*20,sunDir.y*20,sunDir.z*20); sun.target.position.set(c[0],0,0); sun.target.updateMatrixWorld(); lastCam=c; lastPose=p;
+    if(self.world) self.world.update(f,30);
+    return c; }
+  // depth of field (book §13.7, А.6): focus at the target distance; medium/close shots soft background (centre/edge sharpness 4–7),
+  // wide shots sharp to the horizon (aperture falls with distance). createStage({dof:false}) or S.setDof({on,base}) to change.
+  let dofOn=o.dof??true, dofBase=o.dofBase??0.0085; const setDof=(op={})=>{ if(op.on!=null) dofOn=op.on; if(op.base!=null) dofBase=op.base; };
+  const camInfo=f=>{ if(!solids) buildSolids(); const p=camPose(f); const mv=motion(f,p); return {f,c:p.c,pos:p.pos,tgt:p.tgt,fov:p.fov,roll:p.roll,d:p.d,guard:p.g,cut:camTrack?camTrack.cuts.includes(f):false,whip:camTrack?camTrack.whips.some(w=>f>w[0]&&f<=w[1]):false,intentional:intentional(f),mv}; };
+  // ---------- pixel QA mask: the REAL drawn pixels of a character card (alpha of its canvas, 48x96 cells) projected to the screen ----------
+  // gives the tight on-screen bbox of the ink, the share of drawn pixels inside the frame (cov), the share of HEAD pixels outside (headOut)
+  // and which frame edges the drawing touches. On by default (≈1 ms/actor); ?qamask=0 or createStage({qaMask:false}) turns it off.
+  const qaMaskOn = Q.get('qamask')!=null ? Q.get('qamask')!=='0' : (o.qaMask??true);
+  let qaCv=null;
+  function qaMask(card,headW,headR){ const src=card.userData&&card.userData.tex&&card.userData.tex.image; if(!src||!src.width) return null;
+    const GW=48, GH=96; if(!qaCv){ qaCv=(typeof OffscreenCanvas!=='undefined')?new OffscreenCanvas(GW,GH):Object.assign(document.createElement('canvas'),{width:GW,height:GH}); }
+    const g=qaCv.getContext('2d',{willReadFrequently:true}); g.clearRect(0,0,GW,GH); g.drawImage(src,0,0,GW,GH); const A=g.getImageData(0,0,GW,GH).data;
+    card.updateMatrixWorld(true); const M=card.matrixWorld, pw=card.geometry.parameters.width, ph=card.geometry.parameters.height, v=new THREE.Vector3(), hv=new THREE.Vector3(...headW);
+    let n=0, nin=0, hn=0, hout=0, x0=1e9,y0=1e9,x1=-1e9,y1=-1e9, hy0=1e9, hy1=-1e9;
+    for(let j=0;j<GH;j++) for(let i=0;i<GW;i++){ if(A[(j*GW+i)*4+3]<60) continue;
+      v.set(((i+0.5)/GW-0.5)*pw,(0.5-(j+0.5)/GH)*ph,0).applyMatrix4(M); const head=v.distanceTo(hv)<headR; v.project(camera); if(v.z>1) continue;
+      const sx=(v.x*0.5+0.5)*W, sy=(0.5-v.y*0.5)*H, inside=sx>=0&&sx<=W&&sy>=0&&sy<=H; n++; if(inside) nin++;
+      if(head){ hn++; if(!inside) hout++; hy0=Math.min(hy0,sy); hy1=Math.max(hy1,sy); }
+      x0=Math.min(x0,sx); x1=Math.max(x1,sx); y0=Math.min(y0,sy); y1=Math.max(y1,sy); }
+    if(!n) return null; const e=0.004;
+    return {x0:Math.round(x0),y0:Math.round(y0),x1:Math.round(x1),y1:Math.round(y1),h:+((y1-y0)/H).toFixed(3),cov:+(nin/n).toFixed(3),headOut:hn?+(hout/hn).toFixed(3):0,
+      headY:hn?[Math.round(hy0),Math.round(hy1)]:null, edges:[x0<-e*W?'L':'',x1>W*(1+e)?'R':'',y0<-e*H?'T':'',y1>H*(1+e)?'B':''].join('')}; }
+  // ---------- QA: report each actor's on-screen box so render.py can log it (tools/qa_frames.py flags small / low-contrast actors) ----------
+  // call S.qa(f,[{st,R,P,card}...]) at the end of renderFrame; R = rig(pose), P = man.prop, card = the actor's card mesh (enables the pixel mask)
+  function qa(f,list){ const out=[]; for(const it of list){ const top=cardW(it.st,f,[it.R.head[0],it.R.head[1]+(it.P?it.P.HR:0.2)*1.15]); const fl=it.R.footL||[it.R.hip[0],0], fr=it.R.footR||fl;
+      const a=project(top), b=project(cardW(it.st,f,[fl[0],Math.min(fl[1],0)])), c2=project(cardW(it.st,f,[fr[0],Math.min(fr[1],0)]));
+      const y0=Math.min(a[1],b[1],c2[1]), y1=Math.max(a[1],b[1],c2[1]), xs=[a[0],b[0],c2[0]];
+      const hc=project(cardW(it.st,f,it.R.head)), ht=project(cardW(it.st,f,[it.R.head[0],it.R.head[1]+(it.P?it.P.HR:0.2)]));
+      const rec={h:+((y1-y0)/H).toFixed(3), x0:Math.round(Math.min(...xs)-0.12*(y1-y0)), x1:Math.round(Math.max(...xs)+0.12*(y1-y0)), y0:Math.round(y0), y1:Math.round(y1), hx:Math.round(hc[0]), hy:Math.round(hc[1]), hr:Math.round(Math.hypot(ht[0]-hc[0],ht[1]-hc[1])), name:it.name||null};
+      if(it.card&&qaMaskOn){ const m=qaMask(it.card,cardW(it.st,f,it.R.head),(it.P?it.P.HR:0.2)*1.12); if(m) rec.px=m; }
+      out.push(rec); }
+    window.QA_INFO={f, W, H, size:shotSizeAt(f), subj:(planAt(f)||{}).subj||null, transit:!!(camPlan&&camPlan.some(p=>f>p.start&&f<p.arrive)), camDist:lastCam?+lastCam[5].toFixed(2):null, fov:lastCam?+lastCam[6].toFixed(1):null, roll:lastPose?+lastPose.roll.toFixed(2):null, camGuard:lastPose?lastPose.g:null, fog:[+scene.fog.near.toFixed(1),+scene.fog.far.toFixed(1)], actors:out}; return window.QA_INFO; }
   // ---------- cards: billboard 60% toward the camera azimuth ----------
   const yawCard=(f,k=0.6)=>THREE.MathUtils.degToRad(camT(f)[3])*k;
   // actor state at frame f: {F: facing (+1/-1), cx: card centre x (=F*local hip x... see place), z}
@@ -251,8 +341,13 @@ export function createStage(o={}){
   function project(p){ const v=new THREE.Vector3(...p).project(camera); return [(v.x*0.5+0.5)*W, (0.5-v.y*0.5)*H, v.z]; }
 
   // ---------- actors ----------
+  const actorInfo=[];
   async function loadActors(defaults){ const out=[]; for(let i=0;i<defaults.length;i++){ const key='abc'[i]; const p=Q.get(key)||defaults[i]; const spec=p?await (await fetch('/'+p)).json():{};
-      const man=new InkMan(spec); const card=makeCard(THREE,man,CARD_W,CARD_H); scene.add(card); L0.push(card); out.push({man,card,spec,key}); } return out; }
+      const man=new InkMan(spec); const card=makeCard(THREE,man,CARD_W,CARD_H); scene.add(card); L0.push(card); out.push({man,card,spec,key});
+      // heights for framing and the eye-level guard: standing hip ≈ thigh+shin, shoulder = hip+0.84·torso, eye ≈ head centre
+      const P=man.prop, hip=P.LTH+P.LSH+0.03, sh=hip+0.84*P.LT, eye=hip+P.LT+0.035+0.92*P.HR; actorInfo[i]={h:+(eye+P.HR*1.15).toFixed(3),eye:+eye.toFixed(3),shoulder:+sh.toFixed(3),hr:P.HR}; }
+    if(guard.min==null&&actorInfo.length) guard.min=Math.max(...actorInfo.map(a=>a.shoulder));
+    solids=null; return out; }
 
   // ---------- contact shadows ----------
   const cTex=ctex(128,128,(g)=>{ const gr=g.createRadialGradient(64,64,0,64,64,64); gr.addColorStop(0,'rgba(30,25,15,0.75)'); gr.addColorStop(0.5,'rgba(30,25,15,0.32)'); gr.addColorStop(1,'rgba(30,25,15,0)'); g.fillStyle=gr; g.fillRect(0,0,128,128); });
@@ -263,8 +358,13 @@ export function createStage(o={}){
   function footShadows(i0,st,pose,f){ [pose.footL,pose.footR].forEach((ft,i)=>{ const k=clamp(1-ft[1]/0.25,0,1); const p=cardW(st,f,[ft[0]+0.02,0]); decal(i0+i,p,0.26*k+0.01,0.11*k+0.01,k,yawCard(f)); }); }
 
   const POST=makePost(THREE,renderer,camera,W,H); POST.mat.uniforms.ink.value=new THREE.Color('#2a1d1a');
-  return { THREE, Q, W, H, renderer, scene, camera, rnd, ctex, toon, add, L0, tex, sun, sunDir, ground, path, tuft, scatterTufts, flowers, foregroundClumps,
+  // ---------- WORLD (engine/world.js): 3-plane world, procedural textures, time of day, weather, ambient life ----------
+  let lastSetting=o.setting||null, worldTried=false;
+  const setFogBase=(near,far)=>{ fog0[0]=near; fog0[1]=far; scene.fog.near=near; scene.fog.far=far; };
+  function buildWorldNow(opts={}){ if(Q.get('world')==='0'||opts===false) return null; const qo=worldOptsFromQuery(Q)||{}; self.world=_buildWorld(self,lastSetting||'empty',{...(o.world||{}),...opts,...qo}); solids=null; return self.world; }
+  const self={ THREE, Q, W, H, DRAFT, hemi, sky, skyMat, indoor, setFogBase, buildWorld:buildWorldNow, get setting(){ return lastSetting; }, addCameraFx, qa, autoHaze:!!o.autoHaze, renderer, scene, camera, rnd, ctex, toon, add, L0, tex, sun, sunDir, ground, path, tuft, scatterTufts, flowers, foregroundClumps,
     fenceRun, railRun, kerb, limb, tree, house, building, lampPost, bench, crate, pot, hills, lollipop, bgTrees, village, skyline, buildSetting, built,
-    setCamera, camAt, applyCamera, yawCard, cardW, cardNormal, placeCard, project, loadActors, decal, footShadows, POST, Y0, CARD_W, CARD_H };
+    setCamera, camAt, applyCamera, get camState(){ return lastCam; }, get camPoseNow(){ return lastPose; }, get camTrack(){ return camTrack; }, camPose, camInfo, shotSizeAt, setCameraGuard, get cameraGuard(){ return guard; }, setDof, actorInfo, holdCamera, setCameraLife, get cameraIntensity(){ return lifeName; }, yawCard, cardW, cardNormal, placeCard, project, loadActors, decal, footShadows, POST, Y0, CARD_W, CARD_H };
+  if(typeof window!=='undefined') window.__stage=self; return self;
 }
 export const emptyFx=()=>({speed:0,ghost:0,bang:0,slam:null,slamP:[0,0],catch:null,catchP:[0,0],sparkle:0,sparkleP:[0,0],dust:[]});

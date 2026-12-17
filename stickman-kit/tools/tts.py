@@ -36,21 +36,25 @@ def tts(text):
     url=f'https://generativelanguage.googleapis.com/v1beta/models/{a.model}:generateContent'
     body={'contents':[{'parts':[{'text':text}]}],'generationConfig':{'responseModalities':['AUDIO'],'speechConfig':{'voiceConfig':{'prebuiltVoiceConfig':{'voiceName':VOICE}}}}}
     req=urllib.request.Request(url,data=json.dumps(body).encode(),headers={'Content-Type':'application/json','x-goog-api-key':KEY})
-    for att in range(6):
+    for att in range(14):
         try:
             r=json.load(urllib.request.urlopen(req,timeout=120)); part=r['candidates'][0]['content']['parts'][0]['inlineData']
             return base64.b64decode(part['data'])
         except urllib.error.HTTPError as e:
-            print('HTTP',e.code,e.read().decode()[:200],file=sys.stderr)
-            if e.code in (429,500,503): time.sleep(10*(att+1)); continue   # quota / overload: back off and retry
+            body=e.read().decode(); import re
+            m=re.search(r'"retryDelay":\s*"(\d+)', body); q=re.findall(r'"quotaId":\s*"([^"]+)', body)
+            wait=(int(m.group(1))+3) if m else 15*(att+1)
+            print('HTTP',e.code,(q[:1] or [body[:120]])[0],f'-> retry in {wait}s',file=sys.stderr)
+            if 'PerDay' in ''.join(q): raise RuntimeError('daily TTS quota exhausted: '+', '.join(q))
+            if e.code in (429,500,503): time.sleep(min(wait,90)); continue   # quota / overload: back off and retry
             raise
         except Exception as e: print('ERR',e,file=sys.stderr); time.sleep(5)
     raise RuntimeError('TTS failed after retries')
 D=a.out+'_parts'; os.makedirs(D,exist_ok=True); redo=set(x for x in a.redo.split(',') if x)
 for p in P:
     raw=os.path.join(D,p['id']+'.pcm')
-    if os.path.exists(raw) and p['id'] not in redo: continue
-    open(raw,'wb').write(tts((p.get('style') or STYLE)+p['text'])); print('tts',p['id'])
+    if os.path.exists(raw) and os.path.getsize(raw)>1000 and p['id'] not in redo: continue
+    pcm=tts((p.get('style') or STYLE)+p['text']); open(raw,'wb').write(pcm); print('tts',p['id'],flush=True)   # write only after success
 SR=24000; t=0.0; tm=[]; lst=[]   # Gemini returns raw PCM s16le 24 kHz mono
 def silence(path,d): subprocess.run(['ffmpeg','-y','-v','error','-f','lavfi','-i',f'anullsrc=r={SR}:cl=mono','-t',str(d),path],check=True)
 for p in P:

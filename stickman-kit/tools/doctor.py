@@ -1,23 +1,110 @@
 #!/usr/bin/env python3
-# tools/doctor.py — environment check + one small test render (scene/svyat frame 56 at 270x480). Prints what is missing.
-import os, sys, shutil, subprocess, tempfile, time
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# tools/doctor.py — environment check + quick smoke tests of every tool + one small test render.
+#   python3 tools/doctor.py            full check (≈ 20–40 s on CPU)
+#   python3 tools/doctor.py --fast     no render (environment + tool smoke tests only)
+# Prints ok / XX (required) / !! (optional) lines with the fix next to each problem.
+import os, sys, shutil, subprocess, tempfile, time, json, glob, py_compile
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); T=os.path.join(ROOT,'tools')
+FAST='--fast' in sys.argv
 bad=0
-def chk(cond,msg,fix=''):
+def chk(cond,msg,fix='',optional=False):
     global bad
-    print(('  ok  ' if cond else '  XX  ')+msg+('' if cond else f'   -> {fix}')); bad+=0 if cond else 1
+    tag='  ok  ' if cond else ('  !!  ' if optional else '  XX  ')
+    print(tag+msg+('' if cond else f'   -> {fix}')); bad+=0 if (cond or optional) else 1
+    return cond
+def run(args,**kw): return subprocess.run([sys.executable]+args,capture_output=True,text=True,cwd=ROOT,**kw)
+print('== environment')
 chk(sys.version_info>=(3,8),f'python {sys.version.split()[0]}','python 3.8+')
 try: import playwright; chk(True,'playwright')
 except ImportError: chk(False,'playwright','pip install -r requirements.txt')
 try: import PIL; chk(True,f'Pillow {PIL.__version__}')
 except ImportError: chk(False,'Pillow','pip install -r requirements.txt')
 chk(os.path.exists(os.path.join(ROOT,'node_modules','three','build','three.module.js')),'three.js (node_modules)','npm install')
-chk(bool(shutil.which('ffmpeg')),'ffmpeg (needed only for mp4)','apt install ffmpeg / brew install ffmpeg')
-chk(bool(os.environ.get('GEMINI_API_KEY')),'GEMINI_API_KEY set (optional, for voice-over)','optional: export GEMINI_API_KEY=... or make silent films')
+ff=shutil.which('ffmpeg'); chk(bool(ff),'ffmpeg (mp4, voice measuring, subtitles)','apt install ffmpeg / brew install ffmpeg')
+if ff:
+    fl=subprocess.run(['ffmpeg','-hide_banner','-filters'],capture_output=True,text=True).stdout
+    chk(' subtitles ' in fl,'ffmpeg libass "subtitles" filter (burned-in subtitles)','install an ffmpeg built with libass (apt ffmpeg has it); without it use .srt only',optional=True)
+    chk(' silencedetect ' in fl,'ffmpeg silencedetect (voice timing)','full ffmpeg build needed')
+try: import edge_tts; chk(True,'edge-tts (fallback voice uk-UA-OstapNeural)')
+except ImportError: chk(False,'edge-tts (fallback voice)','pip install edge-tts',optional=True)
+chk(bool(os.environ.get('GEMINI_API_KEY')),'GEMINI_API_KEY set (main voice Gemini Charon)','optional: export GEMINI_API_KEY=... ; otherwise vo.py uses edge-tts',optional=True)
+print('== kit files')
+need=['engine/stage.js','engine/locations.js','engine/camera.js','engine/timeline.js','engine/storykit.js','engine/render.py',
+      'rig/character.js','rig/gestures.js','rig/poses.js','face/faces.js','make_scene.py','make_character.py',
+      'tools/vo.py','tools/subs.py','tools/stress_uk.json','tools/new_character.py','tools/qa_frames.py','tools/contact_sheet.py',
+      'tools/cover.py','tools/cam_log.py','tools/sfx.py','tools/lipsync.py','engine/props.js','tools/mux.sh','tools/reframe.sh','scene/_template/main.js','scene/_template/story.js']
+miss=[p for p in need if not os.path.exists(os.path.join(ROOT,p))]
+chk(not miss,f'{len(need)} core files present','missing: '+', '.join(miss))
+perr=[]
+for p in glob.glob(os.path.join(ROOT,'*.py'))+glob.glob(os.path.join(T,'*.py'))+[os.path.join(ROOT,'engine','render.py')]:
+    try: py_compile.compile(p,doraise=True,cfile=os.path.join(tempfile.gettempdir(),'doctor_pyc'))
+    except Exception as e: perr.append(os.path.basename(p))
+chk(not perr,'python tools compile','syntax error in: '+', '.join(perr))
+try: json.load(open(os.path.join(T,'stress_uk.json'),encoding='utf-8')); chk(True,'stress_uk.json valid')
+except Exception as e: chk(False,'stress_uk.json valid',str(e))
+print('== tool smoke tests')
+tmp=tempfile.mkdtemp(prefix='stickman_doctor_')
+r=run([os.path.join(T,'vo.py'),os.path.join(T,'vo_example.json'),'--out',os.path.join(tmp,'vo'),'--check'])
+chk(r.returncode==0 and os.path.exists(os.path.join(tmp,'vo_pronunciation.txt')),'vo.py --check (pronunciation report)',(r.stderr or r.stdout)[-300:])
+r=run([os.path.join(T,'vo.py'),os.path.join(T,'vo_example.json'),'--out',os.path.join(tmp,'vo'),'--silent'])
+ok=r.returncode==0 and os.path.exists(os.path.join(tmp,'vo_timing.json')) and os.path.exists(os.path.join(tmp,'vo.srt'))
+chk(ok,'vo.py --silent (estimated timing + .srt)',(r.stderr or r.stdout)[-300:])
+gd=os.path.join(tmp,'gen')
+r=run([os.path.join(T,'new_character.py'),'--random','--seed','7','--count','3','--against','none','--out-dir',gd,'--prefix','doc'])
+chk(r.returncode==0 and len(glob.glob(os.path.join(gd,'*.json')))==3,'new_character.py --random --count 3',(r.stderr or r.stdout)[-300:])
+sys.path.insert(0,T)
+try:
+    import subs; c=subs.chunks('Перший рядок дуже довгий текст для перевірки переносу субтитрів у два рядки',30); chk(bool(c),'subs.py chunking')
+except Exception as e: chk(False,'subs.py chunking',str(e))
+try:
+    r=subprocess.run(['node','--input-type=module','-e',"import('./engine/camera.js').then(m=>{const a=m.actorSubject({h:1.0,eye:0.75,shoulder:0.5,hr:0.2},-0.4,0,{id:0}),b=m.actorSubject({h:1.2,eye:0.95,shoulder:0.7,hr:0.2},0.4,0,{id:1});const c=m.autoCamera([{at:0,size:'CU',subj:a,first:'flyin',move:'push'},{at:60,size:'WS',subj:m.groupSubject(a,b),move:'crane'},{at:120,size:'MS',subj:b,move:'arc'}],{total:200});const t=m.splineTrack(m.shotKeys(c.keys));const v=t.at(100);console.log(c.keys.length>3&&v.length>=7&&v.every(Number.isFinite)?'CAMOK':'CAMBAD')}).catch(e=>{console.log('CAMERR',e.message)})"],cwd=ROOT,capture_output=True,text=True,timeout=60); chk('CAMOK' in r.stdout,'camera.js autoCamera + spline (node)',(r.stdout+r.stderr)[-300:])
+except Exception as e: chk(False,'camera.js autoCamera + spline (node)',str(e))
+print('== sound, life, captions, props')
+try:
+    import sfx, numpy as np
+    names=sfx.LIB if hasattr(sfx,'LIB') else None
+    w=sfx.synth('whoosh'); okw=len(w)>1000 and float(np.max(np.abs(w)))<=1.0
+    cj=os.path.join(tmp,'cues.json'); json.dump({'fps':30,'cues':[{'f':5,'name':'pop'},{'f':20,'name':'thud'},{'t':1.0,'name':'ding'}]},open(cj,'w'))
+    r=run([os.path.join(T,'sfx.py'),'mix','none',cj,'--out',os.path.join(tmp,'sfx.wav'),'--frames','60'])
+    chk(okw and r.returncode==0 and os.path.exists(os.path.join(tmp,'sfx.wav')),'sfx.py synth + mix (procedural SFX, offline)',(r.stderr or r.stdout)[-300:])
+except Exception as e: chk(False,'sfx.py synth + mix','pip install numpy ('+str(e)[:120]+')')
+try:
+    import lipsync, wave
+    sr=48000; tt=np.arange(int(sr*1.0))/sr; sig=(0.3*np.sin(2*np.pi*440*tt)*(np.sin(2*np.pi*4*tt)>0)).astype(np.float32)
+    wp=os.path.join(tmp,'talk.wav'); sfx.write_wav(wp,sig)
+    env=lipsync.envelope(wp,30); chk(len(env)>=28 and max(env)>0.3 and min(env)<0.1,'lipsync.py audio envelope (mouth shapes from the wav)')
+except Exception as e: chk(False,'lipsync.py audio envelope',str(e)[:200])
+try:
+    Tm=json.load(open(os.path.join(tmp,'vo_timing.json'),encoding='utf-8')); ap_=os.path.join(tmp,'vo.ass'); subs.write_ass(Tm,ap_)
+    txt=open(ap_,encoding='utf-8').read(); chk('Dialogue:' in txt and '\\1c&H' in txt,'subs.py word-highlight .ass captions')
+except Exception as e: chk(False,'subs.py word-highlight .ass captions',str(e)[:200])
+r=run([os.path.join(T,'new_character.py'),'--random','--seed','3','--ages','all','--against','none','--out-dir',os.path.join(tmp,'ages'),'--prefix','age'])
+ag=[json.load(open(p))['generated']['age'] for p in sorted(glob.glob(os.path.join(tmp,'ages','*.json')))]
+chk(r.returncode==0 and sorted(ag)==sorted(['kid','teen','adult','elder']),'new_character.py --ages all (age-appropriate outfits)',(r.stderr or r.stdout)[-300:])
+try:
+    r=subprocess.run(['node','--input-type=module','-e',"Promise.all([import('./engine/camera.js'),import('./engine/props.js')]).then(([m,P])=>{const a=m.actorSubject({h:1.0,eye:0.75,shoulder:0.5,hr:0.2},-0.4,0,{id:0}),b=m.actorSubject({h:1.2,eye:0.95,shoulder:0.7,hr:0.2},0.4,0,{id:1});const c=m.autoCamera([{at:0,size:'CU',subj:a,first:'flyin',move:'push'},{at:40,size:'WS',subj:m.groupSubject(a,b),move:'crane'},{at:80,size:'MS',subj:b,move:'arc'},{at:120,size:'CU',subj:a,move:'push'}],{total:200});const L=[{at:0,size:'CU',subj:a,first:'flyin',move:'push'},{at:40,size:'WS',subj:m.groupSubject(a,b),move:'crane'},{at:80,size:'MS',subj:b,move:'arc'},{at:120,size:'CU',subj:a,move:'push'}];const c0=m.autoCamera(L,{total:200,smooth:false});const j=m.jerkFrames(c.keys),j0=m.jerkFrames(c0.keys);console.log('JERKS',j.length,j0.length,'PROPS',P.PROP_NAMES.length)}).catch(e=>console.log('ERR',e.message))"],cwd=ROOT,capture_output=True,text=True,timeout=60)
+    import re as _re; mm=_re.search(r'JERKS (\d+) (\d+) PROPS (\d+)',r.stdout)
+    chk(bool(mm) and int(mm.group(1))<=max(2,int(mm.group(2))),'camera smoothness (autoCamera retimes moves; jerkFrames %s vs %s unsmoothed)'%((mm.group(1),mm.group(2)) if mm else ('?','?')),(r.stdout+r.stderr)[-300:])
+    chk(bool(mm) and int(mm.group(3))==15,'engine/props.js prop library (15 props)',(r.stdout+r.stderr)[-300:])
+except Exception as e: chk(False,'camera smoothness / props (node)',str(e))
+print('== world & atmosphere (engine/world.js)')
+try:
+    miss=[f for f in ['world.js','atmosphere.js','world_layers.js','textures.js'] if not os.path.exists(os.path.join(ROOT,'engine',f))]
+    js="Promise.all([import('./engine/world.js'),import('./engine/atmosphere.js'),import('./engine/world_layers.js'),import('./engine/textures.js')]).then(([W,A,L,T])=>{const o=W.worldOptsFromQuery(new URLSearchParams('time=night&weather=rain&seed=3&fg=branch&crowd=4'));console.log('WORLD',A.TIME_NAMES.length,A.WEATHER_NAMES.length,L.FOREGROUND_NAMES.length,L.HORIZON_NAMES.length,T.TEX_NAMES.length,o&&o.timeOfDay,o&&o.seed,typeof W.buildWorld)}).catch(e=>console.log('ERR',e.message))"
+    r=subprocess.run(['node','--input-type=module','-e',js],capture_output=True,text=True,cwd=ROOT,timeout=60)
+    ok=not miss and 'WORLD 5 5 10 6 8 night 3 function' in r.stdout
+    chk(ok,'world system: 5 times, 5 weathers, 10 foregrounds, 6 horizons, 8 textures, URL options',('missing '+','.join(miss)+' ' if miss else '')+(r.stdout+r.stderr)[-300:])
+except Exception as e: chk(False,'world system (node)',str(e))
+if FAST: print('doctor: fast checks done' if not bad else f'doctor: {bad} problem(s)'); sys.exit(1 if bad else 0)
 if bad>1 or not os.path.exists(os.path.join(ROOT,'node_modules','three')): sys.exit(1)
-out=tempfile.mkdtemp(prefix='stickman_doctor_'); t=time.time()
-r=subprocess.run([sys.executable,os.path.join(ROOT,'engine','render.py'),'--scene','svyat','--frames','56','--w','270','--h','480','--out',out],capture_output=True,text=True)
+print('== test render')
+out=os.path.join(tmp,'render'); t=time.time()
+r=run([os.path.join(ROOT,'engine','render.py'),'--scene','svyat','--frames','56','--w','270','--h','480','--out',out])
 png=os.path.join(out,'f0056.png'); good=r.returncode==0 and os.path.exists(png) and os.path.getsize(png)>20000
 chk(good,f'test render ({time.time()-t:.0f} s) -> {png}','see error below')
 if not good: print(r.stdout[-1500:],r.stderr[-2500:]); sys.exit(1)
-print('doctor: all good')
+r=run([os.path.join(T,'qa_frames.py'),out,'--json',os.path.join(tmp,'qa.json')])
+chk(r.returncode==0,'qa_frames.py on the test frame',(r.stderr or r.stdout)[-300:])
+r=run([os.path.join(T,'cam_log.py'),'--scene','cake','--quiet'])
+chk(r.returncode==0 and 'CAMERA:' in r.stdout,'cam_log.py on scene/cake (camera rule book)',(r.stderr or r.stdout)[-300:])
+print('doctor: all good' if not bad else f'doctor: {bad} problem(s)'); sys.exit(1 if bad else 0)
