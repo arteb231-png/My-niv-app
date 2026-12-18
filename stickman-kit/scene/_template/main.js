@@ -29,6 +29,7 @@ actors.forEach((a,i)=>a.man.setLife({talk:story.actors[i].talk||null, faceFx:sto
 // PROPS (engine/props.js): S.prop('cake',x,y,z,{s,ry}) places one; actors[i].hold('phone',{hand:'L',from,to}) puts one in a hand
 installProps(S,actors);
 // e.g. actors[0].hold('phone',{from:B.meet,to:B.react});  S.prop('mug',0.6,0,0.5);
+// COMIC OVERLAYS & FLASHBACK (engine/comic.js): S.thoughtBubble(actors[0],{icon:'cake',text:'!',f0,f1}); S.counter({from:10,to:0,f0,f1,style:'countdown'}); S.callout({target:actors[0],text:'Ось!',f0,f1}); S.flashback(f0,f1);
 const ZS = N===1 ? [0] : N===2 ? [0.0, 0.05] : [-0.05, 0.05, 0.0];
 
 // ---------- camera: autoCamera (engine/camera.js) — book rules built in (docs: SKILL.md §2a) ----------

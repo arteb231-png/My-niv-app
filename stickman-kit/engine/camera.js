@@ -108,7 +108,7 @@ export function moveEnd(v,move,o={}){ const k=o.k??1, dir=o.dir??1, sec=Math.max
 // Warns (cam.warn) when two consecutive beats have the same size on the same subject (§14.4).
 export function autoCamera(beats,o={}){
   const fps=o.fps||30, total=o.total, T=o.trans||CAM.TRANS, maxGap=Math.round((o.maxGap??CAM.COMP_MAX_GAP)*fps);
-  const warn=[]; let B=beats.map(b=>({...b})).sort((a,b)=>a.at-b.at);
+  const warn=[]; let B=beats.map(b=>normCutBeat(b)).sort((a,b)=>a.at-b.at);
   // fill long gaps with composition beats
   const filled=[]; for(let i=0;i<B.length;i++){ const b=B[i]; filled.push(b); const nx=i+1<B.length?B[i+1].at:total; let gap=nx-b.at;
     if(gap>maxGap&&!b.noFill){ const n=Math.floor(gap/maxGap); for(let j=1;j<=n;j++){ const at=Math.round(b.at+gap*j/(n+1));
@@ -117,7 +117,7 @@ export function autoCamera(beats,o={}){
   for(let i=1;i<B.length;i++){ const a=B[i-1], b=B[i]; if(a.size===b.size&&a.subj===b.subj&&!b.filler&&!a.filler&&!b.cut) warn.push('beats '+(i-1)+'/'+i+' at f'+b.at+': same size '+b.size+' on the same subject — change size AND subject (§14.4)'); }
   const keys=[], plan=[]; const actorsOf=sj=>(sj.kind==='group'?sj.members:[sj]).filter(m=>m.kind==='actor');
   const sid=sj=>(sj.kind==='group'?sj.members:[sj]).filter(m=>m.id!=null).map(m=>m.id);
-  const val=b=>{ const v=frameShot(b.size,b.subj,{az:b.az,fov:b.fov,dy:b.dy,dx:b.dx,above:b.above,camY:b.camY}); if(b.scale) v[5]*=b.scale; if(b.el!=null) v[4]=b.el; return v; };
+  const val=b=>{ const v=frameShot(b.size,b.subj,{az:b.az,fov:b.fov,dy:b.dy,dx:b.dx,above:b.above,camY:b.camY}); if(b.zoom) v[5]/=b.zoom; if(b.scale) v[5]*=b.scale; if(b.el!=null) v[4]=b.el; return v; };
   let prevStart=null, prevVal=null, prevMove=null, prevDir=1; const trans=[];
   const camPos=v=>{ const az=v[3]*D2R, el=v[4]*D2R; return [v[0]+v[5]*Math.sin(az)*Math.cos(el), v[1]+v[5]*Math.sin(el), v[2]+v[5]*Math.cos(az)*Math.cos(el)]; };
   for(let i=0;i<B.length;i++){ const b=B[i], v=val(b); let tr=b.trans||T;
@@ -130,19 +130,19 @@ export function autoCamera(beats,o={}){
     if(i>0&&S0<=prevStart+1){ S0=prevStart+2; if(!b.cut&&!b.whip) A=Math.max(A,S0+Math.min(tr,CAM.TRANS_MIN)); else A=Math.max(A,S0+1); warn.push('beat '+i+' at f'+b.at+' starts before the previous move landed — beats too close'); }
     if(i>0){ // close the previous hold with its move end at S0
       const pv=B[i-1]; const holdLen=S0-prevStart;
-      const e=holdLen>2?moveEnd(prevVal,pv.move||'drift',{k:pv.k??1,sec:holdLen/fps,dir:prevDir}):prevVal;
+      const e=holdLen>2?moveEnd(cutStart(prevVal,pv,prevDir),liveMove(pv),{k:pv.k??1,sec:holdLen/fps,dir:prevDir}):prevVal;
       if(holdLen>2&&(pv.size==='WS'||pv.size==='MS'||pv.size==='EWS')){ const act=actorsOf(pv.subj); for(let it=0;it<30&&!fits(e,act);it++) e[5]*=1.04; }
       keys.push([S0,e,b.cut?undefined:(b.whip?undefined:undefined)]);
-      if(b.cut) keys.push([A,v,'cut']); else if(b.whip) keys.push([A,v,'whip']); else { const k1=[A,v]; keys.push(k1); trans.push({k0:keys[keys.length-2],k1,at:b.at}); }
+      if(b.cut) keys.push([A,v,'cut',b.cutKind||'cut']); else if(b.whip) keys.push([A,v,'whip']); else { const k1=[A,v]; keys.push(k1); trans.push({k0:keys[keys.length-2],k1,at:b.at}); }
     } else {
       if(b.first==='flyin'){ const s=v.slice(); s[5]*=1.45; s[3]+=12; s[4]+=4; keys.push([0,s,'free']); A=Math.max(10,Math.min(15,b.flyFrames||12)); const k1=[A,v]; keys.push(k1); trans.push({k0:keys[0],k1,at:0,fixed0:true}); }
       else keys.push([0,v,'free']);
     }
-    plan.push({i,at:b.at,start:S0,arrive:A,size:b.size,subj:sid(b.subj),move:b.move||'drift',cut:!!b.cut,whip:!!b.whip,filler:!!b.filler,label:b.label||null,d:+v[5].toFixed(2),az:+v[3].toFixed(1),fov:v[6]});
+    plan.push({i,at:b.at,start:S0,arrive:A,size:b.size,subj:sid(b.subj),move:b.move||'drift',cut:!!b.cut,whip:!!b.whip,filler:!!b.filler,label:b.label||null,d:+v[5].toFixed(2),az:+v[3].toFixed(1),fov:v[6],...(b.cut?{cutKind:b.cutKind||'cut'}:{})});
     prevStart=A; prevVal=v; prevDir=b.dir??(v[3]>(o.azMid??26)?-1:1);
   }
   const last=B[B.length-1]; const holdLen=total-prevStart;
-  { const e=holdLen>2?moveEnd(prevVal,last.move||'drift',{k:last.k??1,sec:holdLen/fps,dir:prevDir}):prevVal;
+  { const e=holdLen>2?moveEnd(cutStart(prevVal,last,prevDir),liveMove(last),{k:last.k??1,sec:holdLen/fps,dir:prevDir}):prevVal;
     if(holdLen>2&&(last.size==='WS'||last.size==='MS'||last.size==='EWS')){ const act=actorsOf(last.subj); for(let it=0;it<30&&!fits(e,act);it++) e[5]*=1.04; }
     keys.push([total,e]); }
   // SMOOTHNESS (book §13.3, §23.1): lengthen every move whose real spline path breaks the jerk limits (cubic ease is too abrupt
@@ -152,20 +152,24 @@ export function autoCamera(beats,o={}){
   if(retime.stretched) warn.push('smoothness: '+retime.stretched+' moves lengthened for jerk-free speed (passes '+retime.passes+', jerk frames left '+retime.left+')');
   // people the camera must never pass through (book §13.10): every actor subject used by the beats (radius 0.25 m)
   const people=[]; const addP=m=>{ if(m.kind==='actor'&&!people.some(p=>Math.abs(p.x-m.x)<1e-3&&Math.abs(p.z-m.z)<1e-3)) people.push({x:m.x,z:m.z,h:(m.y||0)+m.h,r:o.personR??0.25}); };
-  for(const b of beats){ const sj=b.subj; (sj.kind==='group'?sj.members:[sj]).forEach(addP); }
+  for(const b of beats.map(b=>normCutBeat(b))){ const sj=b.subj; (sj.kind==='group'?sj.members:[sj]).forEach(addP); }
   // detours: a move that would pass through a person (or closer than 0.15 m) gets a mid key that arcs out and UP (book §13.10)
   const clear=CAM.GEOM_CLEAR, lerpV=(a,b,u)=>a.map((x,i)=>x+(b[i]-x)*u);
   const hits=v=>{ const p=camPos(v); return people.some(q=>Math.hypot(p[0]-q.x,p[2]-q.z)<q.r+clear&&p[1]<q.h+0.15); };
   // check the REAL spline path frame by frame; push the middle of every hit run out and up, repeat
-  for(let pass=0;pass<6;pass++){ const trk=splineTrack(shotKeys(keys)); const runs=[]; let r0=-1;
+  for(let pass=0;pass<6;pass++){ const trk=splineTrack(shotKeys(keys),{cutAlive:false}); const runs=[]; let r0=-1;
     for(let f=trk.F0;f<=trk.F1+1;f++){ const h=f<=trk.F1&&hits(trk.at(f)); if(h&&r0<0) r0=f; if(!h&&r0>=0){ runs.push([r0,f-1]); r0=-1; } }
     if(!runs.length) break;
     for(const [ra,rb] of runs){ const fm=Math.round((ra+rb)/2); let m=trk.at(fm).slice(0,7); for(let t=0;t<14&&hits(m);t++){ m[5]*=1.12; m[4]+=3; }
-      m[5]*=1.08; const ex=keys.findIndex(k=>k[0]===fm); if(ex>=0) keys[ex]=[fm,m,keys[ex][2]]; else keys.push([fm,m]); if(pass===0) warn.push('detour f'+fm+': the move passed through a person — arced out/up'); } }
+      m[5]*=1.08; const ex=keys.findIndex(k=>k[0]===fm); if(ex>=0) keys[ex]=[fm,m,...keys[ex].slice(2)]; else keys.push([fm,m]); if(pass===0) warn.push('detour f'+fm+': the move passed through a person — arced out/up'); } }
   // keep the azimuth inside the style band (14–40° off side-on, loosely: azMin..azMax incl. the life arc)
   const azMin=o.azMin??10, azMax=o.azMax??42; for(const k of keys){ k[1]=k[1].slice(); k[1][3]=Math.max(azMin,Math.min(azMax,k[1][3])); }
   for(const p of plan){ const t=trans.find(t=>t.at===p.at&&!t.fixed0) ; if(t){ p.start=t.k0[0]; p.arrive=t.k1[0]; } }
-  return {keys:shotKeys(keys),plan,warn,people,retime};
+  const cutsOut=plan.filter(p=>p.cut).map(p=>({at:p.at,kind:p.cutKind||'cut',size:p.size,label:p.label}));
+  for(const c of cutsOut){ const me=plan.find(q=>q.at===c.at&&q.cut); const nx=plan.find(p=>p.i>me.i); c.len=nx?nx.at-c.at:total-c.at; }
+  for(const c of cutsOut){ if((c.kind==='insert'||c.kind==='reaction')&&c.len>Math.round(2.5*fps)) warn.push(c.kind+' cut at f'+c.at+' lasts '+(c.len/fps).toFixed(1)+' s - inserts/reactions read best at 0.5-2 s, then cut/return'); }
+  const c60=cutsOut.length*60/(total/fps); if(c60>CAM.CUTS_PER60) warn.push('hybrid pacing: '+cutsOut.length+' hard cuts = '+c60.toFixed(1)+' per 60 s (budget <= '+CAM.CUTS_PER60+')');
+  return {keys:shotKeys(keys),plan,warn,people,retime,cuts:cutsOut};
 }
 
 // jerk frames of a key list along the real spline (camera position speed and view-direction angular speed)
@@ -183,7 +187,7 @@ function smoothMoves(keys,trans,o){ const T=[...trans].sort((a,b)=>a.k1[0]-b.k1[
     T.forEach((t,i)=>{ const f0=t.k0[0], f1=t.k1[0]; if(!bad.some(f=>f>=f0-6&&f<=f1+6)) return; if(f1-f0>=CAM.TRANS_LONG) return;
       let lo=0, hi=o.total-2; for(const k of keys){ if(k===t.k0||k===t.k1) continue; if(k[0]<=f0) lo=Math.max(lo,k[0]+2); if(k[0]>=f1) hi=Math.min(hi,k[0]-2); }
       if(!t.fixed0&&f0-2>=lo&&f0-2>0){ t.k0[0]-=2; changed=true; grown.add(t); }
-      if(f1+1<=hi&&(t.k1[0]-t.at)<CAM.TRANS_LONG*0.5){ t.k1[0]+=1; changed=true; grown.add(t); } });
+      if(f1+1<=hi&&(t.k1[0]-t.at)<CAM.TRANS_LONG*0.75){ t.k1[0]+=1; changed=true; grown.add(t); } });
     if(!changed) break; }
   return {passes,left,stretched:grown.size}; }
 
@@ -196,6 +200,8 @@ function pchipSlopes(xs,ys,ends){ const n=xs.length, h=[], dl=[], m=new Array(n)
   m[0]=ends[0]==='ease'?0:endS(h[0],h[1],dl[0],dl[1]); m[n-1]=ends[1]==='ease'?0:endS(h[n-2],h[n-3],dl[n-2],dl[n-3]); return m; }
 function hermite(x0,x1,y0,y1,m0,m1,x){ const h=x1-x0, t=(x-x0)/h, t2=t*t, t3=t2*t; return (2*t3-3*t2+1)*y0+(t3-2*t2+t)*h*m0+(-2*t3+3*t2)*y1+(t3-t2)*h*m1; }
 // keys -> {at(f) value, takes:[{f0,f1}], cuts:[f], whips:[[f0,f1]]}
+// an untagged step of <= 1 frame is a hard cut only when the framing jumps (target > 0.3 m, azimuth > 6 deg, distance x1.3, FOV > 4 deg)
+function cutStep(a,b){ const u=a[1], v=b[1]; return Math.hypot(v[0]-u[0],v[1]-u[1],v[2]-u[2])>0.3||Math.abs(v[3]-u[3])>6||Math.max(v[5],u[5])/Math.max(1e-6,Math.min(v[5],u[5]))>1.3||Math.abs(v[6]-u[6])>4; }
 export function splineTrack(keys,o={}){
   const fps=o.fps||30, sigma=(o.sigma??0.1)*fps, rad=Math.ceil(sigma*2.5);
   const K=[...keys].sort((a,b)=>a[0]-b[0]); const F0=K[0][0], F1=K[K.length-1][0];
@@ -203,7 +209,7 @@ export function splineTrack(keys,o={}){
   // segment kinds and takes
   const takes=[]; const whips=[]; const cuts=[]; let cur=[K[0]];
   for(let i=1;i<K.length;i++){ const a=K[i-1], b=K[i]; const df=b[0]-a[0];
-    if(df<=1||b[2]==='cut'){ takes.push(cur); cuts.push(b[0]); cur=[b]; }
+    if(b[2]==='cut'||(df<=1&&cutStep(a,b))){ takes.push(cur); cuts.push(b[0]); cur=[b]; }   // hybrid: untagged keys 1 frame apart are a cut only if the picture really jumps (dense detour/move keys are not cuts)
     else if(b[2]==='whip'||(df<=CAM.WHIP_MAX+1&&(b[2]==='in'||b[2]==='lin')&&Math.abs(b[1][3]-a[1][3])>8)){ takes.push(cur); whips.push([a[0],b[0],a[1],b[1]]); cur=[b]; }
     else cur.push(b); }
   takes.push(cur);
@@ -218,10 +224,54 @@ export function splineTrack(keys,o={}){
   for(const [a,b,va,vb] of whips){ for(let f=a+1;f<b;f++){ const u=(f-a)/(b-a), e=u<0.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2; for(let c=0;c<nch;c++) raw[c][f-F0]=va[c]+(vb[c]-va[c])*e; takeOf[f-F0]=-2; } }
   // Gaussian smoothing inside each take (not across cuts / whips)
   const out=[...Array(nch)].map(()=>new Float64Array(N)); const w=[]; for(let j=-rad;j<=rad;j++) w.push(Math.exp(-j*j/(2*sigma*sigma)));
-  for(let i=0;i<N;i++){ const t=takeOf[i]; for(let c=0;c<nch;c++){ if(t<0||sigma<=0){ out[c][i]=raw[c][i]; continue; } let s=0, ws=0; for(let j=-rad;j<=rad;j++){ const q=i+j; if(q<0||q>=N||takeOf[q]!==t) continue; s+=raw[c][q]*w[j+rad]; ws+=w[j+rad]; } out[c][i]=s/ws; } }
+  // HYBRID CUTS: a take that starts on a hard cut is smoothed with a mirrored (reflected) kernel near its first frame instead of a
+  // truncated one (only on the start side; the end of the take keeps the original smoothing), which pulled the start back and made the new shot begin almost frozen. Other takes keep the original smoothing.
+  const cutStartTake=new Set(); takes.forEach((tk,ti)=>{ if(ti>0&&cuts.includes(tk[0][0])) cutStartTake.add(ti); });
+  const inTake=(q,t)=>q>=0&&q<N&&takeOf[q]===t;
+  for(let i=0;i<N;i++){ const t=takeOf[i]; for(let c=0;c<nch;c++){ if(t<0||sigma<=0){ out[c][i]=raw[c][i]; continue; } let s=0, ws=0;
+      for(let j=-rad;j<=rad;j++){ let q=i+j; if(!inTake(q,t)){ continue; q=2*i-q; if(!inTake(q,t)) q=i; } s+=raw[c][q]*w[j+rad]; ws+=w[j+rad]; } out[c][i]=s/ws; } }
+  // Local jerk-free polish inside each take: if any interior frame still exceeds SPD_JERK or ANG_JERK, gently widen-smooth only around those frames
+  const skipJ=new Set(); cuts.forEach(c=>{ for(let j=c-2;j<=c+2;j++) skipJ.add(j); }); whips.forEach(w=>{ for(let j=w[0]-2;j<=w[1]+2;j++) skipJ.add(j); });
+  const cPosAt=i=>{ const az=out[3][i]*D2R, el=out[4][i]*D2R, d=out[5][i]; return [out[0][i]+d*Math.sin(az)*Math.cos(el), out[1][i]+d*Math.sin(el), out[2][i]+d*Math.cos(az)*Math.cos(el)]; };
+  for(let pass=0;pass<28;pass++){
+    const bad=[]; let pp=null,pd=null,pv=null,pw=null;
+    for(let i=0;i<N;i++){ const f=F0+i, p=cPosAt(i); let dir=[out[0][i]-p[0],out[1][i]-p[1],out[2][i]-p[2]]; const dn=Math.hypot(...dir)||1; dir=dir.map(x=>x/dn);
+      if(pp){ const vel=Math.hypot(p[0]-pp[0],p[1]-pp[1],p[2]-pp[2])*fps, w=Math.acos(Math.max(-1,Math.min(1,dir[0]*pd[0]+dir[1]*pd[1]+dir[2]*pd[2])))/D2R*fps;
+        if(pv!=null&&!skipJ.has(f)&&(Math.abs(vel-pv)>(CAM.SPD_JERK[0]*pv+CAM.SPD_JERK[1])*0.72||Math.abs(w-pw)>CAM.ANG_JERK*0.72)) bad.push(i); pv=vel; pw=w; }
+      pp=p; pd=dir; }
+    if(!bad.length) break;
+    const mark=new Float32Array(N); for(const bi of bad) for(let k=-12;k<=12;k++){ const j=bi+k; if(j>0&&j<N-1&&takeOf[j]>=0&&takeOf[j]===takeOf[bi]){ const fw=Math.min(1,(13-Math.abs(k))/5); if(fw>mark[j]) mark[j]=fw; } }
+    for(let c=0;c<nch;c++){ const tmp=Float64Array.from(out[c]);
+      for(let i=1;i<N-1;i++){ const mw=mark[i];  if(mw<=0) continue; const tk=takeOf[i]; let acc=0, ws=0;
+        for(let k=-4;k<=4;k++){ const j=i+k; if(j<0||j>=N||takeOf[j]!==tk) continue; const wt=Math.exp(-k*k/6); acc+=out[c][j]*wt; ws+=wt; }
+        if(ws>0) tmp[i]=out[c][i]+(acc/ws-out[c][i])*mw; }
+      out[c]=tmp; }
+  }
+  // HYBRID CUTS - alive from the first frame: right after a hard cut the camera-life layer (a slow global azimuth arc) can run
+  // against the shot's own move and cancel it for a few frames. For takes that start on a hard cut, add a constant-speed drift
+  // in the shot's own azimuth direction: +CUT_ALIVE deg/s at the cut, easing out with time constant CUT_ALIVE_TAU s (smooth, no jerk),
+  // so the extra offset saturates at CUT_ALIVE*CUT_ALIVE_TAU deg; plus a slow push-in for reaction/insert cuts.
+  // Starts at 0 on the cut frame, stays inside the take, never touches the take before the cut.
+  if(o.cutAlive!==false){ const kA=o.cutAlive??1;
+    for(const ti of cutStartTake){ const tk=takes[ti]; const a=tk[0][0], b=tk[tk.length-1][0]; if(b<=a) continue;
+      const kind=tk[0][3]||'cut'; const plainCut=kind==='cut'&&!o.cutAliveAll;   // plain cuts of existing scenes: boost only if the shot would start nearly frozen (< 2 deg/s)   // plain cuts (existing scenes) keep their exact path unless {cutAliveAll:true}
+      // only boost shots that would start slowly (the authored move or the life layer leaves them nearly still); shots that are
+      // already alive right after the cut (e.g. the existing cake cut) keep their original path
+      const P3=i=>{ const az=out[3][i]*D2R, el=out[4][i]*D2R, d=out[5][i]; return [out[0][i]+d*Math.sin(az)*Math.cos(el), out[1][i]+d*Math.sin(el), out[2][i]+d*Math.cos(az)*Math.cos(el)]; };
+      const D3=i=>{ const az=out[3][i]*D2R, el=out[4][i]*D2R; return [-Math.sin(az)*Math.cos(el), -Math.sin(el), -Math.cos(az)*Math.cos(el)]; };
+      let slow=false; for(let f=a+1;f<=Math.min(b,a+4);f++){ const i=f-F0, j=i-1; const v=Math.hypot(...P3(i).map((x,k)=>x-P3(j)[k]))*fps;
+        const u=D3(j), w=D3(i); const ang=Math.acos(Math.max(-1,Math.min(1,u[0]*w[0]+u[1]*w[1]+u[2]*w[2])))/D2R*fps;
+        const sc=Math.abs(out[5][i]/out[5][j]-1)*fps;
+        if(ang<(plainCut?2.0:CUT_ALIVE_MIN) && v<(plainCut?0.15:0.3) && sc<(plainCut?0.006:0.03)) slow=true; }
+      if(!slow) continue;
+      let dir=Math.sign(out[3][b-F0]-out[3][a-F0]); if(!dir) dir=1;
+      const push=(kind==='reaction'||kind==='insert')?0.012:0.004;
+      for(let f=a;f<=b;f++){ const i=f-F0; if(takeOf[i]!==ti) continue; const dt=(f-a)/fps;
+        const sat=CUT_ALIVE_TAU*(1-Math.exp(-dt/CUT_ALIVE_TAU)); out[3][i]+=dir*CUT_ALIVE*kA*sat; out[5][i]*=1-push*kA*sat; } } }
   // keep cut/whip boundary frames exact
   const at=f=>{ const i=Math.max(0,Math.min(N-1,Math.round(f)-F0)); const v=new Array(nch); for(let c=0;c<nch;c++) v[c]=out[c][i]; return v; };
-  return {at,takes:takes.map(tk=>({f0:tk[0][0],f1:tk[tk.length-1][0]})),cuts,whips:whips.map(w=>[w[0],w[1]]),F0,F1}; }
+  const cutKinds={}; for(const k of K) if(k[2]==='cut'&&k[3]) cutKinds[k[0]]=k[3];
+  return {at,takes:takes.map(tk=>({f0:tk[0][0],f1:tk[tk.length-1][0]})),cuts,cutKinds,whips:whips.map(w=>[w[0],w[1]]),F0,F1}; }
 
 // ---------- LEGACY / explicit move presets (key lists) ----------
 // dollyIn: a deliberate push (default ≈ 25 % closer). The book's everyday "наїзд" is smaller (3–10 % + 5–10° arc) — use autoCamera move:'push'.
@@ -276,4 +326,49 @@ export function cameraLife(c,f,k,holds=[]){
   return c; }
 // horizon roll (book §13.4, А.7): constant slow roll + turn roll from the yaw rate, soft-limited with tanh (never a hard clamp)
 export function cameraRoll(f,yawRateDegS,o={}){ const amp=o.amp??1.7, turn=o.turn??1.5; return amp*Math.sin(f*2*Math.PI/170+0.7)+turn*Math.tanh(yawRateDegS/25); }
-export const CAMERA_PRESETS=['autoCamera','frameShot','dollyIn','dollyOut','orbit','flyThrough','whip','snapCut','handheld','punchIn','impactShake','dutch'];
+export const CAMERA_PRESETS=['autoCamera','frameShot','dollyIn','dollyOut','orbit','flyThrough','whip','snapCut','handheld','punchIn','impactShake','dutch','reactionCut','insertCut','reverseCut','sceneCut','cutTo','hardCut','returnCut','hardCutKeys'];
+
+// ---------- HYBRID CAMERA: live continuous takes + purposeful hard cuts ----------
+// Continuous live movement is the foundation (base takes 3-6 s). Intentional hard cuts are welcome, within <= 10 cuts / 60 s:
+//   reaction  - comedic punchline / shocked reaction CU (slight push-in), may look into the camera (4th wall)
+//   insert    - detail / prop ECU, 0.5-1.5 s, gentle drift or push
+//   reverse   - distant dialogue shot / reverse-shot
+//   scene     - jump in location / time / flashback
+//   cut       - general hard cut
+// Beat forms accepted by autoCamera (all become a hard cut at 'at'):
+//   {at, size, subj, cut:true | 'reaction'|'insert'|'reverse'|'scene'}
+//   {type:'reactionCut'|'insertCut'|'reverseCut'|'sceneCut'|'cut'|'hardCut', f0|at, target|subj, size?, zoom?, fov?, roll?, drift?, move?, ...}
+// Every shot after a hard cut is alive from its first frame: its default move is 'push' (reaction/insert) or 'drift', never 'hold',
+// and the camera-life layer keeps moving underneath. Smoothing in splineTrack is strictly per take, so nothing blends across a cut.
+export const CUT_ALIVE=3.5;   // deg/s
+export const CUT_ALIVE_TAU=0.6;
+export const CUT_ALIVE_MIN=5.0;   // deg/s: a post-cut shot turning slower than this (and barely moving) in its first 4 frames gets the alive drift   // s: the added drift eases out, extra offset <= 2.1 deg   // deg/s added drift inside every take that starts on a hard cut
+export const CUT_KINDS=['reaction','insert','reverse','scene','cut'];
+const TYPE2KIND={reactionCut:'reaction',insertCut:'insert',reverseCut:'reverse',sceneCut:'scene',cut:'cut',hardCut:'cut'};
+function normCutBeat(b){ const o={...b};
+  if(o.type&&TYPE2KIND[o.type]){ o.cut=TYPE2KIND[o.type]; }
+  if(o.f0!=null&&o.at==null) o.at=o.f0;
+  if(o.target&&!o.subj) o.subj=o.target;
+  if(o.cut){ o.cutKind=typeof o.cut==='string'?(o.cut==='true'?'cut':o.cut):(o.cutKind||'cut'); o.cut=true;
+    if(!CUT_KINDS.includes(o.cutKind)) o.cutKind='cut';
+    if(!o.size) o.size=o.cutKind==='reaction'?'CU':o.cutKind==='insert'?'INSERT':o.cutKind==='reverse'?'MCU':'MS';
+    if(!o.move) o.move=o.cutKind==='reaction'||o.cutKind==='insert'?'push':'drift';
+    if(o.drift!=null&&o.k==null) o.k=o.drift; }
+  return o; }
+// a shot that began with a hard cut never holds still: 'hold' becomes a gentle drift
+// reaction cuts push in from their first frame: start the shot ~5 % wider (x zoom) so the push is visible immediately
+const cutStart=(v,pv,dir)=>{ if(!pv.cut||!(pv.cutKind==='reaction'||pv.cutKind==='insert')) return v; const s=v.slice(); s[5]*=pv.cutKind==='reaction'?1.06:1.03; s[3]-=dir*0.6; return s; };
+const liveMove=pv=>pv.cut&&(!pv.move||pv.move==='hold')?(pv.cutKind==='reaction'||pv.cutKind==='insert'?'push':'drift'):(pv.move||'drift');
+// beat builders for autoCamera lists
+export function reactionCut(f0,target,o={}){ return normCutBeat({...o,type:'reactionCut',f0,target}); }
+export function insertCut(f0,target,o={}){ return normCutBeat({...o,type:'insertCut',f0,target}); }
+export function reverseCut(f0,target,o={}){ return normCutBeat({...o,type:'reverseCut',f0,target}); }
+export function sceneCut(f0,target,o={}){ return normCutBeat({...o,type:'sceneCut',f0,target}); }
+export function cutTo(f0,target,o={}){ return normCutBeat({...o,type:'cut',f0,target}); }
+export const hardCut=cutTo;
+// returnCut(f0, beat) - cut back to an earlier framing: a normal beat entered by a hard cut (e.g. back to the wide/medium take)
+export function returnCut(f0,beat={}){ return normCutBeat({...beat,f0,cut:beat.cut||'cut'}); }
+// key-list form (manual cameras, like snapCut): hardCutKeys(at, fromValue, toValue, kind) -> keys; the new take starts at toValue
+export function hardCutKeys(at,from,to,kind='cut'){ return [[at-1,from],[at,to,'cut',kind]]; }
+// pacing helper: how many hard cuts a film of the given length may use inside the <= 10 / 60 s budget
+export const cutBudget=(seconds,per60=CAM.CUTS_PER60)=>Math.floor(seconds*per60/60);

@@ -23,10 +23,10 @@ export function makePost(THREE, renderer, camera, W, H){
   const nRT=new THREE.WebGLRenderTarget(W,H,{depthTexture:new THREE.DepthTexture(W,H),type:THREE.UnsignedByteType});
   const mRT=new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:4});
   const normalMat=new THREE.MeshNormalMaterial();
-  const postMat=new THREE.ShaderMaterial({ uniforms:{tColor:{value:mRT.texture},tNormal:{value:nRT.texture},tDepth:{value:nRT.depthTexture},res:{value:new THREE.Vector2(W,H)},cn:{value:camera.near},cf:{value:camera.far},fr:{value:0},heat:{value:0},smear:{value:0},mbNear:{value:new THREE.Vector2()},mbFar:{value:new THREE.Vector2()},mbTaps:{value:12},focus:{value:3},aperture:{value:0},ink:{value:new THREE.Color('#211712')},hazeCol:{value:new THREE.Vector3(0.95,0.589,0.5225)},hazeAmt:{value:0.3},moodMul:{value:new THREE.Vector3(1,1,1)},moodAdd:{value:new THREE.Vector3(0,0,0)}},
+  const postMat=new THREE.ShaderMaterial({ uniforms:{tColor:{value:mRT.texture},tNormal:{value:nRT.texture},tDepth:{value:nRT.depthTexture},res:{value:new THREE.Vector2(W,H)},cn:{value:camera.near},cf:{value:camera.far},fr:{value:0},heat:{value:0},smear:{value:0},mbNear:{value:new THREE.Vector2()},mbFar:{value:new THREE.Vector2()},mbTaps:{value:12},focus:{value:3},aperture:{value:0},ink:{value:new THREE.Color('#211712')},hazeCol:{value:new THREE.Vector3(0.95,0.589,0.5225)},hazeAmt:{value:0.3},moodMul:{value:new THREE.Vector3(1,1,1)},moodAdd:{value:new THREE.Vector3(0,0,0)},fbSepia:{value:0},fbVig:{value:0},fbGrain:{value:0}},
     vertexShader:'varying vec2 vUv; void main(){vUv=uv; gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader:[
-    'uniform sampler2D tColor,tNormal,tDepth; uniform vec2 res; uniform float cn,cf,fr,heat,smear,mbTaps,focus,aperture; uniform vec2 mbNear,mbFar; uniform vec3 ink; uniform vec3 hazeCol,moodMul,moodAdd; uniform float hazeAmt; varying vec2 vUv;',
+    'uniform sampler2D tColor,tNormal,tDepth; uniform vec2 res; uniform float cn,cf,fr,heat,smear,mbTaps,focus,aperture; uniform vec2 mbNear,mbFar; uniform vec3 ink; uniform vec3 hazeCol,moodMul,moodAdd; uniform float hazeAmt,fbSepia,fbVig,fbGrain; varying vec2 vUv;',
     'float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float vn(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),u.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),u.x),u.y);}',
     'float lin(float d){ float z=d*2.-1.; return 2.*cn*cf/(cf+cn-z*(cf-cn)); }',
     'void main(){ vec2 px=1./res; vec2 g=gl_FragCoord.xy; float bo=floor(fr/2.);',
@@ -56,15 +56,27 @@ export function makePost(THREE, renderer, camera, W, H){
     ' col=col/(1.+col*0.2); col=pow(max(col,0.),vec3(1./2.2)); float lg=dot(col,vec3(0.3,0.59,0.11)); col=mix(col, mix(vec3(0.25,0.18,0.32),vec3(1.0,0.93,0.8),lg), 0.22*(1.-sky));',
     ' float paper=vn(g*0.5)*0.5+vn(g*0.12)*0.35+vn(g*vec2(0.02,0.9))*0.15; col*=0.94+0.1*paper;',
     ' vec2 q=vUv-0.5; col*=mix(0.86,1.04,smoothstep(0.9,0.3,length(q*vec2(1.0,0.8))));',
-    ' col=mix(col,col*vec3(1.03,0.98,0.95),0.5); col=col*moodMul+moodAdd; gl_FragColor=vec4(col,1.); }'].join('\n'), depthTest:false, depthWrite:false });
+    ' col=mix(col,col*vec3(1.03,0.98,0.95),0.5); col=col*moodMul+moodAdd;',
+    ' if(fbSepia>0.001){ float lm=dot(col,vec3(0.299,0.587,0.114)); vec3 sep=vec3(lm*1.12+0.045, lm*0.92+0.015, lm*0.64); col=mix(col,sep,fbSepia); }',
+    ' if(fbGrain>0.001){ float gn=(hs(floor(g*0.5)+bo*13.7)-0.5)*0.15*fbGrain; float sc=step(0.996,hs(vec2(floor(g.x*0.3),bo*3.1)))*0.18*fbGrain; col+=gn-sc; }',
+    ' if(fbVig>0.001){ float vr=length((vUv-0.5)*vec2(1.18,1.06)); col*=mix(1.0, smoothstep(0.98,0.32,vr), fbVig); }',
+    ' gl_FragColor=vec4(col,1.); }'].join('\n'), depthTest:false, depthWrite:false });
   const postScene=new THREE.Scene(); const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),postMat); quad.frustumCulled=false; postScene.add(quad); const postCam=new THREE.Camera();
+  let ovScene=null, ovTex=null, ovDraw=null;
+  function setOverlay(canvas, drawFn){
+    ovTex=new THREE.CanvasTexture(canvas); ovTex.colorSpace=THREE.SRGBColorSpace; ovTex.minFilter=THREE.LinearFilter;
+    ovScene=new THREE.Scene(); const m=new THREE.Mesh(new THREE.PlaneGeometry(2,2), new THREE.MeshBasicMaterial({map:ovTex,transparent:true,depthTest:false,depthWrite:false}));
+    m.frustumCulled=false; ovScene.add(m); ovDraw=drawFn;
+  }
   function render(scene, L0, f){ postMat.uniforms.fr.value=f;
+    let hasOv=false; if(ovDraw){ hasOv=!!ovDraw(f); if(hasOv&&ovTex) ovTex.needsUpdate=true; }
     const saved=L0.map(m=>m.material); L0.forEach(m=>m.material=m.userData.nmat||normalMat);
     camera.layers.set(0); renderer.setRenderTarget(nRT); renderer.setClearColor(new THREE.Color(0.5,0.5,1.0),1); renderer.clear(); renderer.render(scene,camera);
     L0.forEach((m,i)=>m.material=saved[i]);
     camera.layers.enableAll(); renderer.shadowMap.needsUpdate=true; renderer.setRenderTarget(mRT); renderer.setClearColor(0x000000,1); renderer.clear(); renderer.render(scene,camera);
-    renderer.setRenderTarget(null); renderer.render(postScene,postCam); }
-  return { mat:postMat, render };
+    renderer.setRenderTarget(null); renderer.render(postScene,postCam);
+    if(hasOv&&ovScene){ renderer.autoClear=false; renderer.render(ovScene,postCam); renderer.autoClear=true; } }
+  return { mat:postMat, render, setOverlay };
 }
 // load a character spec named in the page URL (?spec=specs/foo.json); defaults to the hero
 export async function loadSpecFromURL(){ const q=new URLSearchParams(location.search); const s=q.get('spec'); if(!s) return {}; const r=await fetch('/'+s); return await r.json(); }

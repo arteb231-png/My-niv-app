@@ -63,10 +63,59 @@ export function midgroundDetail(S,ctx,density=1){ const r=ctx.rng, out={added:0,
     else m.material.map=makeTexture(THREE,floorKind,{seed:ctx.seed+3,rep:[Math.round(s.x/2.2),Math.round(s.z/2.2)],tint:'#'+new THREE.Color().setHSL(r(),0.25,0.8).getHexString(),grime:0,ao:0}); out.retex++; }
   // re-tint existing wall/floor textures per seed so seeds read differently even on textured sets
   if(ctx.indoor) for(const {m,s} of big){ const mt=m.material; if(!mt||Array.isArray(mt)||!mt.map||!mt.isMeshToonMaterial||!(s.y>1.2&&(s.x<0.5||s.z<0.5))) continue; if(m.userData._tinted) continue; m.material=mt.clone(); m.material.color.lerp(new THREE.Color(wallTint),0.4); m.userData._tinted=1; }
-  // seed palette: seed 1 keeps the location's own colours; other seeds shift the hue of mid-size coloured props (furniture, cabinets, signs)
-  if((ctx.seed|0)!==1){ const dh=ctx.indoor?0.12+r()*0.5:(r()<0.5?-1:1)*(0.05+r()*0.1), ds=0.85+r()*0.3, done=new Set(); S.scene.traverse(m=>{ if(!m.isMesh||m.userData.noSolid||!(m.layers.mask&1)) return; const mt=m.material; if(!mt||Array.isArray(mt)||!mt.isMeshToonMaterial||mt.map) return;
-      const b=new THREE.Box3().setFromObject(m), sz=b.getSize(new THREE.Vector3()); if(sz.x>4.5||sz.z>4.5) return; const hh={}; mt.color.getHSL(hh); if(hh.s<0.18||hh.l<0.12||hh.l>0.92||(hh.h>0.17&&hh.h<0.45)) return;
-      if(!done.has(mt)){ done.add(mt); mt.color.setHSL((hh.h+dh)%1,Math.min(1,hh.s*ds),hh.l); } }); }
+  // seed palette: seed 1 keeps the location's own colours; other seeds visibly vary facades, roofs, fences, foliage and props
+  if((ctx.seed|0)!==1){
+    if(ctx.indoor){
+      const dh=0.12+r()*0.5, ds=0.85+r()*0.3, done=new Set();
+      S.scene.traverse(m=>{ if(!m.isMesh||m.userData.noSolid||!(m.layers.mask&1)) return; const mt=m.material; if(!mt||Array.isArray(mt)||!mt.isMeshToonMaterial||mt.map) return;
+        const b=new THREE.Box3().setFromObject(m), sz=b.getSize(new THREE.Vector3()); if(sz.x>4.5||sz.z>4.5) return; const hh={}; mt.color.getHSL(hh); if(hh.s<0.18||hh.l<0.12||hh.l>0.92||(hh.h>0.17&&hh.h<0.45)) return;
+        if(!done.has(mt)){ done.add(mt); mt.color.setHSL((hh.h+dh)%1,Math.min(1,hh.s*ds),hh.l); } });
+    } else {
+      const OUT_PALS=[
+        {wall:'#e8c9a8',wall2:'#d9b28a',roof:'#9c3b2c',fence:'#7c5a3c',fol:'#5a8c3a',fol2:'#7aa644',accent:'#3a6e8c',tex:'plaster'},
+        {wall:'#c8d8e6',wall2:'#b4c6d8',roof:'#425066',fence:'#d6d2c8',fol:'#3f7d4c',fol2:'#569460',accent:'#c45a3a',tex:'brick'},
+        {wall:'#f0dfb0',wall2:'#e4cc92',roof:'#3a5e48',fence:'#5a4636',fol:'#889c36',fol2:'#b5a43a',accent:'#8a3e5a',tex:'plaster'},
+        {wall:'#e6c2be',wall2:'#d4a8a4',roof:'#5c4238',fence:'#8c7e70',fol:'#4e8244',fol2:'#c88836',accent:'#2e6878',tex:'brick'},
+        {wall:'#d4e0c8',wall2:'#c0d0b4',roof:'#a8562e',fence:'#6e4e34',fol:'#387458',fol2:'#689852',accent:'#b84048',tex:'wood_planks'},
+        {wall:'#ddd0e4',wall2:'#cab8d4',roof:'#3c4654',fence:'#c6beb4',fol:'#6c8e38',fol2:'#9aa63c',accent:'#c87a2e',tex:'plaster'},
+      ];
+      const pal=OUT_PALS[Math.abs((ctx.seed|0)*3+7)%OUT_PALS.length];
+      const swGroups=new Set();
+      S.scene.traverse(m=>{
+        if(m.userData&&m.userData.sway&&!swGroups.has(m)&&m.position.z<-0.5&&m.children.some(ch=>ch.geometry&&/Icosa|Sphere|Dodeca/.test(ch.geometry.type))){ swGroups.add(m);
+          const dx=(r()-0.5)*0.55; if(Math.abs(m.position.x)>1.2) m.position.x+=dx;
+          m.rotation.y+=(r()-0.5)*0.9; const sc=0.92+r()*0.18; m.scale.multiplyScalar(sc); }
+        if(!m.isMesh||m.userData.noSolid||!(m.layers.mask&1)||m.isInstancedMesh) return;
+        const mt=m.material; if(!mt||Array.isArray(mt)||!mt.isMeshToonMaterial) return;
+        const b=new THREE.Box3().setFromObject(m), sz=b.getSize(new THREE.Vector3());
+        if(sz.x>25||sz.z>25) return; // skip huge ground planes
+        const hh={}; mt.color.getHSL(hh);
+        const gt=m.geometry&&m.geometry.type||'';
+        // Roofs: cones, cylinders/prisms above y=1.5, or sloped top meshes
+        if(gt==='ExtrudeGeometry'||(gt==='ConeGeometry'||gt==='CylinderGeometry'&&b.min.y>1.4)||(b.min.y>1.8&&sz.x>1.8&&sz.y>0.4&&!(hh.h>0.18&&hh.h<0.44))){
+          m.material=mt.clone(); m.material.color.set(pal.roof).offsetHSL((r()-0.5)*0.04,(r()-0.5)*0.08,(r()-0.5)*0.06); return;
+        }
+        // Foliage: green spheres/icosahedrons/dodecahedrons/cones
+        if(hh.h>0.17&&hh.h<0.46&&hh.s>0.18&&b.max.y>0.7){
+          m.material=mt.clone(); m.material.color.set(r()<0.55?pal.fol:pal.fol2).offsetHSL((r()-0.5)*0.04,(r()-0.5)*0.06,(r()-0.5)*0.06); return;
+        }
+        // House / building facades: large boxes sitting on ground
+        if(gt==='BoxGeometry'&&sz.y>1.5&&sz.x>1.6&&b.min.y<0.6){
+          m.material=mt.clone(); m.material.color.set(r()<0.6?pal.wall:pal.wall2).offsetHSL((r()-0.5)*0.03,0,(r()-0.5)*0.05);
+          if(r()<0.85){ m.material.map=makeTexture(THREE,pal.tex,{seed:ctx.seed,rep:[Math.max(1,Math.round(sz.x/2.2)),Math.max(1,Math.round(sz.y/2.2))],tint:'#ffffff',grime:0.55,ao:0.35}); }
+          return;
+        }
+        // Fences: low thin posts/rails (y < 1.5, warm/brownish)
+        if(gt==='BoxGeometry'&&b.max.y<1.55&&(sz.x<0.3||sz.z<0.3)&&hh.h<0.17&&hh.s>0.10){
+          m.material=mt.clone(); m.material.color.set(pal.fence).offsetHSL((r()-0.5)*0.02,0,(r()-0.5)*0.05); return;
+        }
+        // Shutters, doors, trim, small props
+        if(sz.x<2.5&&sz.z<2.5&&hh.s>0.22&&!(hh.h>0.17&&hh.h<0.45)){
+          m.material=mt.clone(); m.material.color.lerp(new THREE.Color(pal.accent),0.55).offsetHSL((r()-0.5)*0.06,0,0);
+        }
+      });
+    }
+  }
   // grime / AO strips (interiors with known room bounds)
   const R=ctx.room; const strips=new THREE.Group();
   if(R){ const gc=document.createElement('canvas'); gc.width=8; gc.height=128; const gx=gc.getContext('2d'); const G=gx.createLinearGradient(0,0,0,128); G.addColorStop(0,'rgba(40,28,20,0)'); G.addColorStop(1,'rgba(40,28,20,0.55)'); gx.fillStyle=G; gx.fillRect(0,0,8,128);
@@ -172,11 +221,13 @@ export function windowViews(S,ctx){ const wins=ctx.windows; if(!wins.length) ret
     for(let i=0;i<crowdN;i++){ const x=((i+0.5)/Math.max(1,crowdN))*w+(r()-0.5)*60, s=0.8+r()*0.3, c=hz(['#5a6a8a','#8a5a5a','#5a7a5a','#7a6a50'][i%4],0.35); g.fillStyle=c; g.strokeStyle='rgba(42,29,26,0.6)'; g.lineWidth=2;
       g.beginPath(); g.arc(x,h-118*s,11*s,0,7); g.fill(); g.stroke(); g.fillRect(x-10*s,h-104*s,20*s,40*s); g.fillRect(x-9*s,h-64*s,7*s,40*s); g.fillRect(x+2*s,h-64*s,7*s,40*s); } });
   const W=ctx.weather; const wcode={clear:0,rain:1,snow:2,fog:3,leaves:4}[W]||0;
+  const ovW=wcode===1?[0.52,0.55,0.60]:wcode===2?[0.74,0.77,0.82]:wcode===3?[0.80,0.81,0.79]:null;
+  const skyW=a=>ovW?a.map((v,i)=>v*(night?0.55:0.08)+ovW[i]*(night?0.45:0.92)):a;
   const mats=[];
   for(const glass of wins){ const info=glass.userData.window||{}; glass.updateMatrixWorld(true); const c=new THREE.Vector3(); glass.getWorldPosition(c);
     const nrm=new THREE.Vector3(0,0,1).transformDirection(glass.matrixWorld).normalize(), tx=new THREE.Vector3(1,0,0).transformDirection(glass.matrixWorld).normalize();
-    const m=new THREE.ShaderMaterial({ uniforms:{ctr:{value:c},nrm:{value:nrm},tx:{value:tx},far:{value:far},mid:{value:mid},near:{value:near},s0:{value:new THREE.Vector3(...P.sky[0])},s1:{value:new THREE.Vector3(...P.sky[1])},s2:{value:new THREE.Vector3(...P.sky[2])},
-        cl:{value:new THREE.Vector3(...P.clouds)},t:{value:0},scroll:{value:info.scroll?1:0},wx:{value:wcode},stars:{value:P.stars},dim:{value:night?0.75:1.0}},
+    const m=new THREE.ShaderMaterial({ uniforms:{ctr:{value:c},nrm:{value:nrm},tx:{value:tx},far:{value:far},mid:{value:mid},near:{value:near},s0:{value:new THREE.Vector3(...skyW(P.sky[0]))},s1:{value:new THREE.Vector3(...skyW(P.sky[1]))},s2:{value:new THREE.Vector3(...skyW(P.sky[2]))},
+        cl:{value:new THREE.Vector3(...skyW(P.clouds))},t:{value:0},scroll:{value:info.scroll?1:0},wx:{value:wcode},stars:{value:P.stars},dim:{value:night?0.75:1.0}},
       vertexShader:'varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
       fragmentShader:['uniform vec3 ctr,nrm,tx,s0,s1,s2,cl; uniform sampler2D far,mid,near; uniform float t,scroll,wx,stars,dim; varying vec3 vW;',
        'float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float vn(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),u.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),u.x),u.y);}',

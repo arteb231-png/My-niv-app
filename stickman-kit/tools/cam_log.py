@@ -5,6 +5,9 @@
 # guards + roll; no pixels rendered — seconds, not minutes). Prints the per-shot table (shots = META.beats) and the film metrics:
 #   moving frames ≥ 90 % (FAIL <)          longest still ≤ 36 frames (FAIL >, target ≤ 24)
 #   cuts (incl. whips) ≤ 10 per 60 s        median take ≥ 5 s (target ≥ 7)
+#   HYBRID: lists every intentional hard cut with its kind (reaction/insert/reverse/scene/cut), the take
+#   after it and whether that shot is alive right after the cut; brief reaction/insert cuts (<= 2.5 s) are left out
+#   of the base-take median, so they do not fail the median when the pacing is balanced.
 #   composition changes 28–40 per 60 s      no composition > 3.5 s (max), ≤ 2 static compositions > 4 s, none > 11 s
 #   roll 1–4° in 45–65 % of frames          angular-speed jerks (> 4 °/s change between frames, outside cuts/whips)
 #   speed jerks (> 10 % + 0.1 m/s)          first frame already moving      whips ≤ 4 frames
@@ -18,7 +21,7 @@ from kitserve import serve, browser, open_page
 ap=argparse.ArgumentParser(); ap.add_argument('--scene',required=True); ap.add_argument('--vo',default=''); ap.add_argument('--json',default='')
 ap.add_argument('--q',default=''); ap.add_argument('--quiet',action='store_true'); a=ap.parse_args()
 q='?draft=1'+('&vo='+a.vo if a.vo else '')+('&'+a.q if a.q else '')
-JS='''(n)=>{const S=window.__stage, out=[]; for(let f=0;f<n;f++){ const i=S.camInfo(f); out.push(i); } return {rows:out, plan:(window.META&&window.META.camPlan)||null, warn:(window.META&&window.META.camWarn)||null, tr:S.camTrack?{cuts:S.camTrack.cuts,whips:S.camTrack.whips,takes:S.camTrack.takes}:null, guard:S.cameraGuard};}'''
+JS='''(n)=>{const S=window.__stage, out=[]; for(let f=0;f<n;f++){ const i=S.camInfo(f); out.push(i); } return {rows:out, plan:(window.META&&window.META.camPlan)||null, warn:(window.META&&window.META.camWarn)||null, tr:S.camTrack?{cuts:S.camTrack.cuts,cutKinds:S.camTrack.cutKinds||{},whips:S.camTrack.whips,takes:S.camTrack.takes}:null, guard:S.cameraGuard};}'''
 with serve() as base, browser() as b:
     logs=[]; pg=open_page(b,f'{base}/scene/{a.scene}/index.html{q}',270,480,logs)
     meta=pg.evaluate('window.META'); total=meta['total']
@@ -91,6 +94,30 @@ for i in range(len(cuts)-1):
     nm=names.get(f0,'start' if f0==0 else str(f0))
     rep.append(dict(shot=nm,f0=f0,f1=f1,sweep=round(max(azs)-min(azs),1),dist_pct=round((max(ds)-min(ds))/min(ds)*100,1),fov=[round(min(fv)),round(max(fv))],moving=round(mv,3),screen=round(sp,2),roll=[round(min(rl),1),round(max(rl),1)]))
     if not a.quiet: print(f"{nm:<8}{f0:>5}-{f1:<5} {(f1-f0+1)/FPS:>5.1f} {max(azs)-min(azs):>9.1f} {(max(ds)-min(ds))/min(ds)*100:>7.1f} {min(fv):>4.0f}–{max(fv):<4.0f} {mv*100:>8.0f} {sp:>6.2f} {min(rl):>4.1f}…{max(rl):<4.1f}")
+# ---- HYBRID CUTS: intentional hard cuts (take boundaries) vs mid-take jerks ----
+kinds=tr.get('cutKinds') or {}
+planCuts={int(p['at']):p.get('cutKind') for p in (R.get('plan') or []) if p.get('cut')}
+cutsSorted=sorted(cutset)
+tb=sorted([0]+cutsSorted+[N]); takeLen={tb[i]:(tb[i+1]-tb[i]) for i in range(len(tb)-1)}
+cutInfo=[]
+for c in cutsSorted:
+    k=kinds.get(str(c)) or kinds.get(c) or planCuts.get(c)
+    ln=takeLen.get(c,0)
+    if not k: k='reaction' if ln<=2.5*FPS and ln>1.5*FPS else ('insert' if ln<=1.5*FPS else 'cut')
+    nxt=[f for f in range(c+1,min(N,c+4))]
+    alive=all(moving[f] for f in nxt) if nxt else True
+    cutInfo.append(dict(at=c,kind=k,take_s=round(ln/FPS,2),alive_after=alive,first_rot=round(rot[c+1],2) if c+1<N else 0,first_vel=round(vel[c+1],3) if c+1<N else 0))
+shortKinds=('reaction','insert')
+baseTakes=[(tb[i+1]-tb[i])/FPS for i in range(len(tb)-1) if tb[i+1]>tb[i] and not (tb[i] in cutset and next((x['kind'] for x in cutInfo if x['at']==tb[i]),'cut') in shortKinds and (tb[i+1]-tb[i])<=2.5*FPS)]
+med_base=statistics.median(baseTakes) if baseTakes else dur
+nShort=sum(1 for x in cutInfo if x["kind"] in shortKinds and x["take_s"]<=2.5)
+balanced = cuts60<=10 and mov_pct>=0.9 and not angjf and not spdjf
+deadCuts=[x['at'] for x in cutInfo if not x['alive_after']]
+if not a.quiet:
+    print('--- hybrid cuts (intentional hard cuts = take boundaries; never counted as mid-take jerks) ---')
+    print(f"  hard cuts: {len(cutsSorted)} ({len(cutsSorted)*60/dur:.1f}/60 s, budget <= 10/60 s)   whips: {len(tr['whips'])}")
+    for x in cutInfo: print(f"  cut f{x['at']:<5} {x['kind']:<8} next take {x['take_s']:>5.2f} s   first frames after: rot {x['first_rot']:.1f} °/s, vel {x['first_vel']:.2f} m/s   alive: {x['alive_after']}")
+    print(f"  takes: {len(takes)}   median take {med_take:.1f} s   median base take (brief reaction/insert cuts excluded: {nShort}) {med_base:.1f} s")
 checks=[]
 def chk(name,val,ok,warn=None,level='FAIL'):
     st='ok' if ok else level
@@ -99,7 +126,12 @@ def chk(name,val,ok,warn=None,level='FAIL'):
 chk('moving frames ≥ 90 %',f'{mov_pct*100:.1f} %',mov_pct>=0.9)
 chk('longest still ≤ 36 f (target ≤ 24)',f'{still} f',still<=36,still>24)
 chk('cuts+whips ≤ 10 per 60 s (target ≤ 8)',f'{ncuts} ({cuts60:.1f}/60 s)',cuts60<=10,cuts60>8)
-chk('median take ≥ 5 s (target ≥ 7)',f'{med_take:.1f} s',med_take>=5 or dur<10,med_take<7)
+if nShort and med_take<5 and med_base>=5 and balanced:
+    chk('median take ≥ 5 s (target ≥ 7)',f'{med_take:.1f} s overall, {med_base:.1f} s base takes (hybrid: {nShort} brief reaction/insert cut(s) accepted — pacing balanced: ≤10 cuts/60 s, ≥90 % moving, 0 mid-take jerks)',True)
+else:
+    chk('median take ≥ 5 s (target ≥ 7)',f'{med_take:.1f} s',med_take>=5 or dur<10,med_take<7)
+if cutInfo:
+    chk('shots after hard cuts alive from the first frame',f'{len(cutInfo)-len(deadCuts)}/{len(cutInfo)}'+(f' still right after f{deadCuts}' if deadCuts else ''),not deadCuts,False,'WARN')
 chk('composition changes 28–40 per 60 s',f'{len(comp)} ({comp60:.0f}/60 s)',True,not(28<=comp60<=40))
 chk('no composition > 3.5 s (max 11 s)',f'max {maxgap:.1f} s',maxgap<=11,maxgap>3.5)
 chk('static compositions > 4 s ≤ 2',f'{static4}',static4<=2,static4>0)
@@ -117,4 +149,4 @@ print('--- camera rules (book §13/§14/§23) ---')
 for st,nm,v in checks: print(f'  {st:<4} {nm}: {v}')
 if R.get('warn'): print('  autoCamera warnings: '+' | '.join(R['warn']))
 print('CAMERA:', 'OK — all rules pass' if not fails else 'FAIL: '+', '.join(c[1] for c in fails), f'({len(warns)} warnings)')
-if a.json: json.dump({'shots':rep,'checks':[dict(status=s,name=n,value=v) for s,n,v in checks],'compositions':comp,'takes':takes,'plan':R.get('plan'),'jerk_frames':{'angular':angjf,'speed':spdjf},'frames':[{'f':f,'vel':round(vel[f],4),'rot':round(rot[f],3),'raised':rows[f]['guard']['raised'],'pos':rows[f]['pos'],'tgt':rows[f]['tgt'],'d':rows[f]['d'],'c':rows[f].get('c')} for f in range(N)]},open(a.json,'w'),ensure_ascii=False,indent=1)
+if a.json: json.dump({'hybrid_cuts':cutInfo,'median_base_take':med_base,'shots':rep,'checks':[dict(status=s,name=n,value=v) for s,n,v in checks],'compositions':comp,'takes':takes,'plan':R.get('plan'),'jerk_frames':{'angular':angjf,'speed':spdjf},'frames':[{'f':f,'vel':round(vel[f],4),'rot':round(rot[f],3),'raised':rows[f]['guard']['raised'],'pos':rows[f]['pos'],'tgt':rows[f]['tgt'],'d':rows[f]['d'],'c':rows[f].get('c')} for f in range(N)]},open(a.json,'w'),ensure_ascii=False,indent=1)

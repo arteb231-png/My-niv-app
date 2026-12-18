@@ -87,6 +87,20 @@ try:
     chk(bool(mm) and int(mm.group(1))<=max(2,int(mm.group(2))),'camera smoothness (autoCamera retimes moves; jerkFrames %s vs %s unsmoothed)'%((mm.group(1),mm.group(2)) if mm else ('?','?')),(r.stdout+r.stderr)[-300:])
     chk(bool(mm) and int(mm.group(3))==15,'engine/props.js prop library (15 props)',(r.stdout+r.stderr)[-300:])
 except Exception as e: chk(False,'camera smoothness / props (node)',str(e))
+print('== hybrid camera cuts (reactionCut / insertCut / reverseCut / sceneCut / cutTo / returnCut)')
+try:
+    js=("Promise.all([import('./engine/camera.js'),import('./engine/storykit.js')]).then(([m,SK])=>{"
+        "const a=m.actorSubject({h:1.0,eye:0.75,shoulder:0.5,hr:0.2},-0.5,0,{id:0}),b=m.actorSubject({h:1.1,eye:0.85,shoulder:0.6,hr:0.2},0.5,0,{id:1});const g=m.groupSubject(a,b);const pp=m.pointSubject([0,0.85,-0.8],0.3);"
+        "const c=m.autoCamera([{at:0,size:'MS',subj:g,move:'drift',az:24},m.reactionCut(150,b),m.insertCut(210,pp),SK.returnCut(246,{size:'MS',subj:g,move:'drift',az:28}),m.reverseCut(420,a),m.sceneCut(560,g),{type:'hardCut',f0:660,target:b,size:'MCU'}],{total:780});"
+        "const t=m.splineTrack(c.keys);const ks=Object.keys(t.cutKinds).map(Number).sort((x,y)=>x-y).map(k=>k+':'+t.cutKinds[k]).join(',');"
+        "const hk=m.hardCutKeys(90,[0,1,0,20,5,3,72],[1,1,0,25,5,2,62],'insert');const th=m.splineTrack([[0,[0,1,0,20,5,3,72]],...hk,[180,[1,1,0,28,5,2,62]]]);"
+        "let alive=0;for(const cu of t.cuts){let ok=true;for(let f=cu+1;f<=cu+3;f++){const p=t.at(f),q=t.at(f-1);const dp=Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])*30;if(!(Math.abs(p[3]-q[3])*30>=1.5||dp>=0.05||Math.abs(p[5]/q[5]-1)>=0.001))ok=false;}if(ok)alive++;}"
+        "console.log('HYBRID',t.cuts.join('/'),ks,c.cuts.map(x=>x.kind).join('/'),th.cuts.join('/'),th.cutKinds[90],alive,typeof SK.reactionCut,typeof SK.insertCut,typeof SK.cutTo,m.cutBudget(60));})")
+    r=subprocess.run(['node','--input-type=module','-e',js],capture_output=True,text=True,cwd=ROOT,timeout=60)
+    out=r.stdout.strip()
+    ok=out.startswith('HYBRID 150/210/246/420/560/660 ') and '150:reaction' in out and '210:insert' in out and '420:reverse' in out and '560:scene' in out and ' 90 insert 6 function function function 10' in out
+    chk(ok,'hybrid camera: cut helpers make tagged hard cuts, kinds kept, post-cut shots move, storykit re-exports',out[-300:] or r.stderr[-300:])
+except Exception as e: chk(False,'hybrid camera cut helpers (node)',str(e))
 print('== world & atmosphere (engine/world.js)')
 try:
     miss=[f for f in ['world.js','atmosphere.js','world_layers.js','textures.js'] if not os.path.exists(os.path.join(ROOT,'engine',f))]
@@ -95,6 +109,13 @@ try:
     ok=not miss and 'WORLD 5 5 10 6 8 night 3 function' in r.stdout
     chk(ok,'world system: 5 times, 5 weathers, 10 foregrounds, 6 horizons, 8 textures, URL options',('missing '+','.join(miss)+' ' if miss else '')+(r.stdout+r.stderr)[-300:])
 except Exception as e: chk(False,'world system (node)',str(e))
+print('== animation & comic overlays (storykit.js, comic.js)')
+try:
+    js="Promise.all([import('./engine/storykit.js'),import('./engine/comic.js')]).then(([SK,C])=>{console.log('ANIM_COMIC',SK.WALK_STYLE_NAMES.length,SK.FACING_NAMES.length,typeof SK.walk,typeof SK.turn,C.COMIC_ICONS.length,C.COUNTER_STYLES.length,typeof C.createComic)}).catch(e=>console.log('ERR',e.message))"
+    r=subprocess.run(['node','--input-type=module','-e',js],capture_output=True,text=True,cwd=ROOT,timeout=60)
+    ok='ANIM_COMIC 6 3 function function 9 5 function' in r.stdout
+    chk(ok,'animation (6 walk styles, 3 facings) & comic overlays (9 icons, 5 counter styles, flashback)',(r.stdout+r.stderr)[-300:])
+except Exception as e: chk(False,'animation & comic overlays (node)',str(e))
 if FAST: print('doctor: fast checks done' if not bad else f'doctor: {bad} problem(s)'); sys.exit(1 if bad else 0)
 if bad>1 or not os.path.exists(os.path.join(ROOT,'node_modules','three')): sys.exit(1)
 print('== test render')

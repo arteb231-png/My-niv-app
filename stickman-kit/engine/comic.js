@@ -1,0 +1,417 @@
+// engine/comic.js — hand-inked 2D comic storytelling overlays & flashback beats (stickman-ink-films).
+// 100% deterministic from frame f, line-boiled at 12 fps, scaled to W/1080 so draft and full-res match identically.
+// API on stage S:
+//   S.thoughtBubble(actor, { text, icon, f0, f1, side, scale })
+//   S.counter({ from, to, f0, f1, label, pos, style, prefix, suffix, decimals })
+//   S.callout({ target, text, f0, f1, dir, color })
+//   S.flashback(f0, f1, { sepia, vignette, grain, fade })
+export const COMIC_ICONS = ['cake', 'money', 'phone', 'heart', 'skull', 'lightbulb', 'question', 'clock', 'food'];
+export const COUNTER_STYLES = ['timer', 'countdown', 'score', 'money', 'badge'];
+
+const INK = '#2a1d1a';
+const PAPER = '#f7f0e2';
+const SHADOW = 'rgba(42,29,26,0.22)';
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const sstep = (a, b, x) => { const t = clamp((x - a) / Math.max(1e-5, b - a), 0, 1); return t * t * (3 - 2 * t); };
+const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const boil = (seed, f, k = 1) => { const b = Math.floor(f / 2); return [(hash(seed + b * 13.7) - 0.5) * 2 * k, (hash(seed + 71 + b * 17.3) - 0.5) * 2 * k]; };
+
+function popScale(f, f0, f1, fin = 7, fout = 6) {
+  if (f < f0 || f > f1) return 0;
+  const tin = clamp((f - f0) / Math.max(1, fin), 0, 1);
+  const tout = clamp((f1 - f) / Math.max(1, fout), 0, 1);
+  // elastic pop-in (overshoots 1.08 then settles to 1.0)
+  const sIn = tin < 1 ? 1 - Math.pow(1 - tin, 3) * Math.cos(tin * Math.PI * 1.4) : 1;
+  const sOut = sstep(0, 1, tout);
+  return Math.min(sIn, sOut);
+}
+
+function drawWobblyCircle(g, cx, cy, rx, ry, f, seed, sc) {
+  const N = 24;
+  g.beginPath();
+  for (let i = 0; i <= N; i++) {
+    const a = (i / N) * Math.PI * 2;
+    const b = boil(seed + (i % N) * 3, f, 1.4 * sc);
+    const x = cx + Math.cos(a) * rx + b[0];
+    const y = cy + Math.sin(a) * ry + b[1];
+    if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+  }
+  g.closePath();
+}
+
+function drawCloudPath(g, cx, cy, rx, ry, f, seed, sc) {
+  const lobes = 12;
+  g.beginPath();
+  const pts = [];
+  for (let i = 0; i < lobes; i++) {
+    const a0 = (i / lobes) * Math.PI * 2;
+    const a1 = ((i + 1) / lobes) * Math.PI * 2;
+    const am = (a0 + a1) * 0.5;
+    const b0 = boil(seed + i * 7, f, 2.0 * sc);
+    const bm = boil(seed + i * 7 + 3, f, 2.5 * sc);
+    const x0 = cx + Math.cos(a0) * rx * 0.9 + b0[0];
+    const y0 = cy + Math.sin(a0) * ry * 0.88 + b0[1];
+    const xm = cx + Math.cos(am) * rx * 1.16 + bm[0];
+    const ym = cy + Math.sin(am) * ry * 1.18 + bm[1];
+    pts.push({ x0, y0, xm, ym });
+  }
+  g.moveTo(pts[0].x0, pts[0].y0);
+  for (let i = 0; i < lobes; i++) {
+    const next = pts[(i + 1) % lobes];
+    g.quadraticCurveTo(pts[i].xm, pts[i].ym, next.x0, next.y0);
+  }
+  g.closePath();
+}
+
+function drawWobblyRect(g, x, y, w, h, r, f, seed, sc) {
+  const b = (i) => boil(seed + i * 5, f, 1.5 * sc);
+  const p = [
+    [x + r, y], [x + w - r, y], [x + w, y + r], [x + w, y + h - r],
+    [x + w - r, y + h], [x + r, y + h], [x, y + h - r], [x, y + r]
+  ].map((q, i) => { const d = b(i); return [q[0] + d[0], q[1] + d[1]]; });
+  g.beginPath();
+  g.moveTo(p[0][0], p[0][1]);
+  g.lineTo(p[1][0], p[1][1]); g.quadraticCurveTo(x + w, y, p[2][0], p[2][1]);
+  g.lineTo(p[3][0], p[3][1]); g.quadraticCurveTo(x + w, y + h, p[4][0], p[4][1]);
+  g.lineTo(p[5][0], p[5][1]); g.quadraticCurveTo(x, y + h, p[6][0], p[6][1]);
+  g.lineTo(p[7][0], p[7][1]); g.quadraticCurveTo(x, y, p[0][0], p[0][1]);
+  g.closePath();
+}
+
+function drawComicIcon(g, icon, cx, cy, r, sc) {
+  g.save();
+  g.translate(cx, cy);
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  const lw = Math.max(2, 4.2 * sc);
+  g.lineWidth = lw;
+  g.strokeStyle = INK;
+  if (icon === 'cake') {
+    // plate + frosted cake slice + lit candle
+    g.fillStyle = '#f2c97d'; g.beginPath(); g.roundRect(-r * 0.72, -r * 0.1, r * 1.44, r * 0.72, 6 * sc); g.fill(); g.stroke();
+    g.fillStyle = '#e86f7c'; g.beginPath(); g.roundRect(-r * 0.76, -r * 0.24, r * 1.52, r * 0.34, 8 * sc); g.fill(); g.stroke();
+    g.fillStyle = '#ffffff'; g.fillRect(-r * 0.1, -r * 0.65, r * 0.2, r * 0.44); g.strokeRect(-r * 0.1, -r * 0.65, r * 0.2, r * 0.44);
+    g.fillStyle = '#ffbe3b'; g.beginPath(); g.ellipse(0, -r * 0.82, r * 0.14, r * 0.22, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+  } else if (icon === 'money') {
+    g.fillStyle = '#7bbf6a'; g.beginPath(); g.roundRect(-r * 0.85, -r * 0.48, r * 1.7, r * 0.96, 8 * sc); g.fill(); g.stroke();
+    g.fillStyle = '#5a994b'; g.beginPath(); g.arc(0, 0, r * 0.32, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = PAPER; g.font = `900 ${Math.round(r * 0.72)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('$', 0, 2 * sc);
+  } else if (icon === 'phone') {
+    g.fillStyle = '#3b4252'; g.beginPath(); g.roundRect(-r * 0.48, -r * 0.82, r * 0.96, r * 1.64, 12 * sc); g.fill(); g.stroke();
+    g.fillStyle = '#9fd3f5'; g.fillRect(-r * 0.36, -r * 0.6, r * 0.72, r * 1.15); g.strokeRect(-r * 0.36, -r * 0.6, r * 0.72, r * 1.15);
+    g.fillStyle = PAPER; g.beginPath(); g.arc(0, r * 0.68, r * 0.08, 0, Math.PI * 2); g.fill();
+  } else if (icon === 'heart') {
+    g.fillStyle = '#e04848'; g.beginPath(); g.moveTo(0, r * 0.75);
+    g.bezierCurveTo(-r * 1.05, r * 0.15, -r * 0.95, -r * 0.85, 0, -r * 0.25);
+    g.bezierCurveTo(r * 0.95, -r * 0.85, r * 1.05, r * 0.15, 0, r * 0.75);
+    g.closePath(); g.fill(); g.stroke();
+  } else if (icon === 'skull') {
+    g.fillStyle = '#f2ece0'; g.beginPath(); g.arc(0, -r * 0.12, r * 0.68, Math.PI, 0); g.lineTo(r * 0.42, r * 0.62); g.lineTo(-r * 0.42, r * 0.62); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = INK; g.beginPath(); g.arc(-r * 0.26, -r * 0.05, r * 0.17, 0, Math.PI * 2); g.arc(r * 0.26, -r * 0.05, r * 0.17, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.moveTo(-r * 0.18, r * 0.38); g.lineTo(-r * 0.18, r * 0.6); g.moveTo(0, r * 0.38); g.lineTo(0, r * 0.6); g.moveTo(r * 0.18, r * 0.38); g.lineTo(r * 0.18, r * 0.6); g.stroke();
+  } else if (icon === 'lightbulb') {
+    g.fillStyle = '#ffe055'; g.beginPath(); g.arc(0, -r * 0.16, r * 0.56, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = '#b4b8c2'; g.fillRect(-r * 0.25, r * 0.34, r * 0.5, r * 0.34); g.strokeRect(-r * 0.25, r * 0.34, r * 0.5, r * 0.34);
+    g.strokeStyle = '#f0a520'; for (let i = 0; i < 5; i++) { const a = -Math.PI * 0.85 + i * Math.PI * 0.175; g.beginPath(); g.moveTo(Math.cos(a) * r * 0.72, -r * 0.16 + Math.sin(a) * r * 0.72); g.lineTo(Math.cos(a) * r * 0.96, -r * 0.16 + Math.sin(a) * r * 0.96); g.stroke(); }
+  } else if (icon === 'question') {
+    g.fillStyle = '#d9483b'; g.font = `900 ${Math.round(r * 1.55)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.strokeText('?', 0, 4 * sc); g.fillText('?', 0, 4 * sc);
+  } else if (icon === 'clock') {
+    g.fillStyle = '#fff9ec'; g.beginPath(); g.arc(0, 0, r * 0.74, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -r * 0.45); g.moveTo(0, 0); g.lineTo(r * 0.34, r * 0.12); g.stroke();
+  } else if (icon === 'food') {
+    // steaming bowl / drumstick
+    g.fillStyle = '#e08b44'; g.beginPath(); g.arc(0, r * 0.08, r * 0.72, 0, Math.PI); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#f2d388'; g.beginPath(); g.ellipse(0, r * 0.08, r * 0.72, r * 0.22, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+    for (const sx of [-0.28, 0, 0.28]) { g.beginPath(); g.moveTo(r * sx, -r * 0.22); g.quadraticCurveTo(r * (sx - 0.12), -r * 0.45, r * sx, -r * 0.68); g.stroke(); }
+  }
+  g.restore();
+}
+
+function wrapText(g, text, maxW) {
+  const words = String(text).split(/s+/);
+  const lines = [];
+  let cur = '';
+  for (const w of words) {
+    const nxt = cur ? cur + ' ' + w : w;
+    if (g.measureText(nxt).width > maxW && cur) { lines.push(cur); cur = w; }
+    else cur = nxt;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+export function createComic(S) {
+  const bubbles = [];
+  const counters = [];
+  const callouts = [];
+  const flashbacks = [];
+  let canvas = null, ctx = null;
+
+  function ensureCanvas() {
+    if (canvas) return;
+    canvas = document.createElement('canvas');
+    canvas.width = S.W;
+    canvas.height = S.H;
+    ctx = canvas.getContext('2d');
+    if (S.POST && S.POST.setOverlay) S.POST.setOverlay(canvas, drawFrame);
+  }
+
+  function resolveScreen(target, yOff = 1.38) {
+    if (!target) return [S.W * 0.5, S.H * 0.45];
+    if (typeof target.sx === 'number' && typeof target.sy === 'number') return [target.sx * S.W, target.sy * S.H];
+    if (Array.isArray(target) && target.length >= 3) return S.project(target);
+    // actor from S.loadActors()
+    if (target.card) {
+      const p = target.card.position;
+      const h = (target.man && target.man.prop) ? (target.man.prop.LTH + target.man.prop.LSH + target.man.prop.LT + target.man.prop.HR * 2.1) : yOff;
+      return S.project([p.x, Math.max(0.2, p.y - S.CARD_H * 0.5 + h), p.z]);
+    }
+    return [S.W * 0.5, S.H * 0.45];
+  }
+
+  function thoughtBubble(actor, o = {}) {
+    ensureCanvas();
+    const item = { actor, text: o.text || '', icon: o.icon || null, f0: o.f0 ?? 0, f1: o.f1 ?? 99999, side: o.side || 'auto', scale: o.scale ?? 1, seed: bubbles.length * 37 + 11 };
+    bubbles.push(item);
+    return item;
+  }
+
+  function counter(o = {}) {
+    ensureCanvas();
+    const item = {
+      from: o.from ?? 10, to: o.to ?? 0, f0: o.f0 ?? 0, f1: o.f1 ?? 300,
+      label: o.label || '', pos: o.pos || 'top-right', style: o.style || 'countdown',
+      prefix: o.prefix ?? (o.style === 'money' ? '$' : ''), suffix: o.suffix ?? '', decimals: o.decimals ?? 0,
+      seed: counters.length * 53 + 101
+    };
+    counters.push(item);
+    return item;
+  }
+
+  function callout(o = {}) {
+    ensureCanvas();
+    const item = {
+      target: o.target, text: o.text || '', f0: o.f0 ?? 0, f1: o.f1 ?? 99999,
+      dir: o.dir || 'auto', color: o.color || PAPER, seed: callouts.length * 71 + 211
+    };
+    callouts.push(item);
+    return item;
+  }
+
+  function flashback(f0, f1, o = {}) {
+    const item = { f0, f1, sepia: o.sepia ?? 0.85, vignette: o.vignette ?? 0.72, grain: o.grain ?? 0.55, fade: o.fade ?? 12 };
+    flashbacks.push(item);
+    return item;
+  }
+
+  function applyFlashback(f) {
+    if (!S.POST || !S.POST.mat || !S.POST.mat.uniforms.fbSepia) return;
+    let sep = 0, vig = 0, gr = 0;
+    for (const fb of flashbacks) {
+      if (f < fb.f0 - 1 || f > fb.f1 + 1) continue;
+      const fd = Math.max(1, fb.fade);
+      const w = Math.min(sstep(fb.f0, fb.f0 + fd, f), 1 - sstep(fb.f1 - fd, fb.f1, f));
+      sep = Math.max(sep, fb.sepia * w);
+      vig = Math.max(vig, fb.vignette * w);
+      gr = Math.max(gr, fb.grain * w);
+    }
+    const U = S.POST.mat.uniforms;
+    U.fbSepia.value = sep;
+    U.fbVig.value = vig;
+    U.fbGrain.value = gr;
+  }
+
+  function drawFrame(f) {
+    applyFlashback(f);
+    if (!ctx) return false;
+    const activeB = bubbles.filter(b => f >= b.f0 && f <= b.f1);
+    const activeC = counters.filter(c => f >= c.f0 && f <= c.f1);
+    const activeA = callouts.filter(a => f >= a.f0 && f <= a.f1);
+    ctx.clearRect(0, 0, S.W, S.H);
+    if (!activeB.length && !activeC.length && !activeA.length) return false;
+
+    const sc = S.W / 1080;
+    const g = ctx;
+
+    // 1. Thought bubbles
+    for (const b of activeB) {
+      const ps = popScale(f, b.f0, b.f1);
+      if (ps <= 0.01) continue;
+      const [hx, hy] = resolveScreen(b.actor, 1.38);
+      const side = b.side === 'left' ? -1 : b.side === 'right' ? 1 : (hx > S.W * 0.55 ? -1 : 1);
+      const bob = Math.sin(f * 0.14 + b.seed) * 6 * sc;
+      const hasIcon = !!b.icon, hasText = !!b.text;
+      const rx = (hasText && hasIcon ? 175 : hasText ? 165 : 115) * sc * b.scale;
+      const ry = (hasText && hasIcon ? 125 : hasText ? 98 : 95) * sc * b.scale;
+      const cx = clamp(hx + side * (rx * 0.72 + 40 * sc), rx + 36 * sc, S.W - rx - 36 * sc);
+      const cy = clamp(hy - ry * 1.28 - 55 * sc + bob, ry + 70 * sc, S.H * 0.55);
+
+      g.save();
+      // trailing small bubbles from head to cloud
+      for (let i = 0; i < 3; i++) {
+        const u = 0.22 + i * 0.26;
+        const bx = hx + (cx - hx) * u + side * (1 - u) * 18 * sc;
+        const by = hy - 20 * sc + (cy + ry * 0.65 - (hy - 20 * sc)) * u;
+        const br = (10 + i * 7.5) * sc * b.scale * ps;
+        g.fillStyle = SHADOW; drawWobblyCircle(g, bx + 4 * sc, by + 5 * sc, br, br * 0.9, f, b.seed + i * 11, sc); g.fill();
+        g.fillStyle = PAPER; g.strokeStyle = INK; g.lineWidth = Math.max(2, 4.5 * sc);
+        drawWobblyCircle(g, bx, by, br, br * 0.9, f, b.seed + i * 11, sc); g.fill(); g.stroke();
+      }
+      // main cloud
+      g.translate(cx, cy);
+      g.scale(ps, ps);
+      g.fillStyle = SHADOW; drawCloudPath(g, 7 * sc, 9 * sc, rx, ry, f, b.seed, sc); g.fill();
+      g.fillStyle = PAPER; g.strokeStyle = INK; g.lineWidth = Math.max(2.5, 5.5 * sc);
+      drawCloudPath(g, 0, 0, rx, ry, f, b.seed, sc); g.fill(); g.stroke();
+
+      if (hasIcon && hasText) {
+        drawComicIcon(g, b.icon, 0, -ry * 0.28, 44 * sc * b.scale, sc);
+        g.fillStyle = INK; g.font = `800 ${Math.round(32 * sc * b.scale)}px "DejaVu Sans", sans-serif`;
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        const lines = wrapText(g, b.text, rx * 1.55);
+        lines.slice(0, 2).forEach((ln, idx) => g.fillText(ln, 0, ry * 0.34 + idx * 36 * sc * b.scale));
+      } else if (hasIcon) {
+        drawComicIcon(g, b.icon, 0, 0, 56 * sc * b.scale, sc);
+      } else if (hasText) {
+        g.fillStyle = INK; g.font = `800 ${Math.round(36 * sc * b.scale)}px "DejaVu Sans", sans-serif`;
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        const lines = wrapText(g, b.text, rx * 1.55);
+        const lh = 42 * sc * b.scale;
+        const y0 = -((lines.length - 1) * lh) * 0.5;
+        lines.forEach((ln, idx) => g.fillText(ln, 0, y0 + idx * lh));
+      }
+      g.restore();
+    }
+
+    // 2. Callout arrows & comic labels
+    for (const a of activeA) {
+      const ps = popScale(f, a.f0, a.f1, 8, 6);
+      if (ps <= 0.01) continue;
+      const [tx, ty] = resolveScreen(a.target, 0.9);
+      let dx = -170 * sc, dy = -165 * sc;
+      if (a.dir === 'tr') { dx = 170 * sc; dy = -165 * sc; }
+      else if (a.dir === 'bl') { dx = -170 * sc; dy = 155 * sc; }
+      else if (a.dir === 'br') { dx = 170 * sc; dy = 155 * sc; }
+      else if (a.dir === 'top') { dx = 0; dy = -200 * sc; }
+      else if (a.dir === 'bottom') { dx = 0; dy = 190 * sc; }
+      else if (a.dir === 'auto') {
+        dx = tx > S.W * 0.52 ? -185 * sc : 185 * sc;
+        dy = ty > S.H * 0.35 ? -170 * sc : 160 * sc;
+      }
+      const lx = clamp(tx + dx, 145 * sc, S.W - 145 * sc);
+      const ly = clamp(ty + dy, 95 * sc, S.H - 120 * sc);
+      const cpx = (lx + tx) * 0.5 + (dy < 0 ? (dx > 0 ? 40 : -40) : 30) * sc;
+      const cpy = (ly + ty) * 0.5 - 35 * sc;
+
+      // label box
+      g.save();
+      g.font = `800 ${Math.round(34 * sc)}px "DejaVu Sans", sans-serif`;
+      const tw = g.measureText(a.text).width;
+      const bw = Math.max(120 * sc, tw + 44 * sc), bh = 64 * sc;
+      g.translate(lx, ly);
+      g.scale(ps, ps);
+      g.rotate((dx < 0 ? -0.04 : 0.04));
+      g.fillStyle = SHADOW; drawWobblyRect(g, -bw / 2 + 5 * sc, -bh / 2 + 6 * sc, bw, bh, 14 * sc, f, a.seed, sc); g.fill();
+      g.fillStyle = a.color; g.strokeStyle = INK; g.lineWidth = Math.max(2.5, 5 * sc);
+      drawWobblyRect(g, -bw / 2, -bh / 2, bw, bh, 14 * sc, f, a.seed, sc); g.fill(); g.stroke();
+      g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(a.text, 0, 2 * sc);
+      g.restore();
+
+      // curved hand-inked arrow from label edge toward target
+      const prog = clamp((f - a.f0) / 8, 0, 1);
+      const ang0 = Math.atan2(ty - ly, tx - lx);
+      const sx = lx + Math.cos(ang0) * 52 * sc, sy = ly + Math.sin(ang0) * 34 * sc;
+      const ex = tx - Math.cos(ang0) * 36 * sc, ey = ty - Math.sin(ang0) * 36 * sc;
+      const qpt = (u) => [
+        (1 - u) * (1 - u) * sx + 2 * (1 - u) * u * cpx + u * u * ex,
+        (1 - u) * (1 - u) * sy + 2 * (1 - u) * u * cpy + u * u * ey
+      ];
+      g.save();
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      // paper halo behind arrow for readability on any background
+      for (const [col, lw] of [[PAPER, 11 * sc], [INK, 5.5 * sc]]) {
+        g.strokeStyle = col; g.lineWidth = Math.max(2, lw);
+        g.beginPath();
+        const steps = 16;
+        for (let i = 0; i <= steps; i++) {
+          const u = (i / steps) * prog;
+          const [px, py] = qpt(u);
+          if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+        }
+        g.stroke();
+      }
+      if (prog > 0.7) {
+        const [hx2, hy2] = qpt(prog), [hx1, hy1] = qpt(Math.max(0, prog - 0.08));
+        const ha = Math.atan2(hy2 - hy1, hx2 - hx1);
+        const al = 24 * sc;
+        for (const [col, lw] of [[PAPER, 11 * sc], [INK, 5.5 * sc]]) {
+          g.strokeStyle = col; g.lineWidth = Math.max(2, lw);
+          g.beginPath();
+          g.moveTo(hx2 - Math.cos(ha - 0.52) * al, hy2 - Math.sin(ha - 0.52) * al);
+          g.lineTo(hx2, hy2);
+          g.lineTo(hx2 - Math.cos(ha + 0.52) * al, hy2 - Math.sin(ha + 0.52) * al);
+          g.stroke();
+        }
+      }
+      g.restore();
+    }
+
+    // 3. On-screen timers & counters
+    for (const c of activeC) {
+      const ps = popScale(f, c.f0, c.f1, 6, 5);
+      if (ps <= 0.01) continue;
+      const u = clamp((f - c.f0) / Math.max(1, c.f1 - c.f0), 0, 1);
+      const val = c.from + (c.to - c.from) * u;
+      let txt = '';
+      if (c.style === 'timer' || c.style === 'countdown') {
+        const sec = Math.max(0, Math.ceil(val));
+        const mm = Math.floor(sec / 60), ss = sec % 60;
+        txt = mm > 0 ? `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}` : `00:${String(ss).padStart(2, '0')}`;
+      } else {
+        const num = c.decimals > 0 ? val.toFixed(c.decimals) : String(Math.round(val));
+        txt = `${c.prefix}${num}${c.suffix}`;
+      }
+      const urgent = c.style === 'countdown' && val <= 3.1 && c.from > c.to;
+      const pulse = urgent ? 1 + 0.07 * Math.abs(Math.sin(f * 0.45)) : 1;
+
+      g.save();
+      g.font = `900 ${Math.round(48 * sc)}px "DejaVu Sans", sans-serif`;
+      const tw = g.measureText(txt).width;
+      const lblH = c.label ? 30 * sc : 0;
+      const bw = Math.max(175 * sc, tw + 56 * sc), bh = 78 * sc + lblH;
+      const padX = 48 * sc, padY = 120 * sc; // safe area for Shorts/TikTok UI
+      let cx = S.W - padX - bw * 0.5, cy = padY + bh * 0.5;
+      if (c.pos === 'top-left') { cx = padX + bw * 0.5; cy = padY + bh * 0.5; }
+      else if (c.pos === 'top-center') { cx = S.W * 0.5; cy = padY + bh * 0.5; }
+      else if (c.pos === 'bottom-left') { cx = padX + bw * 0.5; cy = S.H - 220 * sc - bh * 0.5; }
+      else if (c.pos === 'bottom-right') { cx = S.W - padX - bw * 0.5; cy = S.H - 220 * sc - bh * 0.5; }
+
+      g.translate(cx, cy);
+      g.scale(ps * pulse, ps * pulse);
+      g.fillStyle = SHADOW; drawWobblyRect(g, -bw / 2 + 6 * sc, -bh / 2 + 7 * sc, bw, bh, 18 * sc, f, c.seed, sc); g.fill();
+      g.fillStyle = urgent ? '#ffd6cc' : PAPER;
+      g.strokeStyle = urgent ? '#b82a20' : INK;
+      g.lineWidth = Math.max(2.5, 5.5 * sc);
+      drawWobblyRect(g, -bw / 2, -bh / 2, bw, bh, 18 * sc, f, c.seed, sc); g.fill(); g.stroke();
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      if (c.label) {
+        g.fillStyle = '#6b5648'; g.font = `800 ${Math.round(22 * sc)}px "DejaVu Sans", sans-serif`;
+        g.fillText(c.label.toUpperCase(), 0, -bh * 0.5 + 24 * sc);
+      }
+      g.fillStyle = urgent ? '#b82a20' : INK;
+      g.font = `900 ${Math.round(48 * sc)}px "DejaVu Sans", sans-serif`;
+      g.fillText(txt, 0, lblH * 0.42 + 2 * sc);
+      g.restore();
+    }
+
+    return true;
+  }
+
+  return {
+    thoughtBubble, counter, callout, flashback, applyFlashback, drawFrame,
+    clear() { bubbles.length = 0; counters.length = 0; callouts.length = 0; flashbacks.length = 0; },
+    info() { return { bubbles: bubbles.length, counters: counters.length, callouts: callouts.length, flashbacks: flashbacks.length }; }
+  };
+}

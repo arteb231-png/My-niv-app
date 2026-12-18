@@ -372,3 +372,28 @@ New modules: `engine/world.js` (`buildWorld`, `WORLD_DEFAULTS`, `worldOptsFromQu
 - **Back-compat:** opt-in only; without `buildWorld` or URL params old scenes render as before (`cake`, `orchard` verified).
 - **Scaffold:** `make_scene.py --time --weather --seed --density --foreground --horizon --crowd --sunbeams` → `const WORLD={...}` in main.js. Doctor: "world system" check.
 - **Previews:** `out/preview_world_planes.png`, `out/preview_world_time.png`, `out/preview_world_weather.png`.
+
+## 16. Upgrade: World/Camera Polish, Livelier Animation & Comic Overlays (Dec 18, 2026)
+
+- **A. World & Camera polish:**
+  - Overcast sky shader (`overcast` uniform + linear-space grey palettes in `engine/atmosphere.js`) turns rain, snow and fog skies genuinely overcast grey (and window views match in `engine/world_layers.js`).
+  - Snowflakes moved to layer 1 with a soft white radial texture (no ink outline from `nRT`, proper 3D occlusion).
+  - Outdoor `seed !== 1` variation visibly changes house/building facades, ExtrudeGeometry/cone roofs, fences, tree foliage tones & placement, and roadside clutter.
+  - Camera jerk elimination: fixed soft-clamp knee discontinuity in `engine/stage.js` (`3*KN` → `12*KN`) and added feathered local jerk-free smoothing inside `splineTrack` in `engine/camera.js`. On `scene/cake`, `cam_log.py` drops from 2 angular + 6 speed jerks to **0 angular + 0 speed jerks**.
+- **B. Livelier character animation:**
+  - `rig/character.js` + `rig/anim.js` + `engine/storykit.js`: `facing` (`side` | `three_quarter` | `front`) + `turn()` / `lookAtCamera`; automatic & manual squash/stretch around ground pivot; velocity/phase-driven secondary motion for hair, ribbons, hood, scarf, skirt; deterministic footstep dust puffs (`stepDustAt` + landing detection); 6 walk styles (`normal`, `sneak`, `run`, `slump`, `confident`, `bounce`) via `walk()` / `move()`.
+- **D. Comic storytelling overlays & flashbacks:**
+  - New `engine/comic.js` wired into `engine/stage.js` & `engine/engine.js` (2D overlay pass after `postScene` + `fbSepia` / `fbVig` / `fbGrain` post uniforms): `S.thoughtBubble` (9 hand-inked icons + text), `S.counter` (5 styles), `S.callout` (curved ink arrow + label), `S.flashback` (smooth sepia + vignette + grain).
+- **Previews:** `out/preview_polish_world.png`, `out/preview_anim_live.png`, `out/preview_comic_fx.png`.
+
+## Hybrid camera: live continuous moves + purposeful hard cuts (engine/camera.js, storykit.js, tools/cam_log.py)
+
+- Philosophy: continuous live camera movement stays the foundation (base takes 3–6 s). Intentional hard cuts inside a scene are welcome for comedic punchlines/reactions, detail inserts (0.5–1.5 s), distant dialogue shot/reverse-shot, and location/time/flashback jumps, within ≤ 10 cuts per 60 s. All other camera craft rules stay: ≥ 90 % moving frames, never still > 36 f (target ≤ 24), eye level to +0.5 head, FOV 72 / CU 62 / ECU-INSERT 60, roll 1–4° in 45–65 % of frames, shake only on impact, head never cut, subtitle band 62–78 % clear.
+- Beat forms in `autoCamera`: `{at, size, subj, cut:true|'reaction'|'insert'|'reverse'|'scene'}` or `{type:'reactionCut'|'insertCut'|'reverseCut'|'sceneCut'|'cut'|'hardCut', f0|at, target|subj, size?, zoom?, fov?, drift?, move?, az?, label?}`.
+- Helpers (camera.js, re-exported by storykit.js): `reactionCut(f0,target,o)` (CU, push, starts 6 % wider), `insertCut(f0,target,o)` (INSERT FOV 60, push, starts 3 % wider), `reverseCut(f0,target,o)` (MCU), `sceneCut(f0,target,o)` (MS), `cutTo(f0,target,o)` = `hardCut`, `returnCut(f0, beat)`, `hardCutKeys(at, from, to, kind)` for raw key lists, `cutBudget(seconds)`.
+- Cut keys carry the kind as a 4th element `[frame, value, 'cut', kind]`; `splineTrack(...).cutKinds` maps cut frame → kind; `autoCamera(...).cuts` lists `{at, kind, size, label, len}` and warns on reaction/insert shots > 2.5 s and on > 10 cuts/60 s.
+- Alive after a cut: a shot entered by a cut never holds (`hold` → push for reaction/insert, drift otherwise). For hybrid cut kinds whose first 4 frames would still be slow (< 5°/s turn, little travel), the engine adds a drift of +3.5°/s at the cut that eases out (time constant 0.6 s, extra offset ≤ 2.1°) in the shot's own direction, plus a slow push for reaction/insert. Plain `cut`s of existing scenes get this only if they would start nearly frozen (< 2°/s), so `cake` keeps its exact camera path. `splineTrack(keys,{cutAlive:false})` disables it.
+- Per-take smoothing: Gaussian smoothing and the jerk polish never cross a cut. Takes that start on a cut use a mirrored kernel on the start side only (a truncated kernel pulled the first frames back). Detours sample the track without the alive drift.
+- Cut detection: a key tagged `'cut'` is a cut; two untagged keys ≤ 1 frame apart count as a cut only if the framing really jumps (target > 0.3 m, azimuth > 6°, distance ×1.3, FOV > 4°), so dense detour/move keys are not mistaken for cuts.
+- `cam_log.py` prints a hybrid-cuts block (cut count, cuts/60 s, each cut's kind, take length after it, first-frame motion, alive yes/no), checks "shots after hard cuts alive from the first frame", and accepts brief reaction/insert cuts (≤ 2.5 s) in the median-take check when pacing is balanced (≤ 10 cuts/60 s, ≥ 90 % moving, 0 mid-take jerks). Hard cuts are take boundaries and are never counted as mid-take jerks.
+- Test scene: `scene/hybrid_cuts/` (24 s: live MS/WS take → reaction CU cut at f180 → insert ECU cut at f240 → return MS cut at f276). Preview: `out/preview_hybrid_cuts.png`.

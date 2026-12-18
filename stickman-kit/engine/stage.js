@@ -18,6 +18,7 @@ import { cameraLife, cameraRoll, splineTrack, CAMERA_INTENSITY, CAM } from './ca
 const D2R=Math.PI/180;
 import { buildLocation, LOCATION_NAMES, INDOOR } from './locations.js';
 import { buildWorld as _buildWorld, worldOptsFromQuery } from './world.js';
+import { createComic } from './comic.js';
 export const SETTINGS=['yard','street','room','rooftop','empty',...LOCATION_NAMES];
 
 export function createStage(o={}){
@@ -272,8 +273,8 @@ export function createStage(o={}){
     const g={raised:0, ceil:0, inside:null};
     // SOFT clamps (smooth knee, k = 0.12 m): a hard clamp leaves a corner in the height curve = a visible speed jerk (§23.1)
     const KN=guard.knee??0.12, sp=x=>x>20?x:Math.log1p(Math.exp(x));
-    if(guard.min!=null&&pos[1]<guard.min+3*KN){ const y=guard.min+KN*sp((pos[1]-guard.min)/KN); if(pos[1]<guard.min) g.raised=+(guard.min-pos[1]).toFixed(3); pos[1]=Math.max(pos[1],y); }
-    if(guard.ceil!=null&&pos[1]>guard.ceil-CAM.CEIL_CLEAR-3*KN){ const top=guard.ceil-CAM.CEIL_CLEAR, y=top-KN*sp((top-pos[1])/KN); if(pos[1]>top) g.ceil=+(pos[1]-top).toFixed(3); if(guard.fixCeil) pos[1]=Math.min(pos[1],y); }
+    if(guard.min!=null&&pos[1]<guard.min+12*KN){ const y=guard.min+KN*sp((pos[1]-guard.min)/KN); if(pos[1]<guard.min) g.raised=+(guard.min-pos[1]).toFixed(3); pos[1]=Math.max(pos[1],y); }
+    if(guard.ceil!=null&&pos[1]>guard.ceil-CAM.CEIL_CLEAR-12*KN){ const top=guard.ceil-CAM.CEIL_CLEAR, y=top-KN*sp((top-pos[1])/KN); if(pos[1]>top) g.ceil=+(pos[1]-top).toFixed(3); if(guard.fixCeil) pos[1]=Math.min(pos[1],y); }
     if(solids){ const v=new THREE.Vector3(...pos); for(const s of solids){ if(s.b.distanceToPoint(v)<guard.clear){ g.inside=s.name; break; } } }
     if(guard.people) for(const q of guard.people){ if(Math.hypot(pos[0]-q.x,pos[2]-q.z)<(q.r??0.25)+guard.clear&&pos[1]<(q.h??1.3)+0.15){ g.inside='person'; break; } }
     // roll: c[7] from FX (dutch, impact) + slow constant roll + turn roll from the track's yaw rate (no turn roll across cuts)
@@ -297,6 +298,7 @@ export function createStage(o={}){
       U.focus.value=p.d; U.aperture.value=dofOn?dofBase*Math.min(1.25,2.0/Math.max(0.6,p.d))*(c[6]<66?1.4:1.0):0; }
     sun.position.set(c[0]+sunDir.x*20,sunDir.y*20,sunDir.z*20); sun.target.position.set(c[0],0,0); sun.target.updateMatrixWorld(); lastCam=c; lastPose=p;
     if(self.world) self.world.update(f,30);
+    if(self.comic) self.comic.applyFlashback(f);
     return c; }
   // depth of field (book §13.7, А.6): focus at the target distance; medium/close shots soft background (centre/edge sharpness 4–7),
   // wide shots sharp to the horizon (aperture falls with distance). createStage({dof:false}) or S.setDof({on,base}) to change.
@@ -365,6 +367,6 @@ export function createStage(o={}){
   const self={ THREE, Q, W, H, DRAFT, hemi, sky, skyMat, indoor, setFogBase, buildWorld:buildWorldNow, get setting(){ return lastSetting; }, addCameraFx, qa, autoHaze:!!o.autoHaze, renderer, scene, camera, rnd, ctex, toon, add, L0, tex, sun, sunDir, ground, path, tuft, scatterTufts, flowers, foregroundClumps,
     fenceRun, railRun, kerb, limb, tree, house, building, lampPost, bench, crate, pot, hills, lollipop, bgTrees, village, skyline, buildSetting, built,
     setCamera, camAt, applyCamera, get camState(){ return lastCam; }, get camPoseNow(){ return lastPose; }, get camTrack(){ return camTrack; }, camPose, camInfo, shotSizeAt, setCameraGuard, get cameraGuard(){ return guard; }, setDof, actorInfo, holdCamera, setCameraLife, get cameraIntensity(){ return lifeName; }, yawCard, cardW, cardNormal, placeCard, project, loadActors, decal, footShadows, POST, Y0, CARD_W, CARD_H };
-  if(typeof window!=='undefined') window.__stage=self; return self;
+  if(typeof window!=='undefined') window.__stage=self; const comic=createComic(self); self.comic=comic; self.thoughtBubble=comic.thoughtBubble; self.counter=comic.counter; self.callout=comic.callout; self.flashback=comic.flashback; return self;
 }
 export const emptyFx=()=>({speed:0,ghost:0,bang:0,slam:null,slamP:[0,0],catch:null,catchP:[0,0],sparkle:0,sparkleP:[0,0],dust:[]});

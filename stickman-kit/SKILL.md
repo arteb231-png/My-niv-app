@@ -37,7 +37,7 @@ The camera is an eye-level, wide-lens (FOV 72), angled perspective camera that n
 - **Lens and height:** wide lens, **vertical FOV 72** (70–80; CU 62, ECU/INSERT 60). The camera sits at **eye level, up to +0.5 head**, never below the shoulders, and is never a low angle on a character.
 - **Angle:** stay 10–42° off side-on (default about 20–32°) so the cards never go edge-on and the world shows depth. Azimuth 0 looks straight at the actors' plane, and a positive value puts the camera at the front-right.
 - **One composition per voice beat:** hold, then one move on the key word's first syllable, then hold. Moves between framings take 15–24 frames with eased starts and stops. Inside a hold the camera keeps pushing or arcing slowly.
-- **Cuts only on a jump in place, time or world.** Everything else is a camera move inside one take. At most 10 cuts per 60 s.
+- **Hybrid camera: live moves + purposeful hard cuts.** Continuous live camera movement is the foundation (base takes 3–6 s of live movement). Intentional hard cuts inside a scene are welcome for comedy punchlines and reactions (reaction CU, may look into the camera), detail inserts (ECU, 0.5–1.5 s), distant dialogue shot/reverse-shot, and jumps in location, time or flashback. Budget: up to about 6–10 intentional cuts per 60 s. Helpers: `reactionCut`, `insertCut`, `reverseCut`, `sceneCut`, `cutTo`/`hardCut`, `returnCut` (see §2a and §5 step 5).
 
 **Cards**
 - Cards are billboarded **60% of the camera azimuth** toward the camera (`yaw = 0.6·az`). This keeps them from ever going edge-on.
@@ -70,7 +70,7 @@ The camera is an eye-level, wide-lens (FOV 72), angled perspective camera that n
 
 ## 2a. Camera — rule book checklist (engine defaults + guidance)
 
-Source: «ЄДИНА КНИГА ПРАВИЛ» v2.1, §13 (camera), §14 (cuts and composition), §23 (thresholds), А.6–А.7 (spline), А.12 (motion blur). Verbatim excerpts with line numbers are in `docs/camera_source_excerpts.md`. Constants are in `CAM` in `engine/camera.js`. **[A]** marks what the kit does automatically, **[G]** marks guidance you apply yourself, and **[Q]** marks what `cam_log.py` or `qa_frames.py` measures.
+Source: «ЄДИНА КНИГА ПРАВИЛ» v2.1, §13 (camera), §14 (cuts and composition), §23 (thresholds), А.6–А.7 (spline), А.12 (motion blur). Verbatim excerpts with line numbers are in `docs/camera_source_excerpts.md`. **Studio hybrid rule:** the studio explicitly allows comedic reaction cuts and detail insert cuts (plus reverse-shots and location/time/flashback jumps) inside a scene, within the ≤ 10 cuts/60 s budget. `docs/camera_source_excerpts.md` is kept unchanged as the historical reference. Constants are in `CAM` in `engine/camera.js`. **[A]** marks what the kit does automatically, **[G]** marks guidance you apply yourself, and **[Q]** marks what `cam_log.py` or `qa_frames.py` measures.
 
 **Plan the shots (per film)**
 - [ ] Use `autoCamera(beats,{total})`. One beat is one composition: `{at, size, subj, move, az?, cut?, whip?, first?}`. **[A]**
@@ -79,7 +79,8 @@ Source: «ЄДИНА КНИГА ПРАВИЛ» v2.1, §13 (camera), §14 (cuts a
 - [ ] **Never use the same size twice in a row**: change both size and subject. **[A]** `cam.warn`
 - [ ] Change the composition every 1.5–3.5 s, about **28–40 per 60 s**. Gaps longer than 3.5 s get filler compositions (an arc of ±14° and a scale of 0.76). **[A][Q]**
 - [ ] No composition longer than 11 s, and no more than 2 static compositions over 4 s. **[Q]**
-- [ ] **Cut only on a jump in place, time or world**: at most 10 cuts per 60 s (target ≤ 8), at most 3 bare cuts, median take ≥ 5 s (target ≥ 7). Every other change is a move inside the take. **[Q]**
+- [ ] **Hybrid cuts**: live continuous takes (3–6 s) are the base; intentional hard cuts are welcome for reaction/punchline CU, detail insert ECU (0.5–1.5 s), distant dialogue shot/reverse-shot and location/time/flashback jumps. At most 10 cuts per 60 s (target ≤ 8). Median take ≥ 5 s (target ≥ 7); brief reaction/insert cuts (≤ 2.5 s) are left out of the base-take median when pacing is balanced. Every other change is a move inside the take. **[A][Q]**
+- [ ] **Every shot after a hard cut is alive from its first frame**: reaction/insert shots push in (they start 6 % / 3 % wider), other cut shots drift; a `hold` after a cut becomes a drift; if the shot would still start slowly, the engine adds a small easing drift (+3.5°/s at the cut, fading out, ≤ 2.1° extra). Smoothing, jerk polish and detours never blend across a cut. **[A][Q]**
 - [ ] Whip pans last **3–4 frames, never longer**, and are rare, a joke. A whip ends a take. **[A][Q]**
 - [ ] Hide a pose change (sitting down, standing up) inside a camera move. **[G]**
 
@@ -376,7 +377,7 @@ const boy=actorSubject(AI[0],-0.6,0,{id:0}), dad=actorSubject(AI[1],0.6,0,{id:1}
 const cam=autoCamera([
   {at:0, size:'CU', subj:dad, first:'flyin', move:'push', az:24},          // first frame already moving
   {at:W('plan','пиріг'), size:'INSERT', subj:cake, move:'push'},
-  {at:B.next, size:'MS', subj:groupSubject(boy,dad), cut:true},            // cut ONLY on a jump in place/time
+  {at:B.next, size:'MS', subj:groupSubject(boy,dad), cut:true},            // plain hard cut (jump in place/time); hybrid cut helpers below
   {at:W('ask','То'), size:'WS', subj:groupSubject(boy,dad,cake), move:'crane'},
 ],{total:TOTAL});
 S.setCamera(cam.keys,{plan:cam.plan, people:cam.people});              // plan -> QA knows the shot size; people -> collision guard
@@ -396,15 +397,41 @@ impactShake(S,{at:HIT,frames:12,amp:0.6}); dutch(S,{from:HIT+2,to:HIT+34,deg:6})
 | `orbit(target,f0,f1,{az0,az1,el,d,steps})` | parallax around the actors |
 | `flyThrough([{at,t,az,el,d},…])` | travel through a location along points (the spline keeps the speed continuous) |
 | `whip(at,target,{target1,frames})` | whip pan, clamped to 3–4 frames, smeared by motion blur |
-| `snapCut(at,fromKey,toKey)` | hard cut, only for a jump in place or time |
+| `snapCut(at,fromKey,toKey)` | hard cut in a raw key list (a jump in place or time) |
+| `reactionCut(f0,target,{zoom?,fov?,move?,drift?,az?,label?})` | hybrid: hard cut to a reaction CU (comedic punchline / shock, may face the camera), slight push-in from frame 1 |
+| `insertCut(f0,target,{fov?,drift?})` | hybrid: hard cut to a detail / prop INSERT (FOV 60), 0.5–1.5 s, gentle push |
+| `reverseCut(f0,target,opts)` | hybrid: distant dialogue shot / reverse-shot (default MCU, drift) |
+| `sceneCut(f0,target,opts)` | hybrid: jump in location / time / flashback (default MS, drift) |
+| `cutTo(f0,target,opts)` / `hardCut` | hybrid: general hard cut to any framing |
+| `returnCut(f0,{size,subj,move,az,…})` | hybrid: hard cut back to an earlier framing (e.g. the wide/medium live take) |
+| `hardCutKeys(at,from,to,kind?)` | key-list form: `[[at-1,from],[at,to,'cut',kind]]` for manual cameras |
+| `cutBudget(seconds,per60=10)` | how many hard cuts fit in the ≤ 10/60 s budget |
 | `handheld(S,{amp,from,to})` | smooth handheld drift plus roll (no shake) |
 | `punchIn(S,{at,amount,hold})` | comic punch-in, 4–8-frame attack |
 | `impactShake(S,{at,frames,amp})` | the ONLY shake: hit or fall, ≤ 15 frames |
 | `dutch(S,{from,to,deg})` | comic dutch angle, 0.5–1.5 s |
 
+**Hybrid camera example** (`scene/hybrid_cuts/`, preview `out/preview_hybrid_cuts.png`):
+
+```js
+import { autoCamera, actorSubject, groupSubject, pointSubject, reactionCut, insertCut, returnCut } from '../../engine/camera.js';
+// the same helpers are re-exported by engine/storykit.js
+const cam = autoCamera([
+  {at:0,   size:'MS', subj:both, move:'drift', az:24},          // live take
+  {at:100, size:'WS', subj:both, move:'arc', az:32},           // still the same live take (a move, not a cut)
+  reactionCut(180, girl, {label:'reaction CU (4th wall)'}),   // hard cut -> CU, pushing in from frame 1
+  insertCut(240, propP, {label:'insert ECU prop'}),           // hard cut -> detail INSERT, 1.2 s
+  returnCut(276, {size:'MS', subj:both, move:'drift', az:28}), // hard cut back to the live MS take
+  {at:520, size:'WS', subj:both, move:'crane', az:20},
+], {total:TOTAL});
+S.setCamera(cam.keys, {plan:cam.plan, people:cam.people});
+// META.camCuts = cam.cuts -> [{at, kind:'reaction'|'insert'|'reverse'|'scene'|'cut', size, label, len}]
+```
+Beat forms that mean the same: `{type:'reactionCut'|'insertCut'|'reverseCut'|'sceneCut'|'cut'|'hardCut', f0, target, …}` or `{at, size, subj, cut:true|'reaction'|'insert'|'reverse'|'scene'}`. Defaults: reaction → CU + push, insert → INSERT + push, reverse → MCU + drift, others → MS + drift. `autoCamera` warns if a reaction/insert shot lasts > 2.5 s or if the cuts exceed 10 per 60 s. `splineTrack` reports `cutKinds` (`{frame: kind}`) next to `cuts`.
+
 **Camera life** (always on): `stage.applyCamera` adds a slow ±2.5°·k arc, ±0.8° elevation, ±4 % distance, target drift and about 1 cm of breathing on top of the track, plus roll. Intensity defaults to `normal`, with `subtle`, `dynamic` and `off` available (`createStage({cameraIntensity})`, `?cam=`, `S.setCameraLife`). Use `S.holdCamera(f0,f1)` for a deliberate still, and keep it ≤ 36 frames.
 
-**QA — motion:** `python3 tools/cam_log.py --scene <name> [--json out/<name>_cam.json]` evaluates the final camera on every frame (spline + FX + life + guards) in seconds. It prints a per-shot table and every book check as ok, WARN or FAIL: moving %, longest still, cuts and median take, composition changes and maximum gap, static compositions, roll %, angular and speed jerks, first frame moving, whip length, camera inside geometry or a person, ceiling clamps, eye-guard raises, and mean screen speed in % W per frame. It must end with `CAMERA: OK`.
+**QA — motion:** `python3 tools/cam_log.py --scene <name> [--json out/<name>_cam.json]` evaluates the final camera on every frame (spline + FX + life + guards) in seconds. It prints a per-shot table and every book check as ok, WARN or FAIL: moving %, longest still, cuts and median take, composition changes and maximum gap, static compositions, roll %, angular and speed jerks, first frame moving, whip length, camera inside geometry or a person, ceiling clamps, eye-guard raises, and mean screen speed in % W per frame. It must end with `CAMERA: OK`. It also prints a **hybrid cuts** block: every intentional hard cut with its kind, the length of the take after it, the motion in the first frames after it and whether that shot is alive, plus the cut rate per 60 s and the median base take. Hard cuts are take boundaries, so the step at a cut is never counted as a mid-take angular or speed jerk (jerks are skipped ±2 frames around cuts and whips).
 
 **Per frame** (already in the template)
 1. `S.applyCamera(f)`.
@@ -594,6 +621,23 @@ The scene template already contains `const WORLD={...}; S.buildWorld(WORLD);`. I
 
 **Rules.** Transparent / decal extras go on camera layer 1 (`layer1()` from `engine/atmosphere.js`) so the ink normal pass ignores them; weather particles stay on layer 0 on purpose (sharp, ink-rimmed) and are kept 2 m clear of the lens. Weather fog uses `S.setFogBase(near,far)` because autoHaze rescales fog every frame. Preview any combination with `scene/world_preview/` (`?setting=room&cam=wide|medium|low&az=..&time=..&weather=..&seed=..`).
 
+## 5c. Livelier Character Animation (facing, squash & stretch, secondary motion, walk styles)
+
+Characters support expressive 2D animation on top of the stick rig without breaking the hand-inked card look:
+- **Facing / 4th-wall turns (`facing`):** `side` (default, backward compatible), `three_quarter` (alias `3/4`), and `front` (looking straight into the camera for punchlines / A-or-B questions). Eyes, brows, mouth, ears, hair and cap brim shift cleanly. Use `turn('front')` / `lookAtCamera: true` in `mk()`, `walk()`, or `man.setFacing('front')`.
+- **Squash & stretch:** automatic subtle elastic squash on landing/impacts and stretch on jump takeoff/falls (toggle via `man.setLife({squash:false})`), plus manual `squash` param in `mk()` / poses (e.g. `squash: 0.82` squashed wide, `1.16` stretched tall).
+- **Secondary motion:** deterministic velocity/phase-driven sway on hair (ponytails, pigtails, braids, curls, tufts), wreath ribbons, hoods, scarves, capes and skirts.
+- **Footstep dust puffs:** deterministic hand-inked dust puffs at feet on runs, jumps, landings and stomps (toggle via `man.setLife({footDust:false})`).
+- **6 walk styles (`walk(P, M, f0, f1, x0, x1, style, o)` / `move(..., {style})` in `engine/storykit.js`):** `normal` (default), `sneak` (hunched, tiptoe), `run` (forward lean, fast stride + dust), `slump` (drooped head/shoulders, shuffle), `confident` (chest out, brisk arm swing), `bounce` (happy hop-walk + squash).
+
+## 5d. Comic Storytelling Overlays & Flashbacks (`engine/comic.js`)
+
+Hand-inked 2D storytelling elements (line-boiled at 12 fps, scaled to `W/1080` so draft and full-res match, zero cost when inactive):
+- **Thought bubble:** `S.thoughtBubble(actor, { text, icon, f0, f1, side, scale })` — scalloped paper cloud above the actor's head with trailing bubbles and elastic pop-in/out. Icons: `cake`, `money`, `phone`, `heart`, `skull`, `lightbulb`, `question`, `clock`, `food`.
+- **On-screen timer / counter:** `S.counter({ from, to, f0, f1, label, pos, style, prefix, suffix, decimals })` — hand-inked badge in a safe screen area (`top-right` | `top-left` | `top-center` | `bottom-left` | `bottom-right`). Styles: `timer`, `countdown` (pulses red on last 3 s), `score`, `money`, `badge`.
+- **Callout arrow & label:** `S.callout({ target, text, f0, f1, dir, color })` — curved hand-inked arrow pointing at an actor or world `[x,y,z]` with a tilted comic label (`dir`: `auto` | `tl` | `tr` | `bl` | `br` | `top` | `bottom`).
+- **Flashback mode:** `S.flashback(f0, f1, { sepia, vignette, grain, fade })` — smoothly transitions the post-pass into warm sepia tint + dark oval vignette + subtle vintage grain/wobble, then smoothly returns to normal colour.
+
 ## 6. Performance (CPU only, no GPU)
 
 - Software WebGL runs about **1.7–2.5 s per 1080×1920 frame**, plus about 5 s of page boot.
@@ -681,7 +725,8 @@ The full schema and the drawing internals are in `docs/KIT_REFERENCE.md`.
 | Flat stage / backdrop look | Azimuth 20–35°, keep moving (cam_log), add foreground clumps and diagonal fences or kerbs, turn buildings with `ry` |
 | cam_log: `moving frames` / `longest still` FAIL | Give holds a move (`push`, `arc`, `drift`), don't use `hold`, and keep life at normal |
 | cam_log: `camera inside … person` | Put the INSERT prop in front of the cast, or make that beat a `whip`. autoCamera arcs out, but staging is cleaner |
-| cam_log: `median take` FAIL | Too many cuts or whips: turn unmotivated cuts into moves |
+| cam_log: `median take` FAIL | Too many cuts or whips: turn unmotivated cuts into moves (brief reaction/insert cuts are accepted when pacing is balanced) |
+| cam_log: `shots after hard cuts alive` WARN | A shot starts nearly frozen after a cut: give it `move:'push'`/`'drift'` (never `hold`), or check `?cam=off` is not set |
 | QA HEADCUT in CU/ECU | The actor leans in the animation: use a looser size (ECU → CU) or move the beat away from the lean |
 | Grass covers the legs | Keep `scatterTufts` out of the actors' area (use the `skip` callback), and keep the foreground low and at the corners |
 | A tree or post stands in front of an actor | Move it back in z (behind the actors), or slide it into the gap between actors with the azimuth |
@@ -724,6 +769,7 @@ engine/  render.py      frame renderer (--scene --keys|--frames|--all --draft --
          world_layers.js foreground parallax presets, midground textures + seeded clutter, horizon bands, window views, ambient life
          atmosphere.js  time-of-day presets, sky shader, lamps, sunbeams + dust, weather (rain, snow, fog, leaves)
          textures.js    procedural ink textures: brick, wood_planks, tile, plaster, wallpaper, asphalt, grass, concrete
+         comic.js       comic overlays & flashbacks: thoughtBubble, counter, callout, flashback (§5d)
          engine.js      toon materials, card, ink/hatching/paper post-pass;  fonts.py: portable font lookup
 rig/                    stick rig, IK, ink character drawing (character.js), spec schema (spec.js), key poses, gestures.js
 face/                   emotion presets (incl. joy, laugh, cry, fear, rage, shock, tears) + emotion tracks + aliases
@@ -732,6 +778,8 @@ scene/_template/        voice-first scene template;  scene/neutral/: studio for 
 scene/cake/             example: 30 s narrated kitchen film (SFX cues, face FX, camera smoothness)
 scene/props_sheet/      preview of the 15 props + a held phone
 scene/world_preview/    preview of any setting x time x weather x seed (world system)
+scene/anim_preview/     preview of facing (side/3-4/front), squash+dust, and 6 walk styles
+scene/comic_preview/    preview of thought bubbles, counters, callouts, and flashback mode
 scene/orchard/          example: 30 s wordless two-actor gag in a yard (approved volumetric look)
 scene/svyat/            example: 48 s narrated 10-shot film in a small US town (vo_timing.json included)
 tools/  vo.py           voice-first pipeline: stress map, risky words, TTS (Gemini Charon / edge-tts Ostap), measure, fit, .srt
