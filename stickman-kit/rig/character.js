@@ -27,6 +27,7 @@ export class InkMan{
   constructor(spec){ this.spec=mergeSpec(spec||{}); const b=this.spec.body; this.prop={LT:b.torso,LUA:b.upperArm,LLA:b.foreArm,LTH:b.thigh,LSH:b.shin,HR:b.headR};
     this.tw=b.torsoW; this.ty=b.torso/0.30; this.hk=b.headR/0.2; const tt=this.spec.clothes.top.type; this.topDrop=DROP[tt]??0; this.topFlare=FLARE[tt]??0;
     this.c=document.createElement('canvas'); this.c.width=CW; this.c.height=CH; this.g=this.c.getContext('2d'); this.cx=0;
+    this._lookRules=[]; this._gaze=null; this._z=0;
     const lf=this.spec.life||{}; this.life={blink:lf.blink??true, breathe:lf.breathe??1, squash:lf.squash??true, footDust:lf.footDust??true, seed:lf.seed??(hashStr(this.spec.name||'')*97+(INSTANCES++)*13.7), talk:null, faceFx:null}; }
   // setLife({blink:true|false, breathe:0..2 (amplitude, 0 = off), seed, talk:f=>0..1|null, faceFx:f=>[{name,k,t}]})
   setLife(o={}){ Object.assign(this.life,o); return this; }
@@ -172,8 +173,9 @@ export class InkMan{
       const w=0.027*F.eyeW*s, hh=0.04*F.eyeH*s*(1-F.blink*0.92);
       if(F.happyArc>0.5){ g.strokeStyle=INK; g.lineWidth=0.012*s; g.beginPath(); g.moveTo(ex-w*1.1,ey-0.006); g.quadraticCurveTo(ex,ey+0.042*s,ex+w*1.1,ey-0.006); g.stroke(); continue; }
       if(hh<0.006){ g.strokeStyle=INK; g.lineWidth=0.009*s; g.beginPath(); g.moveTo(ex-w,ey-0.004); g.quadraticCurveTo(ex,ey-0.012,ex+w,ey-0.004); g.stroke(); continue; }
+      const gz=this._gaze; const gdx=gz?gz[0]:0, gdy=gz?gz[1]:0;
       if(F.pupil>0.5){ g.fillStyle='#fffaf0'; g.beginPath(); g.ellipse(ex,ey,w*1.15,hh,0,0,7); g.fill(); g.strokeStyle=INK; g.lineWidth=0.006; g.stroke();
-        g.fillStyle=INK; g.beginPath(); g.ellipse(ex+(fm==='front'?0:0.004),ey-0.002,w*0.42,hh*0.4,0,0,7); g.fill(); }
+        g.fillStyle=INK; g.beginPath(); g.ellipse(ex+(fm==='front'?0:0.004)+gdx*w*0.48,ey-0.002+gdy*hh*0.42,w*0.42,hh*0.4,0,0,7); g.fill(); }
       else this.eyeBody(ex,ey,w,hh,s);
       // lids: angry (top slanted down to inside), sad (top slanted down to outside)
       const side = ex>fx?1:-1;
@@ -347,11 +349,24 @@ export class InkMan{
   lfill(pts,fill,lw=0.007,line=INK){ const g=this.g; this.lpath(pts); g.fillStyle=fill; g.fill(); g.lineJoin='round'; g.lineWidth=lw; g.strokeStyle=line; g.stroke(); }
   lstroke(pts,w,col){ const g=this.g; g.lineCap='round'; g.lineJoin='round'; const path=()=>{ g.beginPath(); g.moveTo(pts[0][0],pts[0][1]); if(pts.length===3) g.quadraticCurveTo(pts[1][0],pts[1][1],pts[2][0],pts[2][1]); else for(const p of pts.slice(1)) g.lineTo(p[0],p[1]); };
     path(); g.lineWidth=w+0.013; g.strokeStyle=INK; g.stroke(); path(); g.lineWidth=w; g.strokeStyle=col; g.stroke(); }
-  eyeBody(ex,ey,w,hh,s){ const g=this.g, st=this.spec.face.eyes;
-    if(st==='dot'){ g.fillStyle=INK; g.beginPath(); g.ellipse(ex,ey,w*0.66,Math.min(hh,w*0.85),0,0,7); g.fill(); g.fillStyle='#fffaf0'; g.beginPath(); g.arc(ex+w*0.22,ey+Math.min(hh,w)*0.3,w*0.17,0,7); g.fill(); return; }
-    if(st==='button'){ g.fillStyle=INK; g.beginPath(); g.ellipse(ex,ey,w*1.08,hh*0.9,0,0,7); g.fill(); g.fillStyle='#fffaf0'; g.beginPath(); g.arc(ex+w*0.35,ey+hh*0.3,w*0.42,0,7); g.fill(); g.beginPath(); g.arc(ex-w*0.42,ey-hh*0.38,w*0.18,0,7); g.fill(); return; }
-    g.fillStyle=INK; g.beginPath(); g.ellipse(ex,ey,w,hh,0,0,7); g.fill();
-    g.fillStyle='#fffaf0'; g.beginPath(); g.ellipse(ex+w*0.35,ey+hh*0.38,w*0.34,hh*0.24,0,0,7); g.fill(); g.beginPath(); g.arc(ex-w*0.35,ey-hh*0.4,w*0.14,0,7); g.fill();
+  eyeBody(ex,ey,w,hh,s){ const g=this.g, st=this.spec.face.eyes, gz=this._gaze;
+    const gx=gz?gz[0]:0, gy=gz?gz[1]:0, hasG=gz&&(Math.abs(gx)>0.06||Math.abs(gy)>0.06);
+    if(hasG){ ex+=gx*0.013*s; ey+=gy*0.011*s; }
+    if(st==='dot'){ g.fillStyle=INK; g.beginPath(); g.ellipse(ex,ey,w*0.66,Math.min(hh,w*0.85),0,0,7); g.fill(); g.fillStyle='#fffaf0'; g.beginPath(); g.arc(ex+w*(hasG?0.28*gx:0.22),ey+Math.min(hh,w)*(hasG?0.28*gy+0.12:0.3),w*0.17,0,7); g.fill(); return; }
+    if(st==='button'){ g.fillStyle=INK; g.beginPath(); g.ellipse(ex,ey,w*1.08,hh*0.9,0,0,7); g.fill(); g.fillStyle='#fffaf0'; g.beginPath(); g.arc(ex+w*(hasG?0.36*gx:0.35),ey+hh*(hasG?0.32*gy+0.12:0.3),w*0.42,0,7); g.fill(); g.beginPath(); g.arc(ex-w*0.42,ey-hh*0.38,w*0.18,0,7); g.fill(); return; }
+    if(hasG){
+      // subtle white sclera behind shifted dark iris so gaze reads clearly at all distances
+      g.fillStyle='#fffaf0'; g.beginPath(); g.ellipse(ex-gx*0.004*s,ey-gy*0.003*s,w*1.12,hh*1.04,0,0,7); g.fill();
+      g.strokeStyle=INK; g.lineWidth=0.0055*s; g.stroke();
+      g.save(); g.beginPath(); g.ellipse(ex-gx*0.004*s,ey-gy*0.003*s,w*1.1,hh*1.02,0,0,7); g.clip();
+      const ix=ex+gx*w*0.38, iy=ey+gy*hh*0.34;
+      g.fillStyle=INK; g.beginPath(); g.ellipse(ix,iy,w*0.76,hh*0.78,0,0,7); g.fill();
+      g.fillStyle='#fffaf0'; g.beginPath(); g.ellipse(ix+w*0.24,iy+hh*0.26,w*0.24,hh*0.18,0,0,7); g.fill();
+      g.restore();
+    } else {
+      g.fillStyle=INK; g.beginPath(); g.ellipse(ex,ey,w,hh,0,0,7); g.fill();
+      g.fillStyle='#fffaf0'; g.beginPath(); g.ellipse(ex+w*0.35,ey+hh*0.38,w*0.34,hh*0.24,0,0,7); g.fill(); g.beginPath(); g.arc(ex-w*0.35,ey-hh*0.4,w*0.14,0,7); g.fill();
+    }
     if(st==='sleepy'){ g.fillStyle=PAPER; g.fillRect(ex-w*1.5,ey+hh*0.08,w*3,hh*1.4); g.strokeStyle=INK; g.lineWidth=0.01*s; g.lineCap='round'; g.beginPath(); g.moveTo(ex-w*1.2,ey+hh*0.16); g.quadraticCurveTo(ex,ey+hh*0.34,ex+w*1.2,ey+hh*0.16); g.stroke(); } }
   drawFaceExtras(F){ const g=this.g, fx=this.view==='front34'?0.018:0.058, ex=this.spec.face.extras||[];
     if(ex.includes('freckles')){ g.fillStyle='rgba(150,80,50,0.8)'; for(const [cx,s] of [[fx+0.092,1],[fx-0.066,0.8]]) for(let i=0;i<5;i++){ const a=i*1.3; g.beginPath(); g.arc(cx+Math.cos(a)*0.021*s,-0.036+Math.sin(a)*0.013,0.0055,0,7); g.fill(); } }
@@ -529,6 +544,49 @@ export class InkMan{
   draw(f, R, Rp, Rpp, emoW, blink, fx, cardCX){
     const S=this.spec; applyPalette(S); this.f=f; this.cx=cardCX;
     this._facing=(fx&&fx.facing)||R.facing||this.view||'side';
+    // Gaze / lookAt: resolve explicit R.gaze, R.lookAt, or registered actor._lookRules deterministically at frame f
+    this._gaze=null;
+    let gazeVec=R.gaze||null, gazeW=1, gazeTarget=R.lookAt||null, gazeSoften=true;
+    if(!gazeVec&&!gazeTarget&&this._lookRules&&this._lookRules.length){
+      for(const lr of this._lookRules){
+        const fd=lr.fade??6;
+        if(f>=lr.f0-fd&&f<=lr.f1+fd){
+          const w=Math.max(0,Math.min(1,(f-(lr.f0-fd))/Math.max(1,fd),((lr.f1+fd)-f)/Math.max(1,fd)))*(lr.strength??1);
+          if(w>0.01){ gazeTarget=lr.target; gazeW=w; gazeSoften=lr.softenFacing!==false; }
+        }
+      }
+    }
+    if(!gazeVec&&gazeTarget){
+      let tp=null;
+      if(Array.isArray(gazeTarget)&&gazeTarget.length>=2) tp=[gazeTarget[0],gazeTarget[1],gazeTarget[2]||0];
+      else if(gazeTarget.card){
+        const cp=gazeTarget.card.position, pr=gazeTarget.man&&gazeTarget.man.prop;
+        const eyeY=pr?(pr.LTH+pr.LSH+0.03+pr.LT+0.035+0.92*pr.HR):1.0;
+        tp=[cp.x, eyeY, cp.z];
+      } else if(gazeTarget.position&&typeof gazeTarget.position.x==='number'){
+        tp=[gazeTarget.position.x, gazeTarget.position.y+0.04, gazeTarget.position.z];
+      } else if(typeof gazeTarget.x==='number'){
+        tp=[gazeTarget.x, gazeTarget.y??0.9, gazeTarget.z??0];
+      }
+      if(tp){
+        const Fdir=R.F||(this._card&&this._card.scale&&this._card.scale.x<0?-1:1);
+        const myX=Fdir*R.head[0], myY=R.head[1], myZ=(this._card?this._card.position.z:this._z)||0;
+        const dx=(tp[0]-myX)*Fdir, dy=tp[1]-myY, dz=tp[2]-myZ;
+        const horiz=Math.max(0.22,Math.hypot(dx,dz));
+        const gx=clamp(dx/horiz,-1,1), gy=clamp(dy/Math.max(0.22,Math.hypot(horiz,dy)),-1,1);
+        gazeVec=[gx,gy];
+        if(gazeSoften&&this._facing==='side'&&(Math.abs(dz)>0.32||dx<-0.15)) this._facing='three_quarter';
+      }
+    }
+    if(gazeVec){
+      const gx=clamp(gazeVec[0],-1,1)*gazeW, gy=clamp(gazeVec[1],-1,1)*gazeW;
+      this._gaze=[gx,gy];
+      const dTilt=clamp(-gy*0.24,-0.20,0.20);
+      if(Math.abs(dTilt)>0.002){
+        const ha=R.ha+dTilt;
+        R=Object.assign({},R,{ha,hup:[Math.sin(ha),Math.cos(ha)]});
+      }
+    }
     // automatic subtle elastic squash & stretch on jumps/landings + manual R.squash
     let sqTot=R.squash??1;
     if(this.life.squash&&Rp){

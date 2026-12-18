@@ -7,8 +7,8 @@ import { layer1, glowTex } from './atmosphere.js';
 export const FOREGROUND_NAMES=['branch','fence','doorframe','table_edge','chair_back','shelf_edge','hanging_lamp','bus_rail','none','auto'];
 export const HORIZON_NAMES=['village','city','hills','field','coast','auto'];
 const FG_AUTO={yard:['branch','fence'],street:['branch'],rooftop:['fence'],field:['branch'],room:['chair_back','hanging_lamp'],kitchen:['table_edge','hanging_lamp'],
-  school:['chair_back','doorframe'],shop:['shelf_edge'],hospital:['doorframe'],bus:['bus_rail'],empty:[]};
-const HZ_AUTO={yard:'village',street:'city',rooftop:'city',field:'field',empty:'hills'};
+  school:['chair_back','doorframe'],shop:['shelf_edge'],hospital:['doorframe'],bus:['bus_rail'],cafe:['table_edge','hanging_lamp'],office:['table_edge'],hallway:['doorframe'],park:['branch','fence'],empty:[]};
+const HZ_AUTO={yard:'village',street:'city',rooftop:'city',field:'field',park:'hills',empty:'hills'};
 const hsl=(h,s,l)=>new THREE.Color().setHSL(((h%1)+1)%1,s,l);
 // ---------------------------------------------------------------- FOREGROUND ----------------------------------------------------------------
 // Elements live in WORLD space (so they parallax against the set during arcs/pushes) but are re-anchored to a frame corner from the camera
@@ -44,7 +44,7 @@ export function foregroundLayer(S,ctx,spec){ let list=spec==='auto'||spec==null|
 // ---------------------------------------------------------------- MIDGROUND ----------------------------------------------------------------
 // 1) retexture big flat untextured surfaces (procedural textures by orientation + seed), 2) grime/AO strips at wall/floor and wall/wall
 // junctions, 3) seed-driven clutter placed only where nothing else is (box overlap test against the existing set).
-const WALL_TEX={room:['wallpaper','plaster','wood_planks'],kitchen:['tile','wallpaper','plaster'],school:['plaster','wallpaper'],shop:['plaster','brick','tile'],hospital:['tile','plaster'],bus:['plaster'],
+const WALL_TEX={cafe:'plaster',office:'plaster',hallway:'plaster',room:['wallpaper','plaster','wood_planks'],kitchen:['tile','wallpaper','plaster'],school:['plaster','wallpaper'],shop:['plaster','brick','tile'],hospital:['tile','plaster'],bus:['plaster'],
   yard:['plaster','brick'],street:['brick','plaster','concrete'],rooftop:['brick','concrete'],field:['plaster','wood_planks'],empty:['plaster','brick']};
 const FLOOR_TEX={room:['wood_planks'],kitchen:['tile','wood_planks'],school:['wood_planks','tile'],shop:['tile','concrete'],hospital:['tile'],bus:['concrete'],rooftop:['concrete','asphalt'],street:['asphalt'],empty:['grass']};
 export function midgroundDetail(S,ctx,density=1){ const r=ctx.rng, out={added:0,retex:0}; const wt=WALL_TEX[ctx.setting]||['plaster','brick'], ft=FLOOR_TEX[ctx.setting]||['concrete'];
@@ -265,3 +265,193 @@ export function ambientLife(S,ctx,o={}){ const r=ctx.rng, wind=ctx.weather==='ra
       p.set([x-w,y+fl,b.z, x,y,b.z, x+w,y+fl,b.z]); b.geo.attributes.position.needsUpdate=true; b.l.visible=k>0.05&&k<0.95; }
     if(crowd.length){ const cy=Math.atan2(S.camera.position.x,S.camera.position.z); for(const c of crowd){ const x=((c.x0+c.v*t+12)%24+24)%24-12; c.m.position.set(x,0.775*c.s+Math.abs(Math.sin((t+c.ph)*4))*0.02,c.z); c.m.scale.set(c.s*(c.v<0?-1:1),c.s,1); c.m.rotation.y=cy*0.6;
         c.m.material.map=(Math.floor((t+c.ph)*4)%2)?c.texA:c.texB; } } } }; }
+
+// ---------- INTERACTIVE DECOR (Part E): Animated Door & Passing Car (deterministic from frame f) ----------
+function easeIO01(t){ t=Math.max(0,Math.min(1,t)); return t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2; }
+
+// createDoor(S, opts) -> { group, openAt(f0,f1), closeAt(f0,f1), setOpen(t), update(f) }
+//   kind: 'hinged' (default) | 'elevator' (sliding double doors)
+export function createDoor(S, o = {}) {
+  const { toon, add, ctex } = S;
+  const kind = o.kind || 'hinged';
+  const x = o.x ?? 0, y = o.y ?? 0, z = o.z ?? -3.45, ry = o.ry ?? 0;
+  const w = o.w ?? (kind === 'elevator' ? 1.18 : 0.96), h = o.h ?? 2.15;
+  const col = o.color || (kind === 'elevator' ? '#95a1ab' : '#8a5a34');
+  const frameCol = o.frameColor || (kind === 'elevator' ? '#58626b' : '#52341e');
+  const g = new THREE.Group();
+  g.position.set(x, y, z); g.rotation.y = ry;
+
+  const ft = 0.09, fd = 0.16;
+  const mkB = (bw, bh, bd, mat, px, py, pz) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), typeof mat === 'string' ? toon(mat) : mat);
+    m.position.set(px, py, pz); return m;
+  };
+  g.add(mkB(ft, h + ft, fd, frameCol, -w / 2 - ft / 2, (h + ft) / 2, 0));
+  g.add(mkB(ft, h + ft, fd, frameCol, w / 2 + ft / 2, (h + ft) / 2, 0));
+  g.add(mkB(w + ft * 2, ft, fd, frameCol, 0, h + ft / 2, 0));
+
+  // Depth alcove behind the door so opening reveals real 3D interior depth
+  const alcoveD = o.depth ?? 0.9;
+  const innerCol = o.innerColor || (kind === 'elevator' ? '#d8ceb8' : '#2a2220');
+  const alcove = new THREE.Group();
+  alcove.add(mkB(w, h, 0.06, innerCol, 0, h / 2, -alcoveD));
+  alcove.add(mkB(0.06, h, alcoveD, innerCol, -w / 2, h / 2, -alcoveD / 2));
+  alcove.add(mkB(0.06, h, alcoveD, innerCol, w / 2, h / 2, -alcoveD / 2));
+  alcove.add(mkB(w, 0.06, alcoveD, innerCol, 0, h, -alcoveD / 2));
+  if (kind === 'elevator') {
+    const cabLight = new THREE.Mesh(new THREE.BoxGeometry(w * 0.55, 0.04, 0.25), new THREE.MeshBasicMaterial({ color: '#fff2cc' }));
+    cabLight.position.set(0, h - 0.05, -alcoveD * 0.5); alcove.add(cabLight);
+    const rail = mkB(w * 0.85, 0.04, 0.04, '#b8a06a', 0, 0.95, -alcoveD + 0.06); alcove.add(rail);
+  }
+  g.add(alcove);
+
+  let leafL = null, leafR = null, pivot = null;
+  if (kind === 'elevator') {
+    const hw = w * 0.5;
+    leafL = new THREE.Group(); leafL.position.set(-hw / 2, 0, 0.02);
+    leafL.add(mkB(hw - 0.015, h, 0.05, col, 0, h / 2, 0));
+    leafL.add(mkB(0.02, h - 0.1, 0.06, '#4c565e', hw / 2 - 0.02, h / 2, 0));
+    leafR = new THREE.Group(); leafR.position.set(hw / 2, 0, 0.02);
+    leafR.add(mkB(hw - 0.015, h, 0.05, col, 0, h / 2, 0));
+    leafR.add(mkB(0.02, h - 0.1, 0.06, '#4c565e', -hw / 2 + 0.02, h / 2, 0));
+    g.add(leafL, leafR);
+    const floorNum = String(o.floor ?? 5);
+    const indTex = ctex(128, 64, (c, cw, ch) => {
+      c.fillStyle = '#221c1a'; c.fillRect(0, 0, cw, ch);
+      c.strokeStyle = '#6c767e'; c.lineWidth = 6; c.strokeRect(4, 4, cw - 8, ch - 8);
+      c.fillStyle = '#ff6a3a'; c.font = 'bold 42px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(floorNum, cw / 2, ch / 2 + 2);
+    }, [1, 1]);
+    const ind = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.06), [toon('#333'), toon('#333'), toon('#333'), toon('#333'), new THREE.MeshBasicMaterial({ map: indTex }), toon('#333')]);
+    ind.position.set(0, h + 0.24, 0.04); g.add(ind);
+  } else {
+    const hingeSide = o.hinge === 'right' ? 1 : -1;
+    pivot = new THREE.Group();
+    pivot.position.set(hingeSide * (w / 2), 0, 0.02);
+    const leaf = mkB(w, h, 0.06, col, -hingeSide * (w / 2), h / 2, 0);
+    pivot.add(leaf);
+    pivot.add(mkB(w * 0.72, h * 0.34, 0.075, frameCol, -hingeSide * (w / 2), h * 0.72, 0));
+    pivot.add(mkB(w * 0.72, h * 0.30, 0.075, frameCol, -hingeSide * (w / 2), h * 0.26, 0));
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), toon('#e2b84a'));
+    knob.position.set(-hingeSide * (w - 0.13), 1.0, 0.06); pivot.add(knob);
+    if (o.number != null) {
+      const nt = ctex(128, 80, (c, cw, ch) => {
+        c.fillStyle = '#f3e7ce'; c.fillRect(0, 0, cw, ch); c.strokeStyle = '#241a18'; c.lineWidth = 6; c.strokeRect(4, 4, cw - 8, ch - 8);
+        c.fillStyle = '#241a18'; c.font = 'bold 44px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(String(o.number), cw / 2, ch / 2 + 2);
+      }, [1, 1]);
+      const np = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.02), [toon('#555'), toon('#555'), toon('#555'), toon('#555'), new THREE.MeshBasicMaterial({ map: nt }), toon('#555')]);
+      np.position.set(-hingeSide * (w / 2), 1.58, 0.045); pivot.add(np);
+    }
+    g.add(pivot);
+  }
+
+  add(g, { cast: false });
+  const events = [];
+  let baseOpen = o.open ?? 0;
+
+  function setOpen(amt) {
+    const t = Math.max(0, Math.min(1, amt));
+    if (kind === 'elevator') {
+      const hw = w * 0.5;
+      leafL.position.x = -hw / 2 - hw * 0.88 * t;
+      leafR.position.x = hw / 2 + hw * 0.88 * t;
+    } else {
+      const dir = (o.hinge === 'right' ? -1 : 1) * (o.swing === 'in' ? 1 : -1);
+      pivot.rotation.y = dir * (o.maxAngle ?? 1.45) * t;
+    }
+  }
+  function update(f) {
+    let val = baseOpen;
+    const sorted = events.slice().sort((a, b) => a.f0 - b.f0);
+    for (const ev of sorted) {
+      if (f < ev.f0) break;
+      if (f >= ev.f1) val = ev.to;
+      else val = val + (ev.to - val) * easeIO01((f - ev.f0) / Math.max(1, ev.f1 - ev.f0));
+    }
+    setOpen(val);
+    return val;
+  }
+  setOpen(baseOpen);
+  const handle = {
+    group: g, kind,
+    openAt(f0, f1 = f0 + 18) { events.push({ f0, f1, to: 1 }); return handle; },
+    closeAt(f0, f1 = f0 + 18) { events.push({ f0, f1, to: 0 }); return handle; },
+    setOpen(t) { baseOpen = t; setOpen(t); return handle; },
+    update
+  };
+  if (S.animDecor) S.animDecor.push(handle);
+  return handle;
+}
+
+// createPassingCar(S, { f0, f1, dir=1, z=-4.8, x0, x1, color, headlights='auto', scale=1 })
+export function createPassingCar(S, o = {}) {
+  const { toon, add } = S;
+  const dir = o.dir === -1 ? -1 : 1;
+  const f0 = o.f0 ?? 0, f1 = o.f1 ?? 120;
+  const z = o.z ?? -4.6, y = o.y ?? 0;
+  const x0 = o.x0 ?? (dir > 0 ? -11 : 11), x1 = o.x1 ?? (dir > 0 ? 11 : -11);
+  const col = o.color || '#d23a2e';
+  const sc = o.scale ?? 1;
+
+  const g = new THREE.Group();
+  const mkB = (bw, bh, bd, mat, px, py, pz) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), typeof mat === 'string' ? toon(mat) : mat);
+    m.position.set(px, py, pz); return m;
+  };
+  g.add(mkB(2.9, 0.56, 1.35, col, 0, 0.54, 0));
+  g.add(mkB(1.55, 0.52, 1.22, col, -0.1, 1.04, 0));
+  g.add(mkB(1.32, 0.36, 1.25, '#8cb8d6', -0.1, 1.05, 0));
+  g.add(mkB(1.60, 0.34, 1.04, '#8cb8d6', -0.1, 1.05, 0));
+  g.add(mkB(0.14, 0.16, 1.40, '#3e444a', 1.46, 0.36, 0));
+  g.add(mkB(0.14, 0.16, 1.40, '#3e444a', -1.46, 0.36, 0));
+
+  const wheels = [];
+  const wheelR = 0.28;
+  for (const [wx, wz] of [[-0.88, 0.66], [0.88, 0.66], [-0.88, -0.66], [0.88, -0.66]]) {
+    const wg = new THREE.Group(); wg.position.set(wx, wheelR, wz);
+    const tire = new THREE.Mesh(new THREE.CylinderGeometry(wheelR, wheelR, 0.18, 16), toon('#262220'));
+    tire.rotation.x = Math.PI / 2; wg.add(tire);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(wheelR * 0.52, wheelR * 0.52, 0.20, 12), toon('#d8d2c4'));
+    hub.rotation.x = Math.PI / 2; wg.add(hub);
+    const spoke = new THREE.Mesh(new THREE.BoxGeometry(wheelR * 0.85, 0.045, 0.22), toon('#444'));
+    wg.add(spoke);
+    g.add(wg); wheels.push(wg);
+  }
+
+  const beamMeshes = [];
+  for (const sz of [-0.42, 0.42]) {
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.16, 0.24), new THREE.MeshBasicMaterial({ color: '#fff3c4' }));
+    hl.position.set(1.45, 0.58, sz); g.add(hl);
+    const beam = new THREE.Mesh(new THREE.ConeGeometry(0.55, 2.6, 12, 1, true), new THREE.MeshBasicMaterial({ color: '#ffe8a0', transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }));
+    beam.rotation.z = Math.PI / 2; beam.position.set(2.75, 0.48, sz); beam.userData.noSolid = true;
+    g.add(beam); beamMeshes.push(beam);
+    const tl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.15, 0.22), new THREE.MeshBasicMaterial({ color: '#e83a2e' }));
+    tl.position.set(-1.45, 0.58, sz); g.add(tl);
+  }
+
+  g.scale.set(sc * dir, sc, sc);
+  g.position.set(x0, y, z);
+  g.userData.noSolid = true;
+  add(g);
+
+  function update(f) {
+    const active = f >= f0 && f <= f1;
+    g.visible = active || !!o.stay;
+    if (!g.visible) return;
+    const u = Math.max(0, Math.min(1, (f - f0) / Math.max(1, f1 - f0)));
+    const x = x0 + (x1 - x0) * u;
+    const bob = active ? Math.sin(f * 0.9) * 0.012 : 0;
+    g.position.set(x, y + bob, z);
+    const dist = Math.abs(x - x0);
+    const rot = -dist / (wheelR * sc);
+    for (const w of wheels) w.rotation.z = rot;
+    const tod = S.world && S.world.info ? S.world.info.time : 'day';
+    const hlOn = o.headlights === true || (o.headlights !== false && (tod === 'evening' || tod === 'night' || tod === 'sunset'));
+    for (const b of beamMeshes) b.visible = hlOn;
+  }
+  update(f0);
+  const handle = { group: g, update };
+  if (S.animDecor) S.animDecor.push(handle);
+  return handle;
+}

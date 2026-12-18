@@ -146,6 +146,7 @@ export function createComic(S) {
   const counters = [];
   const callouts = [];
   const flashbacks = [];
+  const phones = [];
   let canvas = null, ctx = null;
 
   function ensureCanvas() {
@@ -199,6 +200,24 @@ export function createComic(S) {
     return item;
   }
 
+  function phoneScreen(o = {}) {
+    ensureCanvas();
+    const msgs = (o.messages || []).map(m => typeof m === 'string' ? { text: m, me: false } : m);
+    const item = {
+      sender: o.sender || 'Повідомлення',
+      messages: msgs,
+      time: o.time || '18:42',
+      f0: o.f0 ?? 0, f1: o.f1 ?? 99999,
+      side: o.side || 'center',
+      typing: !!o.typing,
+      battery: o.battery ?? 84,
+      scale: o.scale ?? 1,
+      seed: phones.length * 67 + 307
+    };
+    phones.push(item);
+    return item;
+  }
+
   function flashback(f0, f1, o = {}) {
     const item = { f0, f1, sepia: o.sepia ?? 0.85, vignette: o.vignette ?? 0.72, grain: o.grain ?? 0.55, fade: o.fade ?? 12 };
     flashbacks.push(item);
@@ -228,8 +247,9 @@ export function createComic(S) {
     const activeB = bubbles.filter(b => f >= b.f0 && f <= b.f1);
     const activeC = counters.filter(c => f >= c.f0 && f <= c.f1);
     const activeA = callouts.filter(a => f >= a.f0 && f <= a.f1);
+    const activeP = phones.filter(p => f >= p.f0 && f <= p.f1);
     ctx.clearRect(0, 0, S.W, S.H);
-    if (!activeB.length && !activeC.length && !activeA.length) return false;
+    if (!activeB.length && !activeC.length && !activeA.length && !activeP.length) return false;
 
     const sc = S.W / 1080;
     const g = ctx;
@@ -406,12 +426,100 @@ export function createComic(S) {
       g.restore();
     }
 
+    // 4. Phone screen close-up overlay (clean Ukrainian chat, clear of 62-78% subtitle band)
+    for (const ph of activeP) {
+      const ps = popScale(f, ph.f0, ph.f1);
+      if (ps <= 0.01) continue;
+      g.save();
+      const pw = Math.min(S.W * 0.68, 560 * sc * ph.scale);
+      const phH = Math.min(S.H * 0.44, 680 * sc * ph.scale);
+      let cx = S.W * 0.5;
+      if (ph.side === 'left') cx = pw * 0.5 + 40 * sc;
+      else if (ph.side === 'right') cx = S.W - pw * 0.5 - 40 * sc;
+      const cy = Math.min(S.H * 0.34, S.H * 0.60 - phH * 0.5);
+      g.translate(cx, cy);
+      g.scale(ps, ps);
+
+      g.fillStyle = SHADOW;
+      drawWobblyRect(g, -pw / 2 + 10 * sc, -phH / 2 + 12 * sc, pw, phH, 38 * sc, f, ph.seed, sc); g.fill();
+      g.fillStyle = '#2d2624'; g.strokeStyle = INK; g.lineWidth = Math.max(3, 6 * sc);
+      drawWobblyRect(g, -pw / 2, -phH / 2, pw, phH, 38 * sc, f, ph.seed, sc); g.fill(); g.stroke();
+
+      const pad = 16 * sc, sw = pw - pad * 2, sh = phH - pad * 2;
+      g.fillStyle = '#faf4e6'; g.strokeStyle = INK; g.lineWidth = Math.max(2, 3 * sc);
+      drawWobblyRect(g, -sw / 2, -sh / 2, sw, sh, 24 * sc, f, ph.seed + 1, sc); g.fill(); g.stroke();
+
+      g.fillStyle = '#2d2624';
+      g.beginPath(); g.roundRect(-48 * sc, -sh / 2 + 6 * sc, 96 * sc, 14 * sc, 7 * sc); g.fill();
+      g.fillStyle = INK; g.font = '800 ' + Math.round(20 * sc) + 'px "DejaVu Sans", sans-serif';
+      g.textAlign = 'left'; g.textBaseline = 'middle';
+      g.fillText(ph.time, -sw / 2 + 18 * sc, -sh / 2 + 28 * sc);
+      const bx = sw / 2 - 58 * sc, by = -sh / 2 + 19 * sc;
+      g.strokeStyle = INK; g.lineWidth = Math.max(1.5, 2.5 * sc);
+      g.strokeRect(bx, by, 34 * sc, 16 * sc);
+      g.fillStyle = '#4e9c5a'; g.fillRect(bx + 3 * sc, by + 3 * sc, 28 * sc * (ph.battery / 100), 10 * sc);
+      g.fillStyle = INK; g.fillRect(bx + 35 * sc, by + 4 * sc, 4 * sc, 8 * sc);
+
+      const hdrY = -sh / 2 + 48 * sc, hdrH = 56 * sc;
+      g.fillStyle = '#efe4cc';
+      g.fillRect(-sw / 2 + 2 * sc, hdrY, sw - 4 * sc, hdrH);
+      g.strokeStyle = 'rgba(38,28,24,0.35)'; g.lineWidth = Math.max(1.5, 2 * sc);
+      g.beginPath(); g.moveTo(-sw / 2 + 4 * sc, hdrY + hdrH); g.lineTo(sw / 2 - 4 * sc, hdrY + hdrH); g.stroke();
+      g.fillStyle = '#d97b43'; g.strokeStyle = INK; g.lineWidth = Math.max(1.5, 2.5 * sc);
+      g.beginPath(); g.arc(-sw / 2 + 38 * sc, hdrY + hdrH * 0.5, 18 * sc, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.fillStyle = '#fffaf0'; g.font = '900 ' + Math.round(20 * sc) + 'px "DejaVu Sans", sans-serif'; g.textAlign = 'center';
+      g.fillText((ph.sender || '?')[0].toUpperCase(), -sw / 2 + 38 * sc, hdrY + hdrH * 0.5 + 1 * sc);
+      g.fillStyle = INK; g.font = '900 ' + Math.round(24 * sc) + 'px "DejaVu Sans", sans-serif'; g.textAlign = 'left';
+      g.fillText(ph.sender, -sw / 2 + 68 * sc, hdrY + hdrH * 0.5 + 1 * sc);
+
+      let curY = hdrY + hdrH + 18 * sc;
+      const msgFont = Math.round(22 * sc);
+      g.font = '700 ' + msgFont + 'px "DejaVu Sans", sans-serif';
+      const maxBW = sw * 0.78;
+      for (let mi = 0; mi < ph.messages.length; mi++) {
+        const m = ph.messages[mi];
+        if (m.at != null && f < m.at) continue;
+        const mPop = m.at != null ? Math.min(1, (f - m.at + 1) / 6) : 1;
+        const words = String(m.text || '').split(' ');
+        const lines = []; let cur = '';
+        for (const wd of words) {
+          const test = cur ? cur + ' ' + wd : wd;
+          if (g.measureText(test).width > maxBW - 28 * sc && cur) { lines.push(cur); cur = wd; } else cur = test;
+        }
+        if (cur) lines.push(cur);
+        const lh = 28 * sc, bw = Math.min(maxBW, Math.max(...lines.map(l => g.measureText(l).width)) + 30 * sc);
+        const bh = lines.length * lh + 18 * sc;
+        if (curY + bh > sh / 2 - 22 * sc) break;
+        const bx0 = m.me ? (sw / 2 - 16 * sc - bw) : (-sw / 2 + 16 * sc);
+        g.save();
+        g.globalAlpha = mPop;
+        g.fillStyle = m.me ? '#d7ecd4' : '#ffffff';
+        g.strokeStyle = INK; g.lineWidth = Math.max(1.8, 3 * sc);
+        drawWobblyRect(g, bx0, curY, bw, bh, 14 * sc, f, ph.seed + 10 + mi, sc); g.fill(); g.stroke();
+        g.fillStyle = INK; g.textAlign = 'left'; g.textBaseline = 'middle';
+        lines.forEach((ln, li) => g.fillText(ln, bx0 + 15 * sc, curY + 11 * sc + (li + 0.5) * lh));
+        g.restore();
+        curY += bh + 12 * sc;
+      }
+
+      if (ph.typing && curY + 34 * sc < sh / 2 - 12 * sc) {
+        const bx0 = -sw / 2 + 16 * sc, bw = 82 * sc, bh = 34 * sc;
+        g.fillStyle = '#ffffff'; g.strokeStyle = INK; g.lineWidth = Math.max(1.5, 2.5 * sc);
+        drawWobblyRect(g, bx0, curY, bw, bh, 14 * sc, f, ph.seed + 99, sc); g.fill(); g.stroke();
+        for (let d = 0; d < 3; d++) {
+          const bounce = Math.sin(f * 0.35 - d * 0.9) * 4 * sc;
+          g.fillStyle = INK; g.beginPath(); g.arc(bx0 + (22 + d * 19) * sc, curY + bh * 0.5 + bounce, 4.5 * sc, 0, Math.PI * 2); g.fill();
+        }
+      }
+      g.restore();
+    }
+
     return true;
   }
 
   return {
-    thoughtBubble, counter, callout, flashback, applyFlashback, drawFrame,
-    clear() { bubbles.length = 0; counters.length = 0; callouts.length = 0; flashbacks.length = 0; },
-    info() { return { bubbles: bubbles.length, counters: counters.length, callouts: callouts.length, flashbacks: flashbacks.length }; }
+    thoughtBubble, counter, callout, flashback, phoneScreen, applyFlashback, drawFrame,
+    clear() { bubbles.length = 0; counters.length = 0; callouts.length = 0; flashbacks.length = 0; phones.length = 0; },
+    info() { return { bubbles: bubbles.length, counters: counters.length, callouts: callouts.length, flashbacks: flashbacks.length, phones: phones.length }; }
   };
 }

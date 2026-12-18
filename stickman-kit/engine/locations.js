@@ -5,8 +5,8 @@
 // (z 1.2..2, kept low so they never cover legs), ceilings indoors (a low camera looking up must not see the clear colour),
 // real cast shadows, and haze through the fog. Each builder returns named props in built{} for the story to use.
 import * as THREE from 'three';
-export const LOCATION_NAMES=['school','shop','hospital','field','kitchen','bus'];
-export const INDOOR=new Set(['room','school','shop','hospital','kitchen','bus']);
+export const LOCATION_NAMES=['school','shop','hospital','field','kitchen','bus','cafe','office','hallway','park'];
+export const INDOOR=new Set(['room','school','shop','hospital','kitchen','bus','cafe','office','hallway']);
 export function buildLocation(S,name,built){
   const {toon,add,ctex,rnd,tex}=S;
   const box=(w,h,d,mat,x,y,z,o={})=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof mat==='string'?toon(mat):mat); m.position.set(x,y,z); if(o.ry) m.rotation.y=o.ry; if(o.rz) m.rotation.z=o.rz; add(m,o); return m; };
@@ -155,6 +155,97 @@ export function buildLocation(S,name,built){
     for(let i=0;i<10;i++){ const x=-6+i*1.3; cyl(0.006,0.006,0.22,'#333',x,hc-0.42,0.25,4,{cast:false}); const ring=new THREE.Mesh(new THREE.TorusGeometry(0.055,0.012,6,14),toon('#f3c04a')); ring.position.set(x,hc-0.58,0.25); add(ring); }
     for(let i=0;i<4;i++){ const x=-4.5+i*3; box(0.9,0.04,0.25,new THREE.MeshBasicMaterial({color:'#fff8e0'}),x,hc-0.07,0.05,{cast:false}); }
     built.busScroll=(f)=>{ outside.offset.x=(f*0.004)%1; };                                 // call built.busScroll(f) every frame: the outside slides past
+  } else if(name==='cafe'){
+    // Cozy Ukrainian/European cafe interior: espresso counter, pastry case, bistro tables, pendant lamps, street window
+    const R=roomShell({wall:wallTex('#f0e1c8','#8c5a38',0.28), floor:tex.boards, hc:3.5, zb:-3.6, xl:-4.5, xr:4.7, ceil:'#e8d6bc', skirt:'#5b3a22'});
+    for(const z of [-2.4,-0.8,0.8]) box(9.4,0.16,0.22,'#69442a',0.1,R.hc-0.1,z);
+    // Wooden espresso counter (back-left)
+    box(3.3,1.02,0.78,'#7c4e2d',-2.2,0.51,-2.65); box(3.42,0.08,0.88,'#c89c68',-2.2,1.04,-2.65);
+    // Espresso machine
+    box(0.68,0.44,0.42,'#c83b32',-2.9,1.30,-2.68); box(0.64,0.08,0.36,'#d8dee4',-2.9,1.54,-2.68);
+    cyl(0.055,0.045,0.10,'#f6efe2',-3.05,1.63,-2.68,10); cyl(0.055,0.045,0.10,'#f6efe2',-2.85,1.63,-2.68,10);
+    cyl(0.05,0.04,0.09,'#3a2a24',-2.9,1.14,-2.48,10);
+    // Glass pastry display case
+    box(1.15,0.44,0.56,new THREE.MeshToonMaterial({color:'#dff2fa',transparent:true,opacity:0.42}),-1.45,1.30,-2.62,{cast:false});
+    box(1.18,0.04,0.58,'#5b3a22',-1.45,1.53,-2.62);
+    for(const [px,pc] of [[-1.78,'#d9953c'],[-1.45,'#e05a68'],[-1.12,'#c97b32']]){
+      cyl(0.10,0.10,0.07,pc,px,1.15,-2.62,12); cyl(0.08,0.08,0.06,'#f5d27a',px,1.28,-2.66,10);
+    }
+    // Chalkboard menu
+    sign(2.2,1.05,(g,w,h)=>{ g.fillStyle='#2a332d'; g.fillRect(0,0,w,h); g.strokeStyle='#8c5a38'; g.lineWidth=18; g.strokeRect(9,9,w-18,h-18);
+      g.fillStyle='#f6ecd8'; g.font='bold 74px sans-serif'; g.fillText('КАВА · ЧАЙ',56,145);
+      g.fillStyle='#f3c04a'; g.font='bold 54px sans-serif'; g.fillText('Еспресо  45₴',62,255); g.fillText('Круасан  55₴',62,335); },-2.2,2.25,-3.52);
+    // Large street-facing window
+    windowPane(1.9,1.85,-3.52,2.5,1.7,'#5b3a22','#bfe0f5',0);
+    // Bistro round tables + chairs
+    for(const [tx,tz] of [[1.35,-2.05],[2.9,-2.2]]){
+      cyl(0.42,0.42,0.05,'#c69762',tx,0.74,tz,18); cyl(0.045,0.06,0.72,'#3c332e',tx,0.36,tz,10); cyl(0.24,0.28,0.04,'#3c332e',tx,0.02,tz,14);
+      cyl(0.045,0.038,0.08,'#f6efe2',tx-0.1,0.80,tz+0.05,10);
+      chair(tx-0.62,tz,0,'#7a4e2d',0.88); chair(tx+0.62,tz,Math.PI,'#7a4e2d',0.88);
+    }
+    for(const lx of [-2.2,0.2,2.1]) ceilingLamp(lx,-1.6,R.hc,'#ffe7b0');
+    cyl(0.45,0.45,0.05,'#b88854',-2.3,0.68,1.55,16); cyl(0.05,0.06,0.66,'#3c332e',-2.3,0.33,1.55,10);
+    cyl(0.05,0.04,0.09,'#d23a2e',-2.18,0.75,1.45,10);
+    S.pot(2.45,1.48,1.15,'#b55a3c');
+  } else if(name==='office'){
+    // Modern indie office interior: desks with monitors/lamps, whiteboard, shelving, city window
+    const R=roomShell({wall:wallTex('#eef0f2','#b7c8d6',0.24), floor:floorTex('#d9ccb8','#d0c2ac',10), hc:3.3, zb:-3.6, xl:-4.5, xr:4.7, ceil:'#f4f2ec', skirt:'#606c76'});
+    sign(2.8,1.25,(g,w,h)=>{ g.fillStyle='#faf9f5'; g.fillRect(0,0,w,h); g.strokeStyle='#7a8792'; g.lineWidth=14; g.strokeRect(7,7,w-14,h-14);
+      g.strokeStyle='#2f62c4'; g.lineWidth=8; g.beginPath(); g.moveTo(80,360); g.lineTo(220,270); g.lineTo(360,300); g.lineTo(540,140); g.stroke();
+      g.fillStyle='#f5d04c'; g.fillRect(680,80,140,140); g.fillStyle='#f28b78'; g.fillRect(850,110,140,130); g.fillStyle='#8fd19e'; g.fillRect(710,260,150,120);
+      g.fillStyle='#241a18'; g.font='bold 42px sans-serif'; g.fillText('ПЛАН',705,165); },-1.4,1.88,-3.52);
+    windowPane(2.1,1.85,-3.52,2.4,1.65,'#5e6a74','#b8daf2',0);
+    box(0.45,2.2,1.6,'#8d6644',R.xl+0.34,1.1,-2.2);
+    for(let row=0;row<3;row++) for(let k=0;k<5;k++) box(0.28,0.34,0.16,['#d23a2e','#2f62c4','#e6b23c','#3f8a5c','#7a589c'][(row+k)%5],R.xl+0.38,0.45+row*0.62,-2.72+k*0.26);
+    const monTex=ctex(256,160,(g,w,h)=>{ g.fillStyle='#233142'; g.fillRect(0,0,w,h); g.fillStyle='#64b5f6'; g.fillRect(18,20,120,14);
+      g.fillStyle='#81c784'; g.fillRect(18,48,170,12); g.fillStyle='#ffd54f'; g.fillRect(18,74,140,12); g.fillStyle='#ef9a9a'; g.fillRect(18,100,190,12); },[1,1]);
+    for(const [dx,dz] of [[-1.6,-2.2],[1.45,-2.2]]){
+      table(dx,dz,1.55,0.75,0.75,'#d4be98');
+      box(0.58,0.38,0.04,[toon('#333'),toon('#333'),toon('#333'),toon('#333'),new THREE.MeshBasicMaterial({map:monTex}),toon('#333')],dx,1.08,dz-0.18,{cast:false});
+      box(0.08,0.14,0.06,'#3e464e',dx,0.84,dz-0.18); box(0.26,0.02,0.16,'#3e464e',dx,0.78,dz-0.18);
+      box(0.38,0.025,0.14,'#4a525a',dx,0.78,dz+0.12);
+      chair(dx,dz+0.52,-Math.PI/2,'#3c4e60',0.92);
+    }
+    for(const lx of [-1.5,1.5]) ceilingLamp(lx,-1.5,R.hc,'#fff7e2');
+    table(-2.4,1.65,1.0,0.55,0.68,'#d4be98'); S.pot(2.4,1.52,1.25,'#4f6d7a');
+  } else if(name==='hallway'){
+    // Ukrainian/European apartment stairwell / elevator lobby (під'їзд / ліфт)
+    const R=roomShell({wall:wallTex('#ece3d2','#789684',0.38), floor:floorTex('#d5cbb8','#b8ae9c',10), hc:3.2, zb:-3.5, xl:-4.2, xr:4.4, ceil:'#e4ddd0', skirt:'#4f6659'});
+    built.elevatorDoor=S.door({kind:'elevator',x:-1.35,y:0,z:-3.42,w:1.22,h:2.18,floor:5,color:'#94a1ac',frameColor:'#525d66'});
+    built.door=built.elevatorDoor;
+    built.aptDoor=S.door({kind:'hinged',x:1.55,y:0,z:-3.42,w:0.98,h:2.14,number:'42',color:'#7d4c2c',frameColor:'#4a2c18'});
+    box(0.14,0.28,0.04,'#606a72',-0.52,1.15,-3.42);
+    box(0.05,0.05,0.05,new THREE.MeshBasicMaterial({color:'#ffaa44'}),-0.52,1.20,-3.40,{cast:false});
+    for(let i=0;i<4;i++){ box(0.18,0.34,0.42,'#7c8d9c',R.xl+0.2,1.35,-2.4+i*0.48); box(0.20,0.04,0.32,'#2c343c',R.xl+0.21,1.45,-2.4+i*0.48); }
+    windowPane(R.xr-0.12,1.85,-1.5,1.2,1.4,'#5a646a','#c4dff2',-Math.PI/2);
+    ceilingLamp(0.1,-1.5,R.hc,'#ffe8b2');
+    box(0.09,0.85,0.09,'#4b535a',-2.25,0.42,1.5); box(1.2,0.07,0.09,'#6e4c30',-2.8,0.86,1.5);
+    box(0.25,1.1,0.35,'#789684',2.55,0.55,1.65);
+  } else if(name==='park'){
+    // Volumetric outdoor park: winding stone path, benches, arched lampposts (glowing at dusk/night), trees, pond
+    S.ground('grass',90);
+    const pPts=[[-14,-1.8],[-5,-1.5],[0,-1.2],[5,-1.7],[14,-2.2]];
+    for(let i=0;i<pPts.length-1;i++) S.path(pPts[i],pPts[i+1],2.1,'path',0.005);
+    S.path([0,-1.2],[1.4,-4.5],1.45,'path',0.006); S.path([1.4,-4.5],[3.2,-9.0],1.35,'path',0.006);
+    const pond=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,0.04,24),toon('#69a8c4')); pond.position.set(4.6,0.02,-6.8); pond.scale.set(1.25,1,0.75); add(pond,{cast:false});
+    const pondRim=new THREE.Mesh(new THREE.TorusGeometry(2.38,0.14,8,24),toon('#9b8c74')); pondRim.rotation.x=Math.PI/2; pondRim.scale.set(1.25,0.75,1); pondRim.position.set(4.6,0.04,-6.8); add(pondRim,{cast:false});
+    S.bench(-2.1,-2.7,0.15); S.bench(2.4,-2.9,-0.18); S.bench(-3.8,-6.2,0.3);
+    const parkLamp=(lx,lz)=>{
+      const lg=new THREE.Group(); lg.position.set(lx,0,lz);
+      const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.07,2.95,10),toon('#2f3938')); pole.position.y=1.48; lg.add(pole);
+      const arm=new THREE.Mesh(new THREE.BoxGeometry(0.55,0.055,0.055),toon('#2f3938')); arm.position.set(0.24,2.92,0); lg.add(arm);
+      const cap=new THREE.Mesh(new THREE.ConeGeometry(0.20,0.14,12),toon('#2f3938')); cap.position.set(0.46,2.86,0); lg.add(cap);
+      const globe=new THREE.Mesh(new THREE.SphereGeometry(0.16,12,10),new THREE.MeshBasicMaterial({color:'#fff2b8',fog:false})); globe.position.set(0.46,2.70,0);
+      globe.userData.lamp={color:'#ffdf96',intensity:1.4}; lg.add(globe);
+      const halo=new THREE.Mesh(new THREE.SphereGeometry(0.42,12,10),new THREE.MeshBasicMaterial({color:'#ffd97a',transparent:true,opacity:0.28,depthWrite:false,fog:false})); halo.position.set(0.46,2.70,0); lg.add(halo);
+      const pl=new THREE.PointLight('#ffcf78',1.4,6.5,1.8); pl.position.set(0.46,2.55,0); lg.add(pl);
+      add(lg); (built.lamps=built.lamps||[]).push(globe); return lg;
+    };
+    parkLamp(-1.9,-3.0); parkLamp(1.4,-3.5); parkLamp(-0.8,-7.4);
+    S.tree(-4.8,-3.2,{s:1.2}); S.tree(4.6,-3.0,{s:1.1}); S.tree(-2.2,-7.8,{s:1.35}); S.tree(6.2,-8.5,{s:1.25});
+    S.scatterTufts(30,[-10,-10,10,2]); S.flowers(22,[-8,-8,8,1]); S.foregroundClumps();
+    S.hills(8,-36); S.bgTrees(10,[-18,-22,18,-14]);
+    S.bench(-2.7,1.75,0.35); S.pot(2.6,1.65,1.2,'#9c5d3a');
   } else return false;
   return true;
 }

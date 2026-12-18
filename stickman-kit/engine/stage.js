@@ -18,7 +18,9 @@ import { cameraLife, cameraRoll, splineTrack, CAMERA_INTENSITY, CAM } from './ca
 const D2R=Math.PI/180;
 import { buildLocation, LOCATION_NAMES, INDOOR } from './locations.js';
 import { buildWorld as _buildWorld, worldOptsFromQuery } from './world.js';
+import { createDoor, createPassingCar } from './world_layers.js';
 import { createComic } from './comic.js';
+import { patShoulder as _patShoulder, nudge as _nudge, highFive as _highFive } from './storykit.js';
 export const SETTINGS=['yard','street','room','rooftop','empty',...LOCATION_NAMES];
 
 export function createStage(o={}){
@@ -298,6 +300,8 @@ export function createStage(o={}){
       U.focus.value=p.d; U.aperture.value=dofOn?dofBase*Math.min(1.25,2.0/Math.max(0.6,p.d))*(c[6]<66?1.4:1.0):0; }
     sun.position.set(c[0]+sunDir.x*20,sunDir.y*20,sunDir.z*20); sun.target.position.set(c[0],0,0); sun.target.updateMatrixWorld(); lastCam=c; lastPose=p;
     if(self.world) self.world.update(f,30);
+    if(self.updatePropAnims) self.updatePropAnims(f);
+    for(const d of animDecor) d.update(f);
     if(self.comic) self.comic.applyFlashback(f);
     return c; }
   // depth of field (book §13.7, А.6): focus at the target distance; medium/close shots soft background (centre/edge sharpness 4–7),
@@ -345,7 +349,7 @@ export function createStage(o={}){
   // ---------- actors ----------
   const actorInfo=[];
   async function loadActors(defaults){ const out=[]; for(let i=0;i<defaults.length;i++){ const key='abc'[i]; const p=Q.get(key)||defaults[i]; const spec=p?await (await fetch('/'+p)).json():{};
-      const man=new InkMan(spec); const card=makeCard(THREE,man,CARD_W,CARD_H); scene.add(card); L0.push(card); out.push({man,card,spec,key});
+      const man=new InkMan(spec); const card=makeCard(THREE,man,CARD_W,CARD_H); man._card=card; scene.add(card); L0.push(card); const actObj={man,card,spec,key,index:i}; actObj.lookAt=(target,f0=-1e9,f1=1e9,op={})=>lookAtActor(actObj,target,f0,f1,op); out.push(actObj);
       // heights for framing and the eye-level guard: standing hip ≈ thigh+shin, shoulder = hip+0.84·torso, eye ≈ head centre
       const P=man.prop, hip=P.LTH+P.LSH+0.03, sh=hip+0.84*P.LT, eye=hip+P.LT+0.035+0.92*P.HR; actorInfo[i]={h:+(eye+P.HR*1.15).toFixed(3),eye:+eye.toFixed(3),shoulder:+sh.toFixed(3),hr:P.HR}; }
     if(guard.min==null&&actorInfo.length) guard.min=Math.max(...actorInfo.map(a=>a.shoulder));
@@ -364,9 +368,44 @@ export function createStage(o={}){
   let lastSetting=o.setting||null, worldTried=false;
   const setFogBase=(near,far)=>{ fog0[0]=near; fog0[1]=far; scene.fog.near=near; scene.fog.far=far; };
   function buildWorldNow(opts={}){ if(Q.get('world')==='0'||opts===false) return null; const qo=worldOptsFromQuery(Q)||{}; self.world=_buildWorld(self,lastSetting||'empty',{...(o.world||{}),...opts,...qo}); solids=null; return self.world; }
-  const self={ THREE, Q, W, H, DRAFT, hemi, sky, skyMat, indoor, setFogBase, buildWorld:buildWorldNow, get setting(){ return lastSetting; }, addCameraFx, qa, autoHaze:!!o.autoHaze, renderer, scene, camera, rnd, ctex, toon, add, L0, tex, sun, sunDir, ground, path, tuft, scatterTufts, flowers, foregroundClumps,
+  // ---------- interactive decor & actor interactions ----------
+  const animDecor=[]; const interactions=[];
+  function lookAtActor(actor,target,f0=-1e9,f1=1e9,op={}){
+    if(actor&&actor.man){ actor.man._lookRules.push({target,f0,f1,...op}); }
+    return actor;
+  }
+  function regInter(fn,actorA,actorB,f0,f1,op={}){ const it={fn,actorA,actorB,f0,f1,op}; interactions.push(it); return it; }
+  function applyInteractions(f,actorsList,poses,fxs){
+    for(const it of interactions){
+      const iA=actorsList.indexOf(it.actorA), iB=actorsList.indexOf(it.actorB);
+      if(iA<0||iB<0) continue;
+      const res=it.fn(poses[iA],poses[iB],f,it.f0,it.f1,it.op);
+      poses[iA]=res.pA; poses[iB]=res.pB;
+      if(fxs&&res.fxA&&fxs[iA]) Object.assign(fxs[iA],res.fxA);
+      if(fxs&&res.fxB&&fxs[iB]) Object.assign(fxs[iB],res.fxB);
+    }
+    // passProp natural reach-out guidance during handoff
+    if(self.propPasses) for(const pp of self.propPasses){
+      if(f<pp.f0-4||f>pp.f1+4) continue;
+      const iA=pp.iA, iB=pp.iB; if(iA<0||iB<0||!poses[iA]||!poses[iB]) continue;
+      const u=clamp((f-pp.f0)/Math.max(1,pp.f1-pp.f0),0,1);
+      const reach=Math.sin(Math.PI*clamp((f-(pp.f0-4))/Math.max(1,(pp.f1+4)-(pp.f0-4)),0,1));
+      const pA=poses[iA], pB=poses[iB]; const FA=pA.F||1, FB=pB.F||-1;
+      const midX=(FA*pA.hip[0]+FB*pB.hip[0])*0.5, midY=(pA.hip[1]+pB.hip[1])*0.5+0.18;
+      const hA=pp.fromHand==='R'?'handR':'handL', hB=pp.toHand==='R'?'handR':'handL';
+      pA[hA]=[pA[hA][0]+(midX*FA-pA[hA][0])*reach*0.85, pA[hA][1]+(midY-pA[hA][1])*reach*0.85];
+      pB[hB]=[pB[hB][0]+(midX*FB-pB[hB][0])*reach*0.85, pB[hB][1]+(midY-pB[hB][1])*reach*0.85];
+    }
+    return poses;
+  }
+  const self={ THREE, Q, W, H, DRAFT, animDecor, lookAt:lookAtActor,
+    patShoulder:(a,b,f0,f1,op)=>regInter(_patShoulder,a,b,f0,f1,op),
+    nudge:(a,b,f0,f1,op)=>regInter(_nudge,a,b,f0,f1,op),
+    push:(a,b,f0,f1,op)=>regInter(_nudge,a,b,f0,f1,op),
+    highFive:(a,b,f0,f1,op)=>regInter(_highFive,a,b,f0,f1,op),
+    applyInteractions, hemi, sky, skyMat, indoor, setFogBase, buildWorld:buildWorldNow, get setting(){ return lastSetting; }, addCameraFx, qa, autoHaze:!!o.autoHaze, renderer, scene, camera, rnd, ctex, toon, add, L0, tex, sun, sunDir, ground, path, tuft, scatterTufts, flowers, foregroundClumps,
     fenceRun, railRun, kerb, limb, tree, house, building, lampPost, bench, crate, pot, hills, lollipop, bgTrees, village, skyline, buildSetting, built,
     setCamera, camAt, applyCamera, get camState(){ return lastCam; }, get camPoseNow(){ return lastPose; }, get camTrack(){ return camTrack; }, camPose, camInfo, shotSizeAt, setCameraGuard, get cameraGuard(){ return guard; }, setDof, actorInfo, holdCamera, setCameraLife, get cameraIntensity(){ return lifeName; }, yawCard, cardW, cardNormal, placeCard, project, loadActors, decal, footShadows, POST, Y0, CARD_W, CARD_H };
-  if(typeof window!=='undefined') window.__stage=self; const comic=createComic(self); self.comic=comic; self.thoughtBubble=comic.thoughtBubble; self.counter=comic.counter; self.callout=comic.callout; self.flashback=comic.flashback; return self;
+  if(typeof window!=='undefined') window.__stage=self; const comic=createComic(self); self.comic=comic; self.thoughtBubble=comic.thoughtBubble; self.counter=comic.counter; self.callout=comic.callout; self.flashback=comic.flashback; self.phoneScreen=comic.phoneScreen; self.door=(op={})=>createDoor(self,op); self.passingCar=(op={})=>createPassingCar(self,op); return self;
 }
 export const emptyFx=()=>({speed:0,ghost:0,bang:0,slam:null,slamP:[0,0],catch:null,catchP:[0,0],sparkle:0,sparkleP:[0,0],dust:[]});

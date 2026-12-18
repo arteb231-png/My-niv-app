@@ -8,7 +8,7 @@
 # Creates scene/<name>/{index.html,package.json,main.js,story.js,contact_sheet.py,captions.json}
 import argparse, os, re, json, sys
 ROOT=os.path.dirname(os.path.abspath(__file__))
-SETTINGS=['yard','street','room','rooftop','school','shop','hospital','field','kitchen','bus','empty']
+SETTINGS=['yard','street','room','rooftop','school','shop','hospital','field','kitchen','bus','cafe','office','hallway','park','empty']
 ap=argparse.ArgumentParser()
 ap.add_argument('name'); ap.add_argument('--chars',default='hero,granny'); ap.add_argument('--setting',default='yard',choices=SETTINGS)
 ap.add_argument('--time',default='day',choices=['morning','day','sunset','evening','night']); ap.add_argument('--weather',default='clear',choices=['clear','rain','snow','fog','leaves'])

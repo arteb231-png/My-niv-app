@@ -397,3 +397,13 @@ New modules: `engine/world.js` (`buildWorld`, `WORLD_DEFAULTS`, `worldOptsFromQu
 - Cut detection: a key tagged `'cut'` is a cut; two untagged keys ≤ 1 frame apart count as a cut only if the framing really jumps (target > 0.3 m, azimuth > 6°, distance ×1.3, FOV > 4°), so dense detour/move keys are not mistaken for cuts.
 - `cam_log.py` prints a hybrid-cuts block (cut count, cuts/60 s, each cut's kind, take length after it, first-frame motion, alive yes/no), checks "shots after hard cuts alive from the first frame", and accepts brief reaction/insert cuts (≤ 2.5 s) in the median-take check when pacing is balanced (≤ 10 cuts/60 s, ≥ 90 % moving, 0 mid-take jerks). Hard cuts are take boundaries and are never counted as mid-take jerks.
 - Test scene: `scene/hybrid_cuts/` (24 s: live MS/WS take → reaction CU cut at f180 → insert ECU cut at f240 → return MS cut at f276). Preview: `out/preview_hybrid_cuts.png`.
+
+## 17. Upgrade: Character/Prop Interactions (B) & 4 New Locations + Interactive Decor (E) (Dec 18, 2026)
+- **Part B — Gaze, Prop Physics & Coordinated Actor Interactions:**
+  - `rig/character.js` + `rig/anim.js` + `engine/storykit.js`: deterministic `lookAt` (`actor.lookAt(target, f0, f1)`, `S.lookAt(actor, target, f0, f1)`, or `mk(..., { lookAt })`) accepting another actor, a prop mesh/group, or `[x,y,z]`. Applies subtle head pitch tilt, pupil/iris gaze shift, and automatic `side -> three_quarter` softening (preserving explicit `facing: 'front'`).
+  - `engine/props.js`: `S.passProp(prop, fromActor, toActor, f0, f1, opts)` (hand-to-hand transfer), `S.throwProp(prop, from, to, f0, f1, { arc, bounces, spin, dust })`, and `S.dropProp(prop, actorOrPos, f0, f1, { groundY, bounces, dust })` with damped bounces and pooled 3D ink dust puffs.
+  - `engine/storykit.js` + `engine/stage.js`: `S.patShoulder(a, b, f0, f1)`, `S.nudge(a, b, f0, f1, { power })` (alias `S.push`), `S.highFive(a, b, f0, f1)`, applied via `S.applyInteractions(f, actors, poses, fxs)`.
+- **Part E — 4 New 3-Plane Locations & Interactive Decor:**
+  - `engine/locations.js` + `engine/world_layers.js` + `make_scene.py`: added `cafe`, `office`, `hallway` (indoor, with `built.elevatorDoor` & `built.aptDoor`), and `park` (outdoor, winding stone path, benches, pond, glowing lampposts at `evening`/`night`). Total 10 preset locations in `LOCATION_NAMES`.
+  - `engine/world_layers.js` + `engine/stage.js`: `S.door({ kind: 'hinged'|'elevator', ... })` with `openAt(f0, f1)` / `closeAt(f0, f1)` and `S.passingCar({ f0, f1, dir, z, color, headlights })` with rotating wheels & dusk/night headlights.
+  - `engine/comic.js`: `S.phoneScreen({ sender, messages, time, f0, f1, side, typing })` hand-inked Ukrainian chat overlay clear of the subtitle band.

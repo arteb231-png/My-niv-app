@@ -14,7 +14,7 @@ export const standHip=P=>0.03+(P.LTH+P.LSH)*0.975;
 export function mk(P,F,o){ const Lg=P.LTH+P.LSH, A=P.LUA+P.LLA, k=Lg/0.535, sy=0.03+Lg*0.975;
   const hip=[F*o.x, (o.hipY!=null?o.hipY:sy)+(o.hy||0)], lean=o.lean??0.05, sq=o.sq??1, tilt=o.tilt??-0.04;
   const sh=shOf(P,hip,lean,sq), fl=o.fl||[0.1*k,0,0], fr=o.fr||[-0.08*k,0,0], hl=o.hl||[0.07,-A*0.93], hr=o.hr||[-0.05,-A*0.93];
-  const out={hip,lean,tilt,sq, footL:[hip[0]+fl[0],fl[1],fl[2]||0], footR:[hip[0]+fr[0],fr[1],fr[2]||0], handL:[sh[0]+hl[0],sh[1]+hl[1]], handR:[sh[0]+hr[0],sh[1]+hr[1]]};
+  const out={F,hip,lean,tilt,sq, footL:[hip[0]+fl[0],fl[1],fl[2]||0], footR:[hip[0]+fr[0],fr[1],fr[2]||0], handL:[sh[0]+hl[0],sh[1]+hl[1]], handR:[sh[0]+hr[0],sh[1]+hr[1]]};
   for(const k2 of Object.keys(o)) if(!(k2 in out) && !['x','hipY','hy','fl','fr','hl','hr'].includes(k2)) out[k2]=o[k2];
   return out; }
 // keys(list): list of [frame, pose, ease?, {arcL,arcR,hop}?] ; ease is one of lin|in|out|io|sin (default io)
@@ -126,3 +126,107 @@ export function walk(P, M, f0, f1, x0, x1, style='normal', o={}){
 export function move(P, M, f0, f1, x0, x1, o={}){ return walk(P,M,f0,f1,x0,x1,o.style||'normal',o); }
 // hybrid camera helpers (re-exported from engine/camera.js): live takes + purposeful hard cuts
 export { reactionCut, insertCut, reverseCut, sceneCut, cutTo, hardCut, returnCut, hardCutKeys, cutBudget, CUT_KINDS } from './camera.js';
+
+// ---- Gaze & Coordinated Actor-to-Actor Contact Interactions (Part B) ----
+export function lookAt(target, o = {}) { return { lookAt: target, ...(o.facing ? { facing: o.facing } : {}) }; }
+
+export function resolveWorldPoint(target) {
+  if (!target) return [0, 0.9, 0];
+  if (Array.isArray(target)) return [target[0], target[1], target[2] || 0];
+  if (target.card) {
+    const cp = target.card.position, pr = target.man && target.man.prop;
+    const eyeY = pr ? (pr.LTH + pr.LSH + 0.03 + pr.LT + 0.035 + 0.92 * pr.HR) : 1.0;
+    return [cp.x, eyeY, cp.z];
+  }
+  if (target.position && typeof target.position.x === 'number') return [target.position.x, target.position.y + 0.04, target.position.z];
+  if (typeof target.x === 'number') return [target.x, target.y ?? 0.9, target.z ?? 0];
+  return [0, 0.9, 0];
+}
+
+export function computeGaze(fromPos, F, targetPos) {
+  const dx = (targetPos[0] - fromPos[0]) * (F || 1), dy = targetPos[1] - fromPos[1], dz = (targetPos[2] || 0) - (fromPos[2] || 0);
+  const horiz = Math.max(0.22, Math.hypot(dx, dz));
+  const gx = clamp(dx / horiz, -1, 1), gy = clamp(dy / Math.max(0.22, Math.hypot(horiz, dy)), -1, 1);
+  return { gaze: [gx, gy], tilt: clamp(-gy * 0.24, -0.20, 0.20), facingHint: (Math.abs(dz) > 0.32 || dx < -0.15) ? 'three_quarter' : null };
+}
+
+function clonePose(p) {
+  return { ...p, hip: p.hip.slice(), footL: p.footL.slice(), footR: p.footR.slice(), handL: p.handL.slice(), handR: p.handR.slice(), dust: p.dust ? p.dust.slice() : [] };
+}
+
+// patShoulder(pA, pB, f, f0, f1, opts) — A reaches out & pats B's shoulder with subtle bounce on B
+export function patShoulder(pA, pB, f, f0, f1, o = {}) {
+  if (f < f0 || f > f1) return { pA, pB };
+  const A = clonePose(pA), B = clonePose(pB);
+  const u = clamp((f - f0) / Math.max(1, f1 - f0), 0, 1);
+  const FA = A.F || 1, FB = B.F || -1;
+  const xA = FA * A.hip[0], xB = FB * B.hip[0];
+  const dir = xB >= xA ? 1 : -1;
+  const reach = u < 0.26 ? easeIO(u / 0.26) : u > 0.78 ? easeIO((1 - u) / 0.22) : 1;
+  const taps = (u >= 0.26 && u <= 0.78) ? Math.sin(((u - 0.26) / 0.52) * Math.PI * (o.taps || 2) * 2) : 0;
+  const tapDown = Math.max(0, -taps);
+  const shYB = B.hip[1] + 0.27;
+  const targetWorldX = xB - dir * 0.08;
+  const targetLocalX = targetWorldX * FA;
+  A.handL = [lerp(A.handL[0], targetLocalX, reach), lerp(A.handL[1], shYB + 0.05 - tapDown * 0.055, reach)];
+  A.lean += 0.14 * reach * (FA * dir);
+  B.squash = (B.squash ?? 1) * (1 - 0.065 * tapDown);
+  B.tilt = (B.tilt || 0) + 0.08 * tapDown;
+  return { pA: A, pB: B };
+}
+
+// nudge(pA, pB, f, f0, f1, { power }) — A shoves/nudges B; B recoils with lean + squash + foot dust puff
+export function nudge(pA, pB, f, f0, f1, o = {}) {
+  if (f < f0 || f > f1) return { pA, pB };
+  const A = clonePose(pA), B = clonePose(pB);
+  const u = clamp((f - f0) / Math.max(1, f1 - f0), 0, 1);
+  const power = o.power ?? 1;
+  const FA = A.F || 1, FB = B.F || -1;
+  const xA = FA * A.hip[0], xB = FB * B.hip[0];
+  const dir = xB >= xA ? 1 : -1;
+  const wind = u < 0.22 ? Math.sin((u / 0.22) * Math.PI * 0.5) : 0;
+  const shove = u >= 0.18 && u <= 0.52 ? Math.sin(clamp((u - 0.18) / 0.34, 0, 1) * Math.PI) : 0;
+  const recoil = u >= 0.30 ? Math.sin(clamp((u - 0.30) / 0.55, 0, 1) * Math.PI) * (1 - 0.25 * clamp((u - 0.7) / 0.3, 0, 1)) : 0;
+  const shift = (u >= 0.30 ? easeIO(clamp((u - 0.30) / 0.35, 0, 1)) : 0) * 0.24 * power;
+  // A wind-up & shove
+  A.lean += (-0.10 * wind + 0.26 * shove) * (FA * dir);
+  const contactWX = xB - dir * 0.06;
+  A.handL = [lerp(A.handL[0], contactWX * FA, shove), lerp(A.handL[1], B.hip[1] + 0.22, shove)];
+  A.handR = [lerp(A.handR[0], (contactWX - dir * 0.04) * FA, shove * 0.85), lerp(A.handR[1], B.hip[1] + 0.19, shove * 0.85)];
+  // B recoil + lean + squash + foot dust
+  const dLocalB = shift * dir * FB;
+  B.hip[0] += dLocalB; B.footL[0] += dLocalB * 0.85; B.footR[0] += dLocalB * 0.92;
+  B.handL[0] += dLocalB + 0.12 * recoil * dir * FB; B.handL[1] += 0.14 * recoil;
+  B.handR[0] += dLocalB + 0.10 * recoil * dir * FB; B.handR[1] += 0.11 * recoil;
+  B.lean += (-0.28 * power * recoil) * (FB * dir);
+  B.squash = (B.squash ?? 1) * (1 - 0.12 * power * Math.sin(clamp((u - 0.30) / 0.24, 0, 1) * Math.PI));
+  if (u >= 0.32 && u <= 0.74) {
+    const a = 1 - (u - 0.32) / 0.42;
+    B.dust.push({ p: [B.footL[0] - 0.05 * dir * FB, 0.035], r: 0.032 + (1 - a) * 0.035, a: a * 0.85, i: 1 });
+    B.dust.push({ p: [B.footR[0] + 0.04 * dir * FB, 0.028], r: 0.024 + (1 - a) * 0.025, a: a * 0.65, i: 2 });
+  }
+  const fxA = null, fxB = (u >= 0.30 && u <= 0.52) ? { slam: (u - 0.30) / 0.22, slamP: [B.hip[0] - 0.08 * dir * FB, B.hip[1] + 0.22] } : null;
+  return { pA: A, pB: B, fxA, fxB };
+}
+export const push = nudge;
+
+// highFive(pA, pB, f, f0, f1) — both raise hands, slap at apex with comic spark/impact burst
+export function highFive(pA, pB, f, f0, f1, o = {}) {
+  if (f < f0 || f > f1) return { pA, pB };
+  const A = clonePose(pA), B = clonePose(pB);
+  const u = clamp((f - f0) / Math.max(1, f1 - f0), 0, 1);
+  const FA = A.F || 1, FB = B.F || -1;
+  const xA = FA * A.hip[0], xB = FB * B.hip[0];
+  const midX = (xA + xB) * 0.5;
+  const apexY = Math.max(A.hip[1], B.hip[1]) + (o.height ?? 0.52);
+  const lift = u < 0.44 ? easeIO(u / 0.44) : u < 0.62 ? 1 : easeIO(1 - (u - 0.62) / 0.38);
+  const pop = u >= 0.38 && u <= 0.60 ? Math.sin(((u - 0.38) / 0.22) * Math.PI) : 0;
+  A.handL = [lerp(A.handL[0], (midX - 0.015 * Math.sign(xB - xA)) * FA, lift), lerp(A.handL[1], apexY, lift)];
+  B.handL = [lerp(B.handL[0], (midX + 0.015 * Math.sign(xB - xA)) * FB, lift), lerp(B.handL[1], apexY, lift)];
+  A.hip[1] += 0.04 * pop; B.hip[1] += 0.04 * pop;
+  A.squash = (A.squash ?? 1) * (1 + 0.07 * pop); B.squash = (B.squash ?? 1) * (1 + 0.07 * pop);
+  const sparkT = (u >= 0.44 && u <= 0.72) ? (u - 0.44) / 0.28 : null;
+  const fxA = sparkT !== null ? { catch: sparkT, catchP: [midX * FA, apexY], sparkle: 1 - sparkT, sparkleP: [midX * FA, apexY] } : null;
+  return { pA: A, pB: B, fxA, fxB: null };
+}
+export { createDoor as door, createPassingCar as passingCar } from './world_layers.js';

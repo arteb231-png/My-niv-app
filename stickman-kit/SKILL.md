@@ -261,7 +261,7 @@ python3 make_character.py --lineup specs/hero.json,specs/<name>.json --out out/l
 ### Step 3. Scaffold the scene
 ```bash
 python3 make_scene.py <name> --chars hero,granny --setting school --seconds 20 --vo out/<name>_vo_timing.json
-#   --setting  yard | street | room | rooftop | school | shop | hospital | field | kitchen | bus | empty
+#   --setting  yard | street | room | rooftop | school | shop | hospital | field | kitchen | bus | cafe | office | hallway | park | empty
 #              (empty = sky+sun only, build your own place)
 #   --chars    1–3 spec names from specs/ (or paths to .json)
 #   --vo       timing JSON from tools/vo.py (default out/<name>_vo_timing.json); without it a placeholder timing of --seconds is used
@@ -359,7 +359,7 @@ Each actor in `out.actors` needs `{pose, emo}`, where `pose(f)` returns `{F, p}`
 ### Step 5. World, props and camera (`scene/<name>/main.js`)
 
 **World**
-- `const S=createStage({setting, autoHaze:true})`, then `S.buildSetting(setting)` builds the preset. Settings: yard, street, room, rooftop, **school** (blackboard, desks, windows), **shop** (shelves, fridge, counter, sign), **hospital** (bed, IV stand, curtain), **field** (wheat, dirt road, haystacks, scarecrow), **kitchen** (cabinets, stove, sink, table), **bus** (interior, seats, poles, handles, outside sliding past: call `built.busScroll(f)` per frame). `autoHaze` thins the fog on wide shots so characters keep contrast.
+- `const S=createStage({setting, autoHaze:true})`, then `S.buildSetting(setting)` builds the preset. Settings: yard, street, room, rooftop, **school** (blackboard, desks, windows), **shop** (shelves, fridge, counter, sign), **hospital** (bed, IV stand, curtain), **field** (wheat, dirt road, haystacks, scarecrow), **kitchen** (cabinets, stove, sink, table), **bus** (interior, seats, poles, handles, outside sliding past: call `built.busScroll(f)` per frame), **cafe** (espresso counter, pastry case, bistro tables, street window, pendant lamps), **office** (desks, monitors, whiteboard, shelves, city window), **hallway** (stairwell/elevator lobby with animated `built.elevatorDoor` & `built.aptDoor`, mailboxes), **park** (winding stone path, benches, pond, arched lampposts glowing at evening/night). `autoHaze` thins the fog on wide shots so characters keep contrast.
 - Add or move pieces with the helpers on `S`. Sizes are in metres, positions are (x, z), and −z goes away from the camera.
   - **Ground:** `ground('grass'|'pave'|'boards', size)`, `path([x,z],[x,z], width, 'path'|'cobble')`, `scatterTufts(n, [x0,z0,x1,z1])`, `flowers`.
   - **Edges:** `kerb([x,z],[x,z])`, `fenceRun([x,z],[x,z], n, {h})`, `railRun`.
@@ -595,7 +595,7 @@ Include:
 
 ## 5b. World & Atmosphere (3-plane world system, built in)
 
-Any setting (yard, street, room, rooftop, school, shop, hospital, field, kitchen, bus, or your own custom place) gets depth in three planes plus light and weather, from one call after `buildSetting`:
+Any setting (yard, street, room, rooftop, school, shop, hospital, field, kitchen, bus, cafe, office, hallway, park, or your own custom place) gets depth in three planes plus light and weather, from one call after `buildSetting`:
 ```js
 const built=S.buildSetting('yard');
 const world=S.buildWorld({timeOfDay:'sunset', weather:'leaves', seed:3, crowd:4});   // all keys optional
@@ -630,6 +630,14 @@ Characters support expressive 2D animation on top of the stick rig without break
 - **Footstep dust puffs:** deterministic hand-inked dust puffs at feet on runs, jumps, landings and stomps (toggle via `man.setLife({footDust:false})`).
 - **6 walk styles (`walk(P, M, f0, f1, x0, x1, style, o)` / `move(..., {style})` in `engine/storykit.js`):** `normal` (default), `sneak` (hunched, tiptoe), `run` (forward lean, fast stride + dust), `slump` (drooped head/shoulders, shuffle), `confident` (chest out, brisk arm swing), `bounce` (happy hop-walk + squash).
 
+- **Gaze / `lookAt` (`rig/character.js`, `engine/storykit.js`, `engine/stage.js`):** any actor can look accurately at another actor, a prop mesh/group, or `[x, y, z]` via `actor.lookAt(target, f0, f1)`, `S.lookAt(actor, target, f0, f1)`, or pose field `lookAt: target` (`mk(P, F, { lookAt: target })`). Subtly tilts head pitch + shifts pupils toward the target and softens `side` facing toward `three_quarter` without overriding explicit `facing: 'front'`.
+- **Prop handoffs & parabolic throws/drops (`engine/props.js`):**
+  - `S.passProp(prop, fromActor, toActor, f0, f1, opts)` — deterministic hand-to-hand transfer (reaches out, hands over at midpoint, transfers to `toActor`'s hand for `f >= f1`).
+  - `S.throwProp(prop, from, to, f0, f1, { arc, bounces, spin, dust })` and `S.dropProp(prop, actorOrPos, f0, f1, { groundY, bounces, dust })` — deterministic parabolic arc, spin, damped ground bounces, and hand-inked dust puffs on impact.
+- **Coordinated actor-to-actor interactions (`engine/storykit.js`, `engine/stage.js`):**
+  - `S.patShoulder(actorA, actorB, f0, f1)` — A pats B's shoulder with subtle bounce on B.
+  - `S.nudge(actorA, actorB, f0, f1, { power })` (alias `S.push`) — A shoves/nudges B, B recoils with lean, squash, and foot dust puff.
+  - `S.highFive(actorA, actorB, f0, f1)` — both raise hands and slap at apex with comic burst/sparkles. Call `S.applyInteractions(f, actors, poses, fxs)` in `renderFrame` (auto-drives active `passProp` reaches too).
 ## 5d. Comic Storytelling Overlays & Flashbacks (`engine/comic.js`)
 
 Hand-inked 2D storytelling elements (line-boiled at 12 fps, scaled to `W/1080` so draft and full-res match, zero cost when inactive):
@@ -638,6 +646,10 @@ Hand-inked 2D storytelling elements (line-boiled at 12 fps, scaled to `W/1080` s
 - **Callout arrow & label:** `S.callout({ target, text, f0, f1, dir, color })` — curved hand-inked arrow pointing at an actor or world `[x,y,z]` with a tilted comic label (`dir`: `auto` | `tl` | `tr` | `bl` | `br` | `top` | `bottom`).
 - **Flashback mode:** `S.flashback(f0, f1, { sepia, vignette, grain, fade })` — smoothly transitions the post-pass into warm sepia tint + dark oval vignette + subtle vintage grain/wobble, then smoothly returns to normal colour.
 
+- **Phone screen close-up overlay:** `S.phoneScreen({ sender, messages, time, f0, f1, side, typing, battery, scale })` — hand-inked smartphone frame displaying Ukrainian chat bubbles, sender header, time/battery bar, optional per-message `at` pop-in, and animated typing indicator, placed clear of the 62–78% subtitle band.
+- **Interactive 3D decor (`engine/world_layers.js`, `engine/stage.js`):**
+  - `S.door({ kind: 'hinged'|'elevator', x, y, z, w, h, floor, number, color })` — 3D hinged door or sliding elevator doors with depth alcove behind them; animate deterministically with `door.openAt(f0, f1)` and `door.closeAt(f0, f1)` (auto-updated in `S.applyCamera(f)`).
+  - `S.passingCar({ f0, f1, dir, z, x0, x1, color, headlights, scale })` — stylized 3D inked car with rotating wheels and glowing headlights (auto-on at `sunset`/`evening`/`night`) driving smoothly across outdoor scenes (`street`, `yard`, `park`, `field`).
 ## 6. Performance (CPU only, no GPU)
 
 - Software WebGL runs about **1.7–2.5 s per 1080×1920 frame**, plus about 5 s of page boot.
@@ -758,7 +770,7 @@ make_character.py       character sheet / still / line-up;  make_presets.py: she
 engine/  render.py      frame renderer (--scene --keys|--frames|--all --draft --step --aspect --vo --skip-existing --q --w --h --mp4)
          kitserve.py    local static server + headless Chromium (SwiftShader)
          stage.js       3D world, camera tracks + camera fx, card billboarding/cardW, builders, presets, autoHaze, QA boxes
-         locations.js   school, shop, hospital, field, kitchen, bus (+ helpers)
+         locations.js   school, shop, hospital, field, kitchen, bus, cafe, office, hallway, park (+ helpers)
          camera.js      CAMERA rule book: CAM constants, frameShot sizes, autoCamera, PCHIP spline track, life layer, roll,
                         presets dollyIn/Out, orbit, flyThrough, whip, snapCut, handheld, punchIn, impactShake, dutch
          timeline.js    loadTiming + voiceTimeline: shots, key frames and captions from the measured voice
@@ -769,7 +781,7 @@ engine/  render.py      frame renderer (--scene --keys|--frames|--all --draft --
          world_layers.js foreground parallax presets, midground textures + seeded clutter, horizon bands, window views, ambient life
          atmosphere.js  time-of-day presets, sky shader, lamps, sunbeams + dust, weather (rain, snow, fog, leaves)
          textures.js    procedural ink textures: brick, wood_planks, tile, plaster, wallpaper, asphalt, grass, concrete
-         comic.js       comic overlays & flashbacks: thoughtBubble, counter, callout, flashback (§5d)
+         comic.js       comic overlays & flashbacks: thoughtBubble, counter, callout, flashback, phoneScreen (§5d)
          engine.js      toon materials, card, ink/hatching/paper post-pass;  fonts.py: portable font lookup
 rig/                    stick rig, IK, ink character drawing (character.js), spec schema (spec.js), key poses, gestures.js
 face/                   emotion presets (incl. joy, laugh, cry, fear, rage, shock, tears) + emotion tracks + aliases

@@ -50,5 +50,5 @@ export function rig(p,P=PROP0){ const {LT,LUA,LLA,LTH,LSH,HR}=P;
   return { hip, chest, sh, neck, head, ha, hup, up, sq, hold:p.hold,
     kneeL:ik2(hip,ankL,LTH,LSH,1), ankL, kneeR:ik2(hip,ankR,LTH,LSH,1), ankR,
     elbL:ik2(sh,p.handL,LUA,LLA,-1), handL:p.handL, elbR:ik2(sh,p.handR,LUA,LLA,-1), handR:p.handR,
-    footAngL:p.footL[2], footAngR:p.footR[2], facing:p.lookAtCamera?'front':(p.facing||null), squash:p.squash??1, dust:p.dust||null };
+    footAngL:p.footL[2], footAngR:p.footR[2], facing:p.lookAtCamera?'front':(p.facing||null), squash:p.squash??1, dust:p.dust||null, F:p.F??null, gaze:p.gaze||null, lookAt:p.lookAt||null };
 }

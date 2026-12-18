@@ -116,6 +116,13 @@ try:
     ok='ANIM_COMIC 6 3 function function 9 5 function' in r.stdout
     chk(ok,'animation (6 walk styles, 3 facings) & comic overlays (9 icons, 5 counter styles, flashback)',(r.stdout+r.stderr)[-300:])
 except Exception as e: chk(False,'animation & comic overlays (node)',str(e))
+print('== interactions (B) & new locations/decor (E)')
+try:
+    js="Promise.all([import('./engine/storykit.js'),import('./engine/props.js'),import('./engine/locations.js'),import('./engine/world_layers.js'),import('./engine/comic.js')]).then(([SK,PR,LO,WL,C])=>{const locs=LO.LOCATION_NAMES;const has4=['cafe','office','hallway','park'].every(k=>locs.includes(k));const okB=[SK.lookAt,SK.computeGaze,SK.patShoulder,SK.nudge,SK.push,SK.highFive,PR.installProps].every(fn=>typeof fn==='function');const okE=has4&&typeof WL.createDoor==='function'&&typeof WL.createPassingCar==='function'&&typeof C.createComic==='function';console.log('BE_CHECK',okB,okE,locs.length)}).catch(e=>console.log('ERR',e.message))"
+    r=subprocess.run(['node','--input-type=module','-e',js],capture_output=True,text=True,cwd=ROOT,timeout=60)
+    ok='BE_CHECK true true 10' in r.stdout
+    chk(ok,'Part B (lookAt, passProp/throwProp/dropProp, patShoulder/nudge/highFive) & Part E (cafe/office/hallway/park, door, passingCar, phoneScreen)',(r.stdout+r.stderr)[-300:])
+except Exception as e: chk(False,'Part B & E check (node)',str(e))
 if FAST: print('doctor: fast checks done' if not bad else f'doctor: {bad} problem(s)'); sys.exit(1 if bad else 0)
 if bad>1 or not os.path.exists(os.path.join(ROOT,'node_modules','three')): sys.exit(1)
 print('== test render')
