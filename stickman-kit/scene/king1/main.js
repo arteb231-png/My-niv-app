@@ -105,8 +105,11 @@ const burstT=(txt,col='#d23a2e')=>textTex(1024,420,(g,W,H)=>{ g.fillStyle='#fff6
   g.fillStyle=col; g.font='bold 140px DejaVu Sans'; g.lineWidth=10; g.strokeText(txt,W/2,H/2+6); g.fillText(txt,W/2,H/2+6); });
 const burstStop=sprite(burstT('СТОП!'),1), burstKol=sprite(burstT('НА КОЛІНА!'),1), burstKing=sprite(burstT('Я — КОРОЛЬ!'),1);
 
+const halberd=new THREE.Group(); { const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,2.1,8),toon('#6b4428')); pole.position.y=0; halberd.add(pole);
+  const bl=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.16,0.02),toon('#c9d3d8')); bl.position.set(0.1,0.9,0); halberd.add(bl); const tip=new THREE.Mesh(new THREE.ConeGeometry(0.035,0.2,8),toon('#c9d3d8')); tip.position.y=1.15; halberd.add(tip);
+  halberd.traverse(o=>{ if(o.isMesh){ o.castShadow=true; S.L0.push(o); } }); scene.add(halberd); halberd.visible=false; }
 // ---------- actors ----------
-const actors=await S.loadActors(['specs/vitalik.json','specs/miroslav.json','specs/kontroler.json','specs/girl.json','specs/friend.json','specs/kozak.json','specs/granny.json']);
+const actors=await S.loadActors(['specs/vitalik.json','specs/miroslav.json','specs/kontroler.json','specs/perekhozha.json','specs/perekhozhyi.json','specs/dvoryanyn.json','specs/dama.json','specs/varta.json']);
 const AA=actors.map(a=>({P:a.man.prop,M:a.man.spec.motion}));
 const armL=i=>AA[i].P.LUA+AA[i].P.LLA;
 function mixPose(a,b,t){ const o={}; for(const k of new Set([...Object.keys(a),...Object.keys(b)])){ const va=a[k]??b[k], vb=b[k]??a[k]; if(Array.isArray(vb)) o[k]=vb.map((v,j)=>typeof v==='number'?lerp(va[j]??v,v,t):v); else if(typeof vb==='number') o[k]=lerp(va,vb,t); else o[k]=t<0.5?va:vb; } return o; }
@@ -161,7 +164,10 @@ const A5=armL(5), A6=armL(6);
 const bow=(i,A,F,x,f0)=>seqp([[0,M_(i,F,x,{})],[f0,M_(i,F,x,{lean:0.75,tilt:0.3,sq:0.95,hl:[0.12,-A*0.7],hr:[0.2,-A*0.6]})]],10);
 const trC1=track([{f0:CUT.U,f1:CUT.A2,F:-1,z:-1.3,pose:bow(5,A5,-1,TH+1.25,CUT.U+4)},{f0:CUT.B,f1:CUT.C,F:-1,z:-1.3,pose:seqp([[CUT.B,M_(5,-1,TH+1.25,{})],[POLK,G(5,'cheer',-1,TH+1.25,POLK,KORON)],[KORON,M_(5,-1,TH+1.25,{})],[FANF,G(5,'scared',-1,TH+1.25,FANF,CUT.C)]])}]);
 const trC2=track([{f0:CUT.U,f1:CUT.A2,F:1,z:-1.15,pose:bow(6,A6,1,TH-1.3,CUT.U+8)},{f0:CUT.B,f1:CUT.C,F:1,z:-1.15,pose:seqp([[CUT.B,M_(6,1,TH-1.3,{})],[POLK+10,G(6,'wave',1,TH-1.3,POLK+10,KORON+10)],[KORON+10,M_(6,1,TH-1.3,{})],[FANF,G(6,'cry',1,TH-1.3,FANF,CUT.C)]])}]);
-const TRACK=[trV,trM,trK,trG,trF,trC1,trC2];
+const A7=armL(7);
+const guardP=M_(7,-1,TH+2.1,{lean:-0.04,hl:[0.18,-A7*0.2],hr:[0.2,A7*0.15]});
+const trW=track([{f0:CUT.U,f1:CUT.A2,F:-1,z:-2.2,pose:guardP},{f0:CUT.B,f1:CUT.C,F:-1,z:-2.2,pose:seqp([[CUT.B,guardP],[FANF,G(7,'scared',-1,TH+2.1,FANF,CUT.C)]])}]);
+const TRACK=[trV,trM,trK,trG,trF,trC1,trC2,trW];
 const EMO=[
   makeEmotionTrack([[0,'shock'],[40,'sad'],[FINE,'surprise'],[FINE+30,'sad'],[CUT.C,'neutral'],[WOKE+16,'shock'],[VIT,'surprise'],[KRED,'sad'],[KIT,'happy'],[MIRR,'surprise'],[NEMA,'shock'],[NEMA+18,'cry'],[DECR,'smug'],[CAT,'surprise'],[IGN,'sad'],[CUT.E,'smug'],[KOL,'joy'],[ZNIM,'surprise'],[CUT.F,'neutral'],[PLAT-10,'smug'],[KLEO+6,'shock'],[GRYV,'cry'],[CUT.G,'neutral'],[RUK,'surprise'],[CIKA-8,'smug']],[60,CUT.C+20,MIRR+15,STR+20,TROL+20,MSG+30,END+20]),
   makeEmotionTrack([[0,'smug'],[POLK,'joy'],[KORON,'smug'],[FANF-10,'sad']],[CUT.U+20,WHO+30]),
@@ -170,6 +176,7 @@ const EMO=[
   makeEmotionTrack([[0,'neutral'],[KOL+4,'laugh'],[PHON+10,'happy']],[STR+30]),
   makeEmotionTrack([[0,'happy'],[POLK,'joy'],[FANF,'fear']],[WHO+20]),
   makeEmotionTrack([[0,'happy'],[POLK+10,'joy'],[FANF,'cry']],[WHO+25]),
+  makeEmotionTrack([[0,'neutral'],[FANF,'shock']],[WHO+35]),
 ];
 const env=T.lipsync&&T.lipsync.env||[];
 const talkIn=(ranges)=>f=>{ for(const [a,b] of ranges) if(f>=a&&f<=b) return env[f]??0; return null; };
@@ -200,7 +207,7 @@ S.counter({from:2,to:2,f0:NEXT-2,f1:TOTAL,label:'ДАЛІ БУДЕ',style:'badge
 // ---------- camera ----------
 const AI=S.actorInfo;
 const sub=(i,x,z,o={})=>actorSubject(AI[i],x,z,{id:i,...o});
-const sVb=sub(0,VBX,VBZ), sK=sub(2,KBX,0), sM=sub(1,TH,THZ,{seated:true}), sC1=sub(5,TH+1.25,-1.3), sC2=sub(6,TH-1.3,-1.15);
+const sVb=sub(0,VBX,VBZ), sK=sub(2,KBX,0), sM=sub(1,TH,THZ,{seated:true}), sC1=sub(5,TH+1.25,-1.3), sC2=sub(6,TH-1.3,-1.15), sW=sub(7,TH+2.1,-2.2);
 const sBed=sub(0,BEDX-0.15,BEDZ), sVr=sub(0,RM+1.6,-1.9), sMir=sub(0,MIRX+0.65,-2.15), P_mir=pointSubject([MIRX,1.1,MIRZ],0.7), sDec=sub(0,RM-0.2,-1.75), P_cat=pointSubject([RM+0.8,0.3,-1.45],0.45);
 const sSt=sub(0,STX-0.4,-0.55), sG=sub(3,STX+0.7,-0.95), sF=sub(4,STX+1.35,-0.4);
 const sEve=sub(0,BEDX-0.55,-1.9), P_bag=pointSubject([RM+1.3,0.3,-2.8],0.5);
@@ -291,6 +298,7 @@ window.renderFrame=async function(f,hero){
   if(H[0]&&gOn){ const p=headTop(0,AA[0].P.HR+0.1+0.015*Math.sin(f*0.15)); ghost.visible=true; ghost.position.set(...p); ghost.rotation.y=f*0.04;
     const k=tk==='G'?sstep(CIKA-4,CIKA+10,f):1; ghost.scale.setScalar(0.3+0.45*k); ghostGlow.visible=true; ghostGlow.position.set(...p); const gs=(0.32+0.04*Math.sin(f*0.3))*k; ghostGlow.scale.set(gs,gs,1); }
   if(H[0]&&tk==='C'&&f>=NEMA&&f<NEMA+14){ const t=(f-NEMA)/14; puff.visible=true; puff.position.set(...headTop(0,AA[0].P.HR+0.18)); const ps=0.2+0.35*t; puff.scale.set(ps,ps,1); puff.material.opacity=1-t; }
+  halberd.visible=false; if(H[7]){ halberd.visible=true; halberd.position.set(H[7].R[0]+n[0]*0.1,H[7].R[1]+0.05,H[7].R[2]+n[2]*0.1); halberd.rotation.set(0,Math.atan2(n[0],n[2]),(tk==='B'&&f>FANF)?0.25*sstep(FANF,FANF+10,f):0); }
   // confetti on the fanfares
   conf.forEach((c,k)=>{ c.visible=false; if(tk!=='B'||f<FANF-10) return; const t=(f-FANF+10)/40+((k*0.37)%1)*0.4; if(t>1.3) return; c.visible=true; c.position.set(TH-1.6+(k%10)*0.35+0.1*Math.sin(f*0.1+k),3.4-t*3.0,-2.0+(k%4)*0.3); c.rotation.set(f*0.2+k,f*0.13+k,0); });
   // cat: tail swish; turns its back at the decree
