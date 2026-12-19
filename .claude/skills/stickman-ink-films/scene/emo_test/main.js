@@ -1,0 +1,12 @@
+import { rig } from '../../rig/anim.js';
+import { createStage, emptyFx } from '../../engine/stage.js';
+import { mk, safe, makeEmotionTrack } from '../../engine/storykit.js';
+const S=createStage({setting:'yard'}); S.buildSetting('empty'); S.ground('grass',30);
+const actors=await S.loadActors(['specs/hero.json']); const P=actors[0].man.prop;
+const emo=makeEmotionTrack([[0,'neutral'],[10,'surprised'],[22,'happy'],[26,'shock'],[44,'sad']],[]);
+const talk=f=>(f>=50&&f<70)?0.5+0.5*Math.sin(f*1.9):null; actors[0].man.setLife({talk, blink:false, breathe:0});
+S.setCamera([[0,[0,1.0,0,20,4,1.3,60]],[80,[0,1.0,0,20.01,4,1.3,60]]]); S.setCameraLife&&S.setCameraLife({intensity:'off'});
+window.META={total:80};
+window.renderFrame=async function(f){ S.applyCamera(f); const p=safe(P,mk(P,1,{x:0})), R=rig(p,P), e=emo(f);
+  actors[0].man.draw(f,R,null,null,e.w,e.blink,emptyFx(),R.hip[0]); const st={F:1,cx:R.hip[0],z:0}; S.placeCard(actors[0].card,st,f); S.POST.render(S.scene,S.L0,f); return true; };
+window.READY=true;

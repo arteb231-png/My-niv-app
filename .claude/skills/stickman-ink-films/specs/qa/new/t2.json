@@ -1,0 +1,84 @@
+{
+ "name": "t2",
+ "generated": {
+  "age": "adult",
+  "build": "average",
+  "head": "tallOval",
+  "hair": "braid",
+  "headwear": "beret",
+  "facial": "moustache",
+  "glasses": "none",
+  "top": "tee",
+  "bottom": "trousers",
+  "shoes": "sneakers",
+  "extras": [],
+  "hue": 300
+ },
+ "body": {
+  "torso": 0.31,
+  "upperArm": 0.215,
+  "foreArm": 0.215,
+  "thigh": 0.28,
+  "shin": 0.275,
+  "headR": 0.195,
+  "torsoW": 1.0,
+  "limbW": 1.0,
+  "taper": 0.92,
+  "handSize": 1.0
+ },
+ "head": {
+  "shape": "tallOval",
+  "skin": "#8a5a3c",
+  "hair": {
+   "style": "braid",
+   "color": "#211712",
+   "ribbon": "#41d841"
+  }
+ },
+ "face": {
+  "eyes": "button",
+  "brows": "brush",
+  "browColor": "#211712",
+  "blush": 0.8,
+  "extras": [
+   "moustache"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "tee",
+   "color": "#c452c4",
+   "pattern": {
+    "band": false,
+    "stripes": "#f7def7",
+    "dots": false,
+    "emblem": null,
+    "panel": false,
+    "cuffs": false
+   }
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#396e53"
+  },
+  "shoes": {
+   "type": "sneakers",
+   "color": "#99a653"
+  }
+ },
+ "accessories": [
+  {
+   "type": "beret",
+   "color": "#2c5139",
+   "tilt": -0.14420182916805577
+  }
+ ],
+ "motion": {
+  "walkBounce": 0.8,
+  "lean": 0.04,
+  "energy": 0.95,
+  "idleSway": 0.9,
+  "armSwing": 0.9,
+  "stride": 1.0
+ }
+}
