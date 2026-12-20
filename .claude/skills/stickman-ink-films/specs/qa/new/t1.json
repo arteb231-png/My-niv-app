@@ -1,0 +1,87 @@
+{
+ "name": "t1",
+ "generated": {
+  "age": "teen",
+  "build": "average",
+  "head": "tallOval",
+  "hair": "ponytail",
+  "headwear": "beanie",
+  "facial": "none",
+  "glasses": "none",
+  "top": "hoodie",
+  "bottom": "shorts",
+  "shoes": "sneakers",
+  "extras": [],
+  "hue": 162
+ },
+ "body": {
+  "torso": 0.31,
+  "upperArm": 0.225,
+  "foreArm": 0.225,
+  "thigh": 0.31,
+  "shin": 0.31,
+  "headR": 0.18,
+  "torsoW": 1.0,
+  "limbW": 1.0,
+  "taper": 0.92,
+  "handSize": 1.0
+ },
+ "head": {
+  "shape": "tallOval",
+  "skin": "#a8724f",
+  "hair": {
+   "style": "ponytail",
+   "color": "#3a2418",
+   "ribbon": "#d8416f"
+  }
+ },
+ "face": {
+  "eyes": "dot",
+  "brows": "brush",
+  "browColor": "#3a2418",
+  "blush": 1.2,
+  "extras": [
+   "freckles"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "hoodie",
+   "color": "#55e5b9",
+   "pattern": {
+    "band": false,
+    "stripes": false,
+    "dots": "#def7ef",
+    "emblem": null,
+    "panel": false,
+    "cuffs": false
+   },
+   "shirt": "#d8416f"
+  },
+  "bottom": {
+   "type": "shorts",
+   "color": "#8e4b7d",
+   "length": 0.3
+  },
+  "shoes": {
+   "type": "sneakers",
+   "color": "#8465cb"
+  }
+ },
+ "accessories": [
+  {
+   "type": "beanie",
+   "color": "#d8416f",
+   "pom": true,
+   "pomColor": "#d0f4e9"
+  }
+ ],
+ "motion": {
+  "walkBounce": 1.25,
+  "lean": 0.06,
+  "energy": 1.15,
+  "idleSway": 1.2,
+  "armSwing": 1.2,
+  "stride": 1.1
+ }
+}
