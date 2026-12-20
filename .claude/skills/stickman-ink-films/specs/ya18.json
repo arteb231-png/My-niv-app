@@ -1,0 +1,63 @@
+{
+ "name": "Я у 18",
+ "body": {
+  "torso": 0.32,
+  "upperArm": 0.22,
+  "foreArm": 0.22,
+  "thigh": 0.31,
+  "shin": 0.31,
+  "headR": 0.2,
+  "torsoW": 0.88,
+  "limbW": 0.85,
+  "taper": 0.88,
+  "handSize": 1.0
+ },
+ "head": {
+  "shape": "egg",
+  "skin": "#f1d3b6",
+  "hair": {
+   "style": "spiky",
+   "color": "#2b2a33"
+  }
+ },
+ "face": {
+  "eyes": "oval",
+  "brows": "brush",
+  "browColor": "#22202a",
+  "blush": 0.6,
+  "extras": [
+   "freckles"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "tee",
+   "color": "#d9483b",
+   "pattern": {
+    "band": false,
+    "stripes": false,
+    "dots": false,
+    "emblem": "#f3ece0",
+    "panel": false,
+    "cuffs": false
+   }
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#8c9098"
+  },
+  "shoes": {
+   "type": "barefoot",
+   "color": "#f1d3b6"
+  }
+ },
+ "accessories": [],
+ "motion": {
+  "walkBounce": 0.7,
+  "lean": 0.05,
+  "energy": 0.9,
+  "idleSway": 0.9,
+  "armSwing": 0.8,
+  "stride": 1.0
+ }
+}
