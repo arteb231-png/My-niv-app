@@ -1,0 +1,67 @@
+{
+ "name": "Аня — на побаченні",
+ "body": {
+  "torso": 0.31,
+  "upperArm": 0.215,
+  "foreArm": 0.215,
+  "thigh": 0.28,
+  "shin": 0.275,
+  "headR": 0.195,
+  "torsoW": 0.78,
+  "limbW": 0.84,
+  "taper": 0.88,
+  "handSize": 1.0
+ },
+ "head": {
+  "shape": "egg",
+  "skin": "#f3dcc6",
+  "hair": {
+   "style": "long",
+   "color": "#a4552c"
+  }
+ },
+ "face": {
+  "eyes": "oval",
+  "brows": "thin",
+  "browColor": "#6a3218",
+  "blush": 1.1,
+  "extras": []
+ },
+ "clothes": {
+  "top": {
+   "type": "dress",
+   "color": "#fbf8f2",
+   "pattern": {
+    "band": false,
+    "stripes": false,
+    "dots": false,
+    "emblem": null,
+    "panel": false,
+    "cuffs": false
+   }
+  },
+  "bottom": {
+   "type": "none",
+   "length": 0.42,
+   "flare": 0.1
+  },
+  "shoes": {
+   "type": "shoes",
+   "color": "#b8323a"
+  }
+ },
+ "accessories": [
+  {
+   "type": "bag",
+   "color": "#b8323a"
+  }
+ ],
+ "motion": {
+  "walkBounce": 0.5,
+  "lean": 0.03,
+  "energy": 0.8,
+  "idleSway": 0.9,
+  "armSwing": 0.6,
+  "stride": 0.95
+ }
+}
