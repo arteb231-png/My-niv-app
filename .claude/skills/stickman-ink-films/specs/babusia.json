@@ -1,0 +1,72 @@
+{
+ "name": "Бабуся",
+ "body": {
+  "torso": 0.29,
+  "upperArm": 0.19,
+  "foreArm": 0.19,
+  "thigh": 0.22,
+  "shin": 0.22,
+  "headR": 0.195,
+  "torsoW": 1.2,
+  "limbW": 0.95,
+  "taper": 0.9
+ },
+ "head": {
+  "shape": "circle",
+  "skin": "#f1d8c2",
+  "hair": {
+   "style": "bun",
+   "color": "#d9d4cc"
+  }
+ },
+ "face": {
+  "eyes": "dot",
+  "brows": "thin",
+  "browColor": "#9a918a",
+  "blush": 1.4,
+  "extras": [
+   "wrinkles"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "jacket",
+   "color": "#a65e7a",
+   "shirt": "#f6efe2",
+   "tie": null,
+   "pattern": {
+    "band": false,
+    "stripes": false,
+    "dots": false,
+    "emblem": null,
+    "panel": false,
+    "cuffs": false
+   }
+  },
+  "bottom": {
+   "type": "skirt",
+   "color": "#4a3b5c",
+   "length": 0.42,
+   "flare": 0.1
+  },
+  "shoes": {
+   "type": "shoes",
+   "color": "#5a3a2a"
+  }
+ },
+ "accessories": [
+  {
+   "type": "glasses",
+   "style": "round",
+   "color": "#5a3a2a"
+  }
+ ],
+ "motion": {
+  "walkBounce": 0.4,
+  "lean": 0.12,
+  "energy": 0.6,
+  "idleSway": 0.7,
+  "armSwing": 0.5,
+  "stride": 0.8
+ }
+}
