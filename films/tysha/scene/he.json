@@ -1,0 +1,78 @@
+{
+ "name": "he",
+ "generated": {
+  "age": "adult",
+  "build": "tall",
+  "head": "egg",
+  "hair": "short",
+  "headwear": "none",
+  "facial": "beard-stubble",
+  "glasses": "none",
+  "top": "hoodie",
+  "bottom": "trousers",
+  "shoes": "sneakers",
+  "extras": [],
+  "hue": 280
+ },
+ "body": {
+  "torso": 0.329,
+  "upperArm": 0.215,
+  "foreArm": 0.215,
+  "thigh": 0.319,
+  "shin": 0.314,
+  "headR": 0.195,
+  "torsoW": 0.9,
+  "limbW": 1.0,
+  "taper": 0.92,
+  "handSize": 1.0
+ },
+ "head": {
+  "shape": "egg",
+  "skin": "#d9a77f",
+  "hair": {
+   "style": "short",
+   "color": "#8a4b22"
+  }
+ },
+ "face": {
+  "eyes": "oval",
+  "brows": "brush",
+  "browColor": "#8a4b22",
+  "blush": 0.8,
+  "extras": [
+   "beard-stubble"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "hoodie",
+   "color": "#2f7f8a",
+   "pattern": {
+    "band": false,
+    "stripes": false,
+    "dots": false,
+    "emblem": null,
+    "panel": false,
+    "cuffs": false
+   },
+   "shirt": "#f0e6d0"
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#3b3550"
+  },
+  "shoes": {
+   "type": "sneakers",
+   "color": "#e8e2d0"
+  }
+ },
+ "accessories": [],
+ "motion": {
+  "walkBounce": 0.8,
+  "lean": 0.04,
+  "energy": 0.95,
+  "idleSway": 0.9,
+  "armSwing": 0.9,
+  "stride": 1.0
+ }
+}
