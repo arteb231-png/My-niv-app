@@ -24,3 +24,27 @@ python3 engine/render.py --scene <name> --frames 120,300-305 --out out/<name>_st
   - CUT: ink inside the frame < 98.5 %;
   - HEADCUT: > 4 % of the head ink outside.
 - It costs about 1 ms per actor. `?qamask=0` turns it off.
+
+## Clean image: no blur, flicker or shake (Dec 2026)
+
+**User feedback:** "fix the blur, the flicker and the shaking of the image". Measured on the bazar test:
+
+| Source | What it did | Clean look (default now) |
+|---|---|---|
+| Post shader screen wobble | The **whole frame** was distorted by a noise field of up to 3 px, re-randomised every 2 frames. That shake and the resampling made everything soft. | Off. |
+| Ink breaks in the hatching | The break pattern was re-randomised every 2 frames, so lines flickered. | Still. |
+| Card line boil | Every outline jumped to a new random offset (±3 px) every 2 frames, which read as flicker and shake in close-ups. | ±0.66 px, gliding smoothly between states every 10 frames. The lines stay alive but never jump. |
+| Comic overlay boil | Jumped every 2 frames. | 35 % of the amplitude, gliding smoothly. |
+| Depth of field | Strong (aperture 0.0085, ×1.4 in close-ups), so backgrounds were soapy. | 0.0042, ×1.1 in close-ups. |
+| Motion blur | 180° shutter on every camera move. | About 90° shutter (×0.25). Whips keep the full blur. |
+
+**Result** on a still camera (`?camfreeze=420`, frames 420–425):
+- frame-to-frame change 1.63 → 0.85 (what remains is the real animation);
+- pixels that change by more than 24 levels: 1.68 % → 0.75 %;
+- edge sharpness: +18 %.
+
+**Switches:**
+- `createStage({look:'classic'})` or `?look=classic` gives the old hand-boiled look.
+- `createStage({dofBase})` / `S.setDof({base})` tunes the depth of field.
+- `?camfreeze=F` freezes only the camera at frame F, to inspect flicker on a still frame.
+- After the full render, `tools/flicker.py` should end with `FLICKER: OK`.

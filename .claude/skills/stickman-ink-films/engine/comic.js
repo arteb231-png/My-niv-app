@@ -15,7 +15,12 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const sstep = (a, b, x) => { const t = clamp((x - a) / Math.max(1e-5, b - a), 0, 1); return t * t * (3 - 2 * t); };
 import { springEase, cubicBezier } from './motion.js';
 const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
-const boil = (seed, f, k = 1) => { const b = Math.floor(f / 2); return [(hash(seed + b * 13.7) - 0.5) * 2 * k, (hash(seed + 71 + b * 17.3) - 0.5) * 2 * k]; };
+// overlay line boil: classic = new offset every 2 frames; clean look (default) = 35 % of it, gliding smoothly every 10 frames (no flicker)
+const boil = (seed, f, k = 1) => { const B = globalThis.STICKMAN_CARD_BOIL || { amp: 1, period: 2, step: true };
+  const ox = b => hash(seed + b * 13.7) - 0.5, oy = b => hash(seed + 71 + b * 17.3) - 0.5;
+  if (B.step) { const b = Math.floor(f / 2); return [ox(b) * 2 * k, oy(b) * 2 * k]; }
+  const A = 2 * k * Math.min(1, B.amp / 0.22 * 0.35), t = f / (B.period || 10), b = Math.floor(t), u = t - b, w = u * u * (3 - 2 * u);
+  return [(ox(b) + (ox(b + 1) - ox(b)) * w) * A, (oy(b) + (oy(b + 1) - oy(b)) * w) * A]; };
 
 // Pop v2 (Dec 2026, Emil Kowalski's rules): an overlay never grows out of scale 0. It arrives from 86 % with a soft spring
 // (one ~6 % overshoot) and fades in over the first frames; it leaves FASTER than it came (ease-out shrink to 92 % + fade).

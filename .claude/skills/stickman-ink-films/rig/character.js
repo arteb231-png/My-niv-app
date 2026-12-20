@@ -77,7 +77,13 @@ export class InkMan{
         else { ink([[0,0.11],[0.003,0.04],[0,-0.03]],0.04,INK); ink([[0,0.11],[0.003,0.04],[0,-0.03]],0.022,'#e8452f'); g.fillStyle=INK; g.beginPath(); g.arc(0,-0.075,0.023,0,7); g.fill(); g.fillStyle='#e8452f'; g.beginPath(); g.arc(0,-0.075,0.012,0,7); g.fill(); } }
       g.restore(); } }
   P(x,y){ return [(x-this.cx)*PPM+CW/2, CH-(y-Y0)*PPM]; }
-  boil(id,i){ const k=Math.floor(this.f/2); return [(h(id*91.7+i*13.1+k*7.3)-0.5)*6.0,(h(id*17.9+i*5.7+k*3.1+9)-0.5)*6.0]; }
+  // line boil. Classic: a new random offset every 2 frames, ±3 px (reads as flicker/shake in close-ups). Clean (default, set by the stage
+  // look): ±0.66 px that glides smoothly between states every 10 frames, so the lines stay alive but never jump.
+  boil(id,i){ const B=globalThis.STICKMAN_CARD_BOIL||{amp:1,period:2,step:true}, A=6.0*B.amp;
+    const bx=k=>h(id*91.7+i*13.1+k*7.3)-0.5, by=k=>h(id*17.9+i*5.7+k*3.1+9)-0.5;
+    if(B.step){ const k=Math.floor(this.f/(B.period||2)); return [bx(k)*A,by(k)*A]; }
+    const t=this.f/(B.period||10), k=Math.floor(t), u=t-k, w=u*u*(3-2*u);
+    return [(bx(k)+(bx(k+1)-bx(k))*w)*A,(by(k)+(by(k+1)-by(k))*w)*A]; }
   // variable-width brush stroke through world points
   stroke(pts,ws,color,id,{dx=0,dy=0,wmul=1,extra=0,alpha=1,op='source-over'}={}){
     const g=this.g, P=pts.map((p,i)=>{const q=this.P(p[0]+dx,p[1]+dy);const b=this.boil(id,i);return [q[0]+b[0],q[1]+b[1]];});

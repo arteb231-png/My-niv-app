@@ -2,6 +2,8 @@
 
 ```
 SKILL.md                core workflow (short); details in docs/*.md
+scripts/                example scripts (bazar_v2.json: script written by docs/SCRIPT.md)
+docs/SCRIPT.md          script rules: hook, beats, retention, comedy, dialogue, loop ending
 README.md               short human intro
 setup.sh                one-time install; tools/doctor.py checks the environment and smoke-tests every tool
 requirements.txt        python deps (playwright, Pillow, edge-tts);  package.json / package-lock.json: three@0.170.0
@@ -60,6 +62,7 @@ tools/  vo.py           voice-first pipeline: stress map, risky words, TTS (Gemi
         scene_check.py  QA: set pieces inside each other + actor contacts, no rendering (SCENE: OK)
         mix.py          final mix from ready files: voice + ducked ambience bed + cues placed on words (twist:мішок), loudness -16 LUFS
         flicker.py      QA: A-B-A flicker frames in a rendered film (FLICKER: OK)
+        script_check.py lints a script by docs/SCRIPT.md: hook, beats, twist, pace, actions (SCRIPT: OK)
         mux.sh          frames + optional wav (+ SFX= cues, + AMB= bed, + burned-in .ass/.srt captions) -> mp4 + phone copy
         reframe.sh      9:16 film -> 1:1 / 4:5 crop
         tts.py          older voice tool (used by scene/svyat);  vo_example.json: voice script example

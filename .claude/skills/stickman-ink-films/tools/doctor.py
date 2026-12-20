@@ -33,7 +33,7 @@ print('== kit files')
 need=['engine/stage.js','engine/locations.js','engine/camera.js','engine/timeline.js','engine/storykit.js','engine/render.py',
       'rig/character.js','rig/gestures.js','rig/poses.js','face/faces.js','make_scene.py','make_character.py',
       'tools/vo.py','tools/subs.py','tools/stress_uk.json','tools/new_character.py','tools/qa_frames.py','tools/contact_sheet.py',
-      'tools/cover.py','tools/cam_log.py','tools/sfx.py','tools/lipsync.py','tools/eleven.py','tools/mix.py','tools/flicker.py','engine/motion.js','engine/props.js','tools/mux.sh','tools/reframe.sh','scene/_template/main.js','scene/_template/story.js']
+      'tools/cover.py','tools/cam_log.py','tools/sfx.py','tools/lipsync.py','tools/eleven.py','tools/mix.py','tools/flicker.py','tools/script_check.py','docs/SCRIPT.md','engine/motion.js','engine/props.js','tools/mux.sh','tools/reframe.sh','scene/_template/main.js','scene/_template/story.js']
 miss=[p for p in need if not os.path.exists(os.path.join(ROOT,p))]
 chk(not miss,f'{len(need)} core files present','missing: '+', '.join(miss))
 perr=[]

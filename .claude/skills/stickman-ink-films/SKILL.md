@@ -9,6 +9,7 @@ This skill is self-contained: engine, rig, specs, scene templates, example films
 
 | Read | When |
 |---|---|
+| `docs/SCRIPT.md` | **writing the script first**: premise, hook in ≤2.5 s, beat sheets, retention (a change every 2–4 s, open loop, twist at 55–88 %), comedy (rule of three, pause, punch word last), narrator vs character lines, `action` column, loop ending; `tools/script_check.py` |
 | `docs/CAMERA.md` | planning shots, `autoCamera`, presets, hybrid cuts, **coverage (both sides, one direction per take)**, **carried cuts (push-through, slide) and log zoom**, cam_log flags |
 | `docs/STORY_AND_ANIMATION.md` | writing `story.js`: `mk`/`keys`/`walker`, gestures, emotions, lip-sync, walk styles, gaze, interactions |
 | `docs/WORLD.md` | settings, stage helpers, `buildWorld` (time, weather, people, animals, air), props, collisions, new locations |
@@ -16,7 +17,7 @@ This skill is self-contained: engine, rig, specs, scene templates, example films
 | `docs/SOUND_AND_VOICE.md` | voice-first TTS, stress map, SFX cues, ambience beds, captions, mux and formats |
 | `docs/MOTION.md` | **motion quality**: ease curves and springs (`engine/motion.js`), timing, overlays/props that never pop from nothing, prop hand-offs, animated captions, determinism + `flicker.py`, `mix.py` |
 | `docs/COMIC.md` | thought bubbles, counters, callouts, phone screens, flashbacks |
-| `docs/QA.md` | contact sheet and the QA flags (SMALL, CUT, HEADCUT…) |
+| `docs/QA.md` | contact sheet and the QA flags (SMALL, CUT, HEADCUT…), **clean image (no blur/flicker/shake)** |
 | `docs/TROUBLESHOOTING.md` | symptom → fix table, render speed |
 | `docs/LAYOUT.md` | what every file and scene is |
 | `docs/NO_CODE.md` | **no shell, Python or Node?** Use this style spec for other tools |
@@ -60,11 +61,19 @@ Python 3.8+, Node 18+, ffmpeg. No GPU: SwiftShader software WebGL.
 
 ## 4. Workflow
 
-### Step 1. Brief
-Settle premise, beats, location, cast (1–3 per shot), length and narration; invent sensible details yourself.
-- **Wordless gag (15–60 s):** setup 0–15 % (who wants what) → escalation 15–60 % (3 bigger attempts) → twist 60–80 % → payoff 80–100 % ending on a held pose. Every beat reads with the sound off.
-- **Narrated film:** voice-first (Step 3a). Never time a narrated film by hand.
-- **Hook rule:** the first 2–3 s show the strongest image and line before any setup.
+### Step 1. Script (before any visuals)
+Visuals don't save a weak script. Write `scripts/<name>.json` by `docs/SCRIPT.md`, then lint it:
+```bash
+python3 tools/script_check.py scripts/<name>.json                                   # rules, score, SCRIPT: OK/FAIL
+python3 tools/script_check.py scripts/<name>.json --timing out/<name>_vo_timing.json  # after vo.py: real durations
+```
+- **Premise in one sentence** (who wants what, what goes wrong); if it doesn't fit one sentence, the film has no idea yet.
+- **Hook ≤ 2.5 s:** conflict, flash-forward, question, number or contrast; never «Привіт / Сьогодні / Жила-була».
+- **Beats:** hook → setup → escalation ×1–3 → twist at 55–88 % → payoff/loop. Wordless gag: same beats, every one readable with the sound off.
+- **Every line** ≤ 12 words, has a `beat`, a `speaker` (narrator lines get no lip-sync) and an `action` (what we see). Pause 0.3–0.6 s before the twist; the punch word goes last.
+- **Ending loops** back to the hook. No outro, no "підписуйтесь" inside the film.
+- Example: `scripts/bazar_v2.json` (95/100) vs the first «Базар» script (75/100).
+Settle location, cast (1–3 per shot) and length from the script; invent sensible details yourself. Narrated films are voice-first (Step 3a): never time them by hand.
 
 ### Step 2. Characters
 Ready specs: hero (default), granny, teacher, girl, kozak, wife, saint, cake_boy, cake_dad, cake_sis (descriptions in `docs/CHARACTERS.md`). New ones:
@@ -181,10 +190,12 @@ Paths to the mp4s, .srt and cover; duration and size; the contact sheet; the sho
 - [ ] **Laughs and cheers are smooth.** Gestures bounce at ≤ 2 Hz on eased curves; never drive a pose with `Math.abs(Math.sin(f*k))` (it has a hard cusp) or with rates above ~0.5 rad/frame.
 - [ ] **Background stays background.** Extras (`people`), animals and set pieces never cover an actor or the gap between actors and never steal the eye in a dialogue beat; if a frame feels busy, thin it (`people=walk`, `density=0.6`) rather than move the cast.
 - [ ] **Motion is eased and nothing pops.** Arrivals on `eout`/`spring`, travel on `eio`, no `lin` except rotation; overlays and props never appear from scale 0 and leave faster than they come; a prop changes hands with `passProp`, never over a face; `flicker.py` OK; scene code has no `Math.random`.
+- [ ] **Clean image.** Default `look:'clean'` (no frame wobble, smooth slow line boil, soft DOF, short motion blur): no blur, flicker or shake; `?look=classic` only on request (docs/QA.md "Clean image").
 - [ ] **Faces change smoothly.** No emotion pops in one frame unless it is a deliberate `{fade:3–5}` snap.
 - [ ] **Cards.** Never edge-on; faces readable; emotions match the beat.
 - [ ] **Shadows.** Cast shadows and contact shadows are present.
 - [ ] **No artifacts.** No black areas (missing ceiling or walls), no `ERR` in the render log, no unintended text. Signs are fine.
+- [ ] **Script.** `script_check.py` ends with `SCRIPT: OK` (score ≥ 80): premise, hook ≤ 2.5 s, twist at 55–88 %, actions for every line, loop ending.
 - [ ] **Story.** Readable without sound; one clear idea per shot; the first 2–3 s hook.
 - [ ] **Voice.** ElevenLabs (Леонід Поліщук) unless the user agreed otherwise, one engine for the whole film, words stressed right (pronunciation report checked), subtitles in sync.
 - [ ] **Sound.** Effects and ambience come from ElevenLabs. If `sfx.py` printed `WARNING … procedural sound used`, fix the key or quota and re-mix; never ship synthetic sound silently.

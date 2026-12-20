@@ -269,7 +269,9 @@ export function createStage(o={}){
       const s=b.getSize(new THREE.Vector3()); if(s.x>60||s.z>60) return; solids.push({b,name:m.name||m.geometry.type}); }); }
   const isCut=f=>camTrack&&(camTrack.cuts.includes(f)||camTrack.whips.some(w=>f>w[0]&&f<=w[1]));
   // pure camera pose for frame f (track + FX + life + guards + roll) — used by applyCamera and by tools (S.camInfo)
-  function camPose(f,hero=false){ let c=camT(f).slice(); c[7]=0; for(const fx of camFx) c=fx(f,c)||c;
+  // ?camfreeze=F — QA only: the camera stays at frame F while everything else plays (to inspect line boil / flicker on a still frame)
+  const CAMFREEZE=Q.get('camfreeze')!=null?+Q.get('camfreeze'):null;
+  function camPose(f,hero=false){ if(CAMFREEZE!=null) f=CAMFREEZE; let c=camT(f).slice(); c[7]=0; for(const fx of camFx) c=fx(f,c)||c;
     c=cameraLife(c,f,CAMERA_INTENSITY[lifeName]??CAMERA_INTENSITY.normal,holds);
     const az=c[3]*D2R, el=c[4]*D2R, d=hero?c[5]*0.8:c[5];
     const pos=[c[0]+d*Math.sin(az)*Math.cos(el), c[1]+d*Math.sin(el), c[2]+d*Math.cos(az)*Math.cos(el)];
@@ -297,8 +299,9 @@ export function createStage(o={}){
     if(o.autoHaze){ const k=Math.max(1,c[5]/4); scene.fog.near=fog0[0]*k; scene.fog.far=fog0[1]*Math.pow(k,1.25); }
     setCam(camera,p);
     if(POST){ const U=POST.mat.uniforms; const mv=motion(f,p); const whipNow=camTrack&&camTrack.whips.some(w=>f>w[0]&&f<=w[1]);
-      U.mbNear.value.set(mv.near[0]*0.5,mv.near[1]*0.5); U.mbFar.value.set(mv.far[0]*0.5,mv.far[1]*0.5); U.mbTaps.value=whipNow?16:12;
-      U.focus.value=p.d; U.aperture.value=dofOn?dofBase*Math.min(1.25,2.0/Math.max(0.6,p.d))*(c[6]<66?1.4:1.0):0; }
+      const mbK=whipNow?0.5:LOOK.mb; U.boil.value=LOOK.boil;
+      U.mbNear.value.set(mv.near[0]*mbK,mv.near[1]*mbK); U.mbFar.value.set(mv.far[0]*mbK,mv.far[1]*mbK); U.mbTaps.value=whipNow?16:12;
+      U.focus.value=p.d; U.aperture.value=dofOn?dofBase*Math.min(1.25,2.0/Math.max(0.6,p.d))*(c[6]<66?LOOK.cuDof:1.0):0; }
     sun.position.set(c[0]+sunDir.x*20,sunDir.y*20,sunDir.z*20); sun.target.position.set(c[0],0,0); sun.target.updateMatrixWorld(); lastCam=c; lastPose=p;
     if(self.world) self.world.update(f,30);
     if(self.updatePropAnims) self.updatePropAnims(f);
@@ -307,7 +310,12 @@ export function createStage(o={}){
     return c; }
   // depth of field (book §13.7, А.6): focus at the target distance; medium/close shots soft background (centre/edge sharpness 4–7),
   // wide shots sharp to the horizon (aperture falls with distance). createStage({dof:false}) or S.setDof({on,base}) to change.
-  let dofOn=o.dof??true, dofBase=o.dofBase??0.0085; const setDof=(op={})=>{ if(op.on!=null) dofOn=op.on; if(op.base!=null) dofBase=op.base; };
+  // IMAGE LOOK (Dec 2026, user feedback "blur, flicker, shake"): 'clean' (default) = no frame-wide wobble, still ink breaks, light line
+  // boil on the cards (smooth, slow), softer depth of field, shorter motion-blur shutter (whips keep the full blur).
+  // 'classic' = the old look (wobble + 15 fps boil + strong DOF + 180° blur). createStage({look}) or ?look=classic.
+  const LOOKS={ clean:{boil:0, mb:0.25, dof:0.0042, cuDof:1.1, cardBoil:{amp:0.22, period:10}}, classic:{boil:1, mb:0.5, dof:0.0085, cuDof:1.4, cardBoil:{amp:1, period:2, step:true}} };
+  const LOOK=LOOKS[Q.get('look')||o.look||'clean']||LOOKS.clean; globalThis.STICKMAN_CARD_BOIL=LOOK.cardBoil;
+  let dofOn=o.dof??true, dofBase=o.dofBase??LOOK.dof; const setDof=(op={})=>{ if(op.on!=null) dofOn=op.on; if(op.base!=null) dofBase=op.base; };
   const camInfo=f=>{ if(!solids) buildSolids(); const p=camPose(f); const mv=motion(f,p); return {f,c:p.c,pos:p.pos,tgt:p.tgt,fov:p.fov,roll:p.roll,d:p.d,guard:p.g,cut:camTrack?camTrack.cuts.includes(f):false,whip:camTrack?camTrack.whips.some(w=>f>w[0]&&f<=w[1]):false,intentional:intentional(f),mv}; };
   // ---------- pixel QA mask: the REAL drawn pixels of a character card (alpha of its canvas, 48x96 cells) projected to the screen ----------
   // gives the tight on-screen bbox of the ink, the share of drawn pixels inside the frame (cov), the share of HEAD pixels outside (headOut)

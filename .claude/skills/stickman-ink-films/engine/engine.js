@@ -23,14 +23,14 @@ export function makePost(THREE, renderer, camera, W, H){
   const nRT=new THREE.WebGLRenderTarget(W,H,{depthTexture:new THREE.DepthTexture(W,H),type:THREE.UnsignedByteType});
   const mRT=new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:4});
   const normalMat=new THREE.MeshNormalMaterial();
-  const postMat=new THREE.ShaderMaterial({ uniforms:{tColor:{value:mRT.texture},tNormal:{value:nRT.texture},tDepth:{value:nRT.depthTexture},res:{value:new THREE.Vector2(W,H)},cn:{value:camera.near},cf:{value:camera.far},fr:{value:0},heat:{value:0},smear:{value:0},mbNear:{value:new THREE.Vector2()},mbFar:{value:new THREE.Vector2()},mbTaps:{value:12},focus:{value:3},aperture:{value:0},ink:{value:new THREE.Color('#211712')},hazeCol:{value:new THREE.Vector3(0.95,0.589,0.5225)},hazeAmt:{value:0.3},moodMul:{value:new THREE.Vector3(1,1,1)},moodAdd:{value:new THREE.Vector3(0,0,0)},fbSepia:{value:0},fbVig:{value:0},fbGrain:{value:0}},
+  const postMat=new THREE.ShaderMaterial({ uniforms:{tColor:{value:mRT.texture},tNormal:{value:nRT.texture},tDepth:{value:nRT.depthTexture},res:{value:new THREE.Vector2(W,H)},cn:{value:camera.near},cf:{value:camera.far},fr:{value:0},heat:{value:0},smear:{value:0},mbNear:{value:new THREE.Vector2()},mbFar:{value:new THREE.Vector2()},mbTaps:{value:12},focus:{value:3},aperture:{value:0},ink:{value:new THREE.Color('#211712')},hazeCol:{value:new THREE.Vector3(0.95,0.589,0.5225)},hazeAmt:{value:0.3},moodMul:{value:new THREE.Vector3(1,1,1)},moodAdd:{value:new THREE.Vector3(0,0,0)},fbSepia:{value:0},fbVig:{value:0},fbGrain:{value:0},boil:{value:0}},
     vertexShader:'varying vec2 vUv; void main(){vUv=uv; gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader:[
-    'uniform sampler2D tColor,tNormal,tDepth; uniform vec2 res; uniform float cn,cf,fr,heat,smear,mbTaps,focus,aperture; uniform vec2 mbNear,mbFar; uniform vec3 ink; uniform vec3 hazeCol,moodMul,moodAdd; uniform float hazeAmt,fbSepia,fbVig,fbGrain; varying vec2 vUv;',
+    'uniform sampler2D tColor,tNormal,tDepth; uniform vec2 res; uniform float cn,cf,fr,heat,smear,mbTaps,focus,aperture; uniform vec2 mbNear,mbFar; uniform vec3 ink; uniform vec3 hazeCol,moodMul,moodAdd; uniform float hazeAmt,fbSepia,fbVig,fbGrain,boil; varying vec2 vUv;',
     'float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float vn(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),u.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),u.x),u.y);}',
     'float lin(float d){ float z=d*2.-1.; return 2.*cn*cf/(cf+cn-z*(cf-cn)); }',
-    'void main(){ vec2 px=1./res; vec2 g=gl_FragCoord.xy; float bo=floor(fr/2.);',
-    ' vec2 wob=(vec2(vn(g*0.02+bo*1.7),vn(g*0.02+31.+bo*1.3))-0.5)*2.*px*3.2; vec2 uv=vUv+wob;',
+    'void main(){ vec2 px=1./res; vec2 g=gl_FragCoord.xy; float bo=floor(fr/2.)*boil;   /* Dec 2026 CLEAN look: boil=0 -> no screen wobble, ink breaks and grain stay still (no flicker/shake); boil=1 = classic */',
+    ' vec2 wob=(vec2(vn(g*0.02+bo*1.7),vn(g*0.02+31.+bo*1.3))-0.5)*2.*px*3.2*boil; vec2 uv=vUv+wob;',
     ' vec2 hz=vec2(0.); if(heat>0.){ float d0=lin(texture2D(tDepth,vUv).r); hz=vec2(sin(g.y*0.09+fr*0.55)+0.6*sin(g.y*0.31-fr*0.9+g.x*0.012),0.4*sin(g.x*0.05+fr*0.4))*px*heat*smoothstep(4.,26.,d0); uv+=hz; }',
     ' float dc=lin(texture2D(tDepth,uv).r); vec3 nc=texture2D(tNormal,uv).rgb*2.-1.; float ed=0.,en=0.; float r=2.8;',
     ' for(int i=0;i<8;i++){ float a=float(i)*0.7853982; vec2 o=vec2(cos(a),sin(a))*r*px; float d=lin(texture2D(tDepth,uv+o).r); ed=max(ed,abs(d-dc)/dc); vec3 n=texture2D(tNormal,uv+o).rgb*2.-1.; en=max(en,1.-dot(nc,n)); }',

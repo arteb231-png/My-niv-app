@@ -91,7 +91,8 @@ def synth(engine,p,spoken,a,S,dst_raw,ctx=None):
         import eleven as EL; C=eleven_cfg(S); st=dict(C['settings'])
         if 'speed' in p: st['speed']=p['speed']
         txt=((p.get('tags') or '')+' '+spoken).strip()
-        al=EL.tts(txt,dst_raw,C['voice'],C['model'],st,C['language'],(ctx or {}).get('prev'),(ctx or {}).get('next'),seed=int(hashlib.sha1(p['id'].encode()).hexdigest()[:8],16))
+        vid=p.get('voice_id') or (S.get('voices') or {}).get(p.get('speaker') or '') or C['voice']   # per-speaker voices (docs/SCRIPT.md): "voices":{"narrator":id,"halia":id}
+        al=EL.tts(txt,dst_raw,vid,C['model'],st,C['language'],(ctx or {}).get('prev'),(ctx or {}).get('next'),seed=int(hashlib.sha1(p['id'].encode()).hexdigest()[:8],16))
         json.dump({'text':txt,'tags':p.get('tags') or '','alignment':al},open(dst_raw+'.align.json','w',encoding='utf-8'),ensure_ascii=False); return
     if engine=='gemini':
         pcm=gemini((p.get('style') or S.get('style',''))+spoken,S.get('voice','Charon'),a.model,os.environ.get('GEMINI_API_KEY',''))
@@ -275,7 +276,7 @@ def main():
     t=0.0; lst=[]; tm=[]
     for i,l in enumerate(lines):
         p=l['p']; tm.append(dict(id=p['id'],text=p['text'],spoken=apply_stress(p['text'],words,engine),start=round(t,3),end=round(t+l['d'],3),pause_after=l['pause'] if i<len(lines)-1 else 0,
-                               gaps=[[round(s,2),round(e,2)] for s,e in gaps(l['w'])],**({'hook':True} if i==0 else {})))
+                               gaps=[[round(s,2),round(e,2)] for s,e in gaps(l['w'])],**({'hook':True} if i==0 else {}),**{k:p[k] for k in ('speaker','beat','action') if k in p}))   # script fields for story.js (talkTrack({speaker}), beats)
         if l.get('words'):   # real word timings from the ElevenLabs alignment, mapped through gap shrinking and tempo, in FILM time
             mp=lambda x,l=l,t=t: round(t+min(l['d'],map_time(x,l.get('cuts',[]))/l['tempo']),3)
             tm[-1]['words']=[{'w':w['w'],'start':mp(w['s']),'end':mp(w['e'])} for w in l['words']]

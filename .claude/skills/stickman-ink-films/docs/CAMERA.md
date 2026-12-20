@@ -209,3 +209,5 @@ Example (test film `scene/bazar`):
 {at:story.bought, size:'CU', subj:A[1], move:'drift', az:-32, cut:'reaction', carry:'through'},      // the punchline = push-through
 ```
 `cam_log` lists carried cuts as normal cuts and does not count their ramps as jerks.
+
+> **Dec 2026 user override (clean look):** depth of field and motion blur are now softer than the book values above (DOF base 0.0042 instead of 0.0085, ×1.1 instead of ×1.4 in close-ups; motion blur about a 90° shutter, whips keep 180°). The book look is `?look=classic`. See `docs/QA.md` "Clean image".
