@@ -1,0 +1,96 @@
+{
+ "name": "halia",
+ "generated": {
+  "age": "elder",
+  "build": "short",
+  "head": "circle",
+  "hair": "braid",
+  "headwear": "beret",
+  "facial": "none",
+  "glasses": "round",
+  "top": "dress",
+  "bottom": "none",
+  "shoes": "boots",
+  "extras": [
+   "bag"
+  ],
+  "hue": 330
+ },
+ "body": {
+  "torso": 0.273,
+  "upperArm": 0.205,
+  "foreArm": 0.205,
+  "thigh": 0.21,
+  "shin": 0.206,
+  "headR": 0.195,
+  "torsoW": 1.12,
+  "limbW": 1.0,
+  "taper": 0.92,
+  "handSize": 1.0
+ },
+ "head": {
+  "shape": "circle",
+  "skin": "#f4e6cb",
+  "hair": {
+   "style": "braid",
+   "color": "#f0ece4",
+   "ribbon": "#41d88c"
+  }
+ },
+ "face": {
+  "eyes": "sleepy",
+  "brows": "brush",
+  "browColor": "#6e655c",
+  "blush": 0.5,
+  "extras": [
+   "wrinkles"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "dress",
+   "color": "#8d486a",
+   "pattern": {
+    "band": false,
+    "stripes": false,
+    "dots": "#f7deea",
+    "emblem": null,
+    "panel": false,
+    "cuffs": false
+   }
+  },
+  "bottom": {
+   "type": "none",
+   "color": "#337a68",
+   "length": 0.3,
+   "flare": 0.12
+  },
+  "shoes": {
+   "type": "boots",
+   "color": "#6ec060"
+  }
+ },
+ "accessories": [
+  {
+   "type": "beret",
+   "color": "#2c514b",
+   "tilt": -0.17946094805558818
+  },
+  {
+   "type": "glasses",
+   "style": "round"
+  },
+  {
+   "type": "bag",
+   "color": "#468c80"
+  }
+ ],
+ "motion": {
+  "walkBounce": 0.4,
+  "lean": 0.16,
+  "energy": 0.6,
+  "idleSway": 0.6,
+  "armSwing": 0.5,
+  "stride": 0.7
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "name": "t3",
+ "generated": {
+  "age": "adult",
+  "build": "average",
+  "head": "tallOval",
+  "hair": "long",
+  "headwear": "none",
+  "facial": "none",
+  "glasses": "none",
+  "top": "dress",
+  "bottom": "none",
+  "shoes": "boots",
+  "extras": [
+   "sash"
+  ],
+  "hue": 30
+ },
+ "body": {
+  "torso": 0.31,
+  "upperArm": 0.215,
+  "foreArm": 0.215,
+  "thigh": 0.28,
+  "shin": 0.275,
+  "headR": 0.195,
+  "torsoW": 1.0,
+  "limbW": 1.0,
+  "taper": 0.92,
+  "handSize": 1.0
+ },
+ "head": {
+  "shape": "tallOval",
+  "skin": "#8a5a3c",
+  "hair": {
+   "style": "long",
+   "color": "#211712"
+  }
+ },
+ "face": {
+  "eyes": "button",
+  "brows": "brush",
+  "browColor": "#211712",
+  "blush": 0.8,
+  "extras": []
+ },
+ "clothes": {
+  "top": {
+   "type": "dress",
+   "color": "#c48b52",
+   "pattern": {
+    "band": false,
+    "stripes": false,
+    "dots": "#f7eade",
+    "emblem": null,
+    "panel": false,
+    "cuffs": false
+   }
+  },
+  "bottom": {
+   "type": "none",
+   "color": "#39396e",
+   "length": 0.3,
+   "flare": 0.12
+  },
+  "shoes": {
+   "type": "boots",
+   "color": "#53a68a"
+  }
+ },
+ "accessories": [
+  {
+   "type": "sash",
+   "color": "#418cd8"
+  }
+ ],
+ "motion": {
+  "walkBounce": 0.8,
+  "lean": 0.04,
+  "energy": 0.95,
+  "idleSway": 0.9,
+  "armSwing": 0.9,
+  "stride": 1.0
+ }
+}
