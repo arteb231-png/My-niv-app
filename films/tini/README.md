@@ -52,6 +52,7 @@
 | `tini_cover.png` | обкладинка 1080×1920 |
 | `tini_vo.srt` | субтитри |
 | `script.json` | сценарій (репліки, голоси, паузи) |
+| `audio/vo_timing.json` | таймінг слів і огинальна для ліпсинку |
 | `blender/chars.py` | конструктор персонажів стилю В (тулуб-«пенал», голова 0,62 за глибиною, шапочка волосся, рукава й рукавички) |
 | `blender/faces.py` | генератор облич-декалей і виразів |
 | `blender/scene.py` | офіс, лампа, двійники, таймлайн поз і камер, рендер |
@@ -66,4 +67,4 @@ RES=576 SPP=10 FRAMES=360:720 OUT=frames /tmp/bv/bin/python blender/scene.py
 # DEBUG=3 показує лише тіні, DEBUG=2 показує двійників у кадрі
 ```
 
-Таймінг береться з `tini_vo_timing.json` пайплайна `stickman-ink-films` (`tools/vo.py`). Мікс і субтитри робляться через `tools/mix.py` і `tools/mux.sh`.
+Таймінг береться з `audio/vo_timing.json` (змінна `TIMING`), який зроблено пайплайном `stickman-ink-films` (`tools/vo.py`). Мікс і субтитри робляться через `tools/mix.py` і `tools/mux.sh`.
