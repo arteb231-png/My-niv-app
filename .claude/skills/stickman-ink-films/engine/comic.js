@@ -203,12 +203,14 @@ export function createComic(S) {
     return item;
   }
 
+  const EASE_OUT_RISE = t => 1 - Math.pow(1 - t, 3);
   function counter(o = {}) {
     ensureCanvas();
     const item = {
       from: o.from ?? 10, to: o.to ?? 0, f0: o.f0 ?? 0, f1: o.f1 ?? 300,
       label: o.label || '', pos: o.pos || 'top-right', style: o.style || 'countdown',
       prefix: o.prefix ?? (o.style === 'money' ? '$' : ''), suffix: o.suffix ?? '', decimals: o.decimals ?? 0,
+      rise: o.rise ?? null,   // frames to reach `to`, then hold (default: the whole f0..f1)
       seed: counters.length * 53 + 101
     };
     counters.push(item);
@@ -234,7 +236,10 @@ export function createComic(S) {
       time: o.time || '18:42',
       f0: o.f0 ?? 0, f1: o.f1 ?? 99999,
       side: o.side || 'center',
-      typing: !!o.typing,
+      typing: o.typing || false,   // true, or [f0,f1]: the dots show only in that range
+      textScale: o.textScale ?? 1,
+      fit: !!o.fit,
+      y: o.y ?? null,              // centre height as a share of the frame (with avoid:false = pinned there)                // shrink the screen's height to its messages // >1: bigger text in the same frame (Shorts-readable)
       battery: o.battery ?? 84,
       scale: o.scale ?? 1,
       avoid: o.avoid ?? true,
@@ -290,12 +295,18 @@ export function createComic(S) {
       if (ps <= 0.01) continue;
       g.save();
       g.globalAlpha *= popAlpha(f, ph.f0, ph.f1);
-      const pw = Math.min(S.W * 0.68, 560 * sc * ph.scale);
-      const phH = Math.min(S.H * 0.44, 680 * sc * ph.scale);
+      let pw = Math.min(S.W * 0.68, 560 * sc * ph.scale);
+      let phH = Math.min(S.H * 0.44, 680 * sc * ph.scale);
+      if (ph.fit) {   // fit the screen's height to its messages (all of them, so the size never jumps while they arrive)
+        const ts = ph.textScale || 1; g.save(); g.font = '700 ' + Math.round(22 * sc) + 'px "DejaVu Sans", sans-serif';
+        const mbw = (pw / ts - 32 * sc) * 0.78; let need = (48 + 56 + 18 + 22 + 32 + 10) * sc;
+        for (const m of ph.messages) { let n = 1, cur = ''; for (const wd of String(m.text || '').split(' ')) { const t = cur ? cur + ' ' + wd : wd; if (g.measureText(t).width > mbw - 28 * sc && cur) { n++; cur = wd; } else cur = t; } need += n * 28 * sc + 30 * sc; }
+        if (ph.typing) need += 46 * sc; g.restore(); phH = Math.min(phH, need * ts); }
       let cx = S.W * 0.5;
       if (ph.side === 'left') cx = pw * 0.5 + 40 * sc;
       else if (ph.side === 'right') cx = S.W - pw * 0.5 - 40 * sc;
       let cy = Math.min(S.H * 0.34, S.H * 0.60 - phH * 0.5);
+      if (ph.y != null) cy = ph.y * S.H;
       // keep the screen off the actors' heads: try the asked spot, then the other side, then higher, then smaller
       if (ph.avoid !== false && S.actorsForOverlay) {
         const heads = S.actorsForOverlay().map(a => { const [hx, hy] = resolveScreen(a, 1.38); return [hx, hy, 150 * sc]; });
@@ -308,6 +319,7 @@ export function createComic(S) {
       used.push({ x: cx, y: cy, w: pw * (ph._k || 1) * ps, h: phH * (ph._k || 1) * ps });
       g.translate(cx, cy);
       g.scale(ps * (ph._k || 1), ps * (ph._k || 1));
+      { const ts = ph.textScale || 1; if (ts !== 1) { g.scale(ts, ts); pw /= ts; phH /= ts; } }
 
       g.fillStyle = SHADOW;
       drawWobblyRect(g, -pw / 2 + 10 * sc, -phH / 2 + 12 * sc, pw, phH, 38 * sc, f, ph.seed, sc); g.fill();
@@ -374,7 +386,8 @@ export function createComic(S) {
         curY += bh + 12 * sc;
       }
 
-      if (ph.typing && curY + 34 * sc < sh / 2 - 12 * sc) {
+      const typOn = Array.isArray(ph.typing) ? (f >= ph.typing[0] && f < ph.typing[1]) : ph.typing;
+      if (typOn && curY + 34 * sc < sh / 2 - 12 * sc) {
         const bx0 = -sw / 2 + 16 * sc, bw = 82 * sc, bh = 34 * sc;
         g.fillStyle = '#ffffff'; g.strokeStyle = INK; g.lineWidth = Math.max(1.5, 2.5 * sc);
         drawWobblyRect(g, bx0, curY, bw, bh, 14 * sc, f, ph.seed + 99, sc); g.fill(); g.stroke();
@@ -390,7 +403,7 @@ export function createComic(S) {
     for (const c of activeC) {
       const ps = popScale(f, c.f0, c.f1, 6, 5);
       if (ps <= 0.01) continue;
-      const u = clamp((f - c.f0) / Math.max(1, c.f1 - c.f0), 0, 1);
+      const u = c.rise ? EASE_OUT_RISE(clamp((f - c.f0) / Math.max(1, c.rise), 0, 1)) : clamp((f - c.f0) / Math.max(1, c.f1 - c.f0), 0, 1);
       const val = c.from + (c.to - c.from) * u;
       let txt = '';
       if (c.style === 'timer' || c.style === 'countdown') {

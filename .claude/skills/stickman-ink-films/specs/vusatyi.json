@@ -1,0 +1,83 @@
+{
+ "name": "vusatyi",
+ "generated": {
+  "age": "adult",
+  "build": "heavy",
+  "head": "bean",
+  "hair": "balding",
+  "headwear": "panama",
+  "facial": "moustache",
+  "glasses": "none",
+  "top": "jacket",
+  "bottom": "trousers",
+  "shoes": "shoes",
+  "extras": [
+   "bag"
+  ],
+  "hue": 305
+ },
+ "body": {
+  "torso": 0.31,
+  "upperArm": 0.215,
+  "foreArm": 0.215,
+  "thigh": 0.258,
+  "shin": 0.253,
+  "headR": 0.195,
+  "torsoW": 1.45,
+  "limbW": 1.08,
+  "taper": 0.92,
+  "handSize": 1.06
+ },
+ "head": {
+  "shape": "bean",
+  "skin": "#e9bf98",
+  "hair": {
+   "style": "balding",
+   "color": "#e0b860"
+  }
+ },
+ "face": {
+  "eyes": "button",
+  "brows": "thin",
+  "browColor": "#e0b860",
+  "blush": 0.8,
+  "extras": [
+   "moustache"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "jacket",
+   "color": "#ba54b1",
+   "shirt": "#f2dadf",
+   "tie": "#41d84e"
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#486f30"
+  },
+  "shoes": {
+   "type": "shoes",
+   "color": "#9ec964"
+  }
+ },
+ "accessories": [
+  {
+   "type": "panama",
+   "color": "#e6d9a8",
+   "band": "#41d84e"
+  },
+  {
+   "type": "bag",
+   "color": "#468c63"
+  }
+ ],
+ "motion": {
+  "walkBounce": 0.8,
+  "lean": 0.04,
+  "energy": 0.95,
+  "idleSway": 0.9,
+  "armSwing": 0.9,
+  "stride": 1.0
+ }
+}

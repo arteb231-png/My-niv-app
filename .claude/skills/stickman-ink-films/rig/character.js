@@ -495,6 +495,11 @@ export class InkMan{
       g.lineWidth=0.008; g.strokeStyle=INK; g.beginPath(); g.ellipse(0.0,0.012,HR*1.13,HR*1.11,0,0,7); g.stroke(); g.lineWidth=0.006; g.beginPath(); g.ellipse(0.078,-0.016,0.158,0.152,0,0,7); g.stroke();
       this.lfill([[0.06,-0.16],[0.12,-0.15],[0.11,-0.21],[0.06,-0.22]],c,0.006); this.lfill([[0.08,-0.21],[0.14,-0.31],[0.1,-0.32],[0.06,-0.22]],c,0.006);
       g.strokeStyle=RIM; g.lineWidth=0.008; g.beginPath(); g.ellipse(0,0.012,HR*1.08,HR*1.06,0,0.45,1.3); g.stroke(); }
+    const cu=has(S,'curlers'); if(cu){ const cols=cu.colors||['#f49ac1','#7fc8f8','#f3c04a','#f49ac1','#7fc8f8'];   // hair curlers peeking out under the scarf / over the forehead
+      const n=cols.length; for(let i=0;i<n;i++){ const a=(cu.a0??0.85)+i*((cu.a1??2.35)-(cu.a0??0.85))/(n-1), r=cu.r??0.172; const x=0.078+Math.cos(a)*r, y=-0.016+Math.sin(a)*r;
+        g.save(); g.translate(x,y); g.rotate(a+Math.PI/2); g.beginPath(); g.roundRect(-0.044,-0.023,0.088,0.046,0.02); g.fillStyle=cols[i]; g.fill(); g.lineWidth=0.005; g.strokeStyle=INK; g.stroke();
+        g.strokeStyle='rgba(0,0,0,0.35)'; g.lineWidth=0.003; for(const k of [-0.014,0,0.014]){ g.beginPath(); g.moveTo(k,-0.015); g.lineTo(k,0.015); g.stroke(); }
+        g.fillStyle='rgba(255,255,255,0.55)'; g.fillRect(-0.028,0.004,0.05,0.006); g.restore(); } }
     const wr=has(S,'wreath'); if(wr){ const cols=wr.flowers||['#e0463a','#f3c04a','#e0463a','#5b7fd6','#f6efe2','#e0463a','#f3c04a','#e0463a'];
       for(let i=0;i<10;i++){ const a=0.2+i*0.3; const x=Math.cos(a)*HR*1.02, y=Math.sin(a)*HR*1.0+0.01; g.fillStyle='#3f7a3a'; g.strokeStyle=INK; g.lineWidth=0.004; g.beginPath(); g.ellipse(x+0.02,y-0.012,0.032,0.014,a,0,7); g.fill(); g.stroke(); }
       for(let i=0;i<8;i++){ const a=0.32+i*0.34; const x=Math.cos(a)*HR*1.03, y=Math.sin(a)*HR*1.01+0.015; const r=0.036+(i%2)*0.01;
