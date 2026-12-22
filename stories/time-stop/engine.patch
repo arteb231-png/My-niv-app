@@ -2790,7 +2790,7 @@ index 0000000..c8210f0
 +FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 +OTHER DEALINGS IN THE FONT SOFTWARE.
 diff --git a/engine/renderer/__init__.py b/engine/renderer/__init__.py
-index 17d4ace..df87961 100644
+index 17d4ace..ff8d776 100644
 --- a/engine/renderer/__init__.py
 +++ b/engine/renderer/__init__.py
 @@ -51,10 +51,10 @@ def _textures(ctx, signs):
@@ -2806,8 +2806,38 @@ index 17d4ace..df87961 100644
          draw.text(pos, text, font=font, fill=255, anchor="mm")
  
      a = Image.new("L", (2048, 180))
+@@ -68,8 +68,8 @@ def _textures(ctx, signs):
+         noise[:, :, ch] = 0.5 + (a - 0.5) * 0.177 / a.std()
+     field = _load_texture(ctx, np.clip(noise * 255, 0, 255).astype("u1"))
+     field.repeat_x = field.repeat_y = True
+-    sign = Image.new("L", (1024, 432))
+-    for j, label in enumerate(labels[:2]):
++    sign = Image.new("L", (1024, 1296))
++    for j, label in enumerate(labels[:6]):
+         draw(sign, (512, 108 + j * 216), label, 174)
+     return letters, field, _load_texture(ctx, np.asarray(sign)[:, :, None])
+ 
+diff --git a/engine/renderer/shaders/common.glsl b/engine/renderer/shaders/common.glsl
+index 322016b..25f8217 100644
+--- a/engine/renderer/shaders/common.glsl
++++ b/engine/renderer/shaders/common.glsl
+@@ -21,7 +21,14 @@ float hash(vec2 p){
+     vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);
+     return fract((q.x+q.y)*q.z);
+ }
++uniform float space;  // 1: a dark sky with stars, whatever the light
+ vec3 sky(vec3 d){
++    if(space>.5){
++        vec3 g=d*46.,c=floor(g)+.5;
++        float s=fract(sin(dot(c,vec3(12.99,78.23,37.72)))*43758.55);
++        float star=step(.9,s)*smoothstep(.13+.2*fract(s*91.),.02,length(g-c));
++        return mix(vec3(.018,.026,.085),vec3(.062,.05,.17),.35)+star*vec3(1.,.95,.82);
++    }
+     float h=d.y;
+     vec3 col=mix(vec3(.937,.962,1.),vec3(.183,.618,.995),smoothstep(-.05,.435,h));
+     col=mix(col,vec3(.029,.283,.826),smoothstep(.31,.98,h));
 diff --git a/engine/renderer/shaders/finish.frag.glsl b/engine/renderer/shaders/finish.frag.glsl
-index 5449493..0163156 100644
+index 5449493..fec4121 100644
 --- a/engine/renderer/shaders/finish.frag.glsl
 +++ b/engine/renderer/shaders/finish.frag.glsl
 @@ -4,6 +4,14 @@ uniform sampler2D source;
@@ -2840,7 +2870,7 @@ index 5449493..0163156 100644
 +            if(asleep.w>.001){
 +                vec3 s=P-asleep.xyz;
 +                s.y-=clamp(s.y,0.,asleep.w);
-+                warm*=smoothstep(.1,.16,length(s)-length(q));
++                warm*=smoothstep(.2,.26,length(s)-length(q));
 +            }
 +            still*=1.-warm;
 +        }
@@ -2851,6 +2881,19 @@ index 5449493..0163156 100644
      c=(c-.43)*1.063+.429;
      c+=vec3(.014,.019,.042)*(1.-smoothstep(.11,.42,c.r));
      c=min(c,vec3(.891))+.126*(1.-exp(-max(c-.891,0.)*7.98));
+diff --git a/engine/renderer/shaders/model.frag.glsl b/engine/renderer/shaders/model.frag.glsl
+index 2fe8c33..602f538 100644
+--- a/engine/renderer/shaders/model.frag.glsl
++++ b/engine/renderer/shaders/model.frag.glsl
+@@ -189,7 +189,7 @@ void main(){
+             if(k==49)col=mix(vec3(.049,.278,.475),vec3(.11,.779,.86),a)+.15*grit;
+             if(k==50||k==51){
+                 vec2 uv=vec2(Q.x+.5,.5-Q.y);
+-                uv.y=(uv.y+float(k-50))*.5;
++                uv.y=(uv.y+float(k-50)+2.*floor(v+.5))/6.;
+                 col=mix(k==50?vec3(.739,.022,.111):vec3(.435,.132,.113),cream,texture(signs,uv).r);
+             }
+             if(k==52)col=v==1.?vec3(2.66,1.97,.691):vec3(2.,.57,.026);
 diff --git a/engine/scene.py b/engine/scene.py
 index 83bf6a4..df22116 100644
 --- a/engine/scene.py

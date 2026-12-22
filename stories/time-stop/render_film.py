@@ -2,6 +2,7 @@
 
 Run from the engine folder: xvfb-run -a python <this file> [draft|preview|final] [shot ...]
 Naming shots renders only those again and keeps the finished pieces of the others.
+The word "missing" just continues an interrupted render.
 """
 
 import json
@@ -69,7 +70,7 @@ def main(quality="draft", *names, workers=4):
     tmp = HERE / ".cache" / quality
     tmp.mkdir(parents=True, exist_ok=True)
     scene = film()
-    unknown = set(names) - {s.name for s in scene.shots}
+    unknown = set(names) - {s.name for s in scene.shots} - {"missing"}
     if unknown:
         raise SystemExit(f"unknown shots: {unknown}")
     every = pieces(scene)
