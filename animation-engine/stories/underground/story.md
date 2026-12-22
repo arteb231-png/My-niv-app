@@ -20,6 +20,7 @@
 ## Файли
 - `script.txt`: текст диктора.
 - `words.json`: час кожного слова. Від нього залежать усі плани, жести й звуки.
-- `voice.mp3`: голоси Piper «Олекса» (диктор), «Тетяна» (Марта) і «Микита» (Макс), Apache 2.0.
-- `voice/tts.py`, `voice/build.py`: наголоси, темп і збірка доріжки.
+- `voice.mp3`: голос ElevenLabs «Леонід Поліщук» (`hIe25X4hL68hNwSL41Ll`), модель `eleven_v4`.
+- `voice/take.mp3`, `voice/take-words.json`: оригінальний дубль і час його слів (Scribe).
+- `voice/build.py`: додає паузи на зміні сцен і збирає `voice.mp3` та `words.json`.
 - `scene.py`, `world.glsl`: сцена.
