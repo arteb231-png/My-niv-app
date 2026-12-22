@@ -1,0 +1,244 @@
+{
+ "title": "Два голоси",
+ "premise": "Перед Марком дві однакові Іскри, одна говорить, друга мовчить, і він має лише один спосіб дізнатися, котра справжня.",
+ "target": 60,
+ "voices": {
+  "narrator": "hIe25X4hL68hNwSL41Ll",
+  "marko": "hIe25X4hL68hNwSL41Ll",
+  "tymko": "vUZbo4a4aVWCFt2ZCOXF",
+  "tymko_live": "vUZbo4a4aVWCFt2ZCOXF",
+  "radio": "7NEjtweQMPrrrzXYKNvs",
+  "ostap": "WtDqMP4cPOGB6kDiLZgi",
+  "iskra": "VRgXeW5yzeo9Vlv0JZ1A",
+  "iskra_fog": "VRgXeW5yzeo9Vlv0JZ1A"
+ },
+ "hooks": [
+  {
+   "f": 1,
+   "text": "Не вір їй! Це я, Іскра!",
+   "score": 10
+  },
+  {
+   "f": 2,
+   "text": "За дверима їх стояло дві.",
+   "score": 10
+  },
+  {
+   "f": 6,
+   "text": "Одна говорила. Друга мовчала.",
+   "score": 9
+  },
+  {
+   "f": 9,
+   "text": "Котра з них справжня?",
+   "score": 9
+  },
+  {
+   "f": 11,
+   "text": "І я вирішив відповісти.",
+   "score": 9
+  }
+ ],
+ "eleven": {
+  "voice_id": "hIe25X4hL68hNwSL41Ll",
+  "model": "eleven_v4",
+  "language": "uk"
+ },
+ "phrases": [
+  {
+   "id": "hook",
+   "beat": "hook",
+   "speaker": "iskra_fog",
+   "text": "Не вір їй! Це я, Іскра!",
+   "pause": 0.6,
+   "action": "Двері навстіж; дівчинка в жовтій шапці показує вбік",
+   "show": [
+    "Іскра"
+   ],
+   "swipe": "тримає: кому їй",
+   "tags": "[little girl, crying, desperate]",
+   "hook": true
+  },
+  {
+   "id": "two",
+   "beat": "setup",
+   "speaker": "narrator",
+   "text": "За дверима їх стояло дві.",
+   "pause": 0.8,
+   "action": "Дві однакові дівчинки обабіч ліхтаря",
+   "show": [
+    "дві"
+   ],
+   "swipe": "тримає: котра",
+   "tags": "[stunned whisper]"
+  },
+  {
+   "id": "same",
+   "beat": "setup",
+   "speaker": "narrator",
+   "text": "Та сама шапка. Та сама коса. Одна говорила. Друга мовчала.",
+   "pause": 0.7,
+   "action": "Крупно одна, крупно друга",
+   "show": [
+    "говорила",
+    "мовчала"
+   ],
+   "swipe": "тримає: порівнюєш"
+  },
+  {
+   "id": "stole",
+   "beat": "escalation",
+   "speaker": "iskra_fog",
+   "text": "Вона вкрала мій голос! Марку!",
+   "pause": 0.6,
+   "action": "Перша плаче і тягне руки",
+   "show": [
+    "вкрала"
+   ],
+   "swipe": "тримає: звучить як правда",
+   "tags": "[little girl, sobbing]"
+  },
+  {
+   "id": "how",
+   "beat": "escalation",
+   "speaker": "marko",
+   "text": "Як я дав тобі ім’я?",
+   "pause": 0.6,
+   "action": "Марко піднімає лампу між ними",
+   "show": [
+    "ім’я"
+   ],
+   "swipe": "тримає: перевірка",
+   "tags": "[firm, quiet]"
+  },
+  {
+   "id": "rails",
+   "beat": "escalation",
+   "speaker": "iskra_fog",
+   "text": "На рейках. Ти спитав: «Згода?»",
+   "pause": 0.7,
+   "action": "Перша усміхається крізь сльози; друга мовчить",
+   "show": [
+    "рейках"
+   ],
+   "swipe": "тримає: вона знає",
+   "tags": "[little girl, soft, hopeful]"
+  },
+  {
+   "id": "knew",
+   "beat": "escalation",
+   "speaker": "narrator",
+   "text": "Вона знала все.",
+   "pause": 0.6,
+   "action": "Марко розгублений; лампа тремтить",
+   "show": [
+    "все"
+   ],
+   "swipe": "тримає: перевірка не спрацювала"
+  },
+  {
+   "id": "drive",
+   "beat": "escalation",
+   "speaker": "ostap",
+   "text": "Німа з туману! Жени її!",
+   "pause": 0.7,
+   "action": "Остап показує на мовчазну",
+   "show": [
+    "Німа"
+   ],
+   "swipe": "тримає: помилка близько",
+   "tags": "[harsh, frightened whisper]"
+  },
+  {
+   "id": "look",
+   "beat": "escalation",
+   "speaker": "narrator",
+   "text": "А німа просто дивилася на мене.",
+   "pause": 0.7,
+   "action": "Мовчазна крупно; очі",
+   "show": [
+    "дивилася"
+   ],
+   "swipe": "тримає: вибір серцем",
+   "tags": "[tender]"
+  },
+  {
+   "id": "tymko",
+   "beat": "twist",
+   "speaker": "tymko",
+   "text": "Марку. Скажи, що чуєш мене.",
+   "pause": 0.7,
+   "action": "За ними з туману проступає Тимко",
+   "show": [
+    "чуєш"
+   ],
+   "swipe": "тримає: спокуса",
+   "tags": "[tender, tempting, calling]"
+  },
+  {
+   "id": "decide",
+   "beat": "twist",
+   "speaker": "narrator",
+   "text": "І я вирішив відповісти.",
+   "pause": 0.9,
+   "action": "Марко ставить лампу нижче; вдихає; розтуляє рота",
+   "show": [
+    "відповісти"
+   ],
+   "swipe": "тримає: він здурів?",
+   "tags": "[calm, resolved]"
+  },
+  {
+   "id": "smile",
+   "beat": "twist",
+   "speaker": "narrator",
+   "text": "Одна усміхнулася.",
+   "pause": 0.7,
+   "action": "Перша крупно; усмішка завелика",
+   "show": [
+    "усміхнулася"
+   ],
+   "swipe": "тримає: ось воно",
+   "tags": "[cold]"
+  },
+  {
+   "id": "palm",
+   "beat": "payoff",
+   "speaker": "narrator",
+   "text": "А друга затулила мені рота.",
+   "pause": 1.3,
+   "action": "Друга стрибає і закриває йому рота долонею",
+   "show": [
+    "друга"
+   ],
+   "swipe": "тримає: виплата з першої серії",
+   "tags": "[warm, relieved]"
+  },
+  {
+   "id": "mine",
+   "beat": "payoff",
+   "speaker": "marko",
+   "text": "Ось моя Іскра.",
+   "pause": 0.9,
+   "action": "Марко обіймає її; Остап опускає ліхтар",
+   "show": [
+    "моя"
+   ],
+   "swipe": "тримає: видих",
+   "tags": "[softly, moved]"
+  },
+  {
+   "id": "all",
+   "beat": "loop",
+   "speaker": "iskra_fog",
+   "text": "Тоді я заберу всіх.",
+   "pause": 0,
+   "action": "Перша тане; туман накриває двір; вогники гаснуть",
+   "show": [
+    "всіх"
+   ],
+   "swipe": "тримає: кліфгенгер",
+   "tags": "[little girl, calm, cold]"
+  }
+ ]
+}

@@ -1,0 +1,245 @@
+{
+ "title": "Відповідь",
+ "premise": "Туман оточив долину, і Марко порушує власне правило, щоб сказати йому останнє слово й повернути людей ціною свого голосу.",
+ "target": 60,
+ "voices": {
+  "narrator": "hIe25X4hL68hNwSL41Ll",
+  "marko": "hIe25X4hL68hNwSL41Ll",
+  "tymko": "vUZbo4a4aVWCFt2ZCOXF",
+  "tymko_live": "vUZbo4a4aVWCFt2ZCOXF",
+  "radio": "7NEjtweQMPrrrzXYKNvs",
+  "ostap": "WtDqMP4cPOGB6kDiLZgi",
+  "iskra": "VRgXeW5yzeo9Vlv0JZ1A",
+  "iskra_fog": "VRgXeW5yzeo9Vlv0JZ1A"
+ },
+ "hooks": [
+  {
+   "f": 1,
+   "text": "Відчиніть. Ми всі вже тут.",
+   "score": 9
+  },
+  {
+   "f": 8,
+   "text": "Правило одне. Я його порушив.",
+   "score": 10
+  },
+  {
+   "f": 6,
+   "text": "Хтось мусив йому відповісти.",
+   "score": 9
+  },
+  {
+   "f": 12,
+   "text": "Чому ти мовчиш?",
+   "score": 8
+  },
+  {
+   "f": 10,
+   "text": "А тепер відпусти їх.",
+   "score": 8
+  }
+ ],
+ "eleven": {
+  "voice_id": "hIe25X4hL68hNwSL41Ll",
+  "model": "eleven_v4",
+  "language": "uk"
+ },
+ "phrases": [
+  {
+   "id": "hook",
+   "beat": "hook",
+   "speaker": "iskra_fog",
+   "text": "Відчиніть. Ми всі вже тут.",
+   "pause": 0.8,
+   "action": "Двір оточений; десятки блідих постатей за частоколом",
+   "show": [
+    "всі"
+   ],
+   "swipe": "тримає: виходу нема",
+   "tags": "[little girl, calm, eerie]",
+   "hook": true
+  },
+  {
+   "id": "mic",
+   "beat": "setup",
+   "speaker": "ostap",
+   "text": "Світла не вистачить. Але є мікрофон.",
+   "pause": 0.7,
+   "action": "Остап стягує полотно зі старого передавача",
+   "show": [
+    "мікрофон"
+   ],
+   "swipe": "тримає: навіщо",
+   "tags": "[whispering, grave]"
+  },
+  {
+   "id": "waited",
+   "beat": "setup",
+   "speaker": "narrator",
+   "text": "Рік він чекав, що йому хтось відповість.",
+   "pause": 0.7,
+   "action": "Марко дивиться на мікрофон; постаті за віконцем",
+   "show": [
+    "відповість"
+   ],
+   "swipe": "тримає: він збирається"
+  },
+  {
+   "id": "sleeve",
+   "beat": "escalation",
+   "speaker": "narrator",
+   "text": "Іскра вчепилася мені в рукав. Як тоді, біля річки.",
+   "pause": 0.7,
+   "action": "Іскра тягне його назад; хитає головою",
+   "show": [
+    "рукав"
+   ],
+   "swipe": "тримає: вона знає ціну",
+   "tags": "[tender]"
+  },
+  {
+   "id": "ok",
+   "beat": "escalation",
+   "speaker": "marko",
+   "text": "Усе гаразд, мала.",
+   "pause": 0.8,
+   "action": "Марко присідає; торкається її шапки",
+   "show": [
+    "гаразд"
+   ],
+   "swipe": "тримає: прощається",
+   "tags": "[gently]"
+  },
+  {
+   "id": "hear",
+   "beat": "twist",
+   "speaker": "marko",
+   "text": "Я тебе чую. Ми тут.",
+   "pause": 1.0,
+   "action": "Марко в мікрофон; червоне світло; індикатор стрибає",
+   "show": [
+    "чую"
+   ],
+   "swipe": "тримає: правило порушено",
+   "tags": "[into a microphone, calm, brave]"
+  },
+  {
+   "id": "still",
+   "beat": "twist",
+   "speaker": "narrator",
+   "text": "І туман завмер.",
+   "pause": 0.9,
+   "action": "Постаті опускають руки; тиша",
+   "show": [
+    "завмер"
+   ],
+   "swipe": "тримає: що далі",
+   "tags": "[awed whisper]"
+  },
+  {
+   "id": "free",
+   "beat": "twist",
+   "speaker": "marko",
+   "text": "А тепер відпусти їх.",
+   "pause": 1.2,
+   "action": "Марко крупно; сльоза; біле світло росте",
+   "show": [
+    "відпусти"
+   ],
+   "swipe": "тримає: чи послухає",
+   "tags": "[softly, firmly]"
+  },
+  {
+   "id": "price",
+   "beat": "payoff",
+   "speaker": "narrator",
+   "text": "Він відпустив. А на прощання взяв мій голос.",
+   "pause": 0.9,
+   "action": "Біле пасмо виходить з уст Марка і тане; він хапається за горло",
+   "show": [
+    "взяв",
+    "голос"
+   ],
+   "swipe": "тримає: ціна",
+   "tags": "[quiet, breathless]"
+  },
+  {
+   "id": "people",
+   "beat": "payoff",
+   "speaker": "narrator",
+   "text": "З білого виходили люди. Ніна. Петро.",
+   "pause": 0.9,
+   "action": "Світанок; з імли виходять живі, кольорові люди",
+   "show": [
+    "люди"
+   ],
+   "swipe": "тримає: чи вийде він",
+   "tags": "[overwhelmed, tender]"
+  },
+  {
+   "id": "tymko",
+   "beat": "payoff",
+   "speaker": "tymko_live",
+   "text": "Марку? А чому ти мовчиш?",
+   "pause": 0.8,
+   "action": "Тимко у смугастій футболці; Марко падає на коліна й обіймає",
+   "show": [
+    "мовчиш"
+   ],
+   "swipe": "тримає: він не може сказати",
+   "tags": "[teenage boy, warm, confused, close]"
+  },
+  {
+   "id": "iskra",
+   "beat": "payoff",
+   "speaker": "iskra",
+   "text": "Він тебе чує.",
+   "pause": 1.2,
+   "action": "Іскра усміхається; всі дивляться на неї: вона говорить",
+   "show": [
+    "чує"
+   ],
+   "swipe": "тримає: голос повернувся",
+   "tags": "[little girl, warm, tender]"
+  },
+  {
+   "id": "silent",
+   "beat": "twist",
+   "speaker": "narrator",
+   "text": "Відтоді я мовчу. Це ви чуєте мої думки.",
+   "pause": 0.8,
+   "action": "Марко на ґанку; дивиться просто на нас",
+   "show": [
+    "думки"
+   ],
+   "swipe": "тримає: увесь серіал у новому світлі",
+   "tags": "[calm, intimate]"
+  },
+  {
+   "id": "ten",
+   "beat": "loop",
+   "speaker": "radio",
+   "text": "Станція дев’ять, тут Станція десять. Є хто живий?",
+   "pause": 0.6,
+   "action": "Передавач оживає; усі обертаються",
+   "show": [
+    "десять"
+   ],
+   "swipe": "тримає: пастка чи люди",
+   "tags": "[distant radio operator, tired, human]"
+  },
+  {
+   "id": "answer",
+   "beat": "loop",
+   "speaker": "iskra",
+   "text": "Є. Відповідаю.",
+   "pause": 0,
+   "action": "Іскра бере мікрофон; дивиться на Марка; він киває",
+   "show": [
+    "Відповідаю"
+   ],
+   "swipe": "тримає: третій сезон",
+   "tags": "[little girl, brave, clear]"
+  }
+ ]
+}

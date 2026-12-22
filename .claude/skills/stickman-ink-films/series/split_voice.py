@@ -1,17 +1,19 @@
 # ріже пакетні записи ElevenLabs на репліки за таймінгами слів -> out/parts/e<N>/<id>.wav + .words.json (з обробкою голосів)
 import json,glob,re,os,subprocess,sys
+EP=[int(x) for x in os.environ.get('EPS','1 2 3 4 5').split()]   # EPS="6 7 8 9 10" для сезону 2
 SRC=sys.argv[1:]
 media={}
 for s in SRC:
     d=json.load(open(s))
     for m in d.get('media',[]): media[m['generation_id']]=m
 RAW='out/raw'; os.makedirs(RAW,exist_ok=True)
-sc={n:json.load(open(f'scripts/nv_e{n}.json'))['phrases'] for n in range(1,6)}
+sc={n:json.load(open(f'scripts/nv_e{n}.json'))['phrases'] for n in EP}
 norm=lambda s: re.sub(r'[^\w]','',s.lower().replace('\u0301','').replace('’','').replace("'",''))
 want=[(n,p) for n in sc for p in sc[n]]
 FX={'radio':'highpass=f=420,lowpass=f=3000,acompressor=threshold=-20dB:ratio=5,acrusher=bits=9:mode=log:aa=1:mix=0.25,volume=2dB',
  'tymko':'aecho=0.8:0.7:55|110|190:0.32|0.22|0.14,lowpass=f=6500','petro':'aecho=0.8:0.7:60|130|210:0.34|0.24|0.15,lowpass=f=5500',
- 'iskra':'asetrate=48000*1.12,aresample=48000,atempo=0.93'}
+ 'iskra':'asetrate=48000*1.12,aresample=48000,atempo=0.93',
+ 'iskra_fog':'asetrate=48000*1.12,aresample=48000,atempo=0.93,aecho=0.8:0.7:55|110|190:0.28|0.18|0.12,lowpass=f=7000'}
 done=set()
 for gid,m in media.items():
     if not m.get('words'): continue
@@ -37,7 +39,7 @@ for gid,m in media.items():
                 prev=W[i-1]['end'] if i else 0; nxt=W[i+len(q)]['start'] if i+len(q)<len(W) else m['duration_secs']
                 a0=max(a-0.12,(prev+a)/2 if i else 0); b0=min(b+0.35,(b+nxt)/2 if i+len(q)<len(W) else m['duration_secs'])
                 D=f'out/parts/e{n}'; os.makedirs(D,exist_ok=True); o=f'{D}/{p["id"]}.wav'
-                k=1/(1.12*0.93) if p['speaker']=='iskra' else 1
+                k=1/(1.12*0.93) if p['speaker'] in ('iskra','iskra_fog') else 1
                 af=FX.get(p['speaker'],'anull')
                 af=f'atrim={a0}:{b0},asetpts=PTS-STARTPTS,aresample=48000,afade=t=in:d=0.02,'+(af+',' )+'loudnorm=I=-17:TP=-2'
                 subprocess.run(['ffmpeg','-y','-v','error','-i',f,'-af',af,'-ar','48000','-ac','1',o],check=True)

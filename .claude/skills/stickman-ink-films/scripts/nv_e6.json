@@ -1,0 +1,242 @@
+{
+ "title": "Долина",
+ "premise": "Туман кличе Марка голосом Іскри, поки справжня Іскра спить поруч, а люди в долині не хочуть впускати саме її.",
+ "target": 60,
+ "voices": {
+  "narrator": "hIe25X4hL68hNwSL41Ll",
+  "marko": "hIe25X4hL68hNwSL41Ll",
+  "tymko": "vUZbo4a4aVWCFt2ZCOXF",
+  "tymko_live": "vUZbo4a4aVWCFt2ZCOXF",
+  "radio": "7NEjtweQMPrrrzXYKNvs",
+  "ostap": "WtDqMP4cPOGB6kDiLZgi",
+  "iskra": "VRgXeW5yzeo9Vlv0JZ1A",
+  "iskra_fog": "VRgXeW5yzeo9Vlv0JZ1A"
+ },
+ "hooks": [
+  {
+   "f": 4,
+   "text": "Марку, відчини. Мені страшно.",
+   "score": 10
+  },
+  {
+   "f": 3,
+   "text": "Вона спала поруч. І кликала знадвору.",
+   "score": 9
+  },
+  {
+   "f": 9,
+   "text": "Хто плаче її голосом?",
+   "score": 8
+  },
+  {
+   "f": 1,
+   "text": "Вікна погасли. Усі одразу.",
+   "score": 8
+  },
+  {
+   "f": 6,
+   "text": "Дівчинку не впускати.",
+   "score": 9
+  }
+ ],
+ "eleven": {
+  "voice_id": "hIe25X4hL68hNwSL41Ll",
+  "model": "eleven_v4",
+  "language": "uk"
+ },
+ "phrases": [
+  {
+   "id": "hook",
+   "beat": "hook",
+   "speaker": "iskra_fog",
+   "text": "Марку, відчини. Мені страшно.",
+   "pause": 1.0,
+   "action": "Ніч, хатина; двері здригаються; Марко схоплюється з лампою",
+   "show": [
+    "відчини"
+   ],
+   "swipe": "тримає: дитина за дверима",
+   "tags": "[little girl, crying softly, pleading]",
+   "hook": true
+  },
+  {
+   "id": "voice",
+   "beat": "setup",
+   "speaker": "narrator",
+   "text": "Це був голос Іскри.",
+   "pause": 0.6,
+   "action": "Марко тягнеться до засува",
+   "show": [
+    "Іскри"
+   ],
+   "swipe": "тримає: зараз відчинить",
+   "tags": "[quiet, grim]"
+  },
+  {
+   "id": "asleep",
+   "beat": "setup",
+   "speaker": "narrator",
+   "text": "Але Іскра спала поруч.",
+   "pause": 1.2,
+   "action": "Марко озирається: Іскра спить під стіною",
+   "show": [
+    "поруч"
+   ],
+   "swipe": "тримає: хто ж за дверима",
+   "tags": "[whispering, chilled]"
+  },
+  {
+   "id": "took",
+   "beat": "setup",
+   "speaker": "narrator",
+   "text": "Вона крикнула один раз. І туман забрав її голос.",
+   "pause": 0.8,
+   "action": "Спогад: дах, Іскра кричить, туман обертається до неї",
+   "show": [
+    "один",
+    "голос"
+   ],
+   "swipe": "тримає: ціна порятунку"
+  },
+  {
+   "id": "lights",
+   "beat": "escalation",
+   "speaker": "narrator",
+   "text": "А внизу, в долині, світилися сотні вікон.",
+   "pause": 0.6,
+   "action": "Вечір; двоє на краю даху над долиною вогнів",
+   "show": [
+    "сотні"
+   ],
+   "swipe": "тримає: там люди",
+   "tags": "[hopeful]"
+  },
+  {
+   "id": "go",
+   "beat": "escalation",
+   "speaker": "narrator",
+   "text": "Ми пішли до людей.",
+   "pause": 0.6,
+   "action": "Поле; двоє йдуть до частоколу з вогниками",
+   "show": [
+    "людей"
+   ],
+   "swipe": "тримає: чи приймуть"
+  },
+  {
+   "id": "call",
+   "beat": "escalation",
+   "speaker": "marko",
+   "text": "Гей! Є хто живий?",
+   "pause": 0.7,
+   "action": "Марко махає лампою перед брамою",
+   "show": [
+    "живий"
+   ],
+   "swipe": "тримає: відповідь",
+   "tags": "[calling out]"
+  },
+  {
+   "id": "dark",
+   "beat": "escalation",
+   "speaker": "narrator",
+   "text": "Вікна погасли. Усі одразу.",
+   "pause": 1.0,
+   "action": "Вогники гаснуть; темрява; Марко завмирає",
+   "show": [
+    "погасли"
+   ],
+   "swipe": "тримає: чому сховалися",
+   "tags": "[tense]"
+  },
+  {
+   "id": "sign",
+   "beat": "twist",
+   "speaker": "narrator",
+   "text": "А на брамі висіла табличка.",
+   "pause": 0.4,
+   "action": "Лампа ковзає по дошках; табличка у тіні",
+   "show": [
+    "табличка"
+   ],
+   "swipe": "тримає: що там"
+  },
+  {
+   "id": "read",
+   "beat": "twist",
+   "speaker": "narrator",
+   "text": "«Дівчинку не впускати».",
+   "pause": 1.1,
+   "action": "Табличка крупно; Іскра опускає очі",
+   "show": [
+    "Дівчинку"
+   ],
+   "swipe": "тримає: удар",
+   "tags": "[slowly, reading]"
+  },
+  {
+   "id": "child",
+   "beat": "escalation",
+   "speaker": "marko",
+   "text": "Вона зі мною! Вона ж дитина!",
+   "pause": 0.6,
+   "action": "Марко затуляє Іскру і кричить у щілину",
+   "show": [
+    "дитина"
+   ],
+   "swipe": "тримає: чи почують",
+   "tags": "[angry, desperate]"
+  },
+  {
+   "id": "leave",
+   "beat": "twist",
+   "speaker": "iskra_fog",
+   "text": "Марку, не лишай мене тут.",
+   "pause": 0.7,
+   "action": "Туман за спинами; темний силует у шапці",
+   "show": [
+    "лишай"
+   ],
+   "swipe": "тримає: голос позаду",
+   "tags": "[little girl, frightened, calling from afar]"
+  },
+  {
+   "id": "behind",
+   "beat": "twist",
+   "speaker": "narrator",
+   "text": "Голос ішов із туману. А вона тримала мене за руку.",
+   "pause": 0.8,
+   "action": "Марко дивиться на Іскру; вона міцно тримає його",
+   "show": [
+    "руку"
+   ],
+   "swipe": "тримає: їх дві?",
+   "tags": "[whispering]"
+  },
+  {
+   "id": "open",
+   "beat": "payoff",
+   "speaker": "narrator",
+   "text": "І брама відчинилася.",
+   "pause": 0.9,
+   "action": "Стулка повзе; у світлі ліхтаря старий",
+   "show": [
+    "брама"
+   ],
+   "swipe": "тримає: порятунок?"
+  },
+  {
+   "id": "head",
+   "beat": "loop",
+   "speaker": "narrator",
+   "text": "Старий кивнув мені. Глянув на неї. І похитав головою.",
+   "pause": 0,
+   "action": "Старий крупно; Іскра сама в тумані",
+   "show": [
+    "неї"
+   ],
+   "swipe": "тримає: кліфгенгер",
+   "tags": "[quiet, cold]"
+  }
+ ]
+}

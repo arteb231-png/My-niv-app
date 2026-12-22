@@ -1,0 +1,48 @@
+{
+ "body": {
+  "torso": 0.21,
+  "upperArm": 0.155,
+  "foreArm": 0.155,
+  "thigh": 0.18,
+  "shin": 0.175,
+  "headR": 0.19,
+  "torsoW": 0.95,
+  "limbW": 0.86
+ },
+ "head": {
+  "shape": "egg",
+  "skin": "#efd2b0",
+  "hair": {
+   "style": "spiky",
+   "color": "#a8743a"
+  }
+ },
+ "face": {
+  "eyes": "oval",
+  "brows": "thin",
+  "browColor": "#7a5228",
+  "blush": 1,
+  "extras": [
+   "freckles"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "hoodie",
+   "color": "#7a5a8a"
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#4a5560"
+  },
+  "shoes": {
+   "type": "sneakers",
+   "color": "#d8d0c0"
+  }
+ },
+ "accessories": [],
+ "motion": {
+  "energy": 1
+ },
+ "name": "boy"
+}

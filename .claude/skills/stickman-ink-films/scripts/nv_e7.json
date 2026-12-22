@@ -1,0 +1,239 @@
+{
+ "title": "Німі",
+ "premise": "У селі, де ніхто не говорить, опівночі плаче немовля, і врятувати всіх може лише та, кого заборонили впускати.",
+ "target": 60,
+ "voices": {
+  "narrator": "hIe25X4hL68hNwSL41Ll",
+  "marko": "hIe25X4hL68hNwSL41Ll",
+  "tymko": "vUZbo4a4aVWCFt2ZCOXF",
+  "tymko_live": "vUZbo4a4aVWCFt2ZCOXF",
+  "radio": "7NEjtweQMPrrrzXYKNvs",
+  "ostap": "WtDqMP4cPOGB6kDiLZgi",
+  "iskra": "VRgXeW5yzeo9Vlv0JZ1A",
+  "iskra_fog": "VRgXeW5yzeo9Vlv0JZ1A"
+ },
+ "hooks": [
+  {
+   "f": 3,
+   "text": "Тут за одне слово виганяли в туман.",
+   "score": 10
+  },
+  {
+   "f": 5,
+   "text": "Опівночі заплакало немовля.",
+   "score": 9
+  },
+  {
+   "f": 2,
+   "text": "Село, де ніхто не говорить.",
+   "score": 9
+  },
+  {
+   "f": 8,
+   "text": "Як змусити немовля мовчати?",
+   "score": 9
+  },
+  {
+   "f": 1,
+   "text": "Вони зняли всі дзвони.",
+   "score": 7
+  }
+ ],
+ "eleven": {
+  "voice_id": "hIe25X4hL68hNwSL41Ll",
+  "model": "eleven_v4",
+  "language": "uk"
+ },
+ "phrases": [
+  {
+   "id": "hook",
+   "beat": "hook",
+   "speaker": "narrator",
+   "text": "Тут за одне слово виганяли в туман.",
+   "pause": 0.7,
+   "action": "Двір; люди з пальцями на губах обертаються на Марка",
+   "show": [
+    "слово"
+   ],
+   "swipe": "тримає: він може прохопитися",
+   "tags": "[whispering, tense]",
+   "hook": true
+  },
+  {
+   "id": "mute",
+   "beat": "setup",
+   "speaker": "narrator",
+   "text": "У долині ніхто не говорив уголос.",
+   "pause": 0.6,
+   "action": "Люди пишуть крейдою на дощечках",
+   "show": [
+    "ніхто"
+   ],
+   "swipe": "тримає: дивний світ"
+  },
+  {
+   "id": "rags",
+   "beat": "setup",
+   "speaker": "narrator",
+   "text": "Дзвони зняли. Двері обмотали ганчір’ям.",
+   "pause": 0.7,
+   "action": "Дзвін на землі; двері в ганчір’ї",
+   "show": [
+    "Дзвони"
+   ],
+   "swipe": "тримає: страх звуку"
+  },
+  {
+   "id": "hid",
+   "beat": "setup",
+   "speaker": "narrator",
+   "text": "Іскру я провів потай.",
+   "pause": 0.8,
+   "action": "Марко прикриває мішок; з мішка визирає жовтий помпон",
+   "show": [
+    "Іскру"
+   ],
+   "swipe": "тримає: її знайдуть"
+  },
+  {
+   "id": "baby",
+   "beat": "escalation",
+   "speaker": "narrator",
+   "text": "А опівночі заплакало немовля.",
+   "pause": 1.1,
+   "action": "Колиска; мати схоплюється; усі завмирають",
+   "show": [
+    "заплакало"
+   ],
+   "swipe": "тримає: туман почує",
+   "tags": "[tense]"
+  },
+  {
+   "id": "froze",
+   "beat": "escalation",
+   "speaker": "narrator",
+   "text": "Усе село завмерло.",
+   "pause": 0.6,
+   "action": "Троє сусідів у дверях із жахом на обличчях",
+   "show": [
+    "завмерло"
+   ],
+   "swipe": "тримає: що буде"
+  },
+  {
+   "id": "who",
+   "beat": "twist",
+   "speaker": "iskra_fog",
+   "text": "Хто це плаче? Відчиніть, я заспокою.",
+   "pause": 0.9,
+   "action": "Двері; силует у вікні",
+   "show": [
+    "плаче"
+   ],
+   "swipe": "тримає: він уже тут",
+   "tags": "[little girl, sweet, gentle, creepy]"
+  },
+  {
+   "id": "gate",
+   "beat": "escalation",
+   "speaker": "narrator",
+   "text": "Туман уже стояв під вікном.",
+   "pause": 0.6,
+   "action": "Біле тисне у скло",
+   "show": [
+    "Туман"
+   ],
+   "swipe": "тримає: секунди"
+  },
+  {
+   "id": "mother",
+   "beat": "escalation",
+   "speaker": "narrator",
+   "text": "Мати колисала. Не допомагало.",
+   "pause": 0.8,
+   "action": "Мати плаче над колискою",
+   "show": [
+    "Мати"
+   ],
+   "swipe": "тримає: безсилля"
+  },
+  {
+   "id": "came",
+   "beat": "twist",
+   "speaker": "narrator",
+   "text": "І тоді зі сховку вийшла Іскра.",
+   "pause": 0.9,
+   "action": "Жовта шапка виходить у світло; люди сахаються",
+   "show": [
+    "Іскра"
+   ],
+   "swipe": "тримає: її заборонили"
+  },
+  {
+   "id": "heart",
+   "beat": "payoff",
+   "speaker": "narrator",
+   "text": "Вона поклала його долоньку собі на серце.",
+   "pause": 1.0,
+   "action": "Іскра біля колиски; крупно обличчя",
+   "show": [
+    "серце"
+   ],
+   "swipe": "тримає: чи вийде",
+   "tags": "[tender]"
+  },
+  {
+   "id": "quiet",
+   "beat": "payoff",
+   "speaker": "narrator",
+   "text": "І воно замовкло.",
+   "pause": 1.4,
+   "action": "Тиша; мати не вірить; туман відступає від скла",
+   "show": [
+    "замовкло"
+   ],
+   "swipe": "тримає: видих",
+   "tags": "[softly]"
+  },
+  {
+   "id": "sign",
+   "beat": "payoff",
+   "speaker": "narrator",
+   "text": "Вранці табличку зняли.",
+   "pause": 0.7,
+   "action": "Ранок; брама без таблички; Іскра усміхається",
+   "show": [
+    "табличку"
+   ],
+   "swipe": "тримає: прийняли",
+   "tags": "[warm]"
+  },
+  {
+   "id": "but",
+   "beat": "twist",
+   "speaker": "narrator",
+   "text": "Усі дякували їй. Крім одного.",
+   "pause": 0.7,
+   "action": "Старий стоїть осторонь і не зводить очей",
+   "show": [
+    "одного"
+   ],
+   "swipe": "тримає: хто він",
+   "tags": "[uneasy]"
+  },
+  {
+   "id": "ostap",
+   "beat": "loop",
+   "speaker": "ostap",
+   "text": "Я бачив її торік. Вона не виросла.",
+   "pause": 0,
+   "action": "Старий нахиляється до Марка й шепоче",
+   "show": [
+    "торік",
+    "виросла"
+   ],
+   "swipe": "тримає: кліфгенгер",
+   "tags": "[whispering, fearful]"
+  }
+ ]
+}

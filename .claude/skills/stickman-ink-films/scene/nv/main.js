@@ -24,6 +24,7 @@ window.META={total:T.frames,seg,f0:seg.f0,f1:seg.f1,keys:C.camPlan.filter(p=>!p.
 const st0=n=>C.A[n];
 window.renderFrame=async function(f){
   S.applyCamera(f); C.update(f); const qa=[];
+  for(let i=0;i<names.length*2;i++) S.decal(i,[0,-9,0],0.01,0.01,0);
   names.forEach((n,i)=>{ const a=st0(n), act=actors[i]; if(!a){ act.card.visible=false; return; } const on=a.vis(f), g=a.ghost?a.ghost(f):1; act.card.visible=on&&g>0.01; if(!act.card.visible) return;
     const s=a.pose(f), R=rig(s.p,act.man.prop), e=a.emo(f), pv=k=>{ const q=a.pose(Math.max(seg.f0,f-k)); return q.F===s.F&&Math.abs(q.p.hip[0]-s.p.hip[0])<0.4?rig(q.p,act.man.prop):null; };
     const st={F:s.F,cx:R.hip[0],z:a.z(f),oy:a.oy?a.oy(f):0}; act.man.draw(f,R,f>seg.f0?pv(1):null,f>seg.f0+1?pv(2):null,e.w,e.blink,emptyFx(),R.hip[0]); S.placeCard(act.card,st,f);

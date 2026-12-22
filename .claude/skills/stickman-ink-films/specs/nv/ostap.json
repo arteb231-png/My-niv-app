@@ -1,0 +1,65 @@
+{
+ "body": {
+  "torso": 0.31,
+  "upperArm": 0.22,
+  "foreArm": 0.215,
+  "thigh": 0.26,
+  "shin": 0.25,
+  "headR": 0.195,
+  "torsoW": 1.05,
+  "limbW": 0.95
+ },
+ "head": {
+  "shape": "square",
+  "skin": "#e6c8a6",
+  "hair": {
+   "style": "balding",
+   "color": "#b9b4aa",
+   "beard": "#b9b4aa"
+  }
+ },
+ "face": {
+  "eyes": "oval",
+  "brows": "bushy",
+  "browColor": "#8f8a80",
+  "blush": 0.3,
+  "extras": [
+   "goatee",
+   "wrinkles"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "jacket",
+   "color": "#8a6a34",
+   "shirt": "#d8ccb0"
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#3f444a"
+  },
+  "shoes": {
+   "type": "boots",
+   "color": "#4a3628"
+  }
+ },
+ "accessories": [
+  {
+   "type": "beret",
+   "color": "#39525e",
+   "tilt": -0.15
+  },
+  {
+   "type": "glasses",
+   "style": "round",
+   "color": "#2a2420"
+  }
+ ],
+ "motion": {
+  "walkBounce": 0.6,
+  "energy": 0.6,
+  "stride": 0.8,
+  "idleSway": 0.6
+ },
+ "name": "ostap"
+}

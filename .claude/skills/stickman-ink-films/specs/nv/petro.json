@@ -1,0 +1,57 @@
+{
+ "body": {
+  "torso": 0.31,
+  "upperArm": 0.21,
+  "foreArm": 0.21,
+  "thigh": 0.24,
+  "shin": 0.23,
+  "headR": 0.192,
+  "torsoW": 1.2,
+  "limbW": 1.0
+ },
+ "head": {
+  "shape": "egg",
+  "skin": "#e8c8a4",
+  "hair": {
+   "style": "balding",
+   "color": "#d2cdc4",
+   "beard": "#d2cdc4"
+  }
+ },
+ "face": {
+  "eyes": "oval",
+  "brows": "bushy",
+  "browColor": "#a8a298",
+  "blush": 0.8,
+  "extras": [
+   "beard",
+   "wrinkles"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "vyshyvanka",
+   "color": "#f0e8d8",
+   "pattern": {
+    "band": false,
+    "panel": true,
+    "cuffs": true,
+    "emblem": null
+   }
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#4a4640"
+  },
+  "shoes": {
+   "type": "boots",
+   "color": "#4a3628"
+  }
+ },
+ "accessories": [],
+ "motion": {
+  "energy": 0.6,
+  "stride": 0.8
+ },
+ "name": "petro"
+}
