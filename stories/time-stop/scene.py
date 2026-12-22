@@ -2,6 +2,9 @@
 
 from math import cos, pi, sin
 
+import sys
+from pathlib import Path
+
 import numpy as np
 from engine.animation import gesture, mood, steps
 from engine.camera import Shot
@@ -11,6 +14,10 @@ from engine.core import V, ease, eye3, lerp, roll, rot, sat, tilt, up
 from engine.effects import slab
 from engine.environments import bank, house, lantern, pine, terrain, tower
 from engine.scene import Scene
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import film
+from kit import route, snowfall, watch
 
 START, CLICK, BACK, END = 61.8, 67.92, 70.72, 74.6
 
@@ -54,50 +61,7 @@ def world(m):
     lantern(m, post + V(0.6, 3.42, 0))
 
 
-# ---------- walking on cue ----------
-def route(t, legs):
-    """Walk through legs (start, end, from, to, steps, yaw before, yaw while walking, yaw after)."""
-    now = next((l for l in reversed(legs) if t >= l[0]), legs[0])
-    a, b, p, q, n, y0, ym, y1 = now
-    p, q = np.asarray(p, float), np.asarray(q, float)
-    u = sat((t - a) / (b - a))
-    phase = n * (0.35 * u + 0.65 * u * u * (3 - 2 * u))
-    index = legs.index(now) * 100
-
-    def share(j):
-        return 0.0 if j <= 0 else 1.0 if j >= n - 1 else (j + 0.5) / n
-
-    def yaw_of(j):
-        return y0 if j <= 0 else y1 if j >= n - 1 else ym
-
-    def at(j, d):
-        return lerp(p, q, share(j)) + rot(yaw_of(j)) @ V(0.17 * d, 0, 0)
-
-    feet = [
-        (f, None if k is None else k + index, *r)
-        for f, k, *r in steps(phase, at, heading=lambda j: yaw_of(j))
-    ]
-    # Follow the planted feet so the hips never leave the legs behind.
-    body = 0.5 * (feet[0][0] + feet[1][0]) * V(1, 0, 1)
-    yaw = lerp(lerp(y0, ym, ease(0, 1.4, phase)), y1, ease(n - 1.6, n, phase))
-    going = sin(pi * u) ** 0.5 if 0 < u < 1 else 0.0
-    return body, yaw, feet, phase, going
-
-
 # ---------- props ----------
-def watch(m, p, R, t, r=0.21):
-    """Brass pocket watch: face along local +Z."""
-    F = R @ tilt(pi / 2)
-    m.shape(p, np.array([0.01, 0.86, 1, 1, 0.86, 0.01]) * r, [-0.05, -0.05, -0.025, 0.025, 0.05, 0.05], 48, R=F, n=33)
-    m.ball(p + R @ V(0, 0, 0.045), (0.8 * r, 0.8 * r, 0.02), 57, R=R, n=29)
-    for a, l, w in [(-t * 2 * pi / 3, 0.62, 0.012), (0.9, 0.42, 0.018)]:
-        d = R @ roll(a)[:, 1]
-        c = p + R @ V(0, 0, 0.072)
-        m.rod(c, c + d * l * r, w, 35, n=7)
-    m.rod(p + R @ V(0, r, 0), p + R @ V(0, r + 0.07, 0), 0.035, 48)
-    m.ball(p + R @ V(0, r + 0.09, 0), 0.05, 48)
-
-
 ROOF = 0.48
 DOWN = V(-cos(ROOF), -sin(ROOF), 0)
 EDGE = V(-4.72, 7.62, -1.2)
@@ -161,14 +125,6 @@ def lump(m, tau):
         m.air.emit(path[::4] + 0.3 * n[:, live].T[::4], 0.34 + 0.5 * lag[live][::4], 0.2, 1, lag[live][::4] * 2)
     if tau > HIT:
         m.air.powder(SPOT + up * 0.25, (tau - HIT) * 0.85, 1.75)
-
-
-def snowfall(m, tau):
-    """Big slow flakes, fixed in the world when tau stops."""
-    a, b, c, d, e = np.random.default_rng(128).random((5, 900))
-    span = 15
-    pos = np.stack((a * span + 0.4 * tau + 0.2 * np.sin(tau * 1.3 + 6 * d), b * span - 1.25 * tau, c * span + 0.13 * tau), 1)
-    m.air.emit(m.eye + (pos - m.eye) % span - span / 2, 0.016 + 0.034 * d**2, 0.6 + 0.4 * e, 0, e)
 
 
 # ---------- the rescue ----------
@@ -240,6 +196,7 @@ def babusia(m, t, tau):
     phase = halt + (tau - HELD) * cadence
     stop = halt + 1.5
     phase = min(phase, stop)
+    knees = 0.08  # higher knees poke through the skirt
     k = pulled(t)
     shift = PULL * k
     rock = 0.09 * sin(3 * pi * k) * (1 - k)
@@ -253,7 +210,7 @@ def babusia(m, t, tau):
     held = 0 < k < 1
     hop = 0.3 * gesture(tau, HIT - 0.02, HIT + 0.42)
     feet = [
-        (f * V(1, 0.4, 1) + up * hop, None if a is None or held or hop > 0.001 else int(a) + 1000 * (k >= 1) + 500 * (tau > HIT))
+        (f * V(1, knees, 1) + up * hop, None if a is None or held or hop > 0.001 else int(a) + 1000 * (k >= 1) + 500 * (tau > HIT))
         for f, a, *_ in steps(phase, at)
     ]
     o = origin + V(0, 0, phase * stride) + shift + up * hop
@@ -295,10 +252,8 @@ def passers(m, tau):
         m.air.powder(b, (u - 1) * 0.5, 0.5)
 
 
-def animate(m, t):
+def act_rescue(m, t):
     tau = world_time(t)
-    if m.shot != "rescue":
-        return
     snowfall(m, tau)
     lump(m, tau)
     babusia(m, t, tau)
@@ -310,7 +265,8 @@ def animate(m, t):
     if t > BACK - 0.3:
         radius = 60 * (1 - ease(BACK - 0.3, BACK + 0.06, t)) ** 1.6
     centre = hand if t < 69 else BESIDE + PULL + up * 1.6
-    m.uniforms.update(tm=tau, halt=(*centre, radius), awake=(*boy_at(t), 2.9), awakeR=lerp(1.0, 0.6, ease(68.3, 69.0, t)))
+    m.uniforms.update(tm=tau, halt=(*centre, radius), awake=(*boy_at(t), 2.9), awakeR=lerp(1.0, 0.78, ease(68.3, 69.0, t)),
+                      asleep=(*(LANE + PULL * pulled(t)), 2.6 if t > 68.9 else 0.0))
 
 
 rescue = Shot(
@@ -333,17 +289,32 @@ rescue = Shot(
     sd=0.3,
     fast=((67.3, 67.95), (70.7, 71.15)),
 )
-waiting = Shot("rest", 0, [(0, (-8, 2.4, 9), (-6, 3, -1), 50), (61.8, (-8, 2.4, 9), (-6, 3, -1), 50)], light="dawn", shadow=((-6, 0, -3), 17))
+# ---------- the rest of the film ----------
+# film.py holds the shots before the rescue, kit.py the shared tools.
+
+def full_world(m):
+    world(m)
+    film.sets(m)
+
+
+def animate(m, t):
+    if m.shot == "rescue":
+        act_rescue(m, t)
+    else:
+        film.ACTS[m.shot](m, t)
+
 
 scene = Scene(
     length=END,
-    shots=[waiting, rescue],
-    world=world,
+    shots=[*film.SHOTS, rescue],
+    world=full_world,
     animate=animate,
-    cast=(hero, granny),
-    cues=[(63.9, "rumble"), (CLICK, "click"), (CLICK + 0.02, "freeze"), (CLICK + 0.03, "chime")]
+    cast=(hero, granny, film.PETRO, film.OLD),
+    signs=("", "", "ПАМПУШКИ"),
+    cues=film.CUES
+    + [(63.9, "rumble"), (CLICK, "click"), (CLICK + 0.02, "freeze"), (CLICK + 0.03, "chime")]
     + [(68.55 + 0.5 * i, "tick") for i in range(4)]
     + [(68.14 + 0.24 * i, "step") for i in range(1, 6)]
     + [(BACK, "thaw"), (BACK + HIT - HELD, "thump"), (73.45, "chime")],
-    hush=((CLICK, BACK),),
+    hush=(*film.HUSH, (CLICK, BACK)),
 )
