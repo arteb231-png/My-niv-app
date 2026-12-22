@@ -1,0 +1,54 @@
+{
+ "name": "tymko",
+ "body": {
+  "torso": 0.28,
+  "upperArm": 0.205,
+  "foreArm": 0.205,
+  "thigh": 0.265,
+  "shin": 0.26,
+  "headR": 0.19,
+  "torsoW": 0.92,
+  "limbW": 0.92
+ },
+ "head": {
+  "shape": "egg",
+  "skin": "#e8c9a4",
+  "hair": {
+   "style": "short",
+   "color": "#3a2a20"
+  }
+ },
+ "face": {
+  "eyes": "oval",
+  "brows": "brush",
+  "browColor": "#2a1d16",
+  "blush": 0.8,
+  "extras": []
+ },
+ "clothes": {
+  "top": {
+   "type": "tee",
+   "color": "#3f6fb5",
+   "pattern": {
+    "band": false,
+    "stripes": true,
+    "emblem": null,
+    "panel": false,
+    "cuffs": false
+   }
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#5a5148"
+  },
+  "shoes": {
+   "type": "sneakers",
+   "color": "#d8d0c0"
+  }
+ },
+ "accessories": [],
+ "motion": {
+  "energy": 1,
+  "idleSway": 0.8
+ }
+}

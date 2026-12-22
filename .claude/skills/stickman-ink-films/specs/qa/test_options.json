@@ -1,0 +1,41 @@
+{
+ "name": "test — hoodie + cape + backpack + barefoot (QA spec)",
+ "head": {
+  "shape": "egg",
+  "skin": "#e9c9a4",
+  "hair": {
+   "style": "bob",
+   "color": "#3b2a20"
+  }
+ },
+ "face": {
+  "eyes": "dot",
+  "brows": "thick"
+ },
+ "clothes": {
+  "top": {
+   "type": "hoodie",
+   "color": "#4f8a4a",
+   "shirt": "#f3ead8"
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#5a4f7a"
+  },
+  "shoes": {
+   "type": "barefoot"
+  }
+ },
+ "accessories": [
+  {
+   "type": "cape",
+   "color": "#c8362e",
+   "length": 0.6
+  },
+  {
+   "type": "backpack",
+   "color": "#e8a12a",
+   "strap": "#8a5a1a"
+  }
+ ]
+}

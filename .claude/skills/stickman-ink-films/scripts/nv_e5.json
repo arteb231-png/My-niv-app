@@ -1,0 +1,283 @@
+{
+ "title": "Світло",
+ "premise": "На даху Станції дев’ять Марко мусить увімкнути прожектор, і Іскра вперше говорить, щоб урятувати його, та ціна її голосу відкриває нову загрозу.",
+ "target": 60,
+ "voices": {
+  "narrator": "hIe25X4hL68hNwSL41Ll",
+  "marko": "hIe25X4hL68hNwSL41Ll",
+  "tymko": "vUZbo4a4aVWCFt2ZCOXF",
+  "radio": "7NEjtweQMPrrrzXYKNvs",
+  "nina": "FqTvupDLWXjo91Dte1vR",
+  "petro": "v6Ctr0L6FRi13ze8To7G",
+  "iskra": "VRgXeW5yzeo9Vlv0JZ1A"
+ },
+ "hooks": [
+  {
+   "f": 4,
+   "text": "Скажи одне слово, Марку.",
+   "score": 10
+  },
+  {
+   "f": 6,
+   "text": "Одне слово — і брат повернеться?",
+   "score": 9
+  },
+  {
+   "f": 9,
+   "text": "Чому Іскра закричала?",
+   "score": 7
+  },
+  {
+   "f": 1,
+   "text": "Вона заговорила. Вперше.",
+   "score": 8
+  },
+  {
+   "f": 5,
+   "text": "Одне слово. Одне життя.",
+   "score": 8
+  },
+  {
+   "f": 3,
+   "text": "Мій брат. Не мій брат.",
+   "score": 8
+  },
+  {
+   "f": 2,
+   "text": "Туман тримав мене за горло.",
+   "score": 8
+  },
+  {
+   "f": 7,
+   "text": "Я майже погодився.",
+   "score": 7
+  },
+  {
+   "f": 8,
+   "text": "Дитина рятує дорослого.",
+   "score": 6
+  },
+  {
+   "f": 11,
+   "text": "...і я повернуся.",
+   "score": 7
+  }
+ ],
+ "eleven": {
+  "voice_id": "hIe25X4hL68hNwSL41Ll",
+  "model": "eleven_v4",
+  "language": "uk"
+ },
+ "phrases": [
+  {
+   "id": "hook",
+   "beat": "hook",
+   "speaker": "tymko",
+   "text": "Скажи одне слово, Марку. І я повернуся.",
+   "pause": 0.85,
+   "action": "Дах, ніч; Тимко простягає руку; Марко з каністрою задкує",
+   "show": [
+    "слово"
+   ],
+   "swipe": "тримає: чи скаже він",
+   "tags": "[tender, tempting]",
+   "hook": true
+  },
+  {
+   "id": "brother",
+   "beat": "setup",
+   "speaker": "narrator",
+   "text": "Я чекав на нього цілий рік.",
+   "pause": 0.4,
+   "action": "Марко крупно; сльози; за спиною мертвий прожектор",
+   "show": [
+    "чекав"
+   ],
+   "swipe": "тримає: спокуса справжня",
+   "tags": "[aching]"
+  },
+  {
+   "id": "lever",
+   "beat": "escalation",
+   "speaker": "narrator",
+   "text": "Лишалося залити пальне й смикнути важіль.",
+   "pause": 0.75,
+   "action": "Каністра; прожектор; важіль крупно",
+   "show": [
+    "пальне",
+    "важіль"
+   ],
+   "swipe": "тримає: ціль за два кроки"
+  },
+  {
+   "id": "throat",
+   "beat": "escalation",
+   "speaker": "narrator",
+   "text": "Але туман уже тримав мене за горло.",
+   "pause": 1.2,
+   "action": "Білі пасма обвивають Марка; він падає на коліна",
+   "show": [
+    "горло"
+   ],
+   "swipe": "тримає: не встиг",
+   "tags": "[choking, strained]"
+  },
+  {
+   "id": "miss",
+   "beat": "escalation",
+   "speaker": "tymko",
+   "text": "Ти ж сумував за мною?",
+   "pause": 0.45,
+   "action": "Тимко нахиляється; усміхається",
+   "show": [
+    "сумував"
+   ],
+   "swipe": "тримає: дотискає",
+   "tags": "[whisper, sweet]"
+  },
+  {
+   "id": "tym",
+   "beat": "twist",
+   "speaker": "marko",
+   "text": "Тим…",
+   "pause": 0.95,
+   "action": "Марко крупно; губи складають ім’я",
+   "show": [
+    "Тим"
+   ],
+   "swipe": "тримає: правило зламано",
+   "tags": "[weak, breaking]"
+  },
+  {
+   "id": "shout",
+   "beat": "twist",
+   "speaker": "iskra",
+   "text": "Ні! Візьми мій голос!",
+   "pause": 1.2,
+   "action": "Іскра стає між ними; кричить; туман завмирає",
+   "show": [
+    "голос"
+   ],
+   "swipe": "тримає: німа дівчинка кричить",
+   "tags": "[shouting, child, brave]"
+  },
+  {
+   "id": "spoke",
+   "beat": "twist",
+   "speaker": "narrator",
+   "text": "Вона заговорила. Вперше.",
+   "pause": 0.95,
+   "action": "Марко приголомшений; Іскра тремтить",
+   "show": [
+    "Вперше"
+   ],
+   "swipe": "тримає: вона віддала захист",
+   "tags": "[stunned]"
+  },
+  {
+   "id": "turned",
+   "beat": "escalation",
+   "speaker": "narrator",
+   "text": "І туман повернувся до неї.",
+   "pause": 1.4,
+   "action": "Усі бліді постаті обертаються до Іскри",
+   "show": [
+    "туман"
+   ],
+   "swipe": "тримає: тепер загине вона"
+  },
+  {
+   "id": "eyes",
+   "beat": "escalation",
+   "speaker": "marko",
+   "text": "Іскро, заплющ очі!",
+   "pause": 1.5,
+   "action": "Марко стрибає до важеля; смикає",
+   "show": [
+    "очі"
+   ],
+   "swipe": "тримає: останній рух",
+   "tags": "[shouting]"
+  },
+  {
+   "id": "beam",
+   "beat": "payoff",
+   "speaker": "narrator",
+   "text": "Світло вдарило на тридцять кілометрів.",
+   "pause": 2.7,
+   "action": "Спалах; промінь прорізає ніч; туман тане; постать брата зникає",
+   "show": [
+    "Світло"
+   ],
+   "swipe": "тримає: велика виплата",
+   "tags": "[awed]"
+  },
+  {
+   "id": "lights",
+   "beat": "payoff",
+   "speaker": "narrator",
+   "text": "А в долині засвітилося вікно. І ще одне. І ще сотня.",
+   "pause": 1.3,
+   "action": "Одне за одним спалахують вогники на обрії",
+   "show": [
+    "вікно",
+    "сотня"
+   ],
+   "swipe": "тримає: надія росте",
+   "tags": "[warm, amazed]"
+  },
+  {
+   "id": "notalone",
+   "beat": "payoff",
+   "speaker": "narrator",
+   "text": "Ми були не самі.",
+   "pause": 1.6,
+   "action": "Марко обіймає Іскру; промінь над ними",
+   "show": [
+    "самі"
+   ],
+   "swipe": "тримає: видих",
+   "tags": "[tender]"
+  },
+  {
+   "id": "morse",
+   "beat": "twist",
+   "speaker": "narrator",
+   "text": "Один вогник блимав. Морзянка. Я читав по літерах.",
+   "pause": 1.4,
+   "action": "Далекий вогник блимає; Марко ворушить губами",
+   "show": [
+    "вогник",
+    "блимав"
+   ],
+   "swipe": "тримає: що передають",
+   "tags": "[curious]"
+  },
+  {
+   "id": "dont",
+   "beat": "twist",
+   "speaker": "narrator",
+   "text": "Не. Вір. Дівчинці.",
+   "pause": 1.2,
+   "action": "Слова з’являються по одному; Марко холоне",
+   "show": [
+    "Дівчинці"
+   ],
+   "swipe": "тримає: удар",
+   "tags": "[slowly, word by word, freezing]"
+  },
+  {
+   "id": "last",
+   "beat": "loop",
+   "speaker": "iskra",
+   "text": "Марку. Не відповідай.",
+   "pause": 0,
+   "action": "Іскра дивиться просто на нього; усміхається; вогник блимає",
+   "show": [
+    "Не відповідай"
+   ],
+   "swipe": "тримає: хто вона? другий сезон",
+   "tags": "[calm, soft, unsettling]"
+  }
+ ]
+}

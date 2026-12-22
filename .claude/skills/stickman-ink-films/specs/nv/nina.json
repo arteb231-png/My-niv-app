@@ -1,0 +1,55 @@
+{
+ "name": "nina",
+ "body": {
+  "torso": 0.27,
+  "upperArm": 0.19,
+  "foreArm": 0.185,
+  "thigh": 0.21,
+  "shin": 0.2,
+  "headR": 0.195,
+  "torsoW": 1.25,
+  "limbW": 0.95
+ },
+ "head": {
+  "shape": "circle",
+  "skin": "#ecd0b0",
+  "hair": {
+   "style": "bun",
+   "color": "#c9c4bc"
+  }
+ },
+ "face": {
+  "eyes": "oval",
+  "brows": "thin",
+  "browColor": "#8a857c",
+  "blush": 1,
+  "extras": [
+   "wrinkles"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "dress",
+   "color": "#7a4a6a"
+  },
+  "bottom": {
+   "type": "none",
+   "color": "#7a4a6a"
+  },
+  "shoes": {
+   "type": "shoes",
+   "color": "#4a3628"
+  }
+ },
+ "accessories": [
+  {
+   "type": "headscarf",
+   "color": "#c8432f"
+  }
+ ],
+ "motion": {
+  "walkBounce": 0.6,
+  "energy": 0.6,
+  "stride": 0.7
+ }
+}

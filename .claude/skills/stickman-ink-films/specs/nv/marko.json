@@ -1,0 +1,64 @@
+{
+ "name": "marko",
+ "body": {
+  "torso": 0.33,
+  "upperArm": 0.235,
+  "foreArm": 0.23,
+  "thigh": 0.31,
+  "shin": 0.3,
+  "headR": 0.19,
+  "torsoW": 1.12,
+  "limbW": 1.08
+ },
+ "head": {
+  "shape": "egg",
+  "skin": "#e8c9a4",
+  "hair": {
+   "style": "short",
+   "color": "#3a2a20",
+   "beard": "#3a2a20"
+  }
+ },
+ "face": {
+  "eyes": "oval",
+  "brows": "bushy",
+  "browColor": "#2a1d16",
+  "blush": 0.3,
+  "extras": [
+   "beard"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "hoodie",
+   "color": "#4f6b5c",
+   "shirt": "#c9b48e"
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#4a4640"
+  },
+  "shoes": {
+   "type": "boots",
+   "color": "#5a4030"
+  }
+ },
+ "accessories": [
+  {
+   "type": "backpack",
+   "color": "#8a5a32"
+  },
+  {
+   "type": "scarf",
+   "color": "#b5442f"
+  }
+ ],
+ "motion": {
+  "walkBounce": 0.8,
+  "lean": 0.1,
+  "energy": 0.9,
+  "idleSway": 0.8,
+  "armSwing": 0.9,
+  "stride": 1.05
+ }
+}

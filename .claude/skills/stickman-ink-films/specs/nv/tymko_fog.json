@@ -1,0 +1,64 @@
+{
+ "name": "tymko_fog",
+ "body": {
+  "torso": 0.28,
+  "upperArm": 0.205,
+  "foreArm": 0.205,
+  "thigh": 0.265,
+  "shin": 0.26,
+  "headR": 0.19,
+  "torsoW": 0.92,
+  "limbW": 0.92
+ },
+ "head": {
+  "shape": "egg",
+  "skin": "#e9f1f4",
+  "skinLight": "#ffffff",
+  "skinShade": "#a9c2cc",
+  "hair": {
+   "style": "short",
+   "color": "#8fa7b3"
+  }
+ },
+ "face": {
+  "eyes": "dot",
+  "brows": "brush",
+  "browColor": "#8fa7b3",
+  "blush": 0,
+  "extras": []
+ },
+ "clothes": {
+  "top": {
+   "type": "tee",
+   "color": "#b4ccd8",
+   "pattern": {
+    "band": false,
+    "stripes": true,
+    "emblem": null,
+    "panel": false,
+    "cuffs": false
+   }
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#9db4c0"
+  },
+  "shoes": {
+   "type": "sneakers",
+   "color": "#cfdde4"
+  }
+ },
+ "accessories": [],
+ "motion": {
+  "energy": 1,
+  "idleSway": 0.8
+ },
+ "palette": {
+  "ink": "#5d7684",
+  "far": "#8ba3af",
+  "rim": "#ffffff",
+  "paper": "#eef5f8",
+  "cream": "#eef5f8",
+  "lid": "#dfe9ee"
+ }
+}

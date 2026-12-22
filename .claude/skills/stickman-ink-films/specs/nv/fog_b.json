@@ -1,0 +1,56 @@
+{
+ "name": "fog_b",
+ "body": {
+  "torso": 0.2,
+  "upperArm": 0.15,
+  "foreArm": 0.15,
+  "thigh": 0.165,
+  "shin": 0.165,
+  "headR": 0.195,
+  "torsoW": 0.95,
+  "limbW": 0.86
+ },
+ "head": {
+  "shape": "egg",
+  "skin": "#dfe9ee",
+  "skinLight": "#fff",
+  "skinShade": "#a9c2cc",
+  "hair": {
+   "style": "pigtails",
+   "color": "#9fb5c0"
+  }
+ },
+ "face": {
+  "eyes": "dot",
+  "brows": "none",
+  "blush": 0,
+  "extras": []
+ },
+ "clothes": {
+  "top": {
+   "type": "dress",
+   "color": "#aac2ce",
+   "shirt": "#d5e2e8"
+  },
+  "bottom": {
+   "type": "none",
+   "color": "#94abb7"
+  },
+  "shoes": {
+   "type": "shoes",
+   "color": "#94abb7"
+  }
+ },
+ "accessories": [],
+ "palette": {
+  "ink": "#5d7684",
+  "far": "#8ba3af",
+  "rim": "#ffffff",
+  "paper": "#eef5f8",
+  "cream": "#eef5f8",
+  "lid": "#dfe9ee"
+ },
+ "motion": {
+  "energy": 0.6
+ }
+}

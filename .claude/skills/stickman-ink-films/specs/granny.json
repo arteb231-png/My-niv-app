@@ -1,0 +1,78 @@
+{
+ "name": "бабця Ганна — granny",
+ "body": {
+  "torso": 0.29,
+  "upperArm": 0.19,
+  "foreArm": 0.19,
+  "thigh": 0.22,
+  "shin": 0.22,
+  "headR": 0.195,
+  "torsoW": 1.18,
+  "limbW": 0.95,
+  "taper": 0.9
+ },
+ "head": {
+  "shape": "egg",
+  "skin": "#f1dcc0",
+  "hair": {
+   "style": "bun",
+   "color": "#d9d4cc"
+  }
+ },
+ "face": {
+  "eyes": "dot",
+  "brows": "thin",
+  "browColor": "#8a7f78",
+  "blush": 1.3,
+  "extras": [
+   "wrinkles"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "vyshyvanka",
+   "color": "#f6efe2",
+   "pattern": {
+    "band": false,
+    "panel": true,
+    "cuffs": true,
+    "emblem": null
+   }
+  },
+  "bottom": {
+   "type": "skirt",
+   "color": "#2f3b5c",
+   "length": 0.4,
+   "flare": 0.1,
+   "band": true
+  },
+  "shoes": {
+   "type": "shoes",
+   "color": "#5a3a2a"
+  }
+ },
+ "accessories": [
+  {
+   "type": "headscarf",
+   "color": "#c0392b",
+   "dots": "#f6e7c8"
+  },
+  {
+   "type": "glasses",
+   "style": "round",
+   "color": "#5a3a2a"
+  },
+  {
+   "type": "cane",
+   "color": "#8d5e31"
+  }
+ ],
+ "motion": {
+  "walkBounce": 0.4,
+  "lean": 0.26,
+  "energy": 0.6,
+  "idleSway": 0.6,
+  "armSwing": 0.5,
+  "stride": 0.7
+ }
+}
