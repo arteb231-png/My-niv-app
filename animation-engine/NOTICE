@@ -1,0 +1,14 @@
+NoCodeHack Animation Engine
+Created by NoCodeHack (https://www.youtube.com/@nocodehack)
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+Redistributions of the engine or skill must keep this NOTICE file.
+This is a modified version. Changes (December 2026): the original characters were
+replaced with ink stickman characters that read stickman-ink-films JSON specs
+(engine/characters, engine/renderer, engine/core.py, engine/animation, the
+examples, tests, docs and images).
+
+Shorts made with the engine belong to their makers; no credit is required.
+
+The caption font engine/fonts/Fredoka.ttf is by The Fredoka Project Authors,
+licensed under the SIL Open Font License 1.1 (engine/fonts/OFL.txt).
