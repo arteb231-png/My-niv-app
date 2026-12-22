@@ -66,11 +66,13 @@ if ep==9:
     cue('slam',0.05,-8,1.4); cue('hit',w('two','дві'),-5); cue('hit',en('rails',.1),-8); cue('hit',st('drive',-.05),-8); loop(bed,S['fog'],st('tymko',-.3),p1,-12); cue('hit',w('smile','усміхнулася'),-9); cue('run',st('palm',-.05),-8,max(.4,p1-st('palm'))); cue('hit',p1,-1)
     loop(bed,S['fog'],st('all',-.4),end,-7,.4); cue('lampout',w('all','всіх',-.1),-3); cue('hit',w('all','всіх'),-3)
 if ep==10:
-    s0=st('still',-.2); music('dread',0,st('waited',-.3),-12,.05,1); music('silent',st('waited',-.3),st('hear',-.3),-14,1,1,24); music('tender',s0,st('people',-.8),-12,1.5,1,14); music('dawn',st('people',-.8),end,-10,1.2,1.0)
+    s0=st('still',-.2); music('dread',0,st('waited',-.3),-12,.05,1); music('silent',st('waited',-.3),st('hear',-.3),-14,1,1,24); music('tender',s0,st('people',-.8),-12,1.5,1,14); music('dawn',st('people',-.8),end,-10,1.2,.02 if os.environ.get('FILM') else 1.0)
     loop(bed,S['wind'],0,s0,-19); loop(bed,S['fog'],0,st('mic',-.1),-9); loop(bed,S['fog'],st('waited'),s0,-17); cue('hit',w('hook','всі'),-6); put(fx,S['static'],st('hear',-.8),-17,en('hear')-st('hear')+1,.1,.3); cue('creak',s0+.1,-7,2.2); cue('release',w('free','відпусти'),-4); cue('hit',w('price','взяв'),-7)
     put(bed,S['morning'],st('people',-.4),-14,9.5,.8,1.5); put(fx,S['static'],st('ten',-.6),-14,en('ten')-st('ten')+.9,.1,.3)
 # дакінг: музика й ефекти відступають під голосом
 e=np.abs(vo).max(1); n=int(.05*SR); e=conv(e,np.ones(n)/n); on_=(e>.012).astype(float); k=int(.22*SR); g=np.clip(conv(on_,np.hanning(k)/np.hanning(k).sum()),0,1)
-mix=vo*db(1.5)+mus*db({3:8}.get(ep,5)-7*g)[:,None]+db(2)*bed*db(-3*g)[:,None]+fx*db(-3.5*g)[:,None]; z=int(.35*SR); mix[-z:]*=np.linspace(1,0,z)[:,None]
+mix=vo*db(1.5)+mus*db({3:8}.get(ep,5)-7*g)[:,None]+db(2)*bed*db(-3*g)[:,None]+fx*db(-3.5*g)[:,None]; 
+if os.environ.get('FILM'): np.save(f'out/film/raw{ep}.npy',mix.astype(np.float32)); sys.exit()
+z=int(.35*SR); mix[-z:]*=np.linspace(1,0,z)[:,None]
 raw=subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-af','acompressor=threshold=-14dB:ratio=2.2:attack=8:release=160,loudnorm=I=-15:TP=-1.5:LRA=11','-ar',str(SR),f'out/nv_e{ep}_mix.wav'],input=mix.astype(np.float32).tobytes(),check=True)
 rm=lambda x,m:20*np.log10(np.sqrt((x[m]**2).mean())+1e-9); m=g>.9; print(ep,'під голосом: voice %.1f dB, решта %.1f dB'%(rm(vo*db(1.5),m),rm((mix-vo*db(1.5)),m)),'| паузи %.1f dB'%rm(mix,g<.1))
