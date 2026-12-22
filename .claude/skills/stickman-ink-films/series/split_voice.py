@@ -15,6 +15,19 @@ FX={'radio':'highpass=f=420,lowpass=f=3000,acompressor=threshold=-20dB:ratio=5,a
  'iskra':'asetrate=48000*1.12,aresample=48000,atempo=0.93',
  'iskra_fog':'asetrate=48000*1.12,aresample=48000,atempo=0.93,aecho=0.8:0.7:55|110|190:0.28|0.18|0.12,lowpass=f=7000'}
 done=set()
+import numpy as np
+_E={}
+def env(f):  # обвідна 10 мс у дБ відносно піка
+    if f not in _E:
+        x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-f','f32le','-ac','1','-ar','16000','-'],capture_output=True,check=True).stdout,np.float32); n=len(x)//160; r=np.sqrt((x[:n*160].reshape(n,160)**2).mean(1)); _E[f]=20*np.log10(r/r.max()+1e-6)
+    return _E[f]
+def snap(f,t,d,lim):  # від t у бік d знайти тишу ≥70 мс, не далі lim
+    q=env(f)<-36; i=int(t*100)
+    while 0<=i<len(q) and (i/100-lim)*d<0:
+        z=q[max(0,i-7):i] if d<0 else q[i:i+7]
+        if len(z)==0 or z.all(): return i/100
+        i+=d
+    return lim
 for gid,m in media.items():
     if not m.get('words'): continue
     f=f'{RAW}/{gid}.mp3'
@@ -37,7 +50,9 @@ for gid,m in media.items():
                 if json.load(open(f'scripts/nv_e{n}.json'))['voices'][p['speaker']]!=m['voice']['voice_id']: continue
                 a=W[i]['start']; b=W[i+len(q)-1]['end']
                 prev=W[i-1]['end'] if i else 0; nxt=W[i+len(q)]['start'] if i+len(q)<len(W) else m['duration_secs']
-                a0=max(a-0.12,(prev+a)/2 if i else 0); b0=min(b+0.35,(b+nxt)/2 if i+len(q)<len(W) else m['duration_secs'])
+                if min(EP)>5:
+                    a0=max(0,prev+.02 if i else 0,snap(f,a,-1,max(prev,a-.8))-0.05); b0=min(m['duration_secs'],(b+nxt)/2 if i+len(q)<len(W) and nxt-b<.3 else nxt if i+len(q)<len(W) else 1e9,snap(f,b,1,min(nxt,b+.9))+0.12)
+                else: a0=max(a-0.12,(prev+a)/2 if i else 0); b0=min(b+0.35,(b+nxt)/2 if i+len(q)<len(W) else m['duration_secs'])
                 D=f'out/parts/e{n}'; os.makedirs(D,exist_ok=True); o=f'{D}/{p["id"]}.wav'
                 k=1/(1.12*0.93) if p['speaker'] in ('iskra','iskra_fog') else 1
                 af=FX.get(p['speaker'],'anull')
