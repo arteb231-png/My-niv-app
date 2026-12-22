@@ -1,0 +1,3 @@
+stories/*/out/
+stories/*/.cache/
+__pycache__/
