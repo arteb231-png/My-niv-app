@@ -157,6 +157,9 @@ def mono(m, h, H):
 
 
 def Ostap(m, t, o, yaw=0, whisk=True, lit=True, **kw):
+    if m.shot == "year":  # climbing out: his legs hang on the ladder, out of sight
+        R = rot(yaw)
+        kw["feet"] = [(o + R @ V(0.194 * d, 0, 0.056 * d), None) for d in (-1, 1)]
     h, H = pose(m, t, ostap, o, yaw, **kw)
     helmet(m, h, H, lit)
     whiskers(m, h, H)
@@ -193,8 +196,8 @@ def tree(m, o, h, s=0, burnt=False):
     for x, y, z, r, k in [(0, 0.66, 0, 0.27, 80), (0.15, 0.52, 0.08, 0.2, 80), (-0.17, 0.55, 0.02, 0.19, 80),
                           (-0.03, 0.81, 0.05, 0.2, 81), (0.13, 0.7, 0.15, 0.13, 81)]:
         q = rot(s) @ V(x, y, z) * h
-        m.ball(o + q, V(r, 0.88 * r, r) * h, k, 0, rot(s), 14, 9)
-        m.ball(o + q, V(r, 0.88 * r, r) * h + 0.05, 3, 0, rot(s), 14, 9)
+        m.ball(o + q, V(r, 0.88 * r, r) * h, k, 0, rot(s), 22, 14)
+        m.ball(o + q, V(r, 0.88 * r, r) * h + 0.05, 3, 0, rot(s), 22, 14)
 
 
 def cottage(m, o, yaw=0, w=4.6, wall=83, roof=86):
@@ -467,7 +470,7 @@ def block(m, o, floor=()):
     """Cutaway earth. The shader carves the openings out of the front panel."""
     x = np.linspace(-34, 34, 69)
     for z, k in ((2.0, 99), (-1.5, 119)):
-        X, Y = np.meshgrid(x, np.linspace(-40, 0.03, 41))
+        X, Y = np.meshgrid(x, np.linspace(-40, 0.03 if k == 99 else -0.06, 41))
         q = np.stack((X + o[0], Y, 0 * X + z), 2)
         m.add(q, k, n=np.broadcast_to(V(0, 0, 1), q.shape), closed=False)
     for i in range(130):
@@ -778,7 +781,7 @@ def scene_scope(m, t):
 
 def scene_space(m, t):
     L = t_marta - t_space
-    u = (t - t_space) / L
+    u = sat((t - t_space) / L)
     X, Y = np.meshgrid(np.linspace(-160, 160, 9), np.linspace(-160, 160, 9))
     q = np.stack((X, Y + 600, 0 * X - 110), 2)
     m.add(q, 120, n=np.broadcast_to(V(0, 0, 1), q.shape), closed=False)
@@ -1239,7 +1242,7 @@ shots = [
     Shot("scope", t_boh, K(A,
         (t_boh - 0.5, (0.5, 1.35, 9.6), (-2.1, 2.75, 3), 46, -2),
         (t_space + 0.6, (-0.1, 1.5, 8.2), (-2.15, 2.9, 3), 44, 1)),
-        light="night", shadow=day, sd=0.3),
+        light="night", shadow=day, sd=0.15),
     Shot("space", t_space, K(SP,
         (t_space - 0.5, (0.5, 1.5, 9.5), (-2.4, 0.8, -10), 54, -5),
         (t_marta + 0.6, (0.0, 0.2, 8.0), (-0.4, -0.6, -10), 60, 4)),
@@ -1291,7 +1294,7 @@ shots = [
         (t_hit + 0.85, (2.6, 2.6, 15.6), (3.3, 13.3, -40), 64, 0),
         (W("вежу", 2), (2.7, 2.4, 16.4), (4.6, 12.5, -36), 68, -2),
         (t_night + 0.6, (2.7, 2.0, 18.0), (3.8, 9.5, -36), 74, 2)),
-        light="blaze", shadow=((2, 0, -14), 36), sd=0.10, fast=((t_impact, t_night),)),
+        light="blaze", shadow=((2, 0, -14), 36), sd=0.15, fast=((t_impact, t_night),)),
     Shot("night", t_night, K(C,
         (t_night - 0.4, (1.8, 4.6, 15), (0.4, 4.0, -4), 50, 0),
         (W("рік", 1) - 0.1, (1.0, 3.2, 14), (0.2, 2.2, -2), 50, 0),
@@ -1366,7 +1369,7 @@ cues = (
     + [(t_run + 0.135 * i, "step") for i in range(int((t_mon - t_run) / 0.135))]
     + [(sf("цятка"), "chime"), (t_tue, "rumble"), (t_wed, "rumble")]
     + [(k, "click") for k in knocks]
-    + [(t_impact, "pass"), (t_hit, "thump"), (t_hit + 0.02, "crack"), (t_hit + 0.1, "rumble"), (t_hit + 1.6, "rumble")]
+    + [(t_impact, "pass"), (t_hit, "thump"), (t_hit, "thump"), (t_hit + 0.16, "thump"), (t_hit + 0.5, "rumble"), (t_hit + 0.02, "crack"), (t_hit + 0.1, "rumble"), (t_hit + 1.6, "rumble")]
     + [(sf("вежу", 2), "crack"), (sf("вежу", 2, 0.1), "thump"), (t_night, "wind"), (sf("рік", 1), "wind")]
     + [(sf("вижили", 1, -0.2), "pass"), (sf("макс", 2, -0.1), "pass"), (sf("ліфт", 1, 0.32), "thump"), (sf("ліфт", 1, 0.34), "crack")]
     + [(sf("термос"), "chime"), (t_hell, "rumble"), (sf("метрів"), "pass"), (sf("погребі"), "chime")]
