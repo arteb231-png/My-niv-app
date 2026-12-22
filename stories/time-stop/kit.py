@@ -112,6 +112,21 @@ def route(t, legs):
     return body, yaw, feet, phase, going
 
 
+def pivot(o, yaw0, yaw1, u, size, lift=0.16, away=False):
+    """Turn on the spot in small steps, one foot at a time. Returns yaw and feet."""
+    n = max(1, int(np.ceil(abs(yaw1 - yaw0) / 1.3)))
+    feet = []
+    for i, d in enumerate((-1, 1)):
+        x = sat(u) * n
+        k = min(int(x), n - 1)
+        w = ease(0.5 * i, 0.5 * i + 0.5, x - k)
+        a = lerp(yaw0, yaw1, (k + w) / n)
+        moving = away or 0 < w < 1
+        p = np.asarray(o, float) + rot(a) @ V(0.194 * d * size, 0, 0.056 * d) + up * lift * sin(pi * w)
+        feet.append((p, None if moving else 5000 + k + int(w == 1), rot(a)))
+    return lerp(yaw0, yaw1, sat(u)), feet
+
+
 def watch(m, p, R, t, r=0.21):
     """Brass pocket watch: face along local +Z."""
     F = R @ tilt(pi / 2)
