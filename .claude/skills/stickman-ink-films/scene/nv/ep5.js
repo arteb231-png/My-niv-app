@@ -10,7 +10,7 @@ function vista(C){ const {S}=C; C.hide((v,s)=>s.x<130&&(v.z<-4.6||(s.x>30&&s.z>3
 const NIGHT={fog:['#26323f',5,30],haze:['#3f5162',0.5],mul:[0.9,0.97,1.1],sat:0.42,edge:[5,20],sun:0.75,hemi:0.62};
 export default {
  roof:{ set:'rooftop', cast:['marko','iskra','tymko_fog','fog_a','fog_b','fog_c'], world:{timeOfDay:'night',weather:'fog',horizon:'none'}, build(C){ const {S,t,w,e}=C; C.mood(NIGHT); const B=w('beam','вдарило',-3), L0=t('lever'), TH=w('throat','тримав',-6), SH=t('shout',0,-3), TU=w('turned','повернувся'), JP=t('eyes',0.15), PL=t('beam',0,-14);
-   const beam=f=>f<B?0:f<B+5?(f%2?0.3:1.2):1; const melt=(a=0)=>f=>1-sstep(B+a,B+a+26,f);
+   const beam=f=>f<B?0:f<B+5?0.4+0.6*sstep(B,B+5,f):1; const melt=(a=0)=>f=>1-sstep(B+a,B+a+26,f);
    roof(C,{pull:f=>sstep(PL,PL+7,f),beam,yaw:f=>lerp(-1.95,-1.15,sstep(B,C.f1,f)),pitch:()=>-0.1});
    C.actor('marko',{x:-0.35,z:0.1,F:-1,emo:[[C.f0,'fear'],[t('brother'),'weep'],[L0,'scared'],[TH,'shock'],[t('miss'),'weep'],[SH,'shock'],[t('turned'),'fear'],[t('eyes'),'rage',{k:0.8}],[B+4,'shock'],[t('beam',0.6),'surprised']],talk:['tym','eyes'],
      do:[[C.f0,(P,A,f)=>({lean:-0.12,hl:[0.14,-A*0.6],hr:[-0.12,-A*0.8]}),{shake:1}],[L0,'walk',{to:0.35,F:1,until:TH}],[TH,(P,A,f)=>({lean:-0.12,tilt:-0.25,hl:[0.14,0.05],hr:[0.05,0.04]}),{F:1,shake:1,x:0.35}],[TH+22,'knees',{F:-1,shake:1}],[JP,'run',{to:1.62,F:1,until:PL-6}],[PL-6,'lever',{F:1}],[PL,'leverDown',{F:1,bl:6}],[B+24,'shield',{F:-1}]],z:f=>lerp(0.1,-0.42,sstep(JP,PL-6,f))});
@@ -35,7 +35,7 @@ export default {
    const V=valley(C,-24,(f,i)=>i<2?0:0.8); C.on(V.upd);  C.glow([X,Y,-19.5],'#fff2c8',f=>1.6+2.6*k(f),f=>0.25+0.9*k(f)); const L=C.point('#fff0c4',2.2,9); L.position.set(1.5,2.4,0.6);
    C.actor('marko',{x:0.0,z:-2.4,F:-1,emo:[[C.f0,'surprised'],[t('morse',0.5),'scared']],do:[[C.f0,'chin',{F:-1}]]}); C.actor('iskra',{x:0.62,z:-2.3,F:-1,emo:[[C.f0,'warm'],[t('morse',0.35),'calm']],do:[[C.f0,'stand',{F:-1}]]});
    C.cam([{at:C.f0,size:'MS',on:['marko','iskra'],az:12,move:'push'},{at:w('morse','блимав',-6),size:'WS',on:{p:[X*0.7,0.9,-9],size:1.7},az:10,camY:1.8,move:'push',cut:true},{at:w('morse','Я',-3),size:'CU',on:'marko',az:-22,move:'push',cut:true}],{azMin:6}); }},
- last:{ set:'rooftop', cast:['marko','iskra'], world:{timeOfDay:'night',weather:'clear',horizon:'hills'}, build(C){ const {S,t,w,e}=C; C.mood(NIGHT); const X=t('last',0,-4), S1=e('last',2); roof(C,{beam:f=>f<S1?1:f<S1+30?(Math.sin(f*1.7)>0?1:0.25):0.9,yaw:f=>lerp(-1.7,-2.1,sstep(C.f0,C.f1,f)),pitch:()=>-0.12});
+ last:{ set:'rooftop', cast:['marko','iskra'], world:{timeOfDay:'night',weather:'clear',horizon:'hills'}, build(C){ const {S,t,w,e}=C; C.mood(NIGHT); const X=t('last',0,-4), S1=e('last',2); roof(C,{beam:f=>f<S1?1:f<S1+30?1-0.55*sstep(S1,S1+8,f)*(1-sstep(S1+14,S1+30,f)):0.9,yaw:f=>lerp(-1.7,-2.1,sstep(C.f0,C.f1,f)),pitch:()=>-0.12});
    const words=['Не.','Вір.','Дівчинці.'], at=[w('dont','Не',-2),w('dont','Вір',-2),w('dont','Дівчинці',-2)];
    at.forEach((a,i)=>C.shake(a,0.3+0.1*i,8));
    C.actor('marko',{x:-0.6,z:0.1,F:-1,emo:[[C.f0,'surprised'],[at[1],'scared'],[at[2],'fear'],[X,'shock'],[S1+16,'fear']],do:[[C.f0,'chin',{F:-1}],[at[2]+8,'stand',{F:-1}],[at[2]+26,(P,A,f)=>({lean:-0.12,hl:[0.16,-A*0.5],hr:[-0.12,-A*0.7]}),{F:1,shake:1}]]});
