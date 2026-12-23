@@ -12,7 +12,7 @@ class Shot:
     name: str
     start: float
     keys: list
-    light: str = "noon"
+    light: object = "noon"  # a name from SUNS, (direction, dawn, storm), or a function of time returning that
     shadow: tuple = ((0, 0, 0), 24)
     sd: float = 0.145
     fast: tuple = ()
@@ -21,7 +21,7 @@ class Shot:
     spline: object = field(init=False, repr=False)
 
     def __post_init__(self):
-        if self.light not in SUNS or self.shadow[1] <= 0 or self.sd <= 0:
+        if (isinstance(self.light, str) and self.light not in SUNS) or self.shadow[1] <= 0 or self.sd <= 0:
             raise ValueError(f"{self.name}: invalid light, shadow size or smoothing")
         rows = []
         for t, p, q, f, *b in self.keys:

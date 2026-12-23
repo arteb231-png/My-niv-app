@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .camera import Shot
 from .characters import CharacterSpec
@@ -21,6 +21,10 @@ class Scene:
     signs: tuple = ()
     shader: str = ""
     sun: Callable | None = None  # t -> (direction, dawn, storm): a sun that moves inside one shot
+    glsl: dict = field(default_factory=dict)  # own shader parts: scene, surface, finish, spray_vert, spray
+    pages: tuple = ()  # equal H x W x 3 uint8 pictures for screens and signs (sampler2DArray pages)
+    window: Callable | None = None  # (t, shot name) -> name of the shot shown live in the `portal` texture
+    captions: Callable | None = None  # (frame, seconds, words): own captions instead of the engine's
 
     def __post_init__(self):
         if self.fps != 30 or self.audio_start < 0:
@@ -45,6 +49,9 @@ class Scene:
                 )
         raise ValueError(f"Unknown shot {name!r}")
 
+    def named(self, name):
+        return next(x for x in self.shots if x.name == name)
+
     def shot(self, f):
         return next(x for x in reversed(self.shots) if round(x.start * self.fps) <= f)
 
@@ -53,6 +60,7 @@ class Scene:
         m.eye = eye
         m.shot = shot.name
         m.air = Air()
+        m.table = None  # up to 32 x 32 x 4 floats for an own surface shader (sampler2D table)
         m.uniforms = dict(tm=t, normalBlend=0.61, glint=-10.0, flash=0.0, burst=(0.0, 0.0, 0.0), veil=0.0, veilColor=(0.9, 0.93, 1.0), veilRange=(4.6, 7.0))
         self.animate(m, t)
         return m

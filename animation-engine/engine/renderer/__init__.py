@@ -93,9 +93,11 @@ class Renderer:
 
         self.img, self.ct = target()
         self.final, _ = target()
+        own = scene.glsl
         src = _code("common.glsl").replace(
             "#scene",
-            scene.shader
+            own.get("scene")
+            or scene.shader
             or """
 void deform(inout vec3 p,inout vec3 n){}
 void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
@@ -105,22 +107,31 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         def program(vert, frag):
             return ctx.program(vertex_shader=src + vert, fragment_shader=src + frag)
 
-        self.model = program(_code("model.vert"), _code("model.frag").replace("#costume", _code("costume.glsl")))
-        self.post = program(quad, _code("finish.frag"))
-        self.sky = program(quad, "in vec2 uv;out vec4 color;void main(){color=vec4(sky(ray(uv)),360.);}")
+        self.model = program(_code("model.vert"), _code("model.frag").replace("#costume", _code("costume.glsl")).replace(
+            "#surface", own.get("surface", "vec4 surface(vec3 n,vec3 V,float dist){return vec4(1.,0.,1.,dist);}")))
+        self.post = program(quad, own.get("finish") or _code("finish.frag"))
+        self.sky = program(quad, "in vec2 uv;out vec4 color;void main(){color=vec4(SKY(ray(uv)),360.);}")
         self.flat = ctx.vertex_array(self.sky, [])
         self.fx = ctx.vertex_array(self.post, [])
-        self.snow = program(_code("spray.vert"), _code("spray.frag"))
+        self.snow = program(own.get("spray_vert") or _code("spray.vert"), own.get("spray") or _code("spray.frag"))
         self.drops = ctx.buffer(reserve=490000, dynamic=True)
         self.spray = ctx.vertex_array(self.snow, [(self.drops, "3f 4f /i", "center", "settings")])
         self.letters, self.field, self.signs = _textures(ctx, scene.signs)
         self.paint = ctx.texture((FIELDS, SLOTS), 4, dtype="f4")
         self.paint.filter = gl.NEAREST, gl.NEAREST
+        pages = np.stack(scene.pages) if len(scene.pages) else np.zeros((1, 4, 4, 3), "u1")
+        self.pages = ctx.texture_array((pages.shape[2], pages.shape[1], len(pages)), 3, np.ascontiguousarray(pages))
+        self.pages.build_mipmaps()
+        self.pages.anisotropy = 8.0
+        self.view = ctx.texture((width, self.h), 3)
+        self.view.build_mipmaps()
+        self.table = ctx.texture((32, 32), 4, dtype="f4")
+        self.table.filter = gl.NEAREST, gl.NEAREST
         self.signs.use(6)
         self.letters.use(1)
         self.field.use(2)
         depth = program(
-            "in vec3 pos; in float kind; void main(){gl_Position=(kind==3.||kind==77.||kind==78.)?vec4(0.,0.,2.,1.):vp*vec4(pos,1.);}",
+            "in vec3 pos; in float kind; void main(){gl_Position=(kind==3.||kind==77.||kind==78.||kind>=160.)?vec4(0.,0.,2.,1.):vp*vec4(pos,1.);}",
             "void main(){}",
         )
         self.depth = depth
@@ -151,7 +162,7 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         self.current = None
         for p in (self.model, self.sky, self.post, self.snow):
             _set_uniform(
-                p, letters=1, field=2, shade=3, actor=4, source=5, signs=6, paint_=7, texel=(1 / size[0], 1 / size[1])
+                p, letters=1, field=2, shade=3, actor=4, source=5, signs=6, paint_=7, pages=8, portal=9, table=10, texel=(1 / size[0], 1 / size[1])
             )
 
     def _select(self, shot):
@@ -159,7 +170,8 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
             return
         self.current = shot
         o, scale = shot.shadow
-        direction, self.dawn, self.storm = SUNS[shot.light]
+        light = shot.light(shot.start) if callable(shot.light) else shot.light
+        direction, self.dawn, self.storm = SUNS[light] if isinstance(light, str) else light
         self.light = unit(V(*direction))
         self.solar = sunlight(o, scale, self.light)
         self.ctx.enable(gl.DEPTH_TEST)
@@ -172,7 +184,7 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
 
     def _sun(self, t):
         """A scene with its own sun: aim it once per frame and redraw the shadows of the world round the lens."""
-        direction, self.dawn, self.storm = self.scene.sun(t)
+        direction, self.dawn, self.storm = (self.current.light if callable(self.current.light) else self.scene.sun)(t)
         self.light = unit(V(*direction))
         eye, basis, _, _, focus = project(self.current.spline(t))
         scale = self.current.shadow[1]
@@ -218,6 +230,11 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         args.update(m.uniforms)  # a scene may also ease light, storm and dawn through a hidden cut
         self.paint.write(_palette(m, self.scene.cast).tobytes())
         self.paint.use(7)
+        if m.table is not None:
+            self.table.write(np.ascontiguousarray(m.table, "f4").tobytes())
+        self.pages.use(8)
+        self.view.use(9)
+        self.table.use(10)
         _set_uniform(self.model, trace=False)
         self.elements = i.size if geom is not None else 0
         self.dynamic.use()
@@ -253,7 +270,9 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
                 self.drops.write(fl)
                 ctx.enable(gl.BLEND)
                 self.img.depth_mask = False
-                ctx.blend_func = gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE
+                # An own particle shader writes premultiplied colour, so it can also add pure light.
+                first = gl.ONE if self.scene.glsl.get("spray") else gl.SRC_ALPHA
+                ctx.blend_func = first, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE
                 _set_uniform(self.snow, **args)
                 self.spray.render(mode=gl.TRIANGLE_STRIP, vertices=4, instances=len(fl))
                 self.img.depth_mask = True
@@ -268,34 +287,57 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         self.fx.render(vertices=3)
         ctx.disable(gl.BLEND)
 
-    def draw(self, f, still=False):
+    def _count(self, shot, f, shutter, low, high, step=5.0):
+        """Shutter samples from how far the picture slides while the shutter is open, in pixels of a 1080 frame."""
+        a, b = (project(shot.spline((f + k * shutter) / self.scene.fps)) for k in (-0.5, 0.5))
+        eye, basis, lens, _, focus = a
+        q = np.array([(x, y, -1) for x in (-0.8, 0, 0.8) for y in (-0.8, 0, 0.8)]) * [0.5625 * lens, lens, 1]
+        p = np.vstack([eye + d * (q @ basis.T) for d in (focus, 2.5 * focus)])
+        q = [(np.c_[p, np.ones(len(p))] @ vp.T) for vp in (a[3], b[3])]
+        q = [w[:, :2] / np.maximum(w[:, 3:], 0.05) * (540, 960) for w in q]
+        return int(np.clip(np.ceil(np.percentile(np.linalg.norm(q[1] - q[0], axis=1), 70) / step), low, high))
+
+    def picture(self, f, still=False, shot=None):
+        """A graded frame without captions. `shot` overrides the edit: a screen may show another shot live."""
+        t = f / self.scene.fps
+        shot = shot or self.scene.shot(f)
+        other = self.scene.window and self.scene.window(t, shot.name)
+        if other:
+            image = self.picture(f, still, self.scene.named(other))
+            self.view.write(np.ascontiguousarray(image[::-1, :, ::-1]))
+            self.view.build_mipmaps()
         self.final.use()
         self.final.clear()
-        shot = self.scene.shot(f)
         self._select(shot)
-        if self.scene.sun:
-            self._sun(f / self.scene.fps)
-        quick = any(a <= f / self.scene.fps <= b for a, b in shot.fast)
-        rush = any(a <= f / self.scene.fps <= b for a, b in shot.rush)
+        if self.scene.sun or callable(shot.light):
+            self._sun(t)
+        quick = any(a <= t <= b for a, b in shot.fast)
+        rush = any(a <= t <= b for a, b in shot.rush)
         samples = (
             (10 if rush else 5 if quick else 2) if self.w == 540 else (20 if rush else 11 if quick else 5)
         )
         if self.w == 2160:
             samples *= 2
+        shutter = 0.253 if quick else 0.23
         if tune := os.environ.get("ENGINE_SAMPLES"):  # "2,5,10": normal, fast, rush. For software GL.
-            samples = int(tune.split(",")[2 if rush else 1 if quick else 0])
+            if tune.startswith("auto"):  # "auto,2,10": as many as the speed of the lens needs
+                low, high = map(int, tune.split(",")[1:])
+                shutter = 0.42
+                samples = self._count(shot, f, shutter, high if rush else (low + high) // 2 if quick else low, high)
+            else:
+                samples = int(tune.split(",")[2 if rush else 1 if quick else 0])
         if still:
             samples = 1
-        shutter = 0.253 if quick else 0.23
         for i in range(samples):
-            t = (f + ((i + 0.5) / samples - 0.5) * shutter) / self.scene.fps
-            self._exposure(t, 1.0 / samples)
+            self._exposure((f + ((i + 0.5) / samples - 0.5) * shutter) / self.scene.fps, 1.0 / samples)
         arr = np.frombuffer(self.final.read(components=3), dtype="u1").reshape(
             self.final.height, self.final.width, 3
         )
-        frame = cv.resize(arr, (self.w, self.h), interpolation=cv.INTER_AREA)[::-1, :, ::-1].copy()
+        return cv.resize(arr, (self.w, self.h), interpolation=cv.INTER_AREA)[::-1, :, ::-1].copy()
 
-        caption(frame, f / self.scene.fps + self.scene.audio_start, self.words)
+    def draw(self, f, still=False):
+        frame = self.picture(f, still)
+        (self.scene.captions or caption)(frame, f / self.scene.fps + self.scene.audio_start, self.words)
         return frame
 
     def _mask(self):

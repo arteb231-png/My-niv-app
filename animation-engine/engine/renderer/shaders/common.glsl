@@ -11,6 +11,15 @@ uniform float rimGain,glint,normalBlend;
 uniform float stars;       // 0..1: twinkling night sky
 uniform float clear;       // 0..1: how much of the distance haze is lifted
 
+uniform vec4 lampAt[16];   // point lights of a scene: position, reach
+uniform vec3 lampTint[16];
+uniform int lamps;
+uniform vec4 beamAt,beamDir;  // one cone of light: position and reach, direction and cosine of its edge
+uniform vec3 beamTint;
+uniform sampler2DArray pages; // pictures for screens and signs
+uniform sampler2D portal;     // another shot, live
+uniform sampler2D table;      // floats for own shaders, filled by Mesh.table
+
 #define sun light
 const vec3 air=vec3(.757,.868,1.);
 const vec3 gold=vec3(1.,.817,.53);
@@ -51,3 +60,6 @@ vec3 sky(vec3 d){
 }
 
 #scene
+#ifndef SKY
+#define SKY sky
+#endif

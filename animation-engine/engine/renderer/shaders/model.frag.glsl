@@ -20,6 +20,7 @@ float shadow(sampler2DShadow s,vec4 u,float spread,float bias){
         c+=texture(s,p+vec3(vec2(i,j)*spread,0.));
     return mix(c/9.,1.,smoothstep(.425,.497,max(abs(p.x-.5),abs(p.y-.5))));
 }
+#surface
 void main(){
     slot=k>=4&&k<=7?int(seedValue):0;
     v=seedValue;
@@ -31,6 +32,10 @@ void main(){
     }
     float snowShade=0.;
     float dist=length(eye-P);
+    if(k>=120){  // materials of the scene's own surface shader: colour and distance
+        color=trace?vec4(0.):surface(n,V,dist);
+        return;
+    }
     float nv=sat(dot(n,V)),nl=dot(n,light);
     float high=pow(sat(dot(normalize(V+light),n)),46.);
     vec3 col=ink;
