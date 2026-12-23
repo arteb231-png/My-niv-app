@@ -632,12 +632,14 @@ def car(m, p, yaw, colour, plate="plate1", kind=0):
     if kind:
         cab[:, 2] = [-3.7, -3.55, -3.35, -3.1, -2.7, -0.9]
     g = np.array([np.stack((sx * W / 2 * 0.97 * w, 0 * a + y, (z0 + z1) / 2 + np.sign(np.sin(a)) * np.abs(np.sin(a)) ** 0.45 * (z1 - z0) / 2), 1) for y, w, z0, z1 in cab])
-    m.add(g[::-1] @ R.T + p if False else g @ R.T + p, GLASS, C("#1b232c"), uv=g)
+    m.add(g @ R.T + p, GLASS, C("#1b232c"), uv=g)
     roof = g[3:] + V(0, 0.02, 0)
     m.add(roof @ R.T + p, PAINT, C(colour), uv=roof)
+    cx, cz = 0.7071 ** 0.42, 0.7071 ** 0.45  # the corners of the glass
     for e in (-1, 1):  # pillars
-        for z0, z1, y0, y1 in ((1.92, 0.34, 1.62, top - 0.06), (-0.75, -0.75, 1.62, top - 0.02), (cab[0, 2], cab[3, 2], 1.62, top - 0.06)):
-            _tube(m, [p + R @ V(e * W / 2 * 0.955, y0, z0), p + R @ V(e * W / 2 * 0.79, y1, z1)], [0.075, 0.075], PAINT, C(colour), n=7)
+        for f, w_ in ((1, cx), (-1, cx), (0, 0.985)):
+            _tube(m, [p + R @ V(e * W / 2 * 0.97 * w * w_, y, (z0 + z1) / 2 + f * cz * (z1 - z0) / 2) for y, w, z0, z1 in cab[:5]], [0.055, 0.060, 0.055, 0.050, 0.03], PAINT, C(colour), n=7)
+        m.rod(p + R @ V(e * (W / 2 - 0.10), 1.60, 1.36), p + R @ V(e * (W / 2 + 0.14), 1.72, 1.32), 0.035, PAINT, C(colour), 7)
         for z in (-2.35, 2.35):
             c = p + R @ V(e * (W / 2 - 0.13), 0.60, z)
             A = R @ roll(-e * pi / 2)

@@ -136,6 +136,8 @@ vec4 surface(vec3 n,vec3 V,float dist){
     float gloss=.06,ink_=1.,grit=texture(field,(P.xz+.48*P.yy)*.13).b-.5;
     if(k==160)return vec4(c*1.35,dist);                                       // a light, flat
     if(k==161){                                                               // a page on a screen: its own light
+        vec2 z=vec2(textureSize(pages,0).xy);z=abs(Q.xy-.5)*z-.5*z+100.;        // the glass has round corners
+        if(min(z.x,z.y)>0.&&length(z)>100.)discard;
         vec3 s=texture(pages,vec3(Q.x,1.-Q.y,floor(Q.z+.5))).rgb;
         vec3 r=reflect(-V,n);
         if(v<.999){
@@ -145,6 +147,15 @@ vec4 surface(vec3 n,vec3 V,float dist){
         }
         float g=smoothstep(.72,1.,dot(r,normalize(vec3(.35,.8,.45))));
         return vec4(s*1.10+.030+.10*g*(1.-lum(s)),dist);
+    }
+    if(k==165){                                                               // a drop of water: light gathers at the bottom, fire glows from below
+        vec3 a=normalize(cross(vec3(0.,1.,0.),V)),b=cross(V,a);vec3 m=vec3(dot(n,a),dot(n,b),dot(n,V));
+        vec3 o=mix(vec3(.10,.24,.52),vec3(.55,.84,1.12),smoothstep(-.35,.95,.55*m.z-.75*m.y));
+        o=mix(o,vec3(.05,.12,.30),smoothstep(.45,.10,m.z)*.7);
+        o+=vec3(1.,.42,.12)*.75*smoothstep(.50,.92,-m.y);
+        o=mix(o,vec3(1.35),smoothstep(.27,.20,length((m.xy-vec2(-.40,.38))*vec2(1.25,.72))));
+        o=mix(o,vec3(1.1),.8*smoothstep(.09,.05,length(m.xy-vec2(.38,-.52))));
+        return vec4(o,dist);
     }
     if(k==162)return vec4(texture(portal,vec2(Q.x,Q.y)).rgb,-dist);           // another shot, live: skips the grade
     float sh=drawn(shade,solar,P+.05*n,.00041,.0011);

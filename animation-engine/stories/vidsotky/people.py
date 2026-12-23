@@ -315,10 +315,10 @@ def person(m, k, p, yaw=0.0, lean=0.0, bank=0.0, twist=0.0, drop=0.0, shift=(0, 
         g = min(1, L / 0.74)
         spread_x, spread_z = abs(side[0]) / 2 * g, abs(side[2]) / 2 * g
         c0 = pel + up * 0.05 * s
-        path = lerp(c0, low_c, t[:, 0, None] if False else t)
+        path = lerp(c0, low_c, t)
         path = path[:, None, :]
         flare = k.hem or 0.10 + 0.10 * L
-        rx = lerp(0.222 * k.wide + 0.38 * k.belly * 0.8, 0.150 * k.wide + spread_x + flare, t) * s if False else (lerp(0.222 * k.wide + 0.3 * k.belly, 0.150 * k.wide + flare, t) * s + t * spread_x)
+        rx = lerp(0.222 * k.wide + 0.3 * k.belly, 0.150 * k.wide + flare, t) * s + t * spread_x
         rz = lerp(0.168 * k.wide + 0.4 * k.belly, 0.130 * k.wide + flare, t) * s + t * spread_z
         aa = a[None]
         f = 1 + folds(aa, t, k.s * 7 + sway * 3, 0.11)

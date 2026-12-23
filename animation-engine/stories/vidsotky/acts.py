@@ -120,18 +120,6 @@ def torch(m, L, w, R, t, seed=0.0, size=0.34, lamp=1.0, reach=9.0, up_=0.86, lit
     return f
 
 
-def rope(m, pts, r=0.028, c="#a88a5c", twist=60):
-    """A twisted cord."""
-    pts = np.asarray(pts, float)
-    _tube(m, pts, np.full(len(pts), r), CLOTH, C(c), n=9)
-    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
-    n = max(3, int(s[-1] * twist / 6))
-    q = np.stack([np.interp(np.linspace(0, s[-1], n), s, pts[:, j]) for j in range(3)], 1)
-    m.air  # noqa: B018 (the mesh always has air)
-    for x in q[1:-1:2]:
-        m.ball(x, r * 1.12, CLOTH, C(shade(c, 0.72)), eye3, 7, 5)
-
-
 def loop(m, c, R, rx, rz, r=0.028, turns=1, pitch=0.06, colour="#a88a5c", low=False):
     a = np.linspace(0, 2 * pi * turns, 9 * turns + 8)
     q = np.stack((rx * np.sin(a), pitch * a / (2 * pi) - pitch * turns / 2, rz * np.cos(a)), 1) @ R.T + c

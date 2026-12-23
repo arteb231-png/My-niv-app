@@ -19,6 +19,7 @@ SFX = dict(  # name: (seconds, loop, prompt)
     out=(1.3, 0, "Reversed glassy whoosh pulling out, airy, deep"),
     crow=(1.5, 0, "Single loud crow caw, close, dry"),
     height=(7, 1, "Wind blowing high above rooftops, low steady howl"),
+    crossbow=(1, 0, "Crossbow fires, sharp wooden snap and string twang, close, dry"),
     tooth=(1, 0, "Tooth yanked out, short wet pop with a small crunch"),
     groan=(2, 0, "Deep-voiced man grunts in pain, then exhales with relief"),
     clink=(1.5, 0, "Small hard tooth bouncing across a wooden board, four light ticks"),
