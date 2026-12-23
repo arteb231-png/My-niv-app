@@ -2803,7 +2803,7 @@ index 0000000..c8210f0
 +FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 +OTHER DEALINGS IN THE FONT SOFTWARE.
 diff --git a/engine/renderer/__init__.py b/engine/renderer/__init__.py
-index 17d4ace..de6913b 100644
+index 17d4ace..e13f92c 100644
 --- a/engine/renderer/__init__.py
 +++ b/engine/renderer/__init__.py
 @@ -51,10 +51,10 @@ def _textures(ctx, signs):
@@ -2830,6 +2830,15 @@ index 17d4ace..de6913b 100644
          draw(sign, (512, 108 + j * 216), label, 174)
      return letters, field, _load_texture(ctx, np.asarray(sign)[:, :, None])
  
+@@ -77,7 +77,7 @@ def _textures(ctx, signs):
+ class Renderer:
+     def __init__(self, scene, width=540, words=()):
+         self.scene = scene
+-        self.words = [w for w in words if w["s"] >= scene.audio_start]
++        self.words = [w for w in words if w["s"] >= scene.audio_start and any(c.isalnum() for c in w["w"])]  # a lone dash is no caption
+         self.w = width
+         self.h = width * 16 // 9
+         ctx = self.ctx = gl.create_standalone_context(require=330)
 @@ -92,6 +92,9 @@ class Renderer:
  
          self.img, self.ct = target()
@@ -2951,7 +2960,7 @@ index 17d4ace..de6913b 100644
              t = (f + ((i + 0.5) / samples - 0.5) * shutter) / self.scene.fps
              self._exposure(t, 1.0 / samples)
 diff --git a/engine/renderer/shaders/common.glsl b/engine/renderer/shaders/common.glsl
-index 322016b..61be7bc 100644
+index 322016b..ae13dcb 100644
 --- a/engine/renderer/shaders/common.glsl
 +++ b/engine/renderer/shaders/common.glsl
 @@ -21,7 +21,15 @@ float hash(vec2 p){
@@ -2971,7 +2980,12 @@ index 322016b..61be7bc 100644
      float h=d.y;
      vec3 col=mix(vec3(.937,.962,1.),vec3(.183,.618,.995),smoothstep(-.05,.435,h));
      col=mix(col,vec3(.029,.283,.826),smoothstep(.31,.98,h));
-@@ -35,4 +43,8 @@ vec3 sky(vec3 d){
+@@ -31,8 +39,12 @@ vec3 sky(vec3 d){
+             smoothstep(.605,.632,a)*smoothstep(.045,.16,h)*.86);
+     float l=length(d-sun);
+     col=mix(col,mix(vec3(1.09,.575,.328),vec3(.375,.32,.697),smoothstep(.08,.58,h)),dawn*.81);
+-    col=mix(col,vec3(.049,.098,.254)+.185*a,storm);
++    col=mix(col,vec3(.049,.098,.254)+.185*mix(.5,a,smoothstep(.03,.13,h)),storm);  // flat at the horizon, or the noise smears into stripes
      return col+(1.-storm)*gold*(.18*exp(-l*2.7)+.96*exp(-l*10.)+1.4*(1.-smoothstep(.059,.061,l)));
  }
  
@@ -3088,7 +3102,7 @@ index 0000000..57450df
 +    color=vec4(bloom,shafts);
 +}
 diff --git a/engine/renderer/shaders/model.frag.glsl b/engine/renderer/shaders/model.frag.glsl
-index 2fe8c33..a639421 100644
+index 2fe8c33..e7c4b63 100644
 --- a/engine/renderer/shaders/model.frag.glsl
 +++ b/engine/renderer/shaders/model.frag.glsl
 @@ -25,7 +25,7 @@ void main(){
@@ -3117,14 +3131,16 @@ index 2fe8c33..a639421 100644
          paint(col,k,P,n,nl,a,grit);
      }
      float fog=1.-exp(-mix(.0068,.00153,wide)*max(0.,dist-6.));
-@@ -252,7 +253,9 @@ void main(){
+@@ -252,7 +253,11 @@ void main(){
      }
      vec3 haze=mix(mix(air,vec3(1.,.745,.671),dawn*.69),vec3(.157,.261,.489),storm);
      haze=mix(haze,mix(vec3(.614,.645,1.),vec3(.214,.245,.521),storm),snowShade*.91);
 -    col=mix(col,haze,mix(fog,1.-exp(-.014*dist),storm));
 +    haze=mix(haze,murk.rgb,murk.a);
-+    if(space>.5)fog=0.;
-+    col=mix(col,haze,mix(mix(fog,1.-exp(-.014*dist),storm),1.-exp(-.021*max(0.,dist-7.)),murk.a));
++    if(space>.5||k==87)fog=0.;
++    // The Moon (87) and glowing things (89) shine through the night air.
++    if(k!=87&&k!=89&&k!=95)col=mix(col,haze,mix(mix(fog,1.-exp(-.014*dist),storm),1.-exp(-.021*max(0.,dist-7.)),murk.a));
++    else col=mix(col,haze,mix(0.,1.-exp(-.021*max(0.,dist-7.)),murk.a));
      if(k==20||k==24){
          col+=snowShade*vec3(-.044,-.026,.065)*dawn;
      }
