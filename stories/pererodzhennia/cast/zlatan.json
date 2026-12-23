@@ -1,0 +1,52 @@
+{
+ "name": "zlatan",
+ "body": {
+  "torso": 0.34,
+  "torsoW": 1.55,
+  "thigh": 0.23,
+  "shin": 0.22,
+  "limbW": 1.1
+ },
+ "head": {
+  "shape": "wide",
+  "skin": "#e8b48f",
+  "hair": {
+   "style": "short",
+   "color": "#1f1a1c"
+  }
+ },
+ "face": {
+  "eyes": "sleepy",
+  "brows": "brush",
+  "browColor": "#1f1a1c",
+  "blush": 0.7,
+  "extras": [
+   "goatee"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "jacket",
+   "color": "#6a1f3d",
+   "shirt": "#f7ead0"
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#2a2233"
+  },
+  "shoes": {
+   "type": "shoes",
+   "color": "#e3b01f"
+  }
+ },
+ "accessories": [
+  {
+   "type": "hat",
+   "color": "#2a2233"
+  },
+  {
+   "type": "sash",
+   "color": "#e3b01f"
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "name": "solomia",
+ "body": {
+  "torso": 0.27,
+  "torsoW": 0.9,
+  "thigh": 0.28,
+  "shin": 0.28
+ },
+ "head": {
+  "shape": "egg",
+  "skin": "#a86f4a",
+  "hair": {
+   "style": "long",
+   "color": "#241a1a"
+  }
+ },
+ "face": {
+  "eyes": "oval",
+  "brows": "thin",
+  "browColor": "#241a1a",
+  "blush": 0.8,
+  "extras": []
+ },
+ "clothes": {
+  "top": {
+   "type": "jacket",
+   "color": "#8a5cc0",
+   "shirt": "#fbe9f2"
+  },
+  "bottom": {
+   "type": "skirt",
+   "color": "#2f3350",
+   "length": 0.3,
+   "flare": 0.1
+  },
+  "shoes": {
+   "type": "boots",
+   "color": "#c9a06a"
+  }
+ },
+ "accessories": [
+  {
+   "type": "wreath",
+   "color": "#e2574c"
+  }
+ ]
+}

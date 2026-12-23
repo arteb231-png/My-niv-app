@@ -1,0 +1,54 @@
+{
+ "name": "kurier",
+ "body": {
+  "torso": 0.3,
+  "torsoW": 0.8,
+  "thigh": 0.31,
+  "shin": 0.31,
+  "upperArm": 0.22,
+  "foreArm": 0.22,
+  "limbW": 0.85
+ },
+ "head": {
+  "shape": "egg",
+  "skin": "#c98f63",
+  "hair": {
+   "style": "curls",
+   "color": "#2a1c18"
+  }
+ },
+ "face": {
+  "eyes": "oval",
+  "brows": "brush",
+  "browColor": "#2a1c18",
+  "blush": 0.6,
+  "extras": [
+   "beard-stubble"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "hoodie",
+   "color": "#d8573a"
+  },
+  "bottom": {
+   "type": "shorts",
+   "color": "#39424f"
+  },
+  "shoes": {
+   "type": "sneakers",
+   "color": "#f2efe6"
+  }
+ },
+ "accessories": [
+  {
+   "type": "backpack",
+   "color": "#e3b01f"
+  },
+  {
+   "type": "beanie",
+   "color": "#39424f",
+   "pom": false
+  }
+ ]
+}

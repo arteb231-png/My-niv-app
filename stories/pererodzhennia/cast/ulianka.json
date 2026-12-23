@@ -1,0 +1,56 @@
+{
+ "name": "ulianka",
+ "body": {
+  "torso": 0.23,
+  "torsoW": 0.95,
+  "thigh": 0.19,
+  "shin": 0.18,
+  "upperArm": 0.17,
+  "foreArm": 0.17,
+  "limbW": 0.9
+ },
+ "head": {
+  "shape": "circle",
+  "skin": "#f6d3b3",
+  "hair": {
+   "style": "bob",
+   "color": "#7a3b1e"
+  }
+ },
+ "face": {
+  "eyes": "button",
+  "brows": "thin",
+  "browColor": "#5a2c16",
+  "blush": 1.3,
+  "extras": [
+   "freckles"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "dress",
+   "color": "#f0c33c",
+   "pattern": {
+    "dots": "#fff6da",
+    "band": false,
+    "emblem": null,
+    "panel": false,
+    "cuffs": false
+   }
+  },
+  "bottom": {
+   "type": "none",
+   "color": "#f0c33c"
+  },
+  "shoes": {
+   "type": "boots",
+   "color": "#d2452f"
+  }
+ },
+ "accessories": [
+  {
+   "type": "scarf",
+   "color": "#1fa89a"
+  }
+ ]
+}

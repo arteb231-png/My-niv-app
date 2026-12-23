@@ -1,0 +1,52 @@
+{
+ "name": "bohdan",
+ "body": {
+  "torso": 0.33,
+  "torsoW": 1.2,
+  "thigh": 0.28,
+  "shin": 0.27
+ },
+ "head": {
+  "shape": "square",
+  "skin": "#d8a27a",
+  "hair": {
+   "style": "short",
+   "color": "#5b3a22"
+  }
+ },
+ "face": {
+  "eyes": "dot",
+  "brows": "bushy",
+  "browColor": "#5b3a22",
+  "blush": 0.8,
+  "extras": [
+   "beard"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "vyshyvanka",
+   "color": "#f4eee0",
+   "pattern": {
+    "panel": true,
+    "cuffs": true,
+    "band": false,
+    "emblem": null
+   }
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#2f4a63"
+  },
+  "shoes": {
+   "type": "boots",
+   "color": "#5a3d2a"
+  }
+ },
+ "accessories": [
+  {
+   "type": "beret",
+   "color": "#2f4a63"
+  }
+ ]
+}

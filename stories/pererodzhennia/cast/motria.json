@@ -1,0 +1,49 @@
+{
+ "name": "motria",
+ "body": {
+  "torso": 0.31,
+  "torsoW": 1.35,
+  "thigh": 0.21,
+  "shin": 0.2
+ },
+ "head": {
+  "shape": "bean",
+  "skin": "#eebf9d",
+  "hair": {
+   "style": "bun",
+   "color": "#a9583a"
+  }
+ },
+ "face": {
+  "eyes": "oval",
+  "brows": "thin",
+  "browColor": "#7a3d28",
+  "blush": 1.4,
+  "extras": [
+   "wrinkles"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "hoodie",
+   "color": "#5f7f3a"
+  },
+  "bottom": {
+   "type": "skirt",
+   "color": "#8c2f4a",
+   "length": 0.34,
+   "flare": 0.12
+  },
+  "shoes": {
+   "type": "boots",
+   "color": "#33302e"
+  }
+ },
+ "accessories": [
+  {
+   "type": "headscarf",
+   "color": "#e6783a",
+   "dots": "#fff0d2"
+  }
+ ]
+}
