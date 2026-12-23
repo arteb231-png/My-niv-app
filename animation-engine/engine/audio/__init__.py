@@ -108,6 +108,17 @@ def mix(scene, voice, frames, path):
         elif cue == "chime":
             for f in (1643, 2537, 4813):
                 note(at, f, 0.018, 0.081, 0.31)
+        elif cue == "splash":
+            rush(at, 0.075, 420, 5200, 0.05, 0.1, 0.004)
+            rush(at + 0.05, 0.16, 900, 7000, 0.02, -0.4, 0.03)
+            for j in range(5):
+                t = clock(0.09)
+                put(at + 0.07 + 0.055 * j, 0.05 * osc(t, r(380, 620) + 6200 * t) * gate(t, 0.004, 0.024), r(-0.6, 0.6))
+        elif cue == "bloop":
+            t = clock(0.22)
+            put(at, 0.085 * osc(t, 260 + 2600 * t) * gate(t, 0.006, 0.05))
+        elif cue == "whoosh":
+            passing(at, 1.3, 1900, 0.085)
         elif cue == "wind":
             for d in (-1, 1):
                 rush(at, 1.56, 108, 975, 0.012, d, 0.25)

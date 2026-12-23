@@ -199,8 +199,8 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
             dawn=self.dawn,
             wide=ease(12, 82, focus),
             rimGain=self.current.rim,
-            **m.uniforms,
         )
+        args.update(m.uniforms)  # a scene may also ease light, storm and dawn through a hidden cut
         self.paint.write(_palette(m, self.scene.cast).tobytes())
         self.paint.use(7)
         _set_uniform(self.model, trace=False)
