@@ -90,6 +90,7 @@ class Mesh:
         self.soles = []
         self.contacts = []
         self.materials = []
+        self.uncast = 0
 
     def add(self, p, k, c=0, n=None, uv=None, closed=True):
         if n is None:
@@ -114,6 +115,10 @@ class Mesh:
             shell = p + width * n
 
             self.add(shell, 3, n=n)
+
+    def no_shadow(self):
+        """Everything added so far stays visible but casts no shadow."""
+        self.uncast = sum(a.size for a in self.i)
 
     def pack(self):
         if not self.count:

@@ -20,6 +20,7 @@ class Scene:
     music: float = 1.0
     signs: tuple = ()
     shader: str = ""
+    sun: Callable | None = None  # t -> (direction, dawn, storm): a sun that moves inside one shot
 
     def __post_init__(self):
         if self.fps != 30 or self.audio_start < 0:

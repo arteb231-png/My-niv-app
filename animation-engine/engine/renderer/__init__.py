@@ -120,7 +120,7 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         self.letters.use(1)
         self.field.use(2)
         depth = program(
-            "in vec3 pos; in float kind; void main(){gl_Position=kind==3.?vec4(0.,0.,2.,1.):vp*vec4(pos,1.);}",
+            "in vec3 pos; in float kind; void main(){gl_Position=(kind==3.||kind==77.||kind==78.)?vec4(0.,0.,2.,1.):vp*vec4(pos,1.);}",
             "void main(){}",
         )
         self.depth = depth
@@ -170,6 +170,21 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
             self.land[1].render()
         _set_uniform(self.model, solar=self.solar.T)
 
+    def _sun(self, t):
+        """A scene with its own sun: aim it once per frame and redraw the shadows of the world round the lens."""
+        direction, self.dawn, self.storm = self.scene.sun(t)
+        self.light = unit(V(*direction))
+        eye, basis, _, _, focus = project(self.current.spline(t))
+        scale = self.current.shadow[1]
+        self.solar = sunlight(eye - basis[:, 2] * min(focus, 0.6 * scale), scale, self.light, self.static.width)
+        self.ctx.enable(gl.DEPTH_TEST)
+        self.static.use()
+        self.static.clear()
+        _set_uniform(self.depth, vp=self.solar.T)
+        if self.land:
+            self.land[1].render()
+        _set_uniform(self.model, solar=self.solar.T)
+
     def _exposure(self, t, weight):
         eye, basis, lens, vp, focus = project(self.current.spline(t))
         m = self.scene.geometry(t, eye, self.current)
@@ -210,7 +225,7 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         ctx.enable(gl.DEPTH_TEST)
         _set_uniform(self.depth, vp=loc.T)
         if geom is not None:
-            self.cast.render(vertices=i.size)
+            self.cast.render(vertices=i.size - m.uncast, first=m.uncast)
         self.img.use()
         self.img.clear()
         self.signs.use(6)
@@ -258,6 +273,8 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         self.final.clear()
         shot = self.scene.shot(f)
         self._select(shot)
+        if self.scene.sun:
+            self._sun(f / self.scene.fps)
         quick = any(a <= f / self.scene.fps <= b for a, b in shot.fast)
         rush = any(a <= f / self.scene.fps <= b for a, b in shot.rush)
         samples = (

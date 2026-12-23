@@ -99,7 +99,7 @@ void main(){
         float sh=1.;
         if(k!=21&&k!=43){
             sh=shadow(shade,solar*vec4(P,1.),.00041,.00063);
-            if(k==20||k==40||k==41||k==44||k==24)
+            if(k==20||k==40||k==41||k==44||k==24||k==76||k==77||k==79)
                 sh=min(sh,shadow(actor,localSun*vec4(P,1.),.00156,.00086));
         }
         if(k==20||k==24||k==40||k==43){
@@ -210,6 +210,7 @@ void main(){
                 col=mix(vec3(.969,.678,.376)*(.89+.11*cos(rings*107.)),wood,smoothstep(.132,.156,rings));
             }
             if(k==75)col=mix(vec3(.104,.163,.269),vec3(.124,.482,.49),.59+.24*sin(Q.y*55.));
+            if(k>=76&&k<=79)col=solid(v);   // 76 matte wall, 77 the same without a cast shadow, 78 flat ink, 79 indoor wall
             if(k==70)col=mix(vec3(.122,.16,.29),vec3(.39,.42,.55),.45+.32*sin(P.y*8.+a*.5)+.28*a);
             if(k==71)col=mix(vec3(.32,.54,.79),vec3(.93,.975,1.03),smoothstep(.19,.6,Q.y))+.09*grit;
             if(k==69){
@@ -220,15 +221,16 @@ void main(){
                 col=mix(vec3(.56,.722,.95),vec3(1.03,1.028,1.),smoothstep(-.49,.86,nl))+.09*grit;
                 if(v==1.)col*=.91+.084*smoothstep(1.52,3.67,Q.y);
             }
-            if(k!=72&&k!=73&&k!=71&&k!=69&&k!=46&&k!=52&&k!=61&&k!=68&&k!=48&&k!=65)
+            if(k!=72&&k!=73&&k!=71&&k!=69&&k!=46&&k!=52&&k!=61&&k!=68&&k!=48&&k!=65&&k!=78&&k!=79)
                 col*=mix(vec3(.378,.339,.529),vec3(1.17,1.059,.929),(.22+.78*smoothstep(-.15,.62,nl))*sh);
-            if(k!=48&&k!=65)col+=.067*grit;
+            if(k==79)col*=mix(vec3(.74,.71,.86),vec3(1.2,1.07,.93),(.1+.9*smoothstep(-.15,.62,nl))*sh);
+            if(k!=48&&k!=65&&k!=78)col+=.067*grit;
         }
         paint(col,k,P,n,nl,a,grit);
     }
     float fog=1.-exp(-mix(.0068,.00153,wide)*max(0.,dist-6.));
     if(k==21)fog=.42+.36*smoothstep(90.,275.,dist);
-    if(k>=20&&k!=20&&k!=24&&k!=43){
+    if(k>=20&&k!=20&&k!=24&&k!=43&&k!=78){
         col*=mix(vec3(1.),mix(vec3(.76,.727,.911),vec3(1.16,.914,.724),smoothstep(-.17,.48,nl)),dawn);
         col+=.046*(texture(field,(P.xy+P.zy*.62)*.084).r-.5);
     }
@@ -236,7 +238,7 @@ void main(){
         col*=mix(vec3(1.),vec3(1.076,.959,.879),dawn);
         col+=vec3(.035,.058,.094)*sat(n.y)*col;
     }
-    col*=mix(vec3(1.),k<20?vec3(.66,.745,.972):vec3(.249,.363,.647),storm);
+    if(k!=78)col*=mix(vec3(1.),k<20?vec3(.66,.745,.972):vec3(.249,.363,.647),storm);
     if(k==46)col+=vec3(1.91,.824,.103)*(.73+.34*dawn+.41*storm);
     if(k==72)col+=vec3(2.42,.77,.1)*(v==1.?1.:.53);
     if(k==34)col+=vec3(1.14,.55,.084)*(.75+.19*dawn);
@@ -244,7 +246,7 @@ void main(){
     if(k==52)col+=vec3(1.57,.82,.162);
     float radius=length(P-burst);
     float spill=flash*exp(-radius*.174)*(.79+.61*sat(dot(n,normalize(burst-P))));
-    col+=vec3(2.61,1.22,.243)*spill*(k==3?.045:k==4?.41:k<20?.66:1.);
+    if(k!=78)col+=vec3(2.61,1.22,.243)*spill*(k==3?.045:k==4?.41:k<20?.66:1.);
     if(k>=4&&k<20){
         vec3 strip=mix(mix(vec3(1.39,1.159,.758),vec3(1.73,1.051,.419),dawn),vec3(.574,1.23,1.84),storm);
         float intensity=k==4?smoothstep(.081,.16,nv):1.;
@@ -256,7 +258,7 @@ void main(){
     if(k==20||k==24){
         col+=snowShade*vec3(-.044,-.026,.065)*dawn;
     }
-    if((k==20||k==31||k==44||k==68)&&n.y>.56&&dist<140.){
+    if((k==20||k==31||k==44||k==68||k==76)&&n.y>.56&&dist<140.){
         float occlusion=0.;
         for(int i=0;i<count;i++){
             vec3 a=pads[2*i],d=pads[2*i+1]-a;

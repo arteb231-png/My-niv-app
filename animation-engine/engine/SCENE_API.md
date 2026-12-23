@@ -137,7 +137,7 @@ def particles(m, t, head, axes):
     particles = fx.pack()              # N×7 float32 array or None
 ~~~
 
-`Air.emit` also takes N×3 centers and broadcastable arrays. Kinds 0–3 mean flakes, powder, steam and smoke. `powder` takes normalized age in [0,1). The scene may update `m.uniforms` with `flash` (intensity), `burst` (world position), `tm` (shader clock), `normalBlend` or `glint`. `veil` (0–1) dissolves everything farther than `veilRange` (clear distance, full-mist distance) into `veilColor`: use it to hide a change of place while the hero stays in view. Optional `Scene(shader=...)` takes trusted GLSL defining `deform(inout vec3 p,inout vec3 n)` for terrain and `paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit)` for surfaces. See the flight's `slope.glsl` for both hooks.
+`Air.emit` also takes N×3 centers and broadcastable arrays. Kinds 0–3 mean flakes, powder, steam and smoke. `powder` takes normalized age in [0,1). The scene may update `m.uniforms` with `flash` (intensity), `burst` (world position), `tm` (shader clock), `normalBlend` or `glint`. `veil` (0–1) dissolves everything farther than `veilRange` (clear distance, full-mist distance) into `veilColor`: use it to hide a change of place while the hero stays in view. `Scene(sun=f)` with `f(t) -> (direction, dawn, storm)` moves the sun inside a shot; the shot's `shadow` half extent then follows the lens. `m.no_shadow()` in `animate` keeps everything added so far from casting a shadow. Optional `Scene(shader=...)` takes trusted GLSL defining `deform(inout vec3 p,inout vec3 n)` for terrain and `paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit)` for surfaces. See the flight's `slope.glsl` for both hooks.
 
 ## Geometry reference
 
@@ -163,7 +163,7 @@ m.shape(o, [.4,.4,.1], [0,1,2], 44, n=32, depth=.8)
 buffers = m.pack()                     # vertices and indices, or None
 ~~~
 
-`ball` takes radii. `box` takes full dimensions. `add` takes a rows×columns×3 surface and computes normals unless provided. `k` is the material number and `c` is its optional variation. Useful materials include 8 for limbs, 20 for terrain, 21 for mountains, 22 for bark, 23 for needles, 24 for snow, 25 for stone, 31 for cream, 32 for red, 34 for a lit window, 35 for navy, 38 for masonry, 43 for fragments, 44 for wood, 46 for warm light, 48 for brass and 49 for water. `signs=("LODGE","OPEN","CAFÉ")` supplies optional text for boxes 37 (along Z), 50 and 51 (along X).
+`ball` takes radii. `box` takes full dimensions. `add` takes a rows×columns×3 surface and computes normals unless provided. `k` is the material number and `c` is its optional variation. Useful materials include 8 for limbs, 20 for terrain, 21 for mountains, 22 for bark, 23 for needles, 24 for snow, 25 for stone, 31 for cream, 32 for red, 34 for a lit window, 35 for navy, 38 for masonry, 43 for fragments, 44 for wood, 46 for warm light, 48 for brass 49 for water, 76 for a matte wall whose colour is the packed seed and which takes cast shadows, 77 for the same without casting one, 78 for flat unlit colour, and 79 for an indoor wall with a softer shade. `signs=("LODGE","OPEN","CAFÉ")` supplies optional text for boxes 37 (along Z), 50 and 51 (along X).
 
 ## Review and pass criteria
 
