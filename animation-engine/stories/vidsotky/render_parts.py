@@ -1,4 +1,5 @@
-"""Resumable render for machines without a GPU: python render_parts.py WORKER WORKERS [SECONDS], then `join`. WIDTH=540 makes a draft."""
+"""Resumable render for machines without a GPU: python render_parts.py WORKER WORKERS [SECONDS], then `join`. WIDTH=540 makes a draft.
+Every worker takes the next piece nobody is making, so all of them finish together."""
 import json, os, runpy, subprocess, sys, time
 from pathlib import Path
 here = Path(__file__).resolve().parent
@@ -27,9 +28,27 @@ k, n = map(int, sys.argv[1:3])
 limit = float(sys.argv[3]) if len(sys.argv) > 3 else 1e9
 words = json.loads((here / "words.json").read_text(encoding="utf-8"))
 r, t0, done = Renderer(scene, W, words), time.time(), 0
-for a in list(starts)[k::n]:
+
+
+def mine(a):
+    """Take a piece: the name of its owner goes into a file that only one process can create."""
+    mark = parts / f"{a:05}.taken"
+    try:
+        os.kill(int(mark.read_text()), 0)
+        return False  # its owner is alive
+    except (OSError, ValueError):
+        mark.unlink(missing_ok=True)
+    try:
+        with open(mark, "x") as f:
+            f.write(str(os.getpid()))
+        return True
+    except FileExistsError:
+        return False
+
+
+for a in starts if limit > 1e8 else list(starts)[k::n]:
     dst = parts / f"{a:05}.mp4"
-    if dst.exists():
+    if dst.exists() or not mine(a):
         continue
     tmp = parts / f"{a:05}.tmp.mp4"
     p = subprocess.Popen([ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pixel_format", "bgr24", "-s", f"{W}x{W*16//9}", "-r", "30", "-i", "-", "-c:v", "libx264",
@@ -43,4 +62,5 @@ for a in list(starts)[k::n]:
     if p.wait():
         sys.exit("encode failed")
     tmp.replace(dst)
+    (parts / f"{a:05}.taken").unlink(missing_ok=True)
     print(f"{a} {(time.time()-t0)/done:.2f} s/frame", flush=True)

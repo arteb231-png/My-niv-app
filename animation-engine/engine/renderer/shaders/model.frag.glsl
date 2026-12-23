@@ -1,5 +1,9 @@
 in vec3 P,N,Q;
+#ifdef KIND                          // one material of a scene's own surface shader, everything else compiled away
+const int k=KIND;
+#else
 flat in int k;
+#endif
 flat in float seedValue;
 uniform bool trace;
 int slot;
@@ -11,7 +15,14 @@ float bar(vec2 p,vec2 a,vec2 b){
     vec2 d=b-a;
     return length(p-a-d*sat(dot(p-a,d)/dot(d,d)));
 }
+#ifdef KIND
+float oval(vec2 p,vec2 r){
+    float k=length(p/r);
+    return (k-1.)*min(r.x,r.y)*max(1.,k/max(.001,length(p/(r*r))*min(r.x,r.y)));
+}
+#else
 #costume
+#endif
 float shadow(sampler2DShadow s,vec4 u,float spread,float bias){
     vec3 p=.5+.5*u.xyz;p.z-=bias;
     if(any(greaterThan(abs(p.xy-.5),vec2(.498))))return 1.;
@@ -21,6 +32,9 @@ float shadow(sampler2DShadow s,vec4 u,float spread,float bias){
     return mix(c/9.,1.,smoothstep(.425,.497,max(abs(p.x-.5),abs(p.y-.5))));
 }
 #surface
+#ifdef KIND
+void main(){v=seedValue;color=surface(normalize(N),normalize(eye-P),length(eye-P));}
+#else
 void main(){
     slot=k>=4&&k<=7?int(seedValue):0;
     v=seedValue;
@@ -286,3 +300,4 @@ void main(){
         }
     }
 }
+#endif

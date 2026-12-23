@@ -387,8 +387,9 @@ def screen_xy(x, y):
     return (x / W - 0.5) * PW, (0.5 - y / H) * PH
 
 
-def phone(m, p, R, screen=LOW, live=None, cover=(), glow=1.0):
-    """R: x to the right on the screen, y up, z out of the glass. `live`: (x0, y0, x1, y1) in page pixels where another shot plays."""
+def phone(m, p, R, screen=LOW, live=None, cover=(), glow=1.0, card=None):
+    """R: x to the right on the screen, y up, z out of the glass. `live`: (x0, y0, x1, y1) in page pixels where another shot plays.
+    `card`: (page, how far 0..1, (x, y) in page pixels it grows from, live): the next page opens over this one, as apps do."""
     p = np.asarray(p, float)
     a = np.linspace(0, 2 * np.pi, 41)
     w, h, r = PW / 2 + 0.005, PH / 2 + 0.005, 0.022
@@ -406,6 +407,17 @@ def phone(m, p, R, screen=LOW, live=None, cover=(), glow=1.0):
     for box, c in cover:
         (x0, y1), (x1, y0) = screen_xy(box[0], box[1]), screen_xy(box[2], box[3])
         quad(m, p, R, x0, y0, x1, y1, PT + 0.0020, LIGHT, C(c), (0, 0, 1, 1, 0))
+
+    if card:
+        page_, k, spot, live_ = card
+        g = lerp(0.10, 1.0, k)
+        mid = lerp(np.array(spot, float), np.array((W / 2, H / 2)), k)
+        at = lambda x, y: screen_xy(*(mid + (np.array((x, y)) - (W / 2, H / 2)) * g))
+        (x0, y1), (x1, y0) = at(0, 0), at(W, H)
+        quad(m, p, R, x0, y0, x1, y1, PT + 0.0034, PAGE, glow, (0, 0, 1, 1, page_))
+        if live_:
+            (x0, y1), (x1, y0) = at(live_[0], live_[1]), at(live_[2], live_[3])
+            quad(m, p, R, x0, y0, x1, y1, PT + 0.0060, PORTAL, 0, (0, 0, 1, 1, 0))
 
 
 FULL = (0, (H - W * 16 / 9) / 2, W, (H + W * 16 / 9) / 2)  # the whole picture of another shot between the two bars

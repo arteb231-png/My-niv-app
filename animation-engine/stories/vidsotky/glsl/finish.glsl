@@ -6,7 +6,9 @@ uniform vec2 texel;
 uniform float pen,engraved,dim,warmth,veil,soft;   // ink outlines, 1 = black-and-white print, blackout, colour push, mist
 uniform vec3 veilColor;
 uniform vec2 veilRange;
+uniform int part,parts;              // which shutter sample this is and of how many: each looks through other points of the lens
 float far_(vec2 p){return abs(textureLod(source,p,0.).a);}
+float near_(vec2 p){return abs(texelFetch(source,ivec2(p/texel),0).a);}
 float inv(vec2 p){vec2 q=(p*2.-1.)*vec2(.5625,1.)*lens;return sqrt(1.+dot(q,q))/far_(p);}   // 1/z is linear on any plane
 float outline(vec2 p,float r){
     vec2 o=texel*r;float c=inv(p),e=0.;
@@ -21,28 +23,27 @@ void main(){
     if(center.a<0.){color=vec4(center.rgb,1.)*weight;return;}  // another shot, already finished
     vec3 c=center.rgb;
     float R=soft*blur*min(.020,.0058*abs(1.-focus/max(.02,center.a)));
-    vec2 bokeh=vec2(1.777778,1.)*R,r=vec2(.761,.649);
-    if(R>.00056){
-        float sum=1.;
-        for(int i=0;i<16;i++){
-            r=mat2(-.73737,.67549,-.67549,-.73737)*r;
-            vec2 o=r*sqrt((float(i)+.5)/16.)*bokeh;
-            vec4 val=textureLod(source,uv+o,max(0.,log2(R/texel.y*.41+.01)));
-            float w=mix(.055,1.,smoothstep(.85,.98,abs(val.a)/center.a))*(1.+dot(val.rgb,val.rgb)*.8);
-            c+=val.rgb*w;sum+=w;
-        }
-        c/=sum;
+    float turn=float(part)*2.39996,many=parts>3?7.:12.,at=(float(part)+.5)/float(max(1,parts));
+    vec2 bokeh=vec2(1.777778,1.)*R,r=mat2(cos(turn),sin(turn),-sin(turn),cos(turn))*vec2(.761,.649);
+    // Loops that start already finished cost nothing in software GL; an if() would not save the work.
+    float sum=1.,level=floor(max(0.,log2(R/texel.y*1.64/sqrt(many)+.01))+fract(at+.5));
+    for(float i=0.;i<(R>.00056?many:0.);i++){
+        r=mat2(-.73737,.67549,-.67549,-.73737)*r;
+        vec2 o=r*sqrt((i+at)/many)*bokeh;
+        vec4 val=textureLod(source,uv+o,level);
+        float w=mix(.055,1.,smoothstep(.85,.98,abs(val.a)/center.a))*(1.+dot(val.rgb,val.rgb)*.8);
+        c+=val.rgb*w;sum+=w;
     }
-    float occ=0.,depth=center.a;
-    if(depth<68.){
-        for(int i=0;i<12;i++){
-            r=mat2(-.73737,.67549,-.67549,-.73737)*r;
-            vec2 off=r*texel*exp2(mipOffset)*(3.+float(i)*1.6);
-            float dz=depth-far_(uv+off),radius=depth*lens*length(off)*2.;
-            occ+=smoothstep(.31,1.84,dz/radius)*(1.-smoothstep(.105,.61,dz));
-        }
-        c*=1.-vec3(.46,.42,.32)*occ/12.;
+    c/=sum;
+    float occ=0.,depth=center.a,looks=parts>3?6.:12.;
+    for(float i=0.;i<(depth<68.?looks:0.);i++){
+        r=mat2(-.73737,.67549,-.67549,-.73737)*r;
+        vec2 off=r*texel*exp2(mipOffset)*(3.+(i+at-.5)*19.2/looks);
+        float dz=depth-near_(uv+off),radius=depth*lens*length(off)*2.;
+        occ+=smoothstep(.31,1.84,dz/radius)*(1.-smoothstep(.105,.61,dz));
     }
+    occ*=12./looks;
+    c*=1.-vec3(.46,.42,.32)*occ/12.;
     float px=exp2(mipOffset)*mix(1.9,.95,smoothstep(4.,45.,depth));
     float edge=outline(uv,px),k0=.0030+.0011*px*lens;
     float ink_=smoothstep(k0*2.2,k0*6.5,edge)*pen*(1.-smoothstep(.0012,.0042,R))*smoothstep(330.,120.,depth);

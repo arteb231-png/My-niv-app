@@ -29,6 +29,16 @@ def _code(path):
     ).read_text(encoding="utf-8-sig")
 
 
+def _split(v, i):
+    """Triangles in the order of their material -> indices, [(material, first index, how many)]."""
+    t = i.reshape(-1, 3)
+    kinds = v[t[:, 0], 9].astype(int)
+    order = np.argsort(kinds, kind="stable")
+    k, at = np.unique(kinds[order], return_index=True)
+    ends = np.r_[at[1:], len(t)]
+    return t[order].ravel(), [(int(a), 3 * int(b), 3 * int(c - b)) for a, b, c in zip(k, at, ends)]
+
+
 def _set_uniform(p, **args):
     for k, v in args.items():
         if k not in p:
@@ -85,6 +95,8 @@ class Renderer:
         print(ctx.info["GL_RENDERER"], flush=True)
         size = {540: (810, 1440), 1080: (1350, 2400), 2160: (2700, 4800)}[width]
         scale = 2 if width == 2160 else 1
+        if os.environ.get("ENGINE_NATIVE"):  # no oversized picture: a quarter faster, edges a little rougher
+            size = (width, self.h)
 
         def target():
             tex = ctx.texture(size, 4, dtype="f2")
@@ -109,8 +121,15 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
 
         self.model = program(_code("model.vert"), _code("model.frag").replace("#costume", _code("costume.glsl")).replace(
             "#surface", own.get("surface", "vec4 surface(vec3 n,vec3 V,float dist){return vec4(1.,0.,1.,dist);}")))
+        # Software GL walks every branch of a big shader for every pixel. A film that draws only its own materials
+        # lists them in glsl["kinds"]: each gets a small program, and hidden surfaces are not shaded at all.
+        self.lean = {
+            k: program(_code("model.vert"), f"#define KIND {k}\n" + _code("model.frag").replace("#costume", "").replace("#surface", own["surface"]))
+            for k in own.get("kinds", ())
+        }
+        self.shaded = list(self.lean.values()) or [self.model]
         self.post = program(quad, own.get("finish") or _code("finish.frag"))
-        self.sky = program(quad, "in vec2 uv;out vec4 color;void main(){color=vec4(SKY(ray(uv)),360.);}")
+        self.sky = program(quad.replace("0.,1.)", "1.,1.)"), "in vec2 uv;out vec4 color;void main(){color=vec4(SKY(ray(uv)),360.);}")
         self.flat = ctx.vertex_array(self.sky, [])
         self.fx = ctx.vertex_array(self.post, [])
         self.snow = program(own.get("spray_vert") or _code("spray.vert"), own.get("spray") or _code("spray.frag"))
@@ -144,12 +163,24 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
                 ctx.vertex_array(depth, [(buf, "3f 24x f 4x", "pos", "kind")], idx),
             )
 
+        def by_kind(buf, idx):
+            return {
+                k: ctx.vertex_array(p, [(buf, "3f 3f 3f f f", "pos", "nrm", "uv3", "kind", "seed")], idx, skip_errors=True)
+                for k, p in self.lean.items()
+            }
+
         m = Mesh()
         scene.world(m)
-        self.land = meshes(*(ctx.buffer(a) for a in m.pack())) if m.count else None
+        world = m.pack()
+        self.land = meshes(*(ctx.buffer(a) for a in world)) if m.count else None
         self.buf = ctx.buffer(reserve=24_000_000, dynamic=True)
         self.idx = ctx.buffer(reserve=6_000_000, dynamic=True)
         self.people, self.cast = meshes(self.buf, self.idx)
+        if self.lean:
+            i, self.land_parts = _split(*world)
+            self.land_kinds = by_kind(ctx.buffer(world[0]), ctx.buffer(i))
+            self.sorted = ctx.buffer(reserve=6_000_000, dynamic=True)
+            self.people_kinds = by_kind(self.buf, self.sorted)
 
         def shadow(n):
             tex = ctx.depth_texture((n, n))
@@ -160,7 +191,7 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         self.dynamic, self.sh = shadow(2048 * scale)
         _set_uniform(self.post, mipOffset=float(scale - 1))
         self.current = None
-        for p in (self.model, self.sky, self.post, self.snow):
+        for p in (*self.shaded, self.sky, self.post, self.snow):
             _set_uniform(
                 p, letters=1, field=2, shade=3, actor=4, source=5, signs=6, paint_=7, pages=8, portal=9, table=10, texel=(1 / size[0], 1 / size[1])
             )
@@ -180,7 +211,8 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         _set_uniform(self.depth, vp=self.solar.T)
         if self.land:
             self.land[1].render()
-        _set_uniform(self.model, solar=self.solar.T)
+        for p in self.shaded:
+            _set_uniform(p, solar=self.solar.T)
 
     def _sun(self, t):
         """A scene with its own sun: aim it once per frame and redraw the shadows of the world round the lens."""
@@ -195,22 +227,33 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         _set_uniform(self.depth, vp=self.solar.T)
         if self.land:
             self.land[1].render()
-        _set_uniform(self.model, solar=self.solar.T)
+        for p in self.shaded:
+            _set_uniform(p, solar=self.solar.T)
 
-    def _exposure(self, t, weight):
+    def _exposure(self, t, weight, part=0, parts=1):
         eye, basis, lens, vp, focus = project(self.current.spline(t))
+        if parts > 1:  # every shutter sample also moves by a part of a pixel: smoother edges for free
+            x, y = (part + 0.5) / parts - 0.5, (part * 0.618034 + 0.25) % 1 - 0.5
+            vp = vp.copy()
+            vp[0] += 2 * x / self.img.width * vp[3]
+            vp[1] += 2 * y / self.img.height * vp[3]
         m = self.scene.geometry(t, eye, self.current)
         geom, flakes, soles = m.pack(), m.air.pack(), m.soles[:20]
         pads = np.zeros((40, 3), "f4")
         if soles:
             pads[: 2 * len(soles)] = np.reshape(soles, (-1, 3))
-        _set_uniform(self.model, pads=pads, count=len(soles))
+        for p in self.shaded:
+            _set_uniform(p, pads=pads, count=len(soles))
         if geom is not None:
             v, i = geom
             for buf, data in [(self.buf, v), (self.idx, i)]:
                 if data.nbytes > buf.size:
                     buf.orphan(data.nbytes)
                 buf.write(data)
+            if self.lean:
+                order, ranges_ = _split(v, i)
+                self.sorted.orphan(max(order.nbytes, self.sorted.size))
+                self.sorted.write(order)
         loc = sunlight(eye - basis[:, 2] * focus, 12.0, self.light, self.sh.width)
         ctx = self.ctx
 
@@ -226,6 +269,8 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
             dawn=self.dawn,
             wide=ease(12, 82, focus),
             rimGain=self.current.rim,
+            part=part,
+            parts=parts,
         )
         args.update(m.uniforms)  # a scene may also ease light, storm and dawn through a hidden cut
         self.paint.write(_palette(m, self.scene.cast).tobytes())
@@ -235,7 +280,8 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         self.pages.use(8)
         self.view.use(9)
         self.table.use(10)
-        _set_uniform(self.model, trace=False)
+        for p in self.shaded:
+            _set_uniform(p, trace=False)
         self.elements = i.size if geom is not None else 0
         self.dynamic.use()
         self.dynamic.clear()
@@ -250,15 +296,30 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         self.field.use(2)
         self.sun.use(3)
         self.sh.use(4)
-        ctx.disable(gl.DEPTH_TEST)
+        for p in self.shaded:
+            _set_uniform(p, **args)
+        if self.lean:  # distances first, pushed a hair back, then colour only where something is seen
+            self.img.color_mask = (False,) * 4
+            ctx.polygon_offset = 1.0, 1.0
+            _set_uniform(self.depth, vp=vp.T)
+            if self.land:
+                self.land[1].render()
+            if geom is not None:
+                self.cast.render(vertices=i.size)
+            ctx.polygon_offset = 0.0, 0.0
+            self.img.color_mask = (True,) * 4
+            for vaos, ranges in ((self.land_kinds, self.land_parts), (self.people_kinds, ranges_ if geom is not None else ())):
+                for k, first, n in ranges:
+                    vaos[k].render(vertices=n, first=first)
+        else:
+            if self.land:
+                self.land[0].render()
+            if geom is not None:
+                self.people.render(vertices=i.size)
+        ctx.depth_func = "<="  # the sky lies on the far plane: only what is still empty gets painted
         _set_uniform(self.sky, **args)
         self.flat.render(vertices=3)
-        ctx.enable(gl.DEPTH_TEST)
-        _set_uniform(self.model, **args)
-        if self.land:
-            self.land[0].render()
-        if geom is not None:
-            self.people.render(vertices=i.size)
+        ctx.depth_func = "<"
         if flakes is not None and flakes.size:
             z = (eye - flakes[:, :3]) @ basis[:, 2]
             flakes[:, 4] *= np.clip((z - 0.32) / (flakes[:, 3] * 1.3 + 0.38), 0, 1)
@@ -329,7 +390,7 @@ void paint(inout vec3 col,int k,vec3 p,vec3 n,float nl,float a,float grit){}
         if still:
             samples = 1
         for i in range(samples):
-            self._exposure((f + ((i + 0.5) / samples - 0.5) * shutter) / self.scene.fps, 1.0 / samples)
+            self._exposure((f + ((i + 0.5) / samples - 0.5) * shutter) / self.scene.fps, 1.0 / samples, i, samples)
         arr = np.frombuffer(self.final.read(components=3), dtype="u1").reshape(
             self.final.height, self.final.width, 3
         )

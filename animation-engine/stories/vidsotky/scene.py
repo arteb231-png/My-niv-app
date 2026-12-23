@@ -160,12 +160,20 @@ def page_xy(x, y):
 
 
 def quill_at(t):
-    """Which line is being written and how far."""
+    """Which line is being written, where the tip is and from where on the parchment is still blank."""
     n = [ph.old(ph.PEN).getlength(s) for _, _, s in ph.WRITE]
-    u = np.clip((t - WRITING[0]) / (WRITING[1] - WRITING[0]), 0, 1) * sum(n) * 0.86
-    i = 0 if u < n[0] else 1
-    x, y, _ = ph.WRITE[i]
-    return i, x + u - (n[0] if i else 0), y
+    (x0, y0, _), (x1, y1, _) = ph.WRITE
+    back = 0.15  # seconds for the hand to come back to the left edge
+    v = sum(n) * 0.86 / (WRITING[1] - WRITING[0] - back)
+    end = WRITING[0] + n[0] / v
+    if t < end:
+        x = x0 + v * max(0.0, t - WRITING[0])
+        return 0, x, y0, x + 8
+    if t < end + back:
+        k = ease(end, end + back, t)
+        return 1, lerp(x0 + n[0], x1, k), lerp(y0, y1, k), 100
+    x = x1 + v * (min(t, WRITING[1]) - end - back)
+    return 1, x, y1, x + 8
 
 
 def monk_writes(m, t, p=V(-3.7, 0, 2.6), yaw=2.25, close=False, face=None, leaf="now", eye=None):
@@ -175,7 +183,7 @@ def monk_writes(m, t, p=V(-3.7, 0, 2.6), yaw=2.25, close=False, face=None, leaf=
     b = at(0.02, 2.06, 0.62)
     T = A @ np.column_stack(((-1, 0, 0), (0, 0.62, 0.785), (0, 0.785, -0.62)))
     on = lambda x, y, z: b + T @ V(x, y, z)
-    line, px, py = quill_at(t) if leaf == "now" else (1, 700 + 60 * sin(t), 1000)
+    line, px, py, blank = quill_at(t) if leaf == "now" else (1, 700 + 60 * sin(t), 1000, 0)
     x, y = page_xy(px, py)
     q = on(x, y + 0.010 * abs(sin(t * 23)) * (WRITING[0] < t < WRITING[1]), 0.012)
     d = unit(T @ V(0.95, 0.16, 0.62))
@@ -192,7 +200,7 @@ def monk_writes(m, t, p=V(-3.7, 0, 2.6), yaw=2.25, close=False, face=None, leaf=
     if leaf == "now":  # blank parchment where nothing is written yet
         for i, (_, ly_, _) in enumerate(ph.WRITE):
             if i >= line:
-                xa = px + 8 if i == line else 100
+                xa = blank if i == line else 100
                 (x0, y1), (x1, y0) = page_xy(xa, ly_ - 58), page_xy(1012, ly_ + 58)
                 u0, v0, u1, v1, pg = ph.book_part("now")
                 f = lambda a, lo, hi: lerp(lo, hi, a)
@@ -263,11 +271,15 @@ CAM1 = fly([
     (7.30, (-5.95, 65.0, -36.1), (-8.7, 64.1, -31.6), 52, -1),
     (7.90, (-7.35, 64.9, -36.4), (-9.0, 64.1, -31.0), 50, 0),
     (8.12, (-5.8, 57.0, -31.0), (-2.6, 30.0, -8.0), 58, 2),
-    (8.27, (-2.1, 25.0, -13.0), (0.0, 4.0, 0.4), 60, 2),
-    (8.40, (-0.25, 0.60, 1.45), (0, 0, -0.1), 56, 0, at1),
-    (8.52, (0, 0.05, full(50) * 1.55), (0, 0, 0), 50, 0, at1),
-    (8.63, (0, 0.0, full(50) * 0.99), (0, 0, 0), 50, 0, at1),
-    (8.90, (0, 0.0, full(50) * 0.62), (0, 0, 0), 50, 0, at1),
+    # past the stake and the head, not through them; fitted so that the phone ends up in the middle
+    (8.25, (0.64, 18.85, -6.25), (-0.74, 3.73, -0.08), 60, 2),
+    (8.34, (0.81, 6.63, -0.13), (0.24, 3.39, 0.79), 58, 1),
+    (8.40, (0.44, 4.02, 0.83), (0.19, 3.46, 0.94), 55, 0),
+    (8.46, (0.17, 4.02, 0.61), (0.01, 3.43, 0.72), 52, 0),
+    (8.52, (0.14, 3.85, 0.30), (-0.13, 3.44, 0.81), 50, 0),
+    (8.58, (0.02, 3.61, 0.42), (-0.03, 3.52, 0.83), 50, 0),
+    (8.64, (-0.12, 3.46, 0.67), (-0.03, 3.48, 0.91), 50, 0),
+    (8.72, (0.05, 3.65, 0.50), (-0.02, 3.58, 0.85), 50, 0),
 ])
 
 
@@ -625,6 +637,19 @@ SWEEP = lambda a: 20.12 + 1.6 * (a + 1.05) / 2.1
 TYPED = "22 липня 1342"
 
 
+OPENS = 0.20  # a page opens in six frames
+PAGES4 = [  # from when, which page, what plays inside, where it grows from
+    (-9, ph.PARK, ph.FULL, None), (19.95, ph.LOW, None, (540, 1170)), (22.50, ph.LOW3, None, (540, 1170)), (25.62, ph.ECLIPSE, None, (540, 1500)), (27.42, ph.LOW2, None, (540, 1170)),
+    (28.40, ph.FIRE, None, None), (31.02, ph.CALL, None, (540, 1545)), (31.70, ph.LOW1, None, (540, 1170)), (36.20, ph.TYPE, None, None), (38.02, ph.ARTICLE, ph.ART, (948, 2132)),
+]
+
+
+def page_light(page):
+    """What the glass casts on the face: colour and strength."""
+    c = {ph.LOW: (0.95, 0.30, 0.26), ph.LOW3: (0.95, 0.30, 0.26), ph.LOW2: (0.95, 0.26, 0.24), ph.LOW1: (0.90, 0.24, 0.22)}.get(page, (0.62, 0.80, 1.05))
+    return c, 0.40 if c[2] < 0.5 else 0.80
+
+
 def typed_cover(text, t, a, b, y, size=62, x0=178, right=1020):
     n = int(np.clip((t - a) / (b - a), 0, 1) * len(text) + 0.001)
     x = x0 + ph.F(size, 500).getlength(text[:n])
@@ -680,36 +705,23 @@ def scene_pyre(m, L_, t, eye):
     sweep = lerp(-1.05, 1.05, sat((t - 20.12) / 1.6))
     on = ease(20.02, 20.10, t) * (1 - ease(21.85, 21.95, t))
     fc = feel(t, [(-9, "dread"), (19.95, "shout", dict(open=0.5)), (20.5, "grin", dict(open=0.12)), (22.2, "dread", dict(gy=-0.7)), (23.7, "focus"), (25.7, "awe", dict(open=0.2, gy=-0.6)), (26.4, "sour", dict(gy=-0.6)), (27.4, "fear", dict(gy=-0.6)), (28.4, "fear", dict(gy=-1.0, gx=-0.3)),
-                      (29.8, "focus", dict(bi=0.01)), (31.0, "sour", dict(gy=-0.6)), (31.7, "fear", dict(gy=-0.5)), (32.55, "dread", dict(lid=0.95)), (33.10, "calm", dict(lid=1.15, open=0.10)), (33.62, "awe", dict(lid=1.55, open=0.25)), (34.9, "awe", dict(gx=-0.6, open=0.3)), (36.2, "focus", dict(lid=1.1, frown=0.4)), (37.9, "awe", dict(gy=-0.6))], blinks=(22.9, 26.2, 32.95, 33.2))
+                      (29.8, "focus", dict(bi=0.01)), (31.0, "sour", dict(gy=-0.6)), (31.7, "fear", dict(gy=-0.5)), (32.55, "dread", dict(lid=0.95)), (33.10, "calm", dict(lid=1.15, open=0.10)), (33.62, "awe", dict(lid=1.55, open=0.25)), (34.9, "awe", dict(gx=-0.6, open=0.3)), (36.2, "focus", dict(lid=1.1, frown=0.4)), (37.9, "awe", dict(gy=-0.6))], blinks=(22.9, 26.2, 32.95))
     hd = lerp(-0.18, 0.03, ease(32.5, 33.2, t) * (1 - ease(35.8, 36.2, t)))
     hd = lerp(hd, 0.10, on)
     typing = tapping(TYPED, t, 36.62, 37.76) if t > 36 else tapping("ак загасити багаття", t, 28.9, 29.9) if 28.5 < t < 30.2 else None
     hero(m, t, V(0, PY, 0), P, R, fc, head=(lerp(0.0, 0.35 * sweep, on) - 0.30 * ease(34.6, 35.0, t) * (1 - ease(35.8, 36.1, t)), hd, 0.03 * sin(t * 1.3)), headless=near, tips=typing)
-    cover, live = [], None
-    if t < 19.95:
-        screen, live = ph.PARK, ph.FULL
-    elif t < 22.5:
-        screen = ph.LOW
-    elif t < 25.62:
-        screen = ph.LOW3
-    elif t < 27.42:
-        screen = ph.ECLIPSE
-    elif t < 28.4:
-        screen = ph.LOW2
-    elif t < 31.02:
-        screen = ph.FIRE
-    elif t < 31.70:
-        screen = ph.CALL
-    elif t < 36.2:
-        screen = ph.LOW1
-    elif t < 38.02:
-        screen = ph.TYPE
-        cover, _ = typed_cover(TYPED, t, 36.62, 37.76, 366)
-    else:
-        screen, live = ph.ARTICLE, ph.ART
-    ph.phone(m, P, R, screen, live, cover)
-    tint = {ph.LOW: (0.95, 0.30, 0.26), ph.LOW3: (0.95, 0.30, 0.26), ph.LOW2: (0.95, 0.26, 0.24), ph.LOW1: (0.90, 0.24, 0.22)}.get(screen, (0.62, 0.80, 1.05))
-    L_.add(P + R[:, 2] * 0.22, 2.0, tint, (0.40 if tint[2] < 0.5 else 0.80) * (1 - hid))
+    n = max(i for i, x in enumerate(PAGES4) if t >= x[0])
+    since, screen, live, _ = PAGES4[n]
+    cover = typed_cover(TYPED, t, 36.62, 37.76, 366)[0] if screen == ph.TYPE else []
+    k, card, was = 1.0, None, screen
+    if n and PAGES4[n][3] and t < since + OPENS:  # the next page grows out of the place the thumb has touched
+        k = 1 - (1 - (t - since) / OPENS) ** 3
+        card = (screen, k, PAGES4[n][3], live)
+        _, was, live, _ = PAGES4[n - 1]
+        cover = typed_cover(TYPED, t, 36.62, 37.76, 366)[0][:1] if was == ph.TYPE else []
+    ph.phone(m, P, R, was, live, cover, card=card)
+    tint, power = (lerp(np.array(a), np.array(b), k) for a, b in zip(page_light(was), page_light(screen)))
+    L_.add(P + R[:, 2] * 0.22, 2.0, tint, float(power) * (1 - hid))
     beam_uniform(m, P - R[:, 2] * 0.05, -R[:, 2] + V(0, -0.10, 0), 1.9 * on)
     if on > 0.01:  # the ray itself, seen in the smoke
         i = np.arange(26) / 26
@@ -937,7 +949,7 @@ def scene_night(m, L_, t, eye):
     P, R = pose5(t)
     turn_ = ease(47.9, 49.8, t)
     m.uniforms.update(mix_mood(NIGHT, dict(STORM, wet=0.0, skyHigh=(0.045, 0.05, 0.085), skyLow=(0.10, 0.10, 0.17), skyGlow=(0.2, 0.17, 0.22), ambUp=(0.24, 0.27, 0.40), ambDown=(0.13, 0.12, 0.16), sunTint=(0.10, 0.12, 0.2)), turn_), dim=1 - ease(41.55, 42.35, t), soft=0.4)
-    m.uniforms.update(clouds=1.0 * ease(48.0, 48.45, t))
+    m.uniforms.update(clouds=1.0 * ease(48.0, 48.45, t), bolt=1.6 * ease(50.02, 50.0667, t))
     pl.the_stake(m)
     near = np.linalg.norm(eye - V(0, 3.80, 0.06)) < 0.46
     fc = feel(t, [(-9, "dread"), (43.0, "fear", dict(gy=-0.9)), (44.3, "dread", dict(gy=0.6)), (46.0, "calm", dict(lid=0.85)), (46.7, "smug", dict(lid=0.80)), (47.08, "smug", dict(open=0.30, smirk=0.8)), (47.24, "smug", dict(open=0.10)), (47.40, "smug", dict(open=0.40, mw=0.040, smirk=0.5)), (47.62, "smug", dict(open=0.05)), (47.78, "peace"), (49.0, "grin", dict(gy=0.7))], fade=0.09, blinks=(45.95, 46.8))
@@ -1017,7 +1029,7 @@ ACTS["night"] = scene_night
 
 
 # ---------- 7. the sky breaks ----------
-BOLTS = (49.86, 50.72, 51.95, 53.25, 54.62, 55.62, 56.5)
+BOLTS = (50.05, 50.72, 51.95, 53.25, 54.62, 55.62, 56.5)
 RUN_T0, RUN_V = 51.55, 7.6
 RUNNERS = []
 _r7 = np.random.default_rng(33)
@@ -1045,15 +1057,17 @@ def runner(m, k, slot, p, t, u0, face, v=RUN_V, hands=None, low=False, **a):
 
 
 def scene_storm(m, L_, t, eye):
-    b = min(1.0, flashes(t, BOLTS))
+    b = min(1.0, flashes(t, BOLTS)) + 3.0 * exp(-max(0.0, t - 50.0667) / 0.028)  # the first one is blinding
     veil = ease(56.72, 57.14, t)
     m.uniforms.update(STORM, bolt=0.75 * b, soft=0.5, veil=veil, veilColor=tuple(lerp(V(0.22, 0.26, 0.31), V(0.80, 0.72, 0.68), ease(56.8, 57.2, t))), veilRange=(lerp(12, 0.05, veil), lerp(40, 0.6, veil)))
     X = -6.5 - ran(t)
     g = lambda x, z: pl.ground(x, z)
     for i, a in enumerate(BOLTS):
         if a <= t < a + 0.20:
-            aa, bb = ((V(-16, 130, -80), V(-9, 64, -31)), (V(60, 140, -120), V(40, 0, -90)), (V(-120, 150, 40), V(-150, 30, 20)), (V(30, 150, 30), V(12, 14, 12)), (V(-30, 150, 60), V(-36, 14, 40)), (V(70, 140, 20), V(50, 0, 10)), (V(-60, 150, -50), V(-80, 20, -40)))[i]
-            lightning(m, aa, bb, i + 3, 0.42 if i else 0.55)
+            aa, bb = (  # each one stands in the piece of sky the lens sees at that moment
+                (V(9, 162, -80), V(20, 97, -114)), (V(34, 142, -107), V(14, 90, -124)), (V(-120, 150, 40), V(-150, 30, 20)), (V(141, 58, -19), V(127, 14, -31)),
+                (V(102, 108, -22), V(112, 36, -33)), (V(108, 80, -22), V(112, 24, -10)), (V(114, 32, -30), V(109, 7, -19)))[i]
+            lightning(m, aa, bb, i + 3, 0.42 if i else 0.75)
     rain(m, eye, t, 1.0)
     splashes(m, eye, t, 1.0, g, n=170, span=24)
     first = t < 52.0
@@ -1344,7 +1358,7 @@ def animate(m, t):
 def window(t, name):
     if name == "hook" and t > 7.0:
         return "hall"
-    if name == "hall" and t > 14.9 or name == "pyre" and t < 19.95:
+    if name == "hall" and t > 14.9 or name == "pyre" and t < 19.95 + OPENS:
         return "park"
     if name == "pyre" and t >= 38.02:
         return "flood"
@@ -1354,4 +1368,4 @@ def window(t, name):
 g = lambda n: (here / f"glsl/{n}.glsl").read_text(encoding="utf-8")
 titles.check(WORDS)
 scene = Scene(length=L, shots=SHOTS, world=pl.world, animate=animate, pages=ph.pages(), window=window, captions=titles.draw,
-              glsl=dict(scene=g("scene"), surface=g("surface"), finish=g("finish"), spray_vert=g("spray_vert"), spray=g("spray")))
+              glsl=dict(kinds=(120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 132, 133, 134, 135, 136, 160, 161, 162, 164, 165), scene=g("scene"), surface=g("surface"), finish=g("finish"), spray_vert=g("spray_vert"), spray=g("spray")))
