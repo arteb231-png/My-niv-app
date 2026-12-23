@@ -4,6 +4,9 @@ uniform sampler2D source;
 uniform float focus,blur,weight;
 uniform vec2 texel;
 uniform float mipOffset;
+uniform float veil;       // 0..1: how much of the far picture is lost in mist
+uniform vec3 veilColor;
+uniform vec2 veilRange;   // clear up to x, all mist from y (distance from the lens)
 void main(){
     vec4 center=textureLod(source,uv,0.);
     vec3 c=center.rgb;
@@ -34,6 +37,7 @@ void main(){
         }
         c*=1.-vec3(.34,.306,.225)*occ/12.;
     }
+    if(veil>0.)c=mix(c,veilColor*(1.-.05*uv.y),veil*smoothstep(veilRange.x,veilRange.y,center.a));
     vec3 bloom=vec3(0.);
     for(int i=2;i<=7;i++){
         vec3 glow=textureLod(source,uv,float(i)+mipOffset).rgb;

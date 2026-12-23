@@ -262,6 +262,14 @@ def light_mix(t):
     return {}
 
 
+VEILS = ((16.8, 17.0, 17.32, 17.72), (20.36, 20.56, 20.7, 21.1), (33.22, 33.5, 33.86, 34.3), (40.2, 40.4, 40.8, 41.22))
+
+
+def veil(t):
+    """Mist that swallows the world round Kapa at the three cloud cuts (and as she drops out of the cloud at 20.6 s), then gives back another place."""
+    return max(ease(a, b, t) * (1 - ease(c, d, t)) for a, b, c, d in VEILS)
+
+
 # ---------- worlds ----------
 def ground2(x, z):
     """Ice valley: snow field, forest corridor, river canyon, spring meadow."""
@@ -492,7 +500,7 @@ def fill(m, eye, kind, r=7.0):
     m.ball(eye, r, kind, n=17, m=11)
 
 
-def streaks(m, t, o, v, k, s=1.0, n=26, seed=2):
+def streaks(m, t, o, v, k, s=1.0, n=26, seed=2, grow=1.0):
     """Bubbles or wisps rushing past Kapa; the same on both sides of a cut."""
     q = np.random.default_rng(seed).random((n, 4))
     f = unit(np.asarray(v, float))
@@ -505,7 +513,7 @@ def streaks(m, t, o, v, k, s=1.0, n=26, seed=2):
         h = sat(w @ d_ / (d_ @ d_))
         if h < .97 and np.linalg.norm(w - d_ * h) < .75 * s:  # not across her face
             continue
-        m.ball(o + p * s, (.05 + .12 * c) * s * sin(pi * u) * (ease(9.58, 9.72, t) if t < 10.5 else 1) + .001, k, 0 if k != DETAIL else ink("#c8f4ff"), n=9, m=7)
+        m.ball(o + p * s, (.05 + .12 * c) * s * sin(pi * u) * (ease(9.58, 9.72, t) if t < 10.5 else grow) + .001, k, 0 if k != DETAIL else ink("#c8f4ff"), n=9, m=7)
 
 
 def splash(m, o, age, s=1.0, c="#7fdcf5", n=18, power=1.0, ring=99):
@@ -634,7 +642,7 @@ def a_dino(m, t):
     if t < 10.78:
         kapa(m, o, facing(o, m.eye, .6) @ roll(-1.2 * ease(10.45, 10.7, t)), .6 - .2 * ease(10.6, 10.78, t), t, "joy" if t < 10.42 else "shock", arms=(1, 1), hat=None)
     elif t > 13.45:
-        gas = ease(15.0, 15.5, t)
+        gas = ease(15.0, 15.5, t) * (1 - ease(16.95, 17.22, t))
         md = pick(t, [(13, "shock"), (13.75, "strain"), (13.95, "meh"), (14.75, "happy"), (15.3, "joy")])
         land = max(0, t - 13.82)
         kapa(m, o, facing(o, m.eye, .45), .6 * (1 - .12 * gas), t, md, squash=.45 * np.exp(-6 * land) * cos(16 * land) * (t > 13.8), hat="leaf" if t < 15.6 else None, arms=(.1, .1) if t < 14.7 else (.9, .9),
@@ -649,12 +657,11 @@ def a_dino(m, t):
             for d in (-1, 1):
                 m.ball(c + V(.16 * d * cos(f), .16 * abs(sin(f)), 0), (.17, .02, .13), SOLID, ink("#ffd23f" if j % 2 else "#8d6bd6"), roll(d * f), 9, 6)
     # The cloud she is heading for.
-    if t > 14.9:
+    if t > 14.9 and veil(t) < .999:
         for j, (x, y, z, r) in enumerate(((23.4, 57, 6, 9.5), (40, 52, -14, 8), (4, 55, 26, 9), (0, 50, -20, 7))):
             cloud(m, O[1] + V(x, y, z), r, j)
-    if m.eye[1] > 48.6:
-        fill(m, m.eye, WHITE, 8)
-        streaks(m, t, o, (0, 1, 0), CLOUD, 1)
+    if veil(t) > 0:
+        streaks(m, t, o, (0, 1, 0), CLOUD, 1, grow=veil(t))
 
 
 def crowd():
@@ -686,16 +693,18 @@ def a_ice(m, t):
         fill(m, m.eye, WHITE, 14)
         k = ease(17.45, 17.9, t)
         if k < 1:
-            streaks(m, t, o, (0, 1, 0), CLOUD, 1)
+            streaks(m, t, o, (0, 1, 0), CLOUD, 1, grow=veil(t) * (t < 19))
         for j in range(16):  # soft walls
             a = j * 2.4
             m.ball(C + V(6.5 * cos(a), -2.6 + .42 * j, -4.5 + 3.6 * sin(a) - 1.0), 1.9 + .5 * sin(j), CLOUD, n=17, m=11)
         jolt = .12 * sin(9 * t) + .05 * sin(23 * t)
         if k > 0:
+            jolt += 3.2 * (1 - ease(17.5, 18.0, t))  # the rail comes down from above, already thick
             for x in (-2.6, 0, 2.6):  # handrail with straps
-                m.rod(C + V(x - 1.4, 2.2 + jolt, -1.2), C + V(x + 1.4, 2.2 + jolt, -1.2), .06 * k, SOLID, ink("#ffc62e"), 9)
+                m.rod(C + V(x - 1.4, 2.2 + jolt, -1.2), C + V(x + 1.4, 2.2 + jolt, -1.2), .06, SOLID, ink("#ffc62e"), 9)
             for x in (-1.95, 1.9):
                 m.rod(C + V(x, -2.4, -1.15), C + V(x, 2.2 + jolt, -1.2), .06 * k, SOLID, ink("#ffc62e"), 9)
+            jolt = .12 * sin(9 * t) + .05 * sin(23 * t)
             for j, (x, y, z, s) in enumerate(BUS):
                 squeeze = V(-.12 * np.sign(x), 0, .1) * sin(2.6 * t + j)
                 go = ease(20.35, 20.62, t)
@@ -708,14 +717,14 @@ def a_ice(m, t):
         kapa(m, o + up * jolt * .6, facing(o, m.eye, .5), .6, t, md, squash=-sq, arms=(1, 1) if t > 20.3 or t < 17.9 else (.1, .1))
         return
     # Below the cloud.
-    if t < 23.5:
+    if 21.1 < t < 23.5:
         for j, (x, y, z, r) in enumerate(((0, 62.5, 0, 9), (17, 60, -20, 9), (-19, 64, 12, 10), (-6, 58, 34, 8), (22, 56, 30, 9))):
             cloud(m, O[2] + V(x, y, z), r, j)
     if t < 22.2:
         for j, (x, y, z, s) in enumerate(BUS):
             p = D(t, 2) + V(1.6 * x, 1.7 * y - 1.5 * (j % 3), 1.6 * z) * (1 + 1.3 * ease(20.6, 22.0, t))
             f = ease(21.0 + .05 * j, 21.6 + .05 * j, t)
-            kapa(m, p, facing(p, m.eye, .8) @ roll(4 * (t - 20.6) * (-1) ** j * .5), s, t + j, "joy", arms=(1, 1), flake=f)
+            kapa(m, p, facing(p, m.eye, .8) @ roll(4 * (t - 20.6) * (-1) ** j * .5), s * (.02 + .98 * ease(20.64, 20.95, t)), t + j, "joy", arms=(1, 1), flake=f)
     itch = ease(25.6, 26.2, t) * (1 - ease(28.3, 28.6, t)) * (.55 + .45 * ease(27.8, 28.2, t))
     inhale = ease(28.35, 29.0, t) * (1 - ease(29.08, 29.2, t))
     boom = ease(29.1, 29.25, t) * (1 - ease(29.7, 30.4, t))
@@ -749,23 +758,18 @@ def a_ice(m, t):
             if p[1] > .3:
                 m.rod(p, p + v * (1.1 + c), .014, DETAIL, ink("#f4fbff"), 5)
     # Spring mist that hides the leap of twenty thousand years.
-    if t > 31.4:
+    if t > 31.4 and veil(t) < .999:
         for j, (x, y, z, r) in enumerate(((0, 12.3, 156, 9.5), (-13, 10, 163, 8), (14, 11, 165, 9), (0, 20, 170, 9))):
             cloud(m, O[2] + V(x, y, z), r, j + 9, flat=.8)
-    if m.eye[2] > 147.2:
-        fill(m, m.eye, WHITE, 9)
-        streaks(m, t, o, (0, -.03, 1), CLOUD, 1)
+    if veil(t) > 0:
+        streaks(m, t, o, (0, -.03, 1), CLOUD, 1, grow=veil(t))
 
 
 def a_stew(m, t):
     o = D(t, 3)
-    if t < 33.92 or t > 40.44:
-        fill(m, m.eye, WHITE, 9)
-        streaks(m, t, o, (0, -.03, 1) if t < 36 else (0, 1, 0), CLOUD, 1)
-    if t < 35.3:
-        for j, (x, y, z, r) in enumerate(((0, 12.6, -62, 8.5), (-13, 14, -66, 8), (14, 12, -64, 8))):
-            cloud(m, O[3] + V(x, y, z), r, j + 9, flat=.8)
-    if t > 39.6:
+    if veil(t) > 0:
+        streaks(m, t, o, (0, -.03, 1) if t < 36 else (0, 1, 0), CLOUD, 1, grow=veil(t))
+    if t > 39.6 and veil(t) < .999:
         for j, (x, y, z, r) in enumerate(((0, 33, 0, 8.5), (15, 31, 10, 8), (-16, 33, 6, 9))):
             cloud(m, O[3] + V(x, y, z), r, j, hollow=j == 0)
     cauldron(m, O[3] + V(0, 1.7, 0), t)
@@ -795,7 +799,7 @@ def a_stew(m, t):
         fly = t < 35.2
         kapa(m, o + up * .03 * sin(5 * t), facing(o, m.eye, .5) @ (roll(.12 * sin(8 * t)) if fly else eye3), .6, t, md, hat="scarf" if fly else "carrot" if t < 40.0 else None, arms=(1, 1) if fly or hot > .3 else (.15, .15 + .8 * (36.0 < t < 36.9)), blink=1 if min(abs(t - 36.9), abs(t - 38.6)) < .06 else 0, tint=0 if fly else .3 * (1 - hot))
     if t > 39.95:
-        mist(m, o - up * .4, t, .6 * ease(39.95, 40.15, t), 11, 1)
+        mist(m, o - up * .4, t, .6 * ease(39.95, 40.15, t) * (1 - ease(40.36, 40.54, t)) + .001, 11, 1)
     for j in range(8):  # sparks and stew steam
         u = (.55 * t + j / 8) % 1
         a = j * 2.4 + t
@@ -804,12 +808,8 @@ def a_stew(m, t):
 
 def a_rain(m, t):
     o = D(t, 4)
-    if m.eye[1] > 53.4:
-        fill(m, m.eye, WHITE, 9)
-        streaks(m, t, o, (0, 1, 0) if t < 40.7 else (0, -1, 0), CLOUD, 1)
-    if t < 41.6:
-        for j, (x, y, z, r) in enumerate(((0, 61, 0, 9), (16, 60, -18, 9), (-19, 63, 10, 10), (8, 62, 26, 9))):
-            cloud(m, O[4] + V(x, y, z), r, j, hollow=j == 0)
+    if veil(t) > 0:
+        streaks(m, t, o, (0, 1, 0), CLOUD, 1, grow=veil(t))
     r = np.random.default_rng(31).random((330, 4))
     if m.eye[1] < 56 and t < 42.2:
         q = (np.stack((r[:, 0] * 26, r[:, 1] * 26 - 30 * t, r[:, 2] * 26), 1) - m.eye) % 26 - 13 + m.eye
@@ -858,7 +858,7 @@ def a_home(m, t):
         jump = .3 * sin(pi * sat((t - 50.5) / .3))
         if t < 50.8:
             q = lerp(c, V(0, 2.1, .75), sink) + up * jump
-            kapa(m, q, facing(q, m.eye, .5) @ rot(2 * pi * ease(43.9, 44.5, t)), .6 * Q, t, md, squash=.35 * np.exp(-7 * max(0, t - 48.76)) * cos(18 * (t - 48.76)) * (t > 48.76), hat="lemon" if lem else None, arms=(1, 1) if t < 43.3 or 48.9 < t < 49.6 else (.15, .15 + .8 * (46.3 < t < 47.6)), blink=1 if min(abs(t - 45.1), abs(t - 48.0)) < .06 else 0)
+            kapa(m, q, facing(q, m.eye, .5) @ rot(2 * pi * ease(43.9, 44.5, t)), .6 * Q * (1 - .24 * ease(42.3, 42.42, t) * (1 - ease(42.66, 42.85, t))), t, md, squash=.35 * np.exp(-7 * max(0, t - 48.76)) * cos(18 * (t - 48.76)) * (t > 48.76), hat="lemon" if lem else None, arms=(1, 1) if t < 43.3 or 48.9 < t < 49.6 else (.15, .15 + .8 * (46.3 < t < 47.6)), blink=1 if min(abs(t - 45.1), abs(t - 48.0)) < .06 else 0)
     splash(m, cup_at(t) + V(0, .7, 0), 1.6 * (t - 50.76), .3, "#c9742c", power=.8, ring=.33)
     if 48.2 < t < 48.76:  # the lemon slice drops in
         u = (t - 48.2) / .56
@@ -919,6 +919,7 @@ ACTS = (a_tea, a_dino, a_ice, a_stew, a_rain, a_home)
 def animate(m, t):
     ACTS[NAMES.index(m.shot)](m, t)
     m.uniforms.update(light_mix(t))
+    m.uniforms.update(veil=veil(t))
 
 
 cues = [(.02, "pass"), (.1, "chime"), (2.5, "click"), (2.75, "rumble"), (3.72, "splash"), (3.95, "chime"), (5.6, "pass"), (7.05, "bloop"), (7.75, "chime"), (8.0, "chime"), (9.0, "whoosh"), (9.42, "splash"),

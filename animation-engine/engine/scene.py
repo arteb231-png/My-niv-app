@@ -52,6 +52,6 @@ class Scene:
         m.eye = eye
         m.shot = shot.name
         m.air = Air()
-        m.uniforms = dict(tm=t, normalBlend=0.61, glint=-10.0, flash=0.0, burst=(0.0, 0.0, 0.0))
+        m.uniforms = dict(tm=t, normalBlend=0.61, glint=-10.0, flash=0.0, burst=(0.0, 0.0, 0.0), veil=0.0, veilColor=(0.9, 0.93, 1.0), veilRange=(4.6, 7.0))
         self.animate(m, t)
         return m
