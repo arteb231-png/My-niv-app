@@ -1,6 +1,7 @@
 """Збирання фільму: рендер шматками, титри, кольорокорекція, звук.
 
   python build.py still 1.2 3.4 ...      кадри для перевірки -> out/grid.jpg
+  python build.py join                  шматки + out/mix.wav -> out/dribnyi-shryft-draft.mp4
   python build.py work                  рендер шматків, яких ще немає (можна кількома процесами одразу)
 """
 import json
@@ -198,6 +199,8 @@ def main():
     args = [a for a in args if a != "--1080"]
     out = HERE / "out"
     (out / "parts").mkdir(parents=True, exist_ok=True)
+    if cmd == "join":
+        return join(out, size)
     r = Renderer(film.scene, size)
     if cmd == "still":
         t0 = time.time()
@@ -221,6 +224,19 @@ def main():
 
 
 FRAMES, CHUNK = round(film.LENGTH * 30), 63
+
+
+def join(out, size):
+    parts = [out / "parts" / f"{size}_{a:05d}.mp4" for a in range(0, FRAMES, CHUNK)]
+    missing = [p.name for p in parts if not p.exists()]
+    if missing:
+        raise SystemExit(f"Бракує шматків: {missing}")
+    (out / "parts.txt").write_text("".join(f"file '{p}'\n" for p in parts))
+    dest = out / f"dribnyi-shryft-{'final' if size == 1080 else 'draft'}.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(out / "parts.txt"), "-i", str(out / "mix.wav"), "-map", "0:v", "-map", "1:a",
+                    "-c:v", "libx264", "-preset", "slow", "-crf", "19", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+                    "-c:a", "aac", "-b:a", "256k", "-t", str(film.LENGTH), "-movflags", "+faststart", str(dest)], check=True)
+    print(dest, f"{dest.stat().st_size / 1e6:.1f} МБ")
 
 
 def part(r, a, b, dest):
