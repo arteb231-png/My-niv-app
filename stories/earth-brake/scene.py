@@ -577,14 +577,14 @@ LANDED = 50.12
 def act_crash(m, t):
     snowfall(m, t)
     s = t - HIT
-    swing = ease(0.0, 0.1, s) * (1 + 0.16 * sin(16 * s) * np.exp(-3 * max(s, 0)))
+    swing = ease(-0.12, 0.03, s) * (1 + 0.16 * sin(16 * s) * np.exp(-3 * max(s, 0)))
     door(m, HINGE, 0.35, swing)
     drift(m)
     puff = 0.12 * gesture(t, HIT, HIT + 0.7)
     tea(m, t, gesture(t, 48.8, 49.6) + 0.0, face=mood(t, [(48, "smile"), (49.72, "neutral"), (50.6, "smug")], blinks=(49.75, 51.2)))
     a, b = HINGE + V(-0.6, 2.2, -0.9), DRIFT + V(-0.38, 1.12, -0.05)
     u = sat(s / (LANDED - HIT))
-    if s > -0.03:
+    if s > 0.045:  # not before the door is out of the way
         p = lerp(a, b, u) + up * 1.1 * sin(pi * u)
         ang = lerp(1.35, 2.62, ease(0.45, 1.0, u))
         kick = 1.0 if u < 1 else 0.75 * (0.35 + gesture(t, LANDED, LANDED + 1.9))
