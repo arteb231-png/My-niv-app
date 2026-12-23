@@ -105,6 +105,14 @@ def mix(scene, voice, frames, path):
             passing(at, 0.76, 1124, 0.049)
         elif cue == "thump":
             thump(at, 0.156)
+        elif cue == "stomp":  # a rubber boot on a wooden step
+            t = clock(0.7)
+            put(at, 0.07 * (osc(t, 62 + 120 * np.exp(-34 * t)) + 0.2 * band(t, 60, 420)) * gate(t, 0.0013, 0.1), r(-0.25, 0.25))
+            note(at, 420, 0.012, 0.02)
+        elif cue == "fall":  # something drops from very high up: a slide whistle
+            t = clock(1.6)
+            u = t / 1.6
+            put(at, 0.045 * osc(t, 1750 - 1250 * u**1.4 + 18 * np.sin(38 * t)) * np.sin(pi * np.minimum(1, u * 6) / 2) * (1 - u**6), 0.2)
         elif cue == "chime":
             for f in (1643, 2537, 4813):
                 note(at, f, 0.018, 0.081, 0.31)

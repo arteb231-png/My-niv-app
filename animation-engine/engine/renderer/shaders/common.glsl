@@ -8,6 +8,8 @@ uniform sampler2D field,letters;
 uniform sampler2DShadow shade,actor;
 uniform vec3 light,burst;
 uniform float rimGain,glint,normalBlend;
+uniform float stars;       // 0..1: twinkling night sky
+uniform float clear;       // 0..1: how much of the distance haze is lifted
 
 #define sun light
 const vec3 air=vec3(.757,.868,1.);
@@ -22,16 +24,29 @@ float hash(vec2 p){
     return fract((q.x+q.y)*q.z);
 }
 vec3 sky(vec3 d){
-    float h=d.y;
+    float h=d.y,night=0.;
     vec3 col=mix(vec3(.937,.962,1.),vec3(.183,.618,.995),smoothstep(-.05,.435,h));
     col=mix(col,vec3(.029,.283,.826),smoothstep(.31,.98,h));
     vec2 p=d.xz/max(h,.025);
     float a=noise(p*.107+tm*.0019)*.69+noise(p*.23)*.23+noise(p*.48)*.08;
     col=mix(col,mix(vec3(.796,.883,1.),vec3(1.09,1.074,1.02),smoothstep(.607,.712,a)),
             smoothstep(.605,.632,a)*smoothstep(.045,.16,h)*.86);
+    if(stars>0.){
+        vec3 q=d*27.,c=floor(q),f=fract(q)-.5;
+        float r=hash(c.xy+c.z*17.3),s=hash(c.yz+c.x*7.1);
+        vec3 g=f-.55*(vec3(s,fract(s*31.7),fract(s*97.3))-.5);
+        night=stars*step(.90,r)*exp(-dot(g,g)*mix(330.,60.,sq(fract(r*331.))))*(.75+.25*sin(tm*2.2+s*40.))*smoothstep(-.02,.12,h);
+    }
     float l=length(d-sun);
     col=mix(col,mix(vec3(1.09,.575,.328),vec3(.375,.32,.697),smoothstep(.08,.58,h)),dawn*.81);
     col=mix(col,vec3(.049,.098,.254)+.185*a,storm);
+    if(stars>0.){  // a clean painted night: violet at the horizon, deep blue overhead, thin clouds high up
+        float w=smoothstep(.10,.45,h);
+        vec3 n=mix(vec3(.33,.27,.58),vec3(.12,.15,.42),smoothstep(-.12,.30,h));
+        n=mix(n,vec3(.045,.075,.26),smoothstep(.25,.95,h))+vec3(.10,.10,.17)*smoothstep(.56,.75,a)*w;
+        col=mix(col,n,stars*storm);
+    }
+    col+=night*vec3(1.45,1.35,1.10);
     return col+(1.-storm)*gold*(.18*exp(-l*2.7)+.96*exp(-l*10.)+1.4*(1.-smoothstep(.059,.061,l)));
 }
 

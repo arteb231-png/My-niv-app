@@ -60,13 +60,14 @@ void main(){
             if(k==4){
                 float key=smoothstep(-.49,.32,sweep+.05);
                 vec3 shadowTint=mix(vec3(.368,.364,.562),vec3(.432,.302,.459),dawn);
+                shadowTint=mix(shadowTint,vec3(.70,.60,.72),clear*storm);
                 vec3 keyTint=mix(vec3(1.09,1.016,.93),vec3(1.19,.996,.76),dawn);
                 // Soft shade under a hat brim or fringe, then pen hatching on the shaded cheek.
                 float brim=pal(22).z>0.?smoothstep(.07,.105,Q.y):0.;
                 col*=mix(shadowTint,keyTint,key)*mix(vec3(1.),vec3(.8,.77,.88),brim);
                 float across=fract((Q.x*.62-Q.y*.36-.2*Q.z)*42.);
                 float pen=smoothstep(.12,.07,abs(across-.5))*smoothstep(.34,.12,key)*smoothstep(.17,.09,abs(Q.y+.03))*smoothstep(.1,.13,length(Q.xy));
-                col=mix(col,ink,.7*pen*smoothstep(9.,5.,dist*lens));
+                col=mix(col,ink,(.7-.45*clear*storm)*pen*smoothstep(9.,5.,dist*lens));
                 col+=vec3(.079,.081,.123)*sat(-n.y)*col;
                 col=mix(col,pal(19).rgb,1.-smoothstep(.042,.104,nv));
             }else{
@@ -210,7 +211,7 @@ void main(){
                 col=mix(vec3(.969,.678,.376)*(.89+.11*cos(rings*107.)),wood,smoothstep(.132,.156,rings));
             }
             if(k==75)col=mix(vec3(.104,.163,.269),vec3(.124,.482,.49),.59+.24*sin(Q.y*55.));
-            if(k>=76&&k<=79)col=solid(v);   // 76 matte wall, 77 the same without a cast shadow, 78 flat ink, 79 indoor wall
+            if(k>=76&&k<=79||k>=100)col=solid(v);   // 76 matte wall, 77 the same without a cast shadow, 78 flat ink, 79 indoor wall
             if(k==70)col=mix(vec3(.122,.16,.29),vec3(.39,.42,.55),.45+.32*sin(P.y*8.+a*.5)+.28*a);
             if(k==71)col=mix(vec3(.32,.54,.79),vec3(.93,.975,1.03),smoothstep(.19,.6,Q.y))+.09*grit;
             if(k==69){
@@ -221,7 +222,7 @@ void main(){
                 col=mix(vec3(.56,.722,.95),vec3(1.03,1.028,1.),smoothstep(-.49,.86,nl))+.09*grit;
                 if(v==1.)col*=.91+.084*smoothstep(1.52,3.67,Q.y);
             }
-            if(k!=72&&k!=73&&k!=71&&k!=69&&k!=46&&k!=52&&k!=61&&k!=68&&k!=48&&k!=65&&k!=78&&k!=79)
+            if(k<100&&k!=72&&k!=73&&k!=71&&k!=69&&k!=46&&k!=52&&k!=61&&k!=68&&k!=48&&k!=65&&k!=78&&k!=79)
                 col*=mix(vec3(.378,.339,.529),vec3(1.17,1.059,.929),(.22+.78*smoothstep(-.15,.62,nl))*sh);
             if(k==79)col*=mix(vec3(.74,.71,.86),vec3(1.2,1.07,.93),(.1+.9*smoothstep(-.15,.62,nl))*sh);
             if(k!=48&&k!=65&&k!=78)col+=.067*grit;
@@ -238,7 +239,7 @@ void main(){
         col*=mix(vec3(1.),vec3(1.076,.959,.879),dawn);
         col+=vec3(.035,.058,.094)*sat(n.y)*col;
     }
-    if(k!=78)col*=mix(vec3(1.),k<20?vec3(.66,.745,.972):vec3(.249,.363,.647),storm);
+    if(k!=78&&k<100)col*=mix(vec3(1.),k<20?mix(vec3(.66,.745,.972),vec3(.97,.93,.96),clear):vec3(.249,.363,.647),storm);
     if(k==46)col+=vec3(1.91,.824,.103)*(.73+.34*dawn+.41*storm);
     if(k==72)col+=vec3(2.42,.77,.1)*(v==1.?1.:.53);
     if(k==34)col+=vec3(1.14,.55,.084)*(.75+.19*dawn);
@@ -246,7 +247,7 @@ void main(){
     if(k==52)col+=vec3(1.57,.82,.162);
     float radius=length(P-burst);
     float spill=flash*exp(-radius*.174)*(.79+.61*sat(dot(n,normalize(burst-P))));
-    if(k!=78)col+=vec3(2.61,1.22,.243)*spill*(k==3?.045:k==4?.41:k<20?.66:1.);
+    if(k!=78&&k<100)col+=vec3(2.61,1.22,.243)*spill*(k==3?.045:k==4?.41:k<20?.66:1.);
     if(k>=4&&k<20){
         vec3 strip=mix(mix(vec3(1.39,1.159,.758),vec3(1.73,1.051,.419),dawn),vec3(.574,1.23,1.84),storm);
         float intensity=k==4?smoothstep(.081,.16,nv):1.;
@@ -254,7 +255,7 @@ void main(){
     }
     vec3 haze=mix(mix(air,vec3(1.,.745,.671),dawn*.69),vec3(.157,.261,.489),storm);
     haze=mix(haze,mix(vec3(.614,.645,1.),vec3(.214,.245,.521),storm),snowShade*.91);
-    col=mix(col,haze,mix(fog,1.-exp(-.014*dist),storm));
+    col=mix(col,haze,mix(fog,1.-exp(-.014*dist),storm)*(1.-clear)*(k>=100?.4:1.));  // 100 and up: things with a light of their own
     if(k==20||k==24){
         col+=snowShade*vec3(-.044,-.026,.065)*dawn;
     }
