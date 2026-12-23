@@ -62,6 +62,7 @@ def tile(g, on):
 
 
 def draw(frame, t, words):
+    t = max(t, words[0]["s"] + 0.10)  # the first line stands in the very first frame: it is also the cover of the film
     g = next((i for i in reversed(range(len(GROUPS))) if words[GROUPS[i][0][1]]["s"] <= t + 0.016), None)
     if g is None:
         return

@@ -31,19 +31,20 @@ r, t0, done = Renderer(scene, W, words), time.time(), 0
 
 
 def mine(a):
-    """Take a piece: the name of its owner goes into a file that only one process can create."""
-    mark = parts / f"{a:05}.taken"
-    try:
-        os.kill(int(mark.read_text()), 0)
-        return False  # its owner is alive
-    except (OSError, ValueError):
-        mark.unlink(missing_ok=True)
-    try:
-        with open(mark, "x") as f:
-            f.write(str(os.getpid()))
-        return True
-    except FileExistsError:
-        return False
+    """Take a piece: a file with the owner's process id, which only one process can put in place."""
+    mark, me = parts / f"{a:05}.taken", parts / f"{os.getpid()}.me"
+    me.write_text(str(os.getpid()))
+    for _ in range(2):
+        try:
+            os.link(me, mark)
+            return True
+        except FileExistsError:
+            try:
+                os.kill(int(mark.read_text()), 0)
+                return False  # its owner is alive
+            except (OSError, ValueError):
+                mark.unlink(missing_ok=True)
+    return False
 
 
 for a in starts if limit > 1e8 else list(starts)[k::n]:
@@ -64,3 +65,4 @@ for a in starts if limit > 1e8 else list(starts)[k::n]:
     tmp.replace(dst)
     (parts / f"{a:05}.taken").unlink(missing_ok=True)
     print(f"{a} {(time.time()-t0)/done:.2f} s/frame", flush=True)
+(parts / f"{os.getpid()}.me").unlink(missing_ok=True)
