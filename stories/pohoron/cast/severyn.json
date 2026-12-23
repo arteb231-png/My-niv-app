@@ -1,0 +1,47 @@
+{
+ "name": "severyn",
+ "body": {
+  "torso": 0.29,
+  "torsoW": 0.9,
+  "thigh": 0.27,
+  "shin": 0.26
+ },
+ "head": {
+  "shape": "tallOval",
+  "skin": "#f3d9bf",
+  "hair": {
+   "style": "curls",
+   "color": "#c8512b"
+  }
+ },
+ "face": {
+  "eyes": "oval",
+  "brows": "brush",
+  "browColor": "#8a3218",
+  "blush": 0.9,
+  "extras": [
+   "freckles"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "jacket",
+   "color": "#2f7d86",
+   "shirt": "#fbf3df"
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#33405c"
+  },
+  "shoes": {
+   "type": "shoes",
+   "color": "#6b3f26"
+  }
+ },
+ "accessories": [
+  {
+   "type": "scarf",
+   "color": "#f0b52e"
+  }
+ ]
+}

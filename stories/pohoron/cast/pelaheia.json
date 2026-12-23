@@ -1,0 +1,63 @@
+{
+ "name": "pelaheia",
+ "body": {
+  "torso": 0.28,
+  "torsoW": 1.45,
+  "thigh": 0.19,
+  "shin": 0.18,
+  "limbW": 1.0
+ },
+ "head": {
+  "shape": "wide",
+  "skin": "#f2cba9",
+  "hair": {
+   "style": "curls",
+   "color": "#8f86a8"
+  }
+ },
+ "face": {
+  "eyes": "button",
+  "brows": "thin",
+  "browColor": "#5d5570",
+  "blush": 1.4,
+  "extras": [
+   "wrinkles"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "dress",
+   "color": "#5b2d73",
+   "pattern": {
+    "dots": "#e6c9f2",
+    "band": false,
+    "emblem": null,
+    "panel": false,
+    "cuffs": false
+   }
+  },
+  "bottom": {
+   "type": "none",
+   "color": "#5b2d73"
+  },
+  "shoes": {
+   "type": "boots",
+   "color": "#2b2230"
+  }
+ },
+ "accessories": [
+  {
+   "type": "glasses",
+   "color": "#e0a72a",
+   "style": "square"
+  },
+  {
+   "type": "bag",
+   "color": "#c2453a"
+  },
+  {
+   "type": "cane",
+   "color": "#8d5e31"
+  }
+ ]
+}

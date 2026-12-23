@@ -1,0 +1,49 @@
+{
+ "name": "orest",
+ "body": {
+  "torso": 0.31,
+  "torsoW": 0.95,
+  "thigh": 0.31,
+  "shin": 0.3,
+  "upperArm": 0.22,
+  "foreArm": 0.22
+ },
+ "head": {
+  "shape": "egg",
+  "skin": "#e9bb95",
+  "hair": {
+   "style": "short",
+   "color": "#e2c15a"
+  }
+ },
+ "face": {
+  "eyes": "sleepy",
+  "brows": "thin",
+  "browColor": "#a5852c",
+  "blush": 0.7,
+  "extras": [
+   "moustache-small"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "jacket",
+   "color": "#c8a24a",
+   "shirt": "#ffffff"
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#6d5630"
+  },
+  "shoes": {
+   "type": "shoes",
+   "color": "#3b2a1c"
+  }
+ },
+ "accessories": [
+  {
+   "type": "scarf",
+   "color": "#b3263c"
+  }
+ ]
+}

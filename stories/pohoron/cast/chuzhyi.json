@@ -1,0 +1,53 @@
+{
+ "name": "chuzhyi",
+ "body": {
+  "torso": 0.35,
+  "torsoW": 1.5,
+  "thigh": 0.24,
+  "shin": 0.23,
+  "limbW": 1.15,
+  "handSize": 1.15
+ },
+ "head": {
+  "shape": "square",
+  "skin": "#dca37d",
+  "hair": {
+   "style": "short",
+   "color": "#17141a"
+  }
+ },
+ "face": {
+  "eyes": "oval",
+  "brows": "bushy",
+  "browColor": "#17141a",
+  "blush": 0.6,
+  "extras": [
+   "moustache"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "jacket",
+   "color": "#4a4d5c",
+   "shirt": "#b8323a"
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#23242e"
+  },
+  "shoes": {
+   "type": "boots",
+   "color": "#17141a"
+  }
+ },
+ "accessories": [
+  {
+   "type": "hat",
+   "color": "#23242e"
+  },
+  {
+   "type": "sash",
+   "color": "#b8323a"
+  }
+ ]
+}

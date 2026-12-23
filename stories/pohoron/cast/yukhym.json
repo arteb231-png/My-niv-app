@@ -1,0 +1,47 @@
+{
+ "name": "yukhym",
+ "body": {
+  "torso": 0.3,
+  "torsoW": 1.1,
+  "thigh": 0.24,
+  "shin": 0.23
+ },
+ "head": {
+  "shape": "bean",
+  "skin": "#a8714c",
+  "hair": {
+   "style": "balding",
+   "color": "#5e5a58"
+  }
+ },
+ "face": {
+  "eyes": "sleepy",
+  "brows": "bushy",
+  "browColor": "#5e5a58",
+  "blush": 0.5,
+  "extras": [
+   "beard"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "hoodie",
+   "color": "#4f6b4a"
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#5a4636"
+  },
+  "shoes": {
+   "type": "boots",
+   "color": "#7a5a34"
+  }
+ },
+ "accessories": [
+  {
+   "type": "beanie",
+   "color": "#a8472f",
+   "pom": true
+  }
+ ]
+}
