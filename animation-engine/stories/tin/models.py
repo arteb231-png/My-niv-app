@@ -115,35 +115,37 @@ BODY, EDGE, EYE, MOUTH = ink("#2b1c52"), ink("#8f7cf0"), ink("#fffff6"), ink("#f
 def shade(m, f, t, run=None, mood="joy", face=1, blink=0.0, look=(0.0, 0.0), arms=None, size=(1.0, 1.0), lean=0.0, sit=0.0, jaw=0.0, wob=0.03, edge=1.0, leg=1.0):
     """A flat boy-shaped silhouette in a cap, 3.1 tall. f maps (across, up, lift) to the world. run is the stride phase in steps."""
     sx, sy = size
+    fine = int(np.ceil(max(1, sy * max(1, leg) / 1.2)))  # a giant needs more rows to fold cleanly over a corner
 
     def put(u, v, k, c, h):
         u, v = np.asarray(u, float), np.asarray(v, float)
         u = u + wob * np.sin(2.3 * v + 5 * t) + lean * v
         v = np.where(v < 0.9, v * leg, 0.9 * leg + v - 0.9)  # low sun: long legs, noon: short ones
         n = np.zeros((*u.shape, 3)) + up
-        m.add(f(u * sx, v * sy, h * min(1, sy)), k, c, n=n)
+        m.add(f(u * sx, v * sy, h * (sy if sy < 1 else 1 + .7 * (sy - 1))), k, c, n=n)
 
     def stroke(pts, w, c=None, h=0.05):
         """A bent limb; the pale edge first, the dark body above it."""
         pts = np.asarray(pts, float)
         s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
-        q = np.linspace(0, s[-1], 15)
+        q = np.linspace(0, s[-1], 14 * fine + 1)
         r = np.interp(q, s, w)
         c0 = np.stack([np.interp(q, s, pts[:, j]) for j in (0, 1)], 1)
-        c0[1:-1] = (c0[:-2] + 2 * c0[1:-1] + c0[2:]) / 4
+        for _ in range(fine * fine):
+            c0[1:-1] = (c0[:-2] + 2 * c0[1:-1] + c0[2:]) / 4
         d = unit(np.gradient(c0, axis=0))
         nn = np.stack((-d[:, 1], d[:, 0]), 1)
         for grow, col, lift in ((0.06 * edge, EDGE, h - 0.025), (0.0, BODY if c is None else c, h)):
             if grow == 0.06 * edge and c is not None:
                 continue
-            x = np.linspace(-1, 1, 5)[None, :, None]
+            x = np.linspace(-1, 1, 4 * fine + 1)[None, :, None]
             put(*np.moveaxis(c0[:, None] + nn[:, None] * x * (r + grow)[:, None, None], -1, 0), FLAT, col, lift)
             for e, dd, rr in ((c0[0], -d[0], r[0]), (c0[-1], d[-1], r[-1])):
                 disc(e, (rr + grow, rr + grow), col, lift)
 
     def disc(c, size, col, h, a0=0.0, a1=2 * pi, tilt_=0.0, rows=6):
         a = np.linspace(a0, a1, 33)
-        r = np.linspace(0, 1, rows)[:, None]
+        r = np.linspace(0, 1, rows + 3 * (fine - 1))[:, None]
         x, y = size[0] * np.cos(a) * r, size[1] * np.sin(a) * r
         put(c[0] + x * cos(tilt_) - y * sin(tilt_), c[1] + x * sin(tilt_) + y * cos(tilt_), FLAT, col, h)
 

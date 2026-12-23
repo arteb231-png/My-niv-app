@@ -98,7 +98,7 @@ void main(){
         float grit=texture(field,st*4.8).b-.5;
         float sh=1.;
         if(k!=21&&k!=43){
-            sh=shadow(shade,solar*vec4(P,1.),.00041,.00063);
+            sh=shadow(shade,solar*vec4(k>=76?P+.06*n:P,1.),.00041,.00063);  // walls step off themselves: no striping under a low sun
             if(k==20||k==40||k==41||k==44||k==24||k==76||k==77||k==79)
                 sh=min(sh,shadow(actor,localSun*vec4(P,1.),.00156,.00086));
         }

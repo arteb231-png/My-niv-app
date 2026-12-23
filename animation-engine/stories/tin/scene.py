@@ -90,6 +90,7 @@ def window(m, p, w, h, side=1, axis="z", frame="#fff6e4", box_=None):
 
 def gable(m, x0, x1, z0, z1, y, rise, c, over=.6):
     zc, half = (z0 + z1) / 2, (z1 - z0) / 2 + over
+    y = y + .03 * (x0 // 8 % 2)  # neighbouring roofs overlap: never in one plane
     a = np.arctan2(rise, half)
     L = np.hypot(rise, half)
     for s in (-1, 1):
@@ -349,7 +350,7 @@ def shadow(m, t):
         sy = sx
         left = ease(29.9, 30.2, t)
         d = z - FRONT
-        f0 = profile((x, .035, z), (1, 0, 0), [(0, 0, 0), (0, 0, -d), (0, 9.1, -d), (0, 9.2, 9.12 - z), (0, 9.8, 9.08 - z), (0, 14.35, 3.6 - z), (0, 9.8, -2.1 - z)], soft=.1 + .1 * sy)
+        f0 = profile((x, .035, z), (1, 0, 0), [(0, 0, 0), (0, 0, -d), (0, 7.6, -d), (0, 9.25, 9.2 - z), (0, 9.8, 9.08 - z), (0, 14.35, 3.6 - z), (0, 9.8, -2.1 - z)], soft=.1 + .1 * sy)
         up_ = float(_climb(t)[0])
         f = lambda u, v, h: f0(u, v + up_, h)
         md = "joy" if t < 20.8 else "shock" if t < 22.3 else "tired" if t < 25.5 else "shock" if t < 26.7 else "tired" if t < 27.7 else "smile" if t < 28.6 else "laugh"
