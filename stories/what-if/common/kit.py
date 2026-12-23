@@ -18,6 +18,8 @@ def moved(m, n, R, o, s=1.0):
     """Copy mesh n into m: scale, turn, move."""
     for v, i in zip(n.v, n.i):
         v = v.copy()
+        if s > 3:  # a giant needs a thinner ink line
+            v[:, :3] -= np.where(v[:, 9:10] == 3, 0.017, 0.0) * v[:, 3:6]
         v[:, :3] = s * v[:, :3] @ R.T + o
         v[:, 3:6] = v[:, 3:6] @ R.T
         m.v.append(v)

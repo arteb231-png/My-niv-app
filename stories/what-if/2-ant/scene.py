@@ -302,7 +302,7 @@ def grown(m, t):
             a, r, v = rng.uniform(0, 2 * pi), rng.uniform(14, 46), rng.uniform(60, 120)
             y = SURF[1] + v * e - 130 * e * e
             if y > TOP:
-                orb(m, V(CUP[0] + (6 + r * e) * sin(a), y, CUP[2] + (6 + r * e) * cos(a)), rng.uniform(0.7, 2.2), "#7a4323", n=9)
+                orb(m, V(CUP[0] + (6 + r * e) * sin(a), y, CUP[2] + (6 + r * e) * cos(a)), rng.uniform(0.7, 2.2), "#7a4323", n=17)
 
 
 # ---------- the robot ----------
@@ -485,7 +485,7 @@ def things(m, t):
             a, r, v = rng.uniform(0, 2 * pi), rng.uniform(3, 13), rng.uniform(14, 34)
             y = v * e - 32 * e * e
             if y > -1:
-                orb(m, SURF + V((1.5 + r * e) * sin(a), y, (1.5 + r * e) * cos(a)), rng.uniform(0.25, 0.8), "#7a4323", n=9)
+                orb(m, SURF + V((1.5 + r * e) * sin(a), y, (1.5 + r * e) * cos(a)), rng.uniform(0.25, 0.8), "#7a4323", n=13)
         a = np.linspace(0, 2 * pi, 41)
         h = 5.5 * sin(pi * min(1, e / 0.7))
         if h > 0.05:
