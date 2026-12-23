@@ -1,0 +1,52 @@
+{
+ "name": "yurba3",
+ "body": {
+  "torso": 0.34,
+  "torsoW": 1.45,
+  "thigh": 0.35,
+  "shin": 0.34,
+  "upperArm": 0.235,
+  "foreArm": 0.235,
+  "headR": 0.168,
+  "limbW": 1.2,
+  "handSize": 0.95
+ },
+ "head": {
+  "shape": "wide",
+  "skin": "#b98a6c",
+  "hair": {
+   "style": "short",
+   "color": "#1c1816"
+  }
+ },
+ "face": {
+  "blush": 0,
+  "eyes": "sleepy",
+  "brows": "brush",
+  "browColor": "#1c1816",
+  "extras": [
+   "moustache"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "jacket",
+   "color": "#6a5631",
+   "shirt": "#26222a"
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#2d2a30"
+  },
+  "shoes": {
+   "type": "shoes",
+   "color": "#17151a"
+  }
+ },
+ "accessories": [
+  {
+   "type": "hat",
+   "color": "#2b2320"
+  }
+ ]
+}

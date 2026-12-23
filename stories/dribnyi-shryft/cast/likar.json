@@ -1,0 +1,61 @@
+{
+ "name": "likar",
+ "body": {
+  "torso": 0.36,
+  "torsoW": 1.0,
+  "thigh": 0.35,
+  "shin": 0.34,
+  "upperArm": 0.235,
+  "foreArm": 0.235,
+  "headR": 0.168,
+  "limbW": 1.05,
+  "handSize": 0.95
+ },
+ "head": {
+  "shape": "tallOval",
+  "skin": "#141318",
+  "hair": {
+   "style": "none",
+   "color": "#141318"
+  }
+ },
+ "face": {
+  "blush": 0,
+  "eyes": "dot",
+  "brows": "none",
+  "browColor": "#141318",
+  "extras": []
+ },
+ "clothes": {
+  "top": {
+   "type": "dress",
+   "color": "#17161c",
+   "pattern": {
+    "dots": false,
+    "band": false,
+    "emblem": null,
+    "panel": false,
+    "cuffs": false
+   }
+  },
+  "bottom": {
+   "type": "none",
+   "color": "#17161c"
+  },
+  "shoes": {
+   "type": "boots",
+   "color": "#0d0c10"
+  }
+ },
+ "accessories": [
+  {
+   "type": "hat",
+   "color": "#141318"
+  },
+  {
+   "type": "cape",
+   "color": "#17161c",
+   "length": 0.8
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+{
+ "name": "kat",
+ "body": {
+  "torso": 0.39,
+  "torsoW": 1.6,
+  "thigh": 0.36,
+  "shin": 0.35,
+  "upperArm": 0.27,
+  "foreArm": 0.26,
+  "headR": 0.168,
+  "limbW": 1.35,
+  "handSize": 1.25
+ },
+ "head": {
+  "shape": "square",
+  "skin": "#c7a48c",
+  "hair": {
+   "style": "balding",
+   "color": "#1b1719"
+  }
+ },
+ "face": {
+  "blush": 0,
+  "eyes": "sleepy",
+  "brows": "bushy",
+  "browColor": "#141113",
+  "extras": [
+   "beard"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "hoodie",
+   "color": "#1c1b21"
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#25232b"
+  },
+  "shoes": {
+   "type": "boots",
+   "color": "#0f0e12"
+  }
+ },
+ "accessories": [
+  {
+   "type": "glasses",
+   "color": "#0c0b0e",
+   "style": "square",
+   "tint": "#ff2d2d"
+  },
+  {
+   "type": "cape",
+   "color": "#4c0d14",
+   "length": 0.75
+  }
+ ]
+}

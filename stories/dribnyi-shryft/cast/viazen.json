@@ -1,0 +1,52 @@
+{
+ "name": "viazen",
+ "body": {
+  "torso": 0.34,
+  "torsoW": 0.88,
+  "thigh": 0.35,
+  "shin": 0.34,
+  "upperArm": 0.235,
+  "foreArm": 0.235,
+  "headR": 0.168,
+  "limbW": 0.95,
+  "handSize": 0.95
+ },
+ "head": {
+  "shape": "tallOval",
+  "skin": "#d3a88b",
+  "hair": {
+   "style": "short",
+   "color": "#2a1d18"
+  }
+ },
+ "face": {
+  "blush": 0,
+  "eyes": "oval",
+  "brows": "brush",
+  "browColor": "#231713",
+  "extras": [
+   "beard-stubble"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "tee",
+   "color": "#d2521c",
+   "pattern": {
+    "band": false,
+    "stripes": false,
+    "emblem": null,
+    "cuffs": false
+   }
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#b54315"
+  },
+  "shoes": {
+   "type": "barefoot",
+   "color": "#d3a88b"
+  }
+ },
+ "accessories": []
+}

@@ -1,0 +1,52 @@
+{
+ "name": "yurba2",
+ "body": {
+  "torso": 0.34,
+  "torsoW": 1.0,
+  "thigh": 0.35,
+  "shin": 0.34,
+  "upperArm": 0.235,
+  "foreArm": 0.235,
+  "headR": 0.168,
+  "limbW": 1.05,
+  "handSize": 0.95
+ },
+ "head": {
+  "shape": "egg",
+  "skin": "#d9b79d",
+  "hair": {
+   "style": "bun",
+   "color": "#4a3a35"
+  }
+ },
+ "face": {
+  "blush": 0,
+  "eyes": "sleepy",
+  "brows": "thin",
+  "browColor": "#3a2c27",
+  "extras": []
+ },
+ "clothes": {
+  "top": {
+   "type": "jacket",
+   "color": "#4b2f47",
+   "shirt": "#1d1a20"
+  },
+  "bottom": {
+   "type": "skirt",
+   "color": "#2b2531",
+   "length": 0.42,
+   "flare": 0.08
+  },
+  "shoes": {
+   "type": "boots",
+   "color": "#17151a"
+  }
+ },
+ "accessories": [
+  {
+   "type": "headscarf",
+   "color": "#2c3a4c"
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+{
+ "name": "chernets",
+ "body": {
+  "torso": 0.34,
+  "torsoW": 1.35,
+  "thigh": 0.31,
+  "shin": 0.3,
+  "upperArm": 0.235,
+  "foreArm": 0.235,
+  "headR": 0.168,
+  "limbW": 1.05,
+  "handSize": 0.95
+ },
+ "head": {
+  "shape": "circle",
+  "skin": "#d7b295",
+  "hair": {
+   "style": "balding",
+   "color": "#5b4a3b"
+  }
+ },
+ "face": {
+  "blush": 0,
+  "eyes": "sleepy",
+  "brows": "thin",
+  "browColor": "#4a3b2e",
+  "extras": [
+   "wrinkles"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "dress",
+   "color": "#3b2a20",
+   "pattern": {
+    "dots": false,
+    "band": false,
+    "emblem": null,
+    "panel": false,
+    "cuffs": false
+   }
+  },
+  "bottom": {
+   "type": "none",
+   "color": "#3b2a20"
+  },
+  "shoes": {
+   "type": "boots",
+   "color": "#1c1512"
+  }
+ },
+ "accessories": [
+  {
+   "type": "sash",
+   "color": "#b08a3a"
+  },
+  {
+   "type": "glasses",
+   "color": "#1a1512",
+   "style": "round"
+  }
+ ]
+}

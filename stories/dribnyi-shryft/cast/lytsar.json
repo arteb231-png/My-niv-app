@@ -1,0 +1,50 @@
+{
+ "name": "lytsar",
+ "body": {
+  "torso": 0.36,
+  "torsoW": 1.4,
+  "thigh": 0.35,
+  "shin": 0.34,
+  "upperArm": 0.235,
+  "foreArm": 0.235,
+  "headR": 0.168,
+  "limbW": 1.3,
+  "handSize": 1.15
+ },
+ "head": {
+  "shape": "circle",
+  "skin": "#6d7079",
+  "hair": {
+   "style": "none",
+   "color": "#22242b"
+  }
+ },
+ "face": {
+  "blush": 0,
+  "eyes": "sleepy",
+  "brows": "none",
+  "browColor": "#22242b",
+  "extras": []
+ },
+ "clothes": {
+  "top": {
+   "type": "hoodie",
+   "color": "#565c68"
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#3a3f4a"
+  },
+  "shoes": {
+   "type": "boots",
+   "color": "#23262e"
+  }
+ },
+ "accessories": [
+  {
+   "type": "cape",
+   "color": "#16264f",
+   "length": 0.7
+  }
+ ]
+}
