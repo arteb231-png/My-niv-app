@@ -389,22 +389,22 @@ def boy(m, T):
     if T < 32.35:
         p, u = swing_at(T) if T >= 30.95 else (o, 0.0)
         d = unit((LAND - JUMP0) * V(1, 0, 1))
-        yaw = float(np.arctan2(d[0], d[2])) + 0.9 * ease(0.75, 1, u)
+        yaw = float(np.arctan2(d[0], d[2])) + 0.34 * ease(0.75, 1, u)
         A = rot(yaw)
         k = ease(30.8, 30.95, T)
-        grip = o + up * 3.55 + A @ V(0.36, 0, 0.12)
+        grip = o + up * 3.25 + A @ V(0.36, 0, 0.12)
         rel = ease(32.1, 32.35, T)
-        hands = [lerp(o + A @ V(0.4 * e, 1.8, 0.4), lerp(grip + up * 0.13 * e, o + A @ V(0.75 * e, 2.5, 0.2), rel), k) for e in (-1, 1)]
+        hands = [lerp(o + A @ V(0.4 * e, 1.8, 0.4), lerp(grip + up * 0.11 * e, o + A @ V(0.75 * e, 2.5, 0.2), rel), k) for e in (-1, 1)]
         kick = sin(pi * sat(u * 1.05)) * k
         feet = [(o + A @ V(0.2 * e, 0.45 * kick, (0.95 + 0.25 * e) * kick), None, A @ tilt(-0.5 * kick)) for e in (-1, 1)]
-        pose(m, T, KH, o, yaw, lean=-0.35 * kick, hands=hands, feet=feet, turn=0.4, expression=run, id="kh")
+        pose(m, T, KH, o, yaw, lean=-0.35 * kick, hands=hands, feet=feet, turn=float(lerp(0.4, -0.35, ease(0.5, 0.75, u))), expression=run, id="kh")
         if k > 0 and rel < 1:
             kit.rope(m, ROPE_TOP, grip - A @ V(0, 0.8, 0), 0.05)
         return
     if T < 44.7:
         eye = m.eye
         k = ease(35.0, 35.8, T)
-        yaw = track(T, [(32.35, yaw_to(LAND, V(1.0, 0, 6)) - 0.2), (34.6, yaw_to(LAND, V(1.0, 0, 6)) - 0.2), (35.3, pi + 0.35), (36.2, pi)])
+        yaw = track(T, [(32.35, 2 * pi - 2.18), (34.6, 2 * pi - 2.18), (35.3, pi + 0.35), (36.2, pi)])
         A = rot(yaw)
         lean = 0.10 * k
         tr, nd = look_at(head_of(KH, o, lean, yaw), lerp(H1 + up * 3, eye, ease(35.4, 35.9, T)), yaw)
@@ -541,7 +541,7 @@ def ofelia(m, T):
         h, H = pose(m, T, OFE, o, yaw, turn=tr, nod=nd + 0.05 * sob * sin(14 * T), hands=veil, expression=face, id="ofe")
     else:
         lunge = ease(37.85, 38.2, T) * (1 - ease(39.35, 40.0, T))
-        o = lerp(O4, V(-0.34, D, -5.55), lunge)
+        o = lerp(O4, V(-0.14, D, -5.50), lunge)
         yaw = pi - 0.1 * (1 - lunge)
         A = rot(yaw)
         come = ease(36.4, 37.4, T)
@@ -1037,8 +1037,8 @@ look(45.9, (0.80, y + 3.75, -15.2), (-0.35, y + 2.3, -12.6), 52, 1)
 look(47.0, (0.62, y + 3.25, -13.95), (0.10, y + 1.76, -12.30), 45, -1)
 look(48.0, (0.48, y + 3.02, -13.55), (0.14, y + 1.75, -12.28), 43, 0)
 look(48.6, (1.45, y + 3.05, -13.35), (-0.2, y + 2.2, -13.0), 48, 4)
-look(49.1, (1.75, y + 2.95, -12.3), (-0.5, y + 2.65, -13.4), 48, 2)
-look(49.7, (1.35, y + 2.85, -11.45), (-0.5, y + 2.68, -13.55), 43, 0)
+look(49.1, (1.75, y + 3.45, -12.25), (-0.5, y + 2.65, -13.4), 48, 2)
+look(49.7, (1.35, y + 3.0, -11.40), (-0.5, y + 2.68, -13.55), 43, 0)
 look(51.1, (0.90, y + 2.85, -11.45), (-0.5, y + 2.70, -13.55), 41, 0)
 look(51.36, (1.15, y + 2.95, -11.6), (-1.6, y + 2.8, -11.7), 50, -4)
 look(51.6, (0.95, y + 3.0, -11.90), (-0.12, y + 2.80, -9.65), 46, -2)

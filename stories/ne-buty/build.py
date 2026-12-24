@@ -308,6 +308,9 @@ def main():
     cmd, args = sys.argv[1], sys.argv[2:]
     size = 1080 if "--1080" in args else 540
     args = [a for a in args if a != "--1080"]
+    global CHUNK
+    CHUNK = 30 if size == 1080 else CHUNK
+    started = time.time()
     out = HERE / "out"
     (out / "parts").mkdir(parents=True, exist_ok=True)
     if cmd == "join":
@@ -326,6 +329,8 @@ def main():
         for a in range(0, FRAMES, CHUNK):
             dest = out / "parts" / f"{size}_{a:05d}.mp4"
             claim = dest.with_suffix(".claim")
+            if time.time() - started > 5000:  # довгий рендер іде змінами: новий шматок під кінець не беремо
+                break
             try:
                 if dest.exists():
                     continue
