@@ -108,3 +108,17 @@
 | Натовп | Horpyna |
 
 `audio/voices.py` генерує дублі, `audio/assemble.py` складає їх у `voice.mp3` і `words.json`.
+
+## Музика й звуки (ElevenLabs)
+
+- `audio/music.mp3`: одна доріжка (eleven_music_v2_5, 132 удари, ре мінор): лютня й клавесин, потім погоня з барабанами. Зрив падає на «Мама вип'є отруту!», удар на «Який ведмідь?», обрив разом з оповідачем на «переві…».
+- `audio/make_audio.py` генерує 22 ефекти в `audio/sfx/`. `whoosh` і `heartbeat` узято з «Дрібного шрифту».
+- `mix.py` зводить голос, музику й ефекти в `out/mix.wav` (−14 LUFS).
+
+## Збірка
+
+1. `/root/animation-engine/.venv/bin/python mix.py`
+2. `/root/animation-engine/film-py build.py work --1080` (можна кілька процесів одразу)
+3. `/root/animation-engine/film-py build.py join --1080`
+
+`check.py` перевіряє, чи потрібний герой у кадрі на своїй репліці. `steps_plan.py` змушує фігури переступати, а не ковзати.

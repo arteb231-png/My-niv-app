@@ -479,8 +479,7 @@ def hamlet(m, T):
         s = low
     if T > 34:
         s = lerp(low, o + A @ V(0.26, 2.42, 0.62), ease(38.8, 39.8, T))
-    F = rot(pi) if T < 20 else rot(yaw)
-    F = lerp(1, 0, 0) * F + F if False else F
+    F = rot(pi) if T < 2.75 else rot(yaw + 0.25) if T < 13 else rot(yaw)  # на початку глядач дивиться зсередини черепа
     if T > 41.9:
         ahead = unit(V(0, D + 2.95, -4) - eye)
         hit = lambda t: gesture(T, t - 0.30, t + 0.18) ** 0.8
