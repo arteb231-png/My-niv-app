@@ -1,0 +1,450 @@
+{
+ "music": {
+  "style": [
+   "playful comedic Christmas score",
+   "instrumental",
+   "pizzicato strings, clarinet, bassoon",
+   "Ukrainian folk flavour with tsymbaly hammered dulcimer and fiddle",
+   "cozy, mischievous, cartoon detective"
+  ],
+  "avoid": [
+   "vocals",
+   "electronic",
+   "rock drums",
+   "sad",
+   "harsh"
+  ],
+  "sections": [
+   [
+    "the crime",
+    8000,
+    [
+     "surprise sting then sneaky pizzicato",
+     "detective tiptoe",
+     "light sleigh bells"
+    ]
+   ],
+   [
+    "interrogation",
+    8800,
+    [
+     "comic bassoon and clarinet question and answer",
+     "tiptoe bass"
+    ]
+   ],
+   [
+    "the sleeping cat",
+    3500,
+    [
+     "mock lullaby",
+     "very quiet celesta"
+    ]
+   ],
+   [
+    "the honey trail",
+    7900,
+    [
+     "accelerating pizzicato chase",
+     "fiddle",
+     "crescendo"
+    ]
+   ],
+   [
+    "the detective is caught",
+    5800,
+    [
+     "sudden near silence",
+     "single sneaky plucked notes",
+     "comic muted trombone"
+    ]
+   ],
+   [
+    "first star",
+    3200,
+    [
+     "magical celesta and harp glissando",
+     "wonder",
+     "warm strings"
+    ]
+   ],
+   [
+    "the feast",
+    5000,
+    [
+     "joyful fast Ukrainian folk dance",
+     "tsymbaly, fiddle, sopilka flute, tambourine",
+     "big happy final chord"
+    ]
+   ]
+  ],
+  "db": -20,
+  "duck": 6,
+  "shape": [
+   [
+    0,
+    0
+   ],
+   [
+    27.9,
+    1
+   ],
+   [
+    28.15,
+    -14
+   ],
+   [
+    31.6,
+    -12
+   ],
+   [
+    32.0,
+    -3
+   ],
+   [
+    34.4,
+    -1
+   ],
+   [
+    35.4,
+    2
+   ],
+   [
+    37.6,
+    3
+   ],
+   [
+    42.4,
+    3
+   ]
+  ]
+ },
+ "sfx": {
+  "room": [
+   "cozy village house at Christmas, wood fire crackling in a clay stove",
+   16,
+   0.4,
+   "loop"
+  ],
+  "wind": [
+   "soft winter wind outside a small house, gentle",
+   12,
+   0.4,
+   "loop"
+  ],
+  "lid": [
+   "ceramic pot lid lifted off with a clay clink",
+   0.9,
+   0.6
+  ],
+  "sting": [
+   "short comedic dramatic orchestra sting, dun dun dunn",
+   2,
+   0.6
+  ],
+  "zoom": [
+   "quick cartoon whoosh zoom in",
+   0.6,
+   0.6
+  ],
+  "magnify": [
+   "cartoon rubbery stretch pop, magnifying glass lens squeak",
+   0.8,
+   0.5
+  ],
+  "steps": [
+   "small child boots pattering quickly on wooden floor",
+   1.6,
+   0.6
+  ],
+  "mustache": [
+   "cartoon wobbly boing twang, short and funny",
+   0.8,
+   0.6
+  ],
+  "scratch": [
+   "wooden spoon scratching a wool sweater back and forth, quick rhythmic",
+   1.4,
+   0.6
+  ],
+  "purr": [
+   "cat purring and softly snoring, close",
+   3,
+   0.6
+  ],
+  "blink": [
+   "tiny cartoon eye blink pop, two quick plinks",
+   0.5,
+   0.6
+  ],
+  "drip": [
+   "three thick honey drops plopping one after another, cartoon, sticky",
+   1.5,
+   0.6
+  ],
+  "gulp": [
+   "funny cartoon gulp swallow",
+   0.7,
+   0.6
+  ],
+  "record": [
+   "abrupt vinyl record scratch stop",
+   0.8,
+   0.7
+  ],
+  "sparkle": [
+   "tiny wet glint, single bright cartoon sparkle ting",
+   0.8,
+   0.6
+  ],
+  "crickets": [
+   "awkward silence, a single cricket chirps twice",
+   1.4,
+   0.6
+  ],
+  "star": [
+   "magical twinkling star appears, bright shimmering ascending chimes with warm glow",
+   3,
+   0.6
+  ],
+  "laugh": [
+   "happy family laughing together at home, grandparents, father and little girl, no words",
+   3.5,
+   0.5
+  ],
+  "spoons": [
+   "many wooden spoons tapping on a clay bowl, cheerful rhythm",
+   1.6,
+   0.6
+  ],
+  "meow": [
+   "cheerful short cat meow",
+   0.8,
+   0.6
+  ],
+  "bells": [
+   "gentle sleigh bells and a soft sparkling chime, Christmas ending",
+   3,
+   0.5
+  ]
+ },
+ "cues": [
+  [
+   0.0,
+   "sting",
+   -21,
+   0
+  ],
+  [
+   0.9,
+   "lid",
+   -26,
+   0
+  ],
+  [
+   5.55,
+   "blink",
+   -24,
+   0
+  ],
+  [
+   6.1,
+   "magnify",
+   -22,
+   0.2
+  ],
+  [
+   7.5,
+   "zoom",
+   -25,
+   -0.4
+  ],
+  [
+   8.95,
+   "magnify",
+   -25,
+   0
+  ],
+  [
+   10.35,
+   "mustache",
+   -22,
+   -0.1
+  ],
+  [
+   11.4,
+   "mustache",
+   -24,
+   0.1
+  ],
+  [
+   11.9,
+   "zoom",
+   -25,
+   0.4
+  ],
+  [
+   12.75,
+   "steps",
+   -27,
+   0
+  ],
+  [
+   13.4,
+   "lid",
+   -28,
+   0.2
+  ],
+  [
+   14.55,
+   "scratch",
+   -25,
+   0.2
+  ],
+  [
+   16.1,
+   "zoom",
+   -26,
+   -0.4
+  ],
+  [
+   18.2,
+   "blink",
+   -21,
+   0.1
+  ],
+  [
+   18.92,
+   "blink",
+   -23,
+   0.1
+  ],
+  [
+   20.5,
+   "drip",
+   -23,
+   -0.2
+  ],
+  [
+   21.1,
+   "drip",
+   -24,
+   0.1
+  ],
+  [
+   21.7,
+   "drip",
+   -24,
+   0.3
+  ],
+  [
+   22.35,
+   "sting",
+   -24,
+   0
+  ],
+  [
+   23.55,
+   "gulp",
+   -19,
+   0.1
+  ],
+  [
+   26.32,
+   "scratch",
+   -26,
+   0.2
+  ],
+  [
+   28.12,
+   "record",
+   -20,
+   0
+  ],
+  [
+   29.9,
+   "drip",
+   -25,
+   0
+  ],
+  [
+   30.3,
+   "sparkle",
+   -22,
+   0
+  ],
+  [
+   30.98,
+   "crickets",
+   -24,
+   0
+  ],
+  [
+   32.55,
+   "spoons",
+   -22,
+   0
+  ],
+  [
+   33.3,
+   "laugh",
+   -25,
+   0
+  ],
+  [
+   35.36,
+   "star",
+   -17,
+   -0.2
+  ],
+  [
+   37.5,
+   "spoons",
+   -22,
+   0
+  ],
+  [
+   38.4,
+   "bells",
+   -21,
+   0
+  ],
+  [
+   39.35,
+   "meow",
+   -24,
+   -0.4
+  ],
+  [
+   40.65,
+   "laugh",
+   -23,
+   0
+  ]
+ ],
+ "beds": [
+  [
+   "room",
+   0,
+   42.4,
+   -40
+  ],
+  [
+   "wind",
+   0,
+   28,
+   -46
+  ],
+  [
+   "purr",
+   16.6,
+   20.2,
+   -27
+  ],
+  [
+   "wind",
+   34.6,
+   37.2,
+   -36
+  ]
+ ]
+}

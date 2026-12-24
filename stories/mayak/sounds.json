@@ -1,0 +1,387 @@
+{
+ "music": {
+  "style": [
+   "cinematic Christmas score",
+   "instrumental",
+   "warm felt piano and celesta",
+   "chamber strings",
+   "Ukrainian carol mood in a minor key turning major",
+   "tender, emotional, storybook",
+   "3/4 time"
+  ],
+  "avoid": [
+   "vocals with words",
+   "drums kit",
+   "electronic",
+   "harsh",
+   "distorted"
+  ],
+  "sections": [
+   [
+    "lonely table",
+    8200,
+    [
+     "solo celesta music box",
+     "sparse felt piano",
+     "lonely, tender",
+     "very quiet"
+    ]
+   ],
+   [
+    "the gull",
+    3700,
+    [
+     "playful light pizzicato strings",
+     "small bassoon"
+    ]
+   ],
+   [
+    "the light dies",
+    7500,
+    [
+     "low tremolo cello",
+     "tension",
+     "heartbeat timpani, soft",
+     "dark stormy sea"
+    ]
+   ],
+   [
+    "the climb",
+    5000,
+    [
+     "fast rising string ostinato",
+     "accelerating crescendo",
+     "hope against storm"
+    ]
+   ],
+   [
+    "the star",
+    3800,
+    [
+     "huge warm orchestral bloom",
+     "glockenspiel and tubular bells",
+     "wordless choir ah",
+     "major key release"
+    ]
+   ],
+   [
+    "the feast",
+    11500,
+    [
+     "joyful warm folk Christmas",
+     "tsymbaly hammered dulcimer and fiddle",
+     "sleigh bells",
+     "cozy",
+     "ends with a gentle final music box chord"
+    ]
+   ]
+  ],
+  "db": -20,
+  "duck": 6,
+  "shape": [
+   [
+    0,
+    1
+   ],
+   [
+    8,
+    0
+   ],
+   [
+    11.6,
+    0
+   ],
+   [
+    12.8,
+    -1
+   ],
+   [
+    19,
+    0
+   ],
+   [
+    23.2,
+    1
+   ],
+   [
+    24.4,
+    3
+   ],
+   [
+    27,
+    1
+   ],
+   [
+    28.2,
+    -1
+   ],
+   [
+    31.5,
+    0
+   ],
+   [
+    37.2,
+    2
+   ],
+   [
+    39.9,
+    2
+   ]
+  ]
+ },
+ "sfx": {
+  "sea": [
+   "stormy winter sea at night, waves crashing on rocks, howling wind, continuous ambience",
+   20,
+   0.4,
+   "loop"
+  ],
+  "room": [
+   "cozy small room ambience, wood stove fire crackling softly",
+   12,
+   0.4,
+   "loop"
+  ],
+  "plate": [
+   "ceramic plate set down gently on a wooden table, single clink",
+   0.8,
+   0.6
+  ],
+  "gull": [
+   "a seagull laughing mockingly, funny loud ha-ha-ha seagull call, close",
+   3,
+   0.6
+  ],
+  "poweroff": [
+   "old electric lamp flickers, buzzes and dies with a heavy power down thunk",
+   1.8,
+   0.6
+  ],
+  "foghorn": [
+   "distant small ship horn calling for help at sea, one long lonely blast",
+   2.2,
+   0.5
+  ],
+  "grab": [
+   "quick cloth whoosh and a small candle holder snatched off a table",
+   0.7,
+   0.5
+  ],
+  "ladder": [
+   "fast boots running up a wooden ladder, eager footsteps",
+   2.2,
+   0.6
+  ],
+  "glass": [
+   "candle holder set down on thick glass, soft resonant crystal ring",
+   1.6,
+   0.6
+  ],
+  "bloom": [
+   "magical light ignition, deep warm whoosh swelling into shimmering bright chime burst",
+   4,
+   0.5
+  ],
+  "cheer": [
+   "four fishermen cheering happily from a boat in the distance, no words",
+   2.5,
+   0.5
+  ],
+  "knock": [
+   "three firm knocks on a heavy wooden door",
+   1.6,
+   0.8
+  ],
+  "door": [
+   "heavy old wooden door swings open with creak and a gust of snowy wind",
+   2.2,
+   0.6
+  ],
+  "cat": [
+   "wet unhappy cat, one short funny meow",
+   1.0,
+   0.6
+  ],
+  "feast": [
+   "small group of friends laughing warmly around a dinner table, clinking cups, no words",
+   6,
+   0.5
+  ],
+  "bells": [
+   "gentle sleigh bells and a soft sparkling chime, Christmas ending",
+   3.5,
+   0.5
+  ],
+  "thunder": [
+   "distant rolling thunder over the sea",
+   3.5,
+   0.5
+  ]
+ },
+ "cues": [
+  [
+   0.05,
+   "plate",
+   -24,
+   0.1
+  ],
+  [
+   4.9,
+   "thunder",
+   -24,
+   -0.3
+  ],
+  [
+   8.4,
+   "gull",
+   -22,
+   0.2
+  ],
+  [
+   10.35,
+   "thunder",
+   -25,
+   0.4
+  ],
+  [
+   12.8,
+   "poweroff",
+   -20,
+   0
+  ],
+  [
+   13.2,
+   "thunder",
+   -22,
+   -0.3
+  ],
+  [
+   14.1,
+   "foghorn",
+   -22,
+   0.4
+  ],
+  [
+   15.05,
+   "thunder",
+   -24,
+   0.3
+  ],
+  [
+   16.72,
+   "grab",
+   -20,
+   0
+  ],
+  [
+   17.4,
+   "ladder",
+   -26,
+   0
+  ],
+  [
+   18.95,
+   "ladder",
+   -22,
+   0
+  ],
+  [
+   21.75,
+   "glass",
+   -22,
+   0
+  ],
+  [
+   23.7,
+   "bloom",
+   -19,
+   0
+  ],
+  [
+   24.95,
+   "cheer",
+   -23,
+   0.2
+  ],
+  [
+   26.45,
+   "knock",
+   -18,
+   0.1
+  ],
+  [
+   27.75,
+   "door",
+   -21,
+   0.1
+  ],
+  [
+   30.45,
+   "cat",
+   -20,
+   0.2
+  ],
+  [
+   32.2,
+   "glass",
+   -27,
+   -0.3
+  ],
+  [
+   34.45,
+   "plate",
+   -22,
+   0
+  ],
+  [
+   37.45,
+   "bells",
+   -22,
+   0
+  ]
+ ],
+ "beds": [
+  [
+   "room",
+   0,
+   4.0,
+   -40
+  ],
+  [
+   "sea",
+   3.4,
+   16.7,
+   -31
+  ],
+  [
+   "sea",
+   16.4,
+   19.3,
+   -38
+  ],
+  [
+   "sea",
+   18.9,
+   26.5,
+   -30
+  ],
+  [
+   "room",
+   26.3,
+   39.9,
+   -38
+  ],
+  [
+   "sea",
+   26.3,
+   31.6,
+   -40
+  ],
+  [
+   "feast",
+   31.5,
+   39.9,
+   -34
+  ]
+ ]
+}
