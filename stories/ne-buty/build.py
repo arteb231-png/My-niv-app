@@ -313,6 +313,7 @@ def main():
     if cmd == "join":
         return join(out, size)
     r = Renderer(film.scene, size)
+    film.prepare(film)
     if cmd == "still":
         name = "grid"
         if args[0].startswith("="):
