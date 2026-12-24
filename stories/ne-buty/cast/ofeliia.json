@@ -1,0 +1,59 @@
+{
+ "name": "ofeliia",
+ "body": {
+  "torso": 0.35,
+  "torsoW": 1.12,
+  "thigh": 0.35,
+  "shin": 0.34,
+  "upperArm": 0.24,
+  "foreArm": 0.24,
+  "headR": 0.17,
+  "limbW": 1.1,
+  "handSize": 1.15
+ },
+ "head": {
+  "shape": "square",
+  "skin": "#dcb295",
+  "hair": {
+   "style": "braid",
+   "color": "#c79a45"
+  }
+ },
+ "face": {
+  "blush": 0,
+  "eyes": "oval",
+  "brows": "bushy",
+  "browColor": "#33241c",
+  "extras": [
+   "beard-stubble"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "dress",
+   "color": "#b9c4bd",
+   "pattern": {
+    "dots": false,
+    "band": false,
+    "stripes": false,
+    "emblem": null,
+    "panel": false,
+    "cuffs": false
+   }
+  },
+  "bottom": {
+   "type": "none",
+   "color": "#b9c4bd"
+  },
+  "shoes": {
+   "type": "shoes",
+   "color": "#5d4a3a"
+  }
+ },
+ "accessories": [
+  {
+   "type": "wreath",
+   "color": "#7f9a5a"
+  }
+ ]
+}

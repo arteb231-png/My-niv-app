@@ -1,0 +1,54 @@
+{
+ "name": "divchyna",
+ "body": {
+  "torso": 0.33,
+  "torsoW": 0.9,
+  "thigh": 0.35,
+  "shin": 0.34,
+  "upperArm": 0.24,
+  "foreArm": 0.24,
+  "headR": 0.17,
+  "limbW": 0.9,
+  "handSize": 0.95
+ },
+ "head": {
+  "shape": "egg",
+  "skin": "#e6c3a6",
+  "hair": {
+   "style": "long",
+   "color": "#a5562b"
+  }
+ },
+ "face": {
+  "blush": 0,
+  "eyes": "oval",
+  "brows": "thin",
+  "browColor": "#6e3a1e",
+  "extras": [
+   "freckles"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "dress",
+   "color": "#4c5a74",
+   "pattern": {
+    "dots": false,
+    "band": false,
+    "stripes": false,
+    "emblem": null,
+    "panel": false,
+    "cuffs": false
+   }
+  },
+  "bottom": {
+   "type": "none",
+   "color": "#4c5a74"
+  },
+  "shoes": {
+   "type": "boots",
+   "color": "#231d1c"
+  }
+ },
+ "accessories": []
+}

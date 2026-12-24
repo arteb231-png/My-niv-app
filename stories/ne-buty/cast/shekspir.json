@@ -1,0 +1,48 @@
+{
+ "name": "shekspir",
+ "body": {
+  "torso": 0.35,
+  "torsoW": 0.98,
+  "thigh": 0.35,
+  "shin": 0.34,
+  "upperArm": 0.24,
+  "foreArm": 0.24,
+  "headR": 0.17,
+  "limbW": 1.0,
+  "handSize": 0.95
+ },
+ "head": {
+  "shape": "egg",
+  "skin": "#e0bd9f",
+  "hair": {
+   "style": "balding",
+   "color": "#4a2f20"
+  }
+ },
+ "face": {
+  "blush": 0,
+  "eyes": "sleepy",
+  "brows": "thin",
+  "browColor": "#3d281c",
+  "extras": [
+   "moustache-small",
+   "goatee"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "jacket",
+   "color": "#4a2b26",
+   "shirt": "#e6dcc6"
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#2f2523"
+  },
+  "shoes": {
+   "type": "shoes",
+   "color": "#1c1513"
+  }
+ },
+ "accessories": []
+}

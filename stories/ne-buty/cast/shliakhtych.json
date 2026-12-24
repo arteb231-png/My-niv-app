@@ -1,0 +1,59 @@
+{
+ "name": "shliakhtych",
+ "body": {
+  "torso": 0.36,
+  "torsoW": 1.02,
+  "thigh": 0.35,
+  "shin": 0.34,
+  "upperArm": 0.24,
+  "foreArm": 0.24,
+  "headR": 0.17,
+  "limbW": 1.0,
+  "handSize": 0.95
+ },
+ "head": {
+  "shape": "tallOval",
+  "skin": "#e3c4aa",
+  "hair": {
+   "style": "bob",
+   "color": "#7a4a24"
+  }
+ },
+ "face": {
+  "blush": 0,
+  "eyes": "sleepy",
+  "brows": "thin",
+  "browColor": "#5a361b",
+  "extras": [
+   "moustache-small",
+   "goatee"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "jacket",
+   "color": "#2c4a5c",
+   "shirt": "#e8e0d0"
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#24303a"
+  },
+  "shoes": {
+   "type": "shoes",
+   "color": "#15161a"
+  }
+ },
+ "accessories": [
+  {
+   "type": "hat",
+   "color": "#1f2c36",
+   "band": "#c79a45"
+  },
+  {
+   "type": "cape",
+   "color": "#243c4b",
+   "length": 0.6
+  }
+ ]
+}

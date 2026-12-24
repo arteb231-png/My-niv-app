@@ -1,0 +1,53 @@
+{
+ "name": "diadko",
+ "body": {
+  "torso": 0.36,
+  "torsoW": 1.5,
+  "thigh": 0.35,
+  "shin": 0.34,
+  "upperArm": 0.24,
+  "foreArm": 0.24,
+  "headR": 0.17,
+  "limbW": 1.2,
+  "handSize": 1.1
+ },
+ "head": {
+  "shape": "wide",
+  "skin": "#cf9f80",
+  "hair": {
+   "style": "short",
+   "color": "#6b5a45"
+  }
+ },
+ "face": {
+  "blush": 0,
+  "eyes": "sleepy",
+  "brows": "bushy",
+  "browColor": "#4d3f30",
+  "extras": [
+   "beard"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "jacket",
+   "color": "#7a5a1e",
+   "shirt": "#402018"
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#3a2a22"
+  },
+  "shoes": {
+   "type": "boots",
+   "color": "#1a1412"
+  }
+ },
+ "accessories": [
+  {
+   "type": "cape",
+   "color": "#5c1420",
+   "length": 0.8
+  }
+ ]
+}

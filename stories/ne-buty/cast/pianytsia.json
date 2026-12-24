@@ -1,0 +1,54 @@
+{
+ "name": "pianytsia",
+ "body": {
+  "torso": 0.35,
+  "torsoW": 1.4,
+  "thigh": 0.35,
+  "shin": 0.34,
+  "upperArm": 0.24,
+  "foreArm": 0.24,
+  "headR": 0.17,
+  "limbW": 1.0,
+  "handSize": 0.95
+ },
+ "head": {
+  "shape": "wide",
+  "skin": "#d58d72",
+  "hair": {
+   "style": "tufts",
+   "color": "#8a7a66"
+  }
+ },
+ "face": {
+  "blush": 0,
+  "eyes": "sleepy",
+  "brows": "brush",
+  "browColor": "#5e5244",
+  "extras": [
+   "moustache"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "tee",
+   "color": "#7a4a3a",
+   "pattern": {
+    "dots": false,
+    "band": false,
+    "stripes": false,
+    "emblem": null,
+    "panel": false,
+    "cuffs": false
+   }
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#3b3430"
+  },
+  "shoes": {
+   "type": "boots",
+   "color": "#1e1916"
+  }
+ },
+ "accessories": []
+}

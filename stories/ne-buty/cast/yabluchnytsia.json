@@ -1,0 +1,59 @@
+{
+ "name": "yabluchnytsia",
+ "body": {
+  "torso": 0.33,
+  "torsoW": 1.25,
+  "thigh": 0.35,
+  "shin": 0.34,
+  "upperArm": 0.24,
+  "foreArm": 0.24,
+  "headR": 0.17,
+  "limbW": 1.0,
+  "handSize": 0.95
+ },
+ "head": {
+  "shape": "circle",
+  "skin": "#d99f7f",
+  "hair": {
+   "style": "bun",
+   "color": "#54382a"
+  }
+ },
+ "face": {
+  "blush": 0,
+  "eyes": "dot",
+  "brows": "thin",
+  "browColor": "#3b271d",
+  "extras": [
+   "freckles"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "dress",
+   "color": "#6f7d4a",
+   "pattern": {
+    "dots": false,
+    "band": false,
+    "stripes": false,
+    "emblem": null,
+    "panel": false,
+    "cuffs": false
+   }
+  },
+  "bottom": {
+   "type": "none",
+   "color": "#6f7d4a"
+  },
+  "shoes": {
+   "type": "boots",
+   "color": "#2b211c"
+  }
+ },
+ "accessories": [
+  {
+   "type": "headscarf",
+   "color": "#cfc3a6"
+  }
+ ]
+}
