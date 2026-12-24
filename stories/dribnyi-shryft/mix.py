@@ -226,6 +226,10 @@ if __name__ == "__main__":
     v, m, e = voice(), music(), effects()
     duck = envelope(v)
     m, e = m * 10 ** (-10 * duck / 20), e * 10 ** (-(0.5 + 8.5 * duck) / 20)
+    for a, b, db in ((16.9, 17.25, 3), (63.15, 64.25, 4.5)):  # ключові слова, які губилися у фоні
+        t = np.arange(N) / SR
+        k = 10 ** (-db * np.clip(np.minimum(t - a + 0.12, b + 0.12 - t) / 0.12, 0, 1) / 20)[:, None]
+        m, e = m * k, e * k
     m[int(65.43 * SR) : int(66.05 * SR)] = 0
     x = v + m + e
     for n, y in (("voice", v), ("music", m), ("sfx", e)):
