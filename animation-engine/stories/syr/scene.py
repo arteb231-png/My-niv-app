@@ -779,7 +779,7 @@ def baba_paraska(m, t):
         return
     # by the table: a sandwich, a bite, the answer
     o = q
-    yaw = lerp(0.3, 0.12, ease(31.6, 32.0, t))
+    yaw = 0.12  # she has turned before she steps down: the feet stay where they are
     A = rot(yaw)
     take = ease(31.75, 32.0, t)
     bite = ease(32.12, 32.3, t) * ease(32.85, 32.62, t)
@@ -798,7 +798,7 @@ def baba_paraska(m, t):
 
 def scooter_yaw(t):
     a, b = np.array(B_AT(t + 0.06)), np.array(B_AT(t - 0.06))
-    return float(np.arctan2(a[0] - b[0], max(0.05, a[1] - b[1]))) * ease(22.4, 22.8, t) * ease(31.6, 31.3, t) + 0.3 * ease(31.3, 31.6, t)
+    return float(np.arctan2(a[0] - b[0], max(0.05, a[1] - b[1]))) * ease(22.4, 22.8, t) * ease(31.6, 31.3, t) + 0.12 * ease(31.3, 31.6, t)
 
 
 def scooter_at(t):
