@@ -170,3 +170,51 @@ class Actor:
                 hands[i] = lerp(hands[i], p, goal[1])
         head, H = pose(m, t, self.spec, o, yaw, feet=feet, hands=hands, bob=rise, lean=lean, bank=bank + 0.05 * swing, expression=self.lips(t, face, who=name, power=power) if self.lips else face, id=name, **kw)
         return head, H, hands
+
+
+class Dash:
+    """A run along where(t) -> (x, z) at any changing speed, for a chase. Goes into Actor.routes like a Route.
+
+    The feet are planted by the distance covered, so they never slide, whatever the speed does.
+    """
+
+    def __init__(self, spec, t0, t1, where, yaw0=0.0, yaw1=0.0, step=1.5):
+        self.t0, self.t1, self.size = t0, t1, measure(spec).size
+        self.T = np.linspace(t0, t1, int((t1 - t0) * 60) + 2)
+        p = np.array([(x, 0, z) for x, z in map(where, self.T)], float)
+        self.d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+        self.stop = max(1, round(self.d[-1] / (step * self.size)))
+        self.stride = self.d[-1] / self.stop
+        self.arc = np.linspace(0, self.d[-1], max(60, self.stop * 24))
+        own = self.d + np.arange(len(self.d)) * 1e-9
+        self.way = np.stack([np.interp(self.arc, own, p[:, i]) for i in range(3)], 1)
+        tan = np.gradient(self.way, axis=0)
+        yaw = np.unwrap(np.arctan2(tan[:, 0], tan[:, 2]))
+        yaw += 2 * pi * round((yaw0 - yaw[0]) / (2 * pi))
+        j = self.arc / self.stride
+        a, b = np.array([ease(0.0, 1.0, x) for x in j]), np.array([ease(self.stop - 1.0, self.stop, x) for x in j])
+        self.yaw = lerp(lerp(yaw0, yaw, a), yaw[-1] + wrap(yaw1 - yaw[-1]), b)
+        self.speed = np.gradient(self.d, self.T)
+
+    _at = Route._at
+
+    def phase(self, t):
+        return float(np.interp(t, self.T, self.d)) / self.stride + ease(self.t1, self.t1 + 0.28, t)
+
+    def here(self, t):
+        j = float(np.interp(t, self.T, self.d)) / self.stride
+        return self._at(self.way, j), self._at(self.yaw, j)
+
+    def state(self, t):
+        q = self.phase(t)
+        o, yaw = self.here(t)
+
+        def heading(j):
+            return self._at(self.yaw, j + 0.5)
+
+        def at(j, d):
+            return self._at(self.way, j + 0.5) + rot(heading(j)) @ V(0.2 * self.size * d, 0, 0)
+
+        fast = float(np.clip(np.interp(t, self.T, self.speed) / 2.5, 0, 1)) if t <= self.t1 else 1.0
+        moving = ease(0, 0.6, q) * (1 - ease(self.stop - 0.3, self.stop + 1, q)) * fast
+        return dict(o=o, yaw=yaw, phase=q, moving=moving, feet=steps(q, at, heading, 0.69 if 0 < q < self.stop + 1 else 1.0), run=True)
