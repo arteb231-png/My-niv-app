@@ -430,7 +430,7 @@ def town(k):
     put_on = lambda f, x, z, yaw=0.0, **o: getattr(props, f)(m, V(x, H(z), z), yaw, **o)
     for i, z in enumerate((4, 29, 54, 80, 106, 155)):
         put_on("street_lamp", (5.5, -5.5)[i % 2], z + 1.5, (pi, 0)[i % 2])
-    for f, x, z, yaw, o in (("bicycle", 5.8, 14, E_, {}), ("barrel", -5.7, 20, 0, {}), ("barrel", -5.6, 21.2, 0, dict(fill="#d23a2e")), ("bench", -5.6, 33, E_, {}), ("cart", 5.6, 41, 0.2, {}), ("post_box", -5.7, 52, E_, {}),
+    for f, x, z, yaw, o in (("bicycle", 5.8, 14, E_, {}), ("barrel", -5.8, 36.6, 0, {}), ("barrel", -5.7, 37.8, 0, dict(fill="#d23a2e")), ("bench", -5.6, 33, E_, {}), ("cart", 5.6, 41, 0.2, {}), ("post_box", -5.7, 52, E_, {}),
                             ("bench", 5.6, 75, -E_, {}), ("bicycle", -5.8, 84, E_, {}), ("barrel", 5.7, 98, 0, {}), ("bush", -5.7, 102, 0, {}), ("cat", -5.4, 114, 0.6, {}), ("flowers", 5.7, 151, E_, {}), ("bench", -5.6, 160, E_, {})):
         put_on(f, x, z, yaw, **o)
     for x, z, text, goods, c in ((-5.35, 56.5, "ФРУКТИ", ("apple", "orange", "lemon"), (TEAL, CREAM)), (-5.35, 66.5, "РИБА", ("lemon", "onion", "cucumber"), (BLUE, CREAM)), (5.35, 68, "МЕД", ("lemon", "plum", "apple"), (GOLD, CREAM))):
