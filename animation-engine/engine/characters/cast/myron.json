@@ -1,0 +1,54 @@
+{
+  "name": "myron",
+  "body": {
+    "torso": 0.34,
+    "torsoW": 1.3,
+    "thigh": 0.24,
+    "shin": 0.23,
+    "limbW": 1.15
+  },
+  "head": {
+    "shape": "square",
+    "skin": "#d9a57c",
+    "hair": {
+      "style": "balding",
+      "color": "#c9c4ba",
+      "beard": "#d8d3c8"
+    }
+  },
+  "face": {
+    "eyes": "sleepy",
+    "brows": "bushy",
+    "browColor": "#a8a297",
+    "blush": 0.6,
+    "extras": [
+      "beard",
+      "wrinkles"
+    ]
+  },
+  "clothes": {
+    "top": {
+      "type": "hoodie",
+      "color": "#d9b32e"
+    },
+    "bottom": {
+      "type": "trousers",
+      "color": "#5b4a3c"
+    },
+    "shoes": {
+      "type": "boots",
+      "color": "#2f5d4a"
+    }
+  },
+  "accessories": [
+    {
+      "type": "beanie",
+      "color": "#2f6f8f",
+      "pom": false
+    },
+    {
+      "type": "backpack",
+      "color": "#7a3f2e"
+    }
+  ]
+}
