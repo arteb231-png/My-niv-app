@@ -442,6 +442,11 @@ def town(k):
         for j in range(5):
             k.box(x + 0.27 * (-1) ** j, 4.95 + 0.48 * j, RAMP + 0.55, 1.07, 0.46, 0.7, ("#c9bcae", "#b5a89c", "#d8ccbd")[(i + 2 * j) % 3])
     places.fountain(k.sub(0, H(SPLASH), SPLASH))
+    m.solids.pop()  # the basin is open, people can sit in the water: only the rim and the column are solid
+    k.sub(0, H(SPLASH), SPLASH).solid(0, 0, 0.5, 0.5, 1.9, name="fountain column")
+    for i in range(12):
+        a = i * pi / 6
+        k.sub(2.52 * sin(a), H(SPLASH), SPLASH + 2.52 * cos(a), yaw=a).solid(0, 0, 1.3, 0.3, 0.75, name="fountain rim")
     # the square by the sea
     for i, (x, z, yaw) in enumerate(((-13.5, 178, E_), (13.5, 178, -E_), (-13.5, 187, E_), (13.5, 187, -E_), (-13.5, 196, E_), (13.5, 196, -E_), (-13.5, 205, E_), (13.5, 205, -E_))):
         places.building(m, V(x, 0, z), yaw, w=8.8, floors=3, colour=PASTEL[(i * 2 + 3) % 9], shop=("ГОТЕЛЬ", "АПТЕКА", "ПОШТА", "КАВА")[i % 4] if i in (2, 3) else None, fine=i > 1)
@@ -517,13 +522,13 @@ ostap.routes = [Dash(policai, 9.0, 23.7, _run(_p1), 0.4, 0, step=1.9)]  # he sta
 ostap2 = Actor(policai, (4.9, 141.0), 0.0, lips=lips)  # comes out of the side street below
 ostap2.routes = [Dash(policai, 24.8, 31.4, _run(_p2), 0, 0.55, step=1.9)]
 
-START = [(-2.6, 3.6, -5.3, 25.5, 0), (-1.65, 6.2, -5.0, 29.0, 1), (1.6, 5.2, 5.2, 27.0, 2), (2.45, 7.2, 5.0, 31.0, 3), (3.4, 3.2, 5.3, 23.5, 0), (-3.4, 7.8, -5.2, 33.5, 2)]
+START = [(-2.6, 3.6, -5.3, 25.5, 0), (-1.65, 6.2, -5.0, 29.0, 1), (1.6, 5.2, -5.1, 27.2, 2), (2.75, 4.6, 5.2, 21.0, 3), (3.7, 2.6, 5.3, 18.5, 0), (-3.4, 7.8, -5.2, 33.5, 2)]
 runners = []
 for i, (x, dz, xe, ze, who) in enumerate(START):
     a = Actor(FOLK[who], (x, dz), 0.0)
     t1 = 2.6 + 0.16 * i
-    way = _vary([(-0.5, 3.5 + dz - 3.0), (0, 3.5 + dz), (1.6, 3.5 + dz + 10.4), (t1, ze)])
-    side = _vary([(-0.5, x), (1.2, x), (t1, xe)])
+    way = _vary([(-0.5, 3.5 + dz - 3.0), (0, 3.5 + dz), (1.6, min(ze - 1.2, 3.5 + dz + 10.4)), (t1, ze)])
+    side = _vary([(-0.5, x), (0.85, x), (t1 - 0.3, xe), (t1, xe)])
     a.routes = [Dash(FOLK[who], -0.5, t1, lambda t, way=way, side=side: (side(t), way(t)), 0, -E_ * np.sign(xe) + pi * 0.15, step=1.8)]
     runners.append(a)
 CROWD = [Actor(FOLK[j % 4], (-1.95 - 0.12 * (j % 2), 188.3 + 1.7 * j), E_ + 0.25 * (-1) ** j) for j in range(7)]
@@ -878,16 +883,16 @@ def fire_brigade(m, t):
             z0 = C(LET_GO) - 4.8
             T = 0.85 + 0.1 * i
             v = min(1.0, u / T)
-            belly = lerp(V(s * 1.25, float(H(z0)) + 0.5, z0), V(1.35 * s, H(SPLASH) + 0.55, SPLASH - 0.9), v) + up * 7.5 * v * (1 - v)
+            belly = lerp(V(s * 1.25, float(H(z0)) + 0.5, z0), V(1.5 * s, H(SPLASH) + 0.6, SPLASH + 0.75), v) + up * 7.5 * v * (1 - v)
         sit = ease(LET_GO + 0.7, LET_GO + 0.95, t)
         lying = V(0, 0, 0)
         hip = lerp(start + up * measure(pozhezhnyk).hip + up * 1.6 * sin(pi * down), belly, down)
         o = hip - up * measure(pozhezhnyk).hip
-        yaw = lerp(-1.0 * s, 0.0, down) if t < LET_GO else pi * sit * s
+        yaw = lerp(-1.0 * s, 0.0, down) if t < LET_GO else 0.35 * sit * s
         A = rot(yaw)
         lean = 1.42 * down * (1 - sit)
         back = lerp(A @ V(0, -1.25, 0), A @ V(0, 0.0, -1.35), down * (1 - sit))
-        front = A @ V(0, -0.1, 1.15)
+        front = A @ V(0, 0.0, 0.62)
         feet = [(hip + A @ V(0.24 * d, 0, 0) + lerp(back, front, sit) + up * 0.14 * sin(16 * t + 2 * d + i), None, A) for d in (-1, 1)]
         wheel_p, _ = wheel(t)
         rope = wheel_p + V(0.8 * s, -0.4, -1.7)
@@ -979,8 +984,9 @@ PLACED = [  # the same, but z is a place in the street
     (7.6, (4.3, 2.5, 50.0), (-0.6, 2.0, 49.0), 54),  # the barrier flies
 ]
 RIDE2 = [
-    (8.5, (2.6, 2.4, 10.0), (0.0, 1.9, 0.4), 54),
-    (9.3, (1.3, 2.3, 12.6), (0.0, 2.3, 1.5), 54),  # the stall in front of the lens
+    (8.45, (3.75, 2.6, 9.6), (0.0, 1.9, 0.4), 54),  # round the stall
+    (8.85, (3.3, 2.5, 12.6), (0.0, 2.1, 1.0), 54),
+    (9.4, (1.3, 2.3, 12.9), (0.0, 2.3, 1.5), 54),  # the stall in front of the lens
     (10.0, (1.7, 2.5, 12.2), (0.1, 2.5, 1.0), 55),  # "базар"
     (11.0, (3.4, 2.4, 7.4), (0.2, 2.1, 0.0), 50),  # "салатом"
 ]
@@ -995,7 +1001,7 @@ RIDE2B = [
     (15.35, (1.5, 2.3, 7.6), (1.4, 2.0, 0.4), 50),
     (15.85, (3.4, 2.9, 6.0), (0.7, 1.6, -2.0), 52),
     (16.45, (4.3, 3.0, 2.6), (0.75, 1.2, -4.4), 50),  # "пожежники їдуть"
-    (17.0, (4.4, 2.9, 0.8), (0.2, 1.6, 1.0), 52),
+    (17.0, (4.4, 2.8, 2.2), (0.2, 1.8, 0.5), 53),
 ]
 PLACED2 = [
     (17.4, (3.7, 2.2, 107.4), (0.2, 2.3, 111.7), 52),  # "Я його зупиню!"
@@ -1030,8 +1036,8 @@ PLACED4 = [
     (32.0, (3.2, 2.4, 198.6), (2.6, 2.05, 191.6), 46),
     (33.0, (3.5, 2.25, 197.7), (2.75, 2.1, 191.7), 42),  # "Кур'єр"
     (34.2, (3.6, 2.25, 197.6), (2.7, 2.15, 191.7), 43),  # "гірка"
-    (35.9, (4.5, 3.1, 200.4), (1.5, 2.2, 191.0), 53),  # the whole table eats
-    (37.0, (4.6, 3.15, 200.6), (1.5, 2.2, 191.0), 53),
+    (35.9, (4.6, 3.3, 201.2), (1.0, 2.1, 191.0), 56),  # the whole table eats
+    (37.0, (4.7, 3.35, 201.4), (1.0, 2.1, 191.0), 56),
 ]
 
 
