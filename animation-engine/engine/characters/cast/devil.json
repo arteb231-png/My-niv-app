@@ -1,0 +1,52 @@
+{
+  "name": "devil",
+  "body": {
+    "torso": 0.32,
+    "torsoW": 1.05,
+    "thigh": 0.29,
+    "shin": 0.285
+  },
+  "head": {
+    "shape": "tallOval",
+    "skin": "#e07a5a",
+    "hair": {
+      "style": "short",
+      "color": "#2a1418",
+      "beard": "#2a1418"
+    }
+  },
+  "face": {
+    "eyes": "sleepy",
+    "brows": "bushy",
+    "blush": 0.7,
+    "extras": [
+      "goatee"
+    ]
+  },
+  "clothes": {
+    "top": {
+      "type": "jacket",
+      "color": "#8a1f2a",
+      "shirt": "#2a1418",
+      "tie": "#f0a01c"
+    },
+    "bottom": {
+      "type": "trousers",
+      "color": "#8a1f2a"
+    },
+    "shoes": {
+      "type": "shoes",
+      "color": "#2a1418"
+    }
+  },
+  "accessories": [
+    {
+      "type": "horns"
+    },
+    {
+      "type": "cape",
+      "color": "#2a1418",
+      "length": 0.5
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "name": "boy",
+  "body": {
+    "torso": 0.24,
+    "torsoW": 0.85,
+    "thigh": 0.19,
+    "shin": 0.18,
+    "upperArm": 0.17,
+    "foreArm": 0.17
+  },
+  "head": {
+    "shape": "circle",
+    "skin": "#f6d8b8",
+    "hair": {
+      "style": "short",
+      "color": "#c8803a"
+    }
+  },
+  "face": {
+    "eyes": "button",
+    "brows": "brush",
+    "blush": 1.3,
+    "extras": [
+      "freckles"
+    ]
+  },
+  "clothes": {
+    "top": {
+      "type": "tee",
+      "color": "#58b060",
+      "pattern": {
+        "stripes": "#f6efe2",
+        "band": false,
+        "emblem": null,
+        "cuffs": true
+      }
+    },
+    "bottom": {
+      "type": "shorts",
+      "color": "#4a5f9a"
+    },
+    "shoes": {
+      "type": "sneakers",
+      "color": "#e0463a"
+    }
+  },
+  "accessories": []
+}

@@ -1,0 +1,45 @@
+{
+  "name": "businessman",
+  "body": {
+    "torso": 0.32,
+    "torsoW": 1.05,
+    "thigh": 0.29,
+    "shin": 0.285
+  },
+  "head": {
+    "shape": "tallOval",
+    "skin": "#f2d2b0",
+    "hair": {
+      "style": "short",
+      "color": "#2e2622"
+    }
+  },
+  "face": {
+    "eyes": "dot",
+    "brows": "brush",
+    "blush": 0.7,
+    "extras": []
+  },
+  "clothes": {
+    "top": {
+      "type": "jacket",
+      "color": "#3a4256",
+      "shirt": "#f6f3ec",
+      "tie": "#c0262d"
+    },
+    "bottom": {
+      "type": "trousers",
+      "color": "#3a4256"
+    },
+    "shoes": {
+      "type": "shoes",
+      "color": "#2a2422"
+    }
+  },
+  "accessories": [
+    {
+      "type": "glasses",
+      "style": "square"
+    }
+  ]
+}

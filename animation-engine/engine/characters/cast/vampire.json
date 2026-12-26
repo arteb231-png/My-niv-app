@@ -1,0 +1,49 @@
+{
+  "name": "vampire",
+  "body": {
+    "torso": 0.32,
+    "torsoW": 1.05,
+    "thigh": 0.29,
+    "shin": 0.285
+  },
+  "head": {
+    "shape": "tallOval",
+    "skin": "#d8d4e4",
+    "hair": {
+      "style": "short",
+      "color": "#1c1622"
+    }
+  },
+  "face": {
+    "eyes": "sleepy",
+    "brows": "thin",
+    "blush": 0,
+    "extras": []
+  },
+  "clothes": {
+    "top": {
+      "type": "jacket",
+      "color": "#2a2434",
+      "shirt": "#f6f3ec"
+    },
+    "bottom": {
+      "type": "trousers",
+      "color": "#2a2434"
+    },
+    "shoes": {
+      "type": "shoes",
+      "color": "#1c1622"
+    }
+  },
+  "accessories": [
+    {
+      "type": "cape",
+      "color": "#7a1a2a",
+      "length": 0.68
+    },
+    {
+      "type": "bowtie",
+      "color": "#c0262d"
+    }
+  ]
+}

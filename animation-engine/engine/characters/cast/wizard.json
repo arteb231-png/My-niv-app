@@ -1,0 +1,58 @@
+{
+  "name": "wizard",
+  "body": {
+    "torso": 0.32,
+    "torsoW": 1.05,
+    "thigh": 0.29,
+    "shin": 0.285
+  },
+  "head": {
+    "shape": "tallOval",
+    "skin": "#f2d6b8",
+    "hair": {
+      "style": "long",
+      "color": "#e4e0ea",
+      "beard": "#e9e6ee"
+    }
+  },
+  "face": {
+    "eyes": "oval",
+    "brows": "bushy",
+    "blush": 0.7,
+    "extras": [
+      "beard",
+      "moustache",
+      "wrinkles"
+    ],
+    "browColor": "#e4e0ea"
+  },
+  "clothes": {
+    "top": {
+      "type": "jacket",
+      "color": "#4a3f9a",
+      "shirt": "#c9b8f0"
+    },
+    "bottom": {
+      "type": "trousers",
+      "color": "#352c70"
+    },
+    "shoes": {
+      "type": "boots",
+      "color": "#5a3420"
+    }
+  },
+  "accessories": [
+    {
+      "type": "wizard"
+    },
+    {
+      "type": "coat",
+      "color": "#4a3f9a",
+      "length": 0.44,
+      "belt": "#c08a3a"
+    },
+    {
+      "type": "cane"
+    }
+  ]
+}

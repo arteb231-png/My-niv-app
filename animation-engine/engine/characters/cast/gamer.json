@@ -1,0 +1,43 @@
+{
+  "name": "gamer",
+  "body": {
+    "torso": 0.28,
+    "torsoW": 0.9
+  },
+  "head": {
+    "shape": "circle",
+    "skin": "#f6e0c8",
+    "hair": {
+      "style": "spiky",
+      "color": "#7a5ac0"
+    }
+  },
+  "face": {
+    "eyes": "sleepy",
+    "brows": "brush",
+    "blush": 0.7,
+    "extras": []
+  },
+  "clothes": {
+    "top": {
+      "type": "hoodie",
+      "color": "#2f2f44",
+      "dark": "#22e0a0"
+    },
+    "bottom": {
+      "type": "trousers",
+      "color": "#3a3a50"
+    },
+    "shoes": {
+      "type": "sneakers",
+      "color": "#22c090"
+    }
+  },
+  "accessories": [
+    {
+      "type": "headphones",
+      "color": "#22c090",
+      "mic": true
+    }
+  ]
+}

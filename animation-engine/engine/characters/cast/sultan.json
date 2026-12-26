@@ -1,0 +1,57 @@
+{
+  "name": "sultan",
+  "body": {
+    "torso": 0.34,
+    "torsoW": 1.32,
+    "limbW": 1.2,
+    "thigh": 0.28,
+    "shin": 0.27
+  },
+  "head": {
+    "shape": "wide",
+    "skin": "#c88e5a",
+    "hair": {
+      "style": "none",
+      "color": "#2a1c16",
+      "beard": "#2a1c16"
+    }
+  },
+  "face": {
+    "eyes": "oval",
+    "brows": "bushy",
+    "blush": 0.7,
+    "extras": [
+      "beard",
+      "moustache"
+    ]
+  },
+  "clothes": {
+    "top": {
+      "type": "jacket",
+      "color": "#2f8a7a",
+      "shirt": "#f0d080"
+    },
+    "bottom": {
+      "type": "sharovary",
+      "color": "#c0453a"
+    },
+    "shoes": {
+      "type": "shoes",
+      "color": "#f0b92e"
+    }
+  },
+  "accessories": [
+    {
+      "type": "turban"
+    },
+    {
+      "type": "sash",
+      "color": "#f0b92e"
+    },
+    {
+      "type": "coat",
+      "color": "#2f8a7a",
+      "length": 0.3
+    }
+  ]
+}

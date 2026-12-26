@@ -1,0 +1,58 @@
+{
+  "name": "king",
+  "body": {
+    "torso": 0.34,
+    "torsoW": 1.32,
+    "limbW": 1.2,
+    "thigh": 0.28,
+    "shin": 0.27
+  },
+  "head": {
+    "shape": "wide",
+    "skin": "#f2cfae",
+    "hair": {
+      "style": "long",
+      "color": "#a9a4a0",
+      "beard": "#b9b4b0"
+    }
+  },
+  "face": {
+    "eyes": "oval",
+    "brows": "bushy",
+    "blush": 0.7,
+    "extras": [
+      "beard",
+      "moustache"
+    ]
+  },
+  "clothes": {
+    "top": {
+      "type": "jacket",
+      "color": "#8a2a4a",
+      "shirt": "#f0d080"
+    },
+    "bottom": {
+      "type": "sharovary",
+      "color": "#5a2a6a"
+    },
+    "shoes": {
+      "type": "boots",
+      "color": "#5a3420"
+    }
+  },
+  "accessories": [
+    {
+      "type": "crown"
+    },
+    {
+      "type": "cape",
+      "color": "#c0262d",
+      "length": 0.72
+    },
+    {
+      "type": "necklace",
+      "color": "#f0b92e",
+      "chain": true
+    }
+  ]
+}

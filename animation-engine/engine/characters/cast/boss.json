@@ -1,0 +1,47 @@
+{
+  "name": "boss",
+  "body": {
+    "torso": 0.34,
+    "torsoW": 1.6,
+    "limbW": 1.2,
+    "thigh": 0.24,
+    "shin": 0.23
+  },
+  "head": {
+    "shape": "wide",
+    "skin": "#f0c8a0",
+    "hair": {
+      "style": "balding",
+      "color": "#6a6a70"
+    }
+  },
+  "face": {
+    "eyes": "oval",
+    "brows": "bushy",
+    "blush": 0.7,
+    "extras": [
+      "moustache"
+    ]
+  },
+  "clothes": {
+    "top": {
+      "type": "jacket",
+      "color": "#5a4a6a",
+      "shirt": "#f6f3ec",
+      "tie": "#e0a02c"
+    },
+    "bottom": {
+      "type": "trousers",
+      "color": "#4a3d58"
+    },
+    "shoes": {
+      "type": "shoes",
+      "color": "#2a2422"
+    }
+  },
+  "accessories": [
+    {
+      "type": "medal"
+    }
+  ]
+}

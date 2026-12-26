@@ -1,0 +1,2 @@
+/home/user/My-niv-app/animation-engine
+/home/user/My-niv-app/animation-engine/.venv/bin/python

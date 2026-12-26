@@ -1,0 +1,51 @@
+{
+  "name": "knight",
+  "body": {
+    "torso": 0.32,
+    "torsoW": 1.05,
+    "thigh": 0.29,
+    "shin": 0.285
+  },
+  "head": {
+    "shape": "bean",
+    "skin": "#e9c29a",
+    "hair": {
+      "style": "none",
+      "color": "#5a4028"
+    }
+  },
+  "face": {
+    "eyes": "oval",
+    "brows": "brush",
+    "blush": 0.7,
+    "extras": []
+  },
+  "clothes": {
+    "top": {
+      "type": "hoodie",
+      "color": "#7f889c",
+      "dark": "#5a6278"
+    },
+    "bottom": {
+      "type": "trousers",
+      "color": "#7f889c"
+    },
+    "shoes": {
+      "type": "boots",
+      "color": "#5a6278"
+    }
+  },
+  "accessories": [
+    {
+      "type": "knight"
+    },
+    {
+      "type": "armor"
+    },
+    {
+      "type": "cape",
+      "color": "#2f5a9a",
+      "length": 0.5
+    }
+  ]
+}

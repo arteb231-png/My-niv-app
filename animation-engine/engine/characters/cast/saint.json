@@ -1,0 +1,63 @@
+{
+ "name": "пані Дороті — the town-council 'saint'",
+ "body": {
+  "torso": 0.32,
+  "upperArm": 0.21,
+  "foreArm": 0.21,
+  "thigh": 0.28,
+  "shin": 0.27,
+  "headR": 0.19,
+  "torsoW": 1.12,
+  "limbW": 0.95,
+  "taper": 0.9
+ },
+ "head": {
+  "shape": "tallOval",
+  "skin": "#f0d6bd",
+  "hair": {
+   "style": "bun",
+   "color": "#4a3a33"
+  }
+ },
+ "face": {
+  "eyes": "sleepy",
+  "brows": "thin",
+  "browColor": "#3a2a24",
+  "blush": 0.35,
+  "extras": [
+   "wrinkles"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "jacket",
+   "color": "#2b3a5c",
+   "shirt": "#f4efe6",
+   "tie": null
+  },
+  "bottom": {
+   "type": "skirt",
+   "color": "#2b3a5c",
+   "length": 0.36,
+   "flare": 0.04
+  },
+  "shoes": {
+   "type": "shoes",
+   "color": "#1f1a1a"
+  }
+ },
+ "accessories": [
+  {
+   "type": "bag",
+   "color": "#7a1f2a"
+  }
+ ],
+ "motion": {
+  "walkBounce": 0.4,
+  "lean": -0.04,
+  "energy": 0.7,
+  "idleSway": 0.4,
+  "armSwing": 0.5,
+  "stride": 0.9
+ }
+}

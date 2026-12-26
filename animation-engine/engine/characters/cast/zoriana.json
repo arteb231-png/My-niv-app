@@ -1,0 +1,52 @@
+{
+  "name": "zoriana",
+  "body": {
+    "torso": 0.29,
+    "torsoW": 0.95,
+    "thigh": 0.25,
+    "shin": 0.25
+  },
+  "head": {
+    "shape": "egg",
+    "skin": "#e9bd94",
+    "hair": {
+      "style": "twobuns",
+      "color": "#b5452a",
+      "ribbon": "#3fb7a6"
+    }
+  },
+  "face": {
+    "eyes": "button",
+    "brows": "thin",
+    "blush": 1.0,
+    "extras": [
+      "freckles"
+    ]
+  },
+  "clothes": {
+    "top": {
+      "type": "jacket",
+      "color": "#e07a2c",
+      "shirt": "#f3ead8"
+    },
+    "bottom": {
+      "type": "sharovary",
+      "color": "#4b5a68"
+    },
+    "shoes": {
+      "type": "boots",
+      "color": "#5a3d2a"
+    }
+  },
+  "accessories": [
+    {
+      "type": "glasses",
+      "color": "#2b8c84",
+      "tint": "#9fe3d6"
+    },
+    {
+      "type": "bag",
+      "color": "#8a5a33"
+    }
+  ]
+}

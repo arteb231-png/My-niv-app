@@ -1,0 +1,45 @@
+{
+  "name": "boxer",
+  "body": {
+    "torso": 0.34,
+    "torsoW": 1.35,
+    "limbW": 1.4,
+    "handSize": 2.0
+  },
+  "head": {
+    "shape": "square",
+    "skin": "#c8906a",
+    "hair": {
+      "style": "short",
+      "color": "#241813"
+    }
+  },
+  "face": {
+    "eyes": "oval",
+    "brows": "bushy",
+    "blush": 0.7,
+    "extras": [
+      "beard-stubble"
+    ]
+  },
+  "clothes": {
+    "top": {
+      "type": "none",
+      "color": "#c8906a"
+    },
+    "bottom": {
+      "type": "shorts",
+      "color": "#c0262d"
+    },
+    "shoes": {
+      "type": "boots",
+      "color": "#2a2a3a"
+    }
+  },
+  "accessories": [
+    {
+      "type": "headband",
+      "color": "#2f62c4"
+    }
+  ]
+}

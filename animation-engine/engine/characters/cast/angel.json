@@ -1,0 +1,48 @@
+{
+  "name": "angel",
+  "body": {
+    "torso": 0.29,
+    "torsoW": 0.9,
+    "thigh": 0.28,
+    "shin": 0.28
+  },
+  "head": {
+    "shape": "circle",
+    "skin": "#f8e0c8",
+    "hair": {
+      "style": "curls",
+      "color": "#f0c860"
+    }
+  },
+  "face": {
+    "eyes": "button",
+    "brows": "thin",
+    "blush": 1.4,
+    "extras": []
+  },
+  "clothes": {
+    "top": {
+      "type": "dress",
+      "color": "#f8f3e8",
+      "dark": "#f0c860"
+    },
+    "bottom": {
+      "type": "skirt",
+      "color": "#f8f3e8",
+      "length": 0.4,
+      "flare": 0.1
+    },
+    "shoes": {
+      "type": "barefoot",
+      "color": "#f0c860"
+    }
+  },
+  "accessories": [
+    {
+      "type": "halo"
+    },
+    {
+      "type": "wings"
+    }
+  ]
+}

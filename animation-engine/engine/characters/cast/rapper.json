@@ -1,0 +1,55 @@
+{
+  "name": "rapper",
+  "body": {
+    "torso": 0.32,
+    "torsoW": 1.05,
+    "thigh": 0.29,
+    "shin": 0.285
+  },
+  "head": {
+    "shape": "square",
+    "skin": "#7a4c30",
+    "hair": {
+      "style": "short",
+      "color": "#1e1410"
+    }
+  },
+  "face": {
+    "eyes": "oval",
+    "brows": "brush",
+    "blush": 0.7,
+    "extras": [
+      "goatee"
+    ]
+  },
+  "clothes": {
+    "top": {
+      "type": "hoodie",
+      "color": "#e8c030"
+    },
+    "bottom": {
+      "type": "sharovary",
+      "color": "#33334a"
+    },
+    "shoes": {
+      "type": "sneakers",
+      "color": "#f6efe2"
+    }
+  },
+  "accessories": [
+    {
+      "type": "cap",
+      "color": "#c0262d"
+    },
+    {
+      "type": "necklace",
+      "color": "#f0b92e",
+      "chain": true
+    },
+    {
+      "type": "glasses",
+      "style": "square",
+      "tint": "#2a2a3a"
+    }
+  ]
+}

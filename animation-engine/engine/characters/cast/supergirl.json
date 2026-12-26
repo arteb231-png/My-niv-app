@@ -1,0 +1,51 @@
+{
+  "name": "supergirl",
+  "body": {
+    "torso": 0.29,
+    "torsoW": 0.9,
+    "thigh": 0.28,
+    "shin": 0.28
+  },
+  "head": {
+    "shape": "circle",
+    "skin": "#8a5a3c",
+    "hair": {
+      "style": "curls",
+      "color": "#2a1a14"
+    }
+  },
+  "face": {
+    "eyes": "button",
+    "brows": "brush",
+    "blush": 0.7,
+    "extras": []
+  },
+  "clothes": {
+    "top": {
+      "type": "dress",
+      "color": "#e0a02c",
+      "dark": "#7a3f9a"
+    },
+    "bottom": {
+      "type": "skirt",
+      "color": "#e0a02c",
+      "length": 0.24,
+      "flare": 0.1
+    },
+    "shoes": {
+      "type": "boots",
+      "color": "#7a3f9a"
+    }
+  },
+  "accessories": [
+    {
+      "type": "cape",
+      "color": "#7a3f9a",
+      "length": 0.5
+    },
+    {
+      "type": "headband",
+      "color": "#7a3f9a"
+    }
+  ]
+}

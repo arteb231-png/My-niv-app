@@ -1,0 +1,44 @@
+{
+  "name": "ninja",
+  "body": {
+    "torso": 0.28,
+    "torsoW": 0.95
+  },
+  "head": {
+    "shape": "bean",
+    "skin": "#f0d0a8",
+    "hair": {
+      "style": "none",
+      "color": "#1c1622"
+    }
+  },
+  "face": {
+    "eyes": "oval",
+    "brows": "brush",
+    "blush": 0.7,
+    "extras": []
+  },
+  "clothes": {
+    "top": {
+      "type": "hoodie",
+      "color": "#2f2f44"
+    },
+    "bottom": {
+      "type": "sharovary",
+      "color": "#2f2f44"
+    },
+    "shoes": {
+      "type": "boots",
+      "color": "#22222e"
+    }
+  },
+  "accessories": [
+    {
+      "type": "ninja"
+    },
+    {
+      "type": "sash",
+      "color": "#c0262d"
+    }
+  ]
+}

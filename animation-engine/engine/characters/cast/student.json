@@ -1,0 +1,49 @@
+{
+  "name": "student",
+  "body": {
+    "torso": 0.29,
+    "torsoW": 0.85,
+    "thigh": 0.29,
+    "shin": 0.29
+  },
+  "head": {
+    "shape": "tallOval",
+    "skin": "#f4d6b4",
+    "hair": {
+      "style": "spiky",
+      "color": "#6a4a30"
+    }
+  },
+  "face": {
+    "eyes": "oval",
+    "brows": "brush",
+    "blush": 0.7,
+    "extras": [
+      "freckles"
+    ]
+  },
+  "clothes": {
+    "top": {
+      "type": "hoodie",
+      "color": "#4f8f6a"
+    },
+    "bottom": {
+      "type": "trousers",
+      "color": "#5a6a88"
+    },
+    "shoes": {
+      "type": "sneakers",
+      "color": "#f6efe2"
+    }
+  },
+  "accessories": [
+    {
+      "type": "backpack",
+      "color": "#e07a2c"
+    },
+    {
+      "type": "headphones",
+      "color": "#f7cf2e"
+    }
+  ]
+}

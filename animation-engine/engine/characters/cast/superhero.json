@@ -1,0 +1,57 @@
+{
+  "name": "superhero",
+  "body": {
+    "torso": 0.34,
+    "torsoW": 1.3,
+    "thigh": 0.31,
+    "shin": 0.3
+  },
+  "head": {
+    "shape": "square",
+    "skin": "#e9b98c",
+    "hair": {
+      "style": "short",
+      "color": "#2a1a14"
+    }
+  },
+  "face": {
+    "eyes": "oval",
+    "brows": "bushy",
+    "blush": 0.7,
+    "extras": []
+  },
+  "clothes": {
+    "top": {
+      "type": "hoodie",
+      "color": "#2f62c4",
+      "dark": "#d23a2e"
+    },
+    "bottom": {
+      "type": "trousers",
+      "color": "#2f62c4"
+    },
+    "shoes": {
+      "type": "boots",
+      "color": "#d23a2e"
+    }
+  },
+  "accessories": [
+    {
+      "type": "cape",
+      "color": "#d23a2e",
+      "length": 0.62
+    },
+    {
+      "type": "sash",
+      "color": "#f0b92e"
+    },
+    {
+      "type": "badge",
+      "color": "#f7cf2e"
+    },
+    {
+      "type": "headband",
+      "color": "#d23a2e"
+    }
+  ]
+}

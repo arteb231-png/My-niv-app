@@ -1,0 +1,51 @@
+{
+  "name": "hacker",
+  "body": {
+    "torso": 0.29,
+    "torsoW": 0.9
+  },
+  "head": {
+    "shape": "tallOval",
+    "skin": "#e8d0b4",
+    "hair": {
+      "style": "none",
+      "color": "#2a1c16"
+    }
+  },
+  "face": {
+    "eyes": "oval",
+    "brows": "brush",
+    "blush": 0.7,
+    "extras": [
+      "goatee"
+    ]
+  },
+  "clothes": {
+    "top": {
+      "type": "hoodie",
+      "color": "#26302c",
+      "dark": "#3fc060"
+    },
+    "bottom": {
+      "type": "trousers",
+      "color": "#2c2c38"
+    },
+    "shoes": {
+      "type": "sneakers",
+      "color": "#3fc060"
+    }
+  },
+  "accessories": [
+    {
+      "type": "beanie",
+      "color": "#26302c",
+      "pom": false
+    },
+    {
+      "type": "glasses",
+      "style": "square",
+      "color": "#3fc060",
+      "tint": "#204a30"
+    }
+  ]
+}

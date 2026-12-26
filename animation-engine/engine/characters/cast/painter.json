@@ -1,0 +1,54 @@
+{
+  "name": "painter",
+  "body": {
+    "torso": 0.29,
+    "torsoW": 0.9,
+    "thigh": 0.28,
+    "shin": 0.28
+  },
+  "head": {
+    "shape": "egg",
+    "skin": "#f0cfae",
+    "hair": {
+      "style": "bob",
+      "color": "#b0522a"
+    }
+  },
+  "face": {
+    "eyes": "oval",
+    "brows": "brush",
+    "blush": 0.7,
+    "extras": []
+  },
+  "clothes": {
+    "top": {
+      "type": "tee",
+      "color": "#f6efe2",
+      "pattern": {
+        "stripes": "#2f62c4",
+        "band": false,
+        "emblem": null,
+        "cuffs": false
+      }
+    },
+    "bottom": {
+      "type": "trousers",
+      "color": "#5a4a6a"
+    },
+    "shoes": {
+      "type": "shoes",
+      "color": "#c0453a"
+    }
+  },
+  "accessories": [
+    {
+      "type": "beret",
+      "color": "#c0453a"
+    },
+    {
+      "type": "apron",
+      "color": "#8fb0c8",
+      "pocket": "#e0a02c"
+    }
+  ]
+}
