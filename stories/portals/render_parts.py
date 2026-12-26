@@ -80,7 +80,7 @@ def main(quality, count):
     (out / "list.txt").write_text("".join(f"file '{p.name}'\n" for p in parts))
     dest = HERE / "out" / f"{quality}.mp4"
     subprocess.run([ffmpeg(), "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(out / "list.txt"), "-i", str(HERE / "voice.mp3"),
-                    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", str(dest)], check=True)
+                    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", str(dest)], check=True)
     print(dest)
 
 
