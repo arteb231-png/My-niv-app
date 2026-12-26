@@ -923,10 +923,12 @@ raid = [Actor(s, (x, z), -E_, routes=[dict(t=(a, b), to=[(3.5, z), (-1.0, 2.5 + 
 
 
 def plan(m, t):
-    if not 24.0 < t < 35.4:
+    if not 24.0 < t < 38.4:
         return
     page = 0 if t < 24.95 else 1 if t < 25.9 else 2
     put(m, stamp("planboard", page=page), BOARD_AT, yaw=-0.12)
+    if t > 36.0:
+        return
     # Kids with suitcases run through the middle of the talk.
     if t < 28:
         for i, a in enumerate(raid):
@@ -939,12 +941,12 @@ def plan(m, t):
     face = [(24, "sad"), (25.0, "shock"), (26.1, "neutral"), (26.6, "shock"), (27.6, "squint"), (28.5, "sad"), (29.18, "angry"), (30.2, "determined"), (31.2, "smug"), (31.5, "rage"), (33.4, "shock"), (34.6, "squint")]
     if t < 29.2:
         r = play(m, t, hero, [(24, "sit")], chair, 0.35, face, blinks=(24.7, 25.8, 27.3, 28.3), seat=0.97, turn=0.45 * ease(24.6, 24.9, t) * ease(27.4, 27.1, t) - 0.35 * bump(t, 25.1, 25.9), nod=0.35 * bump(t, 27.7, 28.9))
-    else:
+    elif t < 34.2:  # later he sits here again in evening()
         o, y = hop(t, 29.2, 29.5, chair + rot(0.35) @ V(0, 0, 0.62), (-3.6, 0, 1.2), 1.3)
         r = play(m, t, hero, [(29.2, "cross_arms"), (31.45, "accuse"), (33.35, "hips")], o, 0.25, face, blinks=(30.4, 31.1, 32.95, 34.3), rise=y, turn=0.35 * ease(29.9, 30.2, t) * ease(31.5, 31.2, t) + 0.35 * ease(33.2, 33.5, t))
     sign(m, t, 29.4, "НІ!", RED, (-2.45, 3.6, 0.9), end=30.3)
     # The pass on his neck.
-    if t > 27.45:
+    if 27.45 < t < 29.6:
         u = ease(27.5, 27.8, t)
         gone = ease(29.25, 29.5, t)
         chest = r.hip + r.R @ V(0, 0.9, 0.36)
@@ -952,7 +954,7 @@ def plan(m, t):
         if gone < 1:
             put(m, stamp("lanyard", stamps=n), lerp(chest + V(0, 2.2, 0.3), chest, u) + V(-3.0, 1.5, 0.5) * gone, R=rot(r.yaw) @ roll(3 * gone) @ tilt(-0.12), s=0.8)
     for at, name, side, kw in ((28.05, "rubber_duck", -1, {}), (28.47, "pot", 1, {"colour": RED})):
-        g = pop(t, at, 0.35) * ease(29.2, 29.0, t)
+        g = pop(t, at, 0.35) * (ease(28.8, 28.62, t) if side < 0 else ease(29.2, 29.0, t))
         if g > 0.02:
             put(m, stamp(name, **kw), V(-3.6 + 1.12 * side, 3.1 + 0.07 * sin(5 * t + side), 1.0), yaw=0.5 * side, R=roll(0.15 * sin(6 * t)), s=(1.05 if side < 0 else 0.75) * g)
     # The parents.
@@ -961,7 +963,7 @@ def plan(m, t):
     if t < 29.0:
         if t > 26.9:
             k = ease(27.0, 27.4, t)
-            q, y = hop(t, 27.0, 27.4, (-6.6, 0, -0.6), (-5.05, 0, -0.35), 0.4)
+            q, y = hop(t, 27.0, 27.4, (-6.6, 0, -0.6), (-5.05, 0, -0.35), 0.4) if t < 28.6 else hop(t, 28.68, 28.98, (-5.05, 0, -0.35), (-6.9, 0, -0.6), 0.4)
             play(m, t, mama, [(26.9, "raise_right"), (27.75, "clap")], q, 0.5, [(26.9, "joy"), (28.2, "happy")], blinks=(28.0,), rise=y)
     else:
         play(m, t, old_mama if old else mama, [(29.0, "hips"), (31.75, "gasp"), (33.3, "old_heart")], mo, -0.4, [(29, "smug"), (31.8, "shock"), (33.3, "sad"), (34.3, "cry")], blinks=(30.6, 33.9), turn=0.0)
@@ -1001,12 +1003,12 @@ def evening(m, t):
     bed = ease(38.0, 38.7, t)
     m.uniforms["burst"] = (-3.6 - 8.2 * bed, 3.4, 2.6 - 0.6 * bed)
     m.uniforms["flash"] = (0.16 + 0.12 * bed) * e
-    if t < 35.0:
+    if t < 34.2:
         return
     # He sits on the same chair and rings off with money in his hand.
     if t < 38.75:
         chair = V(CHAIR[0], 0, CHAIR[2] - 0.02)
-        r = play(m, t, hero, [(35.0, "sit_show")], chair, 0.35, [(35, "surprised")], blinks=(35.3,)) if t < 35.9 else \
+        r = play(m, t, hero, [(34.2, "sit_show")], chair, 0.35, [(35, "surprised")], blinks=(35.3,)) if t < 35.9 else \
             sit_call(m, t, chair)
         ring = ease(35.45, 35.55, t) * ease(35.95, 35.9, t)
         hand = r.b + V(0, 0.0, 0.08)
@@ -1022,7 +1024,7 @@ def evening(m, t):
             put(m, stamp("money", amount="1000", n=3), r.a + V(0, 0.02, 0.1), R=roll(0.06 * sin(6 * t)), s=1.7 * g)
             sign(m, t, 37.05, "3000", GREEN, (-4.75, 3.75, 0.2), r=0.55)
     for x, y, w, h, c in ((-4.15, 3.4, 1.5, 1.3, GOLD), (-11.4, 3.3, 2.0, 1.7, TEAL)):  # the sky in the windows
-        if t > 35.25:
+        if t > 34.5:
             put(m, stamp("window", w=w, h=h, scene="night", curtain=c), V(x, y, -4.42), s=(1.015, 1.015, 1.0))
     if t > 37.9:
         bedroom(m, t)
