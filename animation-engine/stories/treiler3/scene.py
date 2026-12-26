@@ -281,6 +281,13 @@ def feast(m, place, yaw=0.0):
     k.sheet([[(x, 1.62 - d, 0.79 + 0.05 * (1 + sin(5 * x)) * d / 0.8) for x in np.linspace(-3.65, 3.65, 61)] for d in np.linspace(1.54, 0, 8)], CREAM, CLOTH)
     for i in range(24):
         k.box(-3.5 + 7.0 * i / 23, 0.42, 0.965, 0.13, 0.13, 0.015, (RED, BLUE)[i % 2], CLOTH, R=roll(pi / 4))
+    for i in range(17):  # the embroidered band
+        x = -3.4 + 6.8 * i / 16
+        for a, c in ((0.27, RED), (0.17, CREAM), (0.1, BLUE)):
+            k.box(x, 1.0, 0.885 + 0.05 * (0.27 - a), a, a, 0.012, c, CLOTH, R=roll(pi / 4))
+        for y in (0.74, 1.26):
+            k.box(x + 0.2125, y, 0.875 + 0.05 * (y < 1), 0.09, 0.09, 0.012, BLUE, CLOTH, R=roll(pi / 4))
+            k.box(x + 0.2125, y, 0.87 + 0.05 * (y < 1), 0.4, 0.022, 0.012, RED, CLOTH)
     for i in range(6):
         x = -2.88 + 1.15 * i
         if i != 2:
@@ -552,7 +559,8 @@ def fortress(m, t):
             if alarm > 0:
                 k = Kit(m, V(x, y + 0.95, z))
                 k.ball(0, 0, 0, 0.13 + 0.1 * abs(sin(16 * t)), "#ff3b30", GLOW, n=13, rows=9)
-    r = play(m, t, hero, [(17.3, "hammer"), (18.15, "point_up"), (18.75, "cross_arms")], V(2.35, 0, -0.7), -0.3, [(17.3, "determined"), (18.1, "joy"), (18.8, "smug")], blinks=(18.0, 19.1, 20.1), turn=-0.4 * ease(18.75, 19.0, t))
+    # After 19.4 he is out of the picture: he already sits on his sofa, one hero in one frame.
+    r = None if t > 19.4 else play(m, t, hero, [(17.3, "hammer"), (18.15, "point_up"), (18.75, "cross_arms")], V(2.35, 0, -0.7), -0.3, [(17.3, "determined"), (18.1, "joy"), (18.8, "smug")], blinks=(18.0, 19.1, 20.1), turn=-0.4 * ease(18.75, 19.0, t))
     if t < 18.15:
         put(m, stamp("hammer"), r.b, R=roll(-0.6 + 0.8 * sin(16 * t)), s=1.4)
     # The lawyer lands with the paper that keeps two of them out.
@@ -566,7 +574,7 @@ def fortress(m, t):
         if t > 18.95:
             EFFECTS["dust"].draw(m, V(-2.0, 0, 0.95), t - 18.95, s=0.9)
     # Father and brother try with one foot.
-    for i, (s, x, z) in enumerate(((tato, -3.45, 1.0), (valer, -4.5, 0.5))):
+    for i, (s, x, z) in enumerate(((tato, -3.85, 1.0), (valer, -4.85, 0.5))):
         if t > 19.0 + 0.1 * i:
             back = 19.95 + 0.05 * i
             o, y = hop(t, 19.0 + 0.1 * i, 19.3 + 0.1 * i, (x - 4.0, 0, z), (x, 0, z), 0.5) if t < back - 0.1 else hop(t, back, back + 0.45, (x, 0, z), (x - 5.0, 0, z + 0.6), 1.7)
@@ -645,7 +653,7 @@ def sale(m, t):
                 if 0 < u < 1:
                     a = 2.4 * j + i
                     put(m, stamp("money"), V(x + 0.9 * u * cos(a) + 0.8 * u, 1.3 + 4.6 * u, z + 0.4 + 0.5 * sin(a)), R=rot(6 * t + j) @ tilt(5 * t + j) @ roll(j), s=1.7 * min(1, 4 * u) * min(1, 5 * (1 - u)))
-    sign(m, t, 26.55, "МІНУС|4000 $", RED, (17.0, 5.6, 1.6), r=0.95, end=28.0)
+    sign(m, t, 26.55, "МІНУС|4000 $", RED, (16.9, 6.15, 1.6), r=0.95, end=28.0)
 
 
 # ---------- 27.9-33 s: a coffee a year later ----------
@@ -690,6 +698,9 @@ def evening(m, t):
     m.uniforms["dawn"] = 0.34 * e
     m.uniforms["burst"] = (1.5, 3.2, 2.4)
     m.uniforms["flash"] = 0.2 * e
+
+
+DOG = -1.05
 
 
 def dinner(m, t):
@@ -741,6 +752,9 @@ def dinner(m, t):
     if 36.9 < t:
         EFFECTS["sweat"].draw(m, v.head + up * 0.15, (t - 36.9) % 1.2 + 0.05)
     denial(m, t, v)
+    # The dog begs in front of the table.
+    beg = abs(sin(5 * t)) * (0.12 + 0.2 * bump(t, 40.9, 42.9))
+    props.dog(m, V(1.5, 0.2 * beg, 2.15), DOG, t=t, sit=True, s=0.86)
     g = pop(t, 42.95, 0.35)
     if g > 0.02:  # he gives up from under the table
         put(m, stamp("white_flag"), FEAST + V(PLACES["valer"], 0.55 + 0.75 * g, -0.95), R=roll(0.28 * sin(11 * t)), s=1.0)
@@ -816,7 +830,7 @@ take = Shot(
         (18.0, (0.3, 2.7, 8.4), (0.25, 2.5, -2.0), 48),
         (18.45, (0.1, 2.9, 9.8), (0.0, 3.2, -2.0), 48),  # "Камери"
         (19.0, (-1.4, 2.8, 12.2), (-1.55, 2.55, -0.2), 49),  # "Адвокат"
-        (20.1, (-1.7, 2.8, 12.4), (-1.9, 2.55, -0.2), 49),  # "ногою"
+        (20.1, (-1.95, 2.8, 12.6), (-2.15, 2.55, -0.2), 49),  # "ногою"
         (20.65, (8.0, 3.3, 13.6), (8.1, 2.9, -0.4), 49),  # "Дім тобі"
         (22.1, (8.2, 3.3, 12.0), (8.3, 2.95, -0.4), 48),
         (22.75, (7.1, 2.9, 9.8), (7.1, 2.5, 0.3), 48),  # "мовчки скинув"
