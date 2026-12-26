@@ -10,17 +10,17 @@ from pathlib import Path
 
 import cv2 as cv
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(Path.cwd())]
+sys.path[:0] = [str(HERE), str(HERE.parents[1]), str(Path.cwd())]
 from acting import NS, ZS, zoia, zoia_air
 from cast import ZENON, robot
 from city import _ship, eyes, moon
+from cover_title import words
 from engine.camera import Shot
 from engine.characters import pose
 from engine.core import V, eye3, roll, rot, tilt, unit
-from engine.export import _font
 from engine.lighting import SUNS
 from engine.scene import Scene
 from kit import GLOW, child, orb, placed, reset, stamp, tube
@@ -127,27 +127,6 @@ def sun_cover(ep):
 COVERS = {"1-moon": moon_cover, "2-ant": ant_cover, "3-sun": sun_cover}
 
 
-# ---------- the title ----------
-def words(size, lines, top=0.655, width=0.90):
-    """White question, big yellow answer, all inside the part of the picture that no app covers."""
-    W, H = size
-    out = Image.new("RGBA", size)
-    y = top * H
-    for text, colour, share in (("А ЩО, ЯКЩО…", "#ffffff", 0.62), *((s, "#ffe23d", width) for s in lines)):
-        font = _font(200, text)
-        px = min(200 * share * W / font.getlength(text), 0.105 * H)
-        font = _font(int(px), text)
-        box = font.getbbox(text)
-        w = int(0.085 * px) + int(0.004 * W)
-        x = (W - font.getlength(text)) / 2
-        shade = Image.new("RGBA", size)
-        ImageDraw.Draw(shade).text((x + 0.03 * px, y - box[1] + 0.07 * px), text, font=font, fill="#130d1c", stroke_width=w, stroke_fill="#130d1c")
-        out.alpha_composite(shade)
-        ImageDraw.Draw(out).text((x, y - box[1]), text, font=font, fill=colour, stroke_width=w, stroke_fill="#130d1c")
-        y += box[3] - box[1] + 0.17 * px + w
-    return out.rotate(2.5, Image.BICUBIC, center=(W / 2, (y + top * H) / 2))
-
-
 def main(name, dest, width="2160"):
     from engine.renderer import Renderer
 
@@ -159,7 +138,7 @@ def main(name, dest, width="2160"):
     im = Renderer(scene, int(width)).draw(round(T * 30), still=True)
     im = Image.fromarray(im[:, :, ::-1]).resize((1080, 1920) if int(width) > 540 else (540, 960), Image.LANCZOS)
     im = im.convert("RGBA")
-    im.alpha_composite(words(im.size, lines))
+    im.alpha_composite(words(im.size, "А ЩО, ЯКЩО…", lines))
     im.convert("RGB").save(dest, quality=95, subsampling=0)
 
 

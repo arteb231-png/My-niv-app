@@ -193,7 +193,7 @@ def ice(m, centre, r):
     rr = np.linspace(0, r, 24)
     a = np.linspace(0, 2 * pi, 73)
     q = np.stack((rr[:, None] * np.sin(a), np.full((24, 73), 0.028), rr[:, None] * np.cos(a)), 2)
-    m.add((q + c)[::-1], 18, 0x9FD6F7, n=np.broadcast_to(V(0, 1, 0), q.shape))
+    m.add((q + c)[::-1], 18, 0x9FD6F7, n=np.broadcast_to(V(0, 1, 0), q.shape), uv=0 * q)  # no uv: no woven cloth on the ice
     rng = np.random.default_rng(5)
     for i in range(16):  # wide pale streaks
         x, z = -13 + 1.75 * i + 0.8 * sin(3 * i), 1 + 7.5 * ((i * 0.618) % 1)
