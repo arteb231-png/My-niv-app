@@ -1,0 +1,47 @@
+{
+  "name": "princess",
+  "body": {
+    "torso": 0.29,
+    "torsoW": 0.9,
+    "thigh": 0.28,
+    "shin": 0.28
+  },
+  "head": {
+    "shape": "circle",
+    "skin": "#f4d4b4",
+    "hair": {
+      "style": "long",
+      "color": "#e8b84a"
+    }
+  },
+  "face": {
+    "eyes": "button",
+    "brows": "thin",
+    "blush": 1.2,
+    "extras": []
+  },
+  "clothes": {
+    "top": {
+      "type": "dress",
+      "color": "#f09ab8",
+      "dark": "#d8608a"
+    },
+    "bottom": {
+      "type": "skirt",
+      "color": "#f09ab8",
+      "length": 0.46,
+      "flare": 0.16
+    },
+    "shoes": {
+      "type": "shoes",
+      "color": "#d8608a"
+    }
+  },
+  "accessories": [
+    {
+      "type": "crown",
+      "color": "#f6d060",
+      "gem": "#f09ab8"
+    }
+  ]
+}

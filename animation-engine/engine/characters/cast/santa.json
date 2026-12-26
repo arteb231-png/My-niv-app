@@ -1,0 +1,55 @@
+{
+  "name": "santa",
+  "body": {
+    "torso": 0.34,
+    "torsoW": 1.6,
+    "limbW": 1.25,
+    "thigh": 0.25,
+    "shin": 0.24
+  },
+  "head": {
+    "shape": "wide",
+    "skin": "#f6d4b8",
+    "hair": {
+      "style": "long",
+      "color": "#f4f0ea",
+      "beard": "#fbf6ee"
+    }
+  },
+  "face": {
+    "eyes": "oval",
+    "brows": "bushy",
+    "blush": 1.4,
+    "extras": [
+      "beard",
+      "moustache"
+    ],
+    "browColor": "#f4f0ea"
+  },
+  "clothes": {
+    "top": {
+      "type": "jacket",
+      "color": "#cf2e26",
+      "shirt": "#f6efe2"
+    },
+    "bottom": {
+      "type": "sharovary",
+      "color": "#cf2e26"
+    },
+    "shoes": {
+      "type": "boots",
+      "color": "#2a2422"
+    }
+  },
+  "accessories": [
+    {
+      "type": "santa"
+    },
+    {
+      "type": "coat",
+      "color": "#cf2e26",
+      "length": 0.16,
+      "belt": "#2a2422"
+    }
+  ]
+}

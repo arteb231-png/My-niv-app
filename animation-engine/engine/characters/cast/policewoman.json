@@ -1,0 +1,47 @@
+{
+  "name": "policewoman",
+  "body": {
+    "torso": 0.29,
+    "torsoW": 0.9,
+    "thigh": 0.28,
+    "shin": 0.28
+  },
+  "head": {
+    "shape": "egg",
+    "skin": "#c98d62",
+    "hair": {
+      "style": "ponytail",
+      "color": "#2a1a14"
+    }
+  },
+  "face": {
+    "eyes": "oval",
+    "brows": "brush",
+    "blush": 0.7,
+    "extras": []
+  },
+  "clothes": {
+    "top": {
+      "type": "jacket",
+      "color": "#33477a",
+      "shirt": "#c9d6ee",
+      "tie": "#1f2a4a"
+    },
+    "bottom": {
+      "type": "trousers",
+      "color": "#263457"
+    },
+    "shoes": {
+      "type": "boots",
+      "color": "#22222c"
+    }
+  },
+  "accessories": [
+    {
+      "type": "peaked"
+    },
+    {
+      "type": "badge"
+    }
+  ]
+}

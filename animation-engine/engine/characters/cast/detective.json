@@ -1,0 +1,54 @@
+{
+  "name": "detective",
+  "body": {
+    "torso": 0.32,
+    "torsoW": 1.05,
+    "thigh": 0.29,
+    "shin": 0.285
+  },
+  "head": {
+    "shape": "tallOval",
+    "skin": "#efcfae",
+    "hair": {
+      "style": "short",
+      "color": "#4a3a30"
+    }
+  },
+  "face": {
+    "eyes": "sleepy",
+    "brows": "brush",
+    "blush": 0.7,
+    "extras": [
+      "beard-stubble"
+    ]
+  },
+  "clothes": {
+    "top": {
+      "type": "jacket",
+      "color": "#b08a58",
+      "shirt": "#f3ead8",
+      "tie": "#4a4a5a"
+    },
+    "bottom": {
+      "type": "trousers",
+      "color": "#5a5048"
+    },
+    "shoes": {
+      "type": "shoes",
+      "color": "#3a2a20"
+    }
+  },
+  "accessories": [
+    {
+      "type": "hat",
+      "color": "#8a6a44",
+      "band": "#3a2a20"
+    },
+    {
+      "type": "coat",
+      "color": "#b08a58",
+      "length": 0.42,
+      "belt": "#8a6a44"
+    }
+  ]
+}

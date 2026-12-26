@@ -1,0 +1,54 @@
+{
+  "name": "queen",
+  "body": {
+    "torso": 0.29,
+    "torsoW": 0.9,
+    "thigh": 0.28,
+    "shin": 0.28
+  },
+  "head": {
+    "shape": "egg",
+    "skin": "#f6dcc0",
+    "hair": {
+      "style": "bun",
+      "color": "#7a3a22"
+    }
+  },
+  "face": {
+    "eyes": "sleepy",
+    "brows": "thin",
+    "blush": 0.7,
+    "extras": []
+  },
+  "clothes": {
+    "top": {
+      "type": "dress",
+      "color": "#7a3f9a",
+      "dark": "#c9a040"
+    },
+    "bottom": {
+      "type": "skirt",
+      "color": "#7a3f9a",
+      "length": 0.46,
+      "flare": 0.14
+    },
+    "shoes": {
+      "type": "shoes",
+      "color": "#c9a040"
+    }
+  },
+  "accessories": [
+    {
+      "type": "crown"
+    },
+    {
+      "type": "necklace",
+      "color": "#f6efe2"
+    },
+    {
+      "type": "cape",
+      "color": "#4a3a8a",
+      "length": 0.62
+    }
+  ]
+}

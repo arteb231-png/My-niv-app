@@ -1,0 +1,54 @@
+{
+  "name": "scientist",
+  "body": {
+    "torso": 0.29,
+    "torsoW": 1.0,
+    "thigh": 0.25,
+    "shin": 0.24
+  },
+  "head": {
+    "shape": "egg",
+    "skin": "#f6dcc0",
+    "hair": {
+      "style": "spiky",
+      "color": "#e8e4dc"
+    }
+  },
+  "face": {
+    "eyes": "oval",
+    "brows": "bushy",
+    "blush": 0.7,
+    "extras": [
+      "wrinkles",
+      "moustache-small"
+    ],
+    "browColor": "#e8e4dc"
+  },
+  "clothes": {
+    "top": {
+      "type": "jacket",
+      "color": "#f8f3e8",
+      "shirt": "#8fae5a",
+      "tie": "#5a3a7a"
+    },
+    "bottom": {
+      "type": "trousers",
+      "color": "#5a5a6a"
+    },
+    "shoes": {
+      "type": "shoes",
+      "color": "#4a3426"
+    }
+  },
+  "accessories": [
+    {
+      "type": "coat",
+      "color": "#f8f3e8",
+      "length": 0.32
+    },
+    {
+      "type": "goggles",
+      "glass": "#a0e070"
+    }
+  ]
+}

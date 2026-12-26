@@ -1,0 +1,45 @@
+{
+  "name": "astronaut",
+  "body": {
+    "torso": 0.31,
+    "torsoW": 1.2,
+    "limbW": 1.1
+  },
+  "head": {
+    "shape": "circle",
+    "skin": "#f4d9b8",
+    "hair": {
+      "style": "short",
+      "color": "#6a4a2a"
+    }
+  },
+  "face": {
+    "eyes": "oval",
+    "brows": "brush",
+    "blush": 0.7,
+    "extras": []
+  },
+  "clothes": {
+    "top": {
+      "type": "hoodie",
+      "color": "#eef0f2",
+      "dark": "#8f9bb8"
+    },
+    "bottom": {
+      "type": "trousers",
+      "color": "#eef0f2"
+    },
+    "shoes": {
+      "type": "boots",
+      "color": "#8f9bb8"
+    }
+  },
+  "accessories": [
+    {
+      "type": "spacehelmet"
+    },
+    {
+      "type": "airtank"
+    }
+  ]
+}

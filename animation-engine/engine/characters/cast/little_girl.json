@@ -1,0 +1,49 @@
+{
+  "name": "little_girl",
+  "body": {
+    "torso": 0.24,
+    "torsoW": 0.85,
+    "thigh": 0.19,
+    "shin": 0.18,
+    "upperArm": 0.17,
+    "foreArm": 0.17
+  },
+  "head": {
+    "shape": "circle",
+    "skin": "#f0c8a0",
+    "hair": {
+      "style": "pigtails",
+      "color": "#5a3420",
+      "ribbon": "#e8508a"
+    }
+  },
+  "face": {
+    "eyes": "button",
+    "brows": "brush",
+    "blush": 1.3,
+    "extras": []
+  },
+  "clothes": {
+    "top": {
+      "type": "dress",
+      "color": "#f7c84a",
+      "dark": "#e8508a"
+    },
+    "bottom": {
+      "type": "skirt",
+      "color": "#f7c84a",
+      "length": 0.24,
+      "flare": 0.1
+    },
+    "shoes": {
+      "type": "shoes",
+      "color": "#e8508a"
+    }
+  },
+  "accessories": [
+    {
+      "type": "bow",
+      "color": "#e8508a"
+    }
+  ]
+}

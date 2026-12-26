@@ -1,0 +1,54 @@
+{
+  "name": "pirate",
+  "body": {
+    "torso": 0.32,
+    "torsoW": 1.05,
+    "thigh": 0.29,
+    "shin": 0.285
+  },
+  "head": {
+    "shape": "square",
+    "skin": "#d9a070",
+    "hair": {
+      "style": "braid",
+      "color": "#3a241a",
+      "beard": "#3a241a"
+    }
+  },
+  "face": {
+    "eyes": "oval",
+    "brows": "bushy",
+    "blush": 0.7,
+    "extras": [
+      "beard",
+      "moustache"
+    ]
+  },
+  "clothes": {
+    "top": {
+      "type": "jacket",
+      "color": "#8a2f2a",
+      "shirt": "#f3ead8"
+    },
+    "bottom": {
+      "type": "sharovary",
+      "color": "#4a4a62"
+    },
+    "shoes": {
+      "type": "boots",
+      "color": "#4a2f20"
+    }
+  },
+  "accessories": [
+    {
+      "type": "pirate"
+    },
+    {
+      "type": "eyepatch"
+    },
+    {
+      "type": "sash",
+      "color": "#e0a02c"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "name": "lev",
+  "body": {
+    "torso": 0.29,
+    "torsoW": 0.85,
+    "thigh": 0.33,
+    "shin": 0.32,
+    "upperArm": 0.23,
+    "foreArm": 0.23
+  },
+  "head": {
+    "shape": "tallOval",
+    "skin": "#8a5a3c",
+    "hair": {
+      "style": "spiky",
+      "color": "#e6dfcf"
+    }
+  },
+  "face": {
+    "eyes": "oval",
+    "brows": "brush",
+    "browColor": "#e6dfcf",
+    "blush": 0.5,
+    "extras": []
+  },
+  "clothes": {
+    "top": {
+      "type": "tee",
+      "color": "#7a4fa0",
+      "pattern": {
+        "stripes": "#c9a7e0",
+        "band": false,
+        "emblem": null,
+        "cuffs": false
+      }
+    },
+    "bottom": {
+      "type": "trousers",
+      "color": "#3d4a3a"
+    },
+    "shoes": {
+      "type": "sneakers",
+      "color": "#d8e04a"
+    }
+  },
+  "accessories": [
+    {
+      "type": "scarf",
+      "color": "#4fb06a"
+    },
+    {
+      "type": "cape",
+      "color": "#5d6b4a",
+      "length": 0.5
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "name": "witch",
+  "body": {
+    "torso": 0.29,
+    "torsoW": 0.9,
+    "thigh": 0.28,
+    "shin": 0.28
+  },
+  "head": {
+    "shape": "tallOval",
+    "skin": "#b8d0a0",
+    "hair": {
+      "style": "long",
+      "color": "#4a2a5a"
+    }
+  },
+  "face": {
+    "eyes": "sleepy",
+    "brows": "thin",
+    "blush": 0.7,
+    "extras": [
+      "wrinkles"
+    ]
+  },
+  "clothes": {
+    "top": {
+      "type": "dress",
+      "color": "#3a2f52",
+      "dark": "#7fae3a"
+    },
+    "bottom": {
+      "type": "skirt",
+      "color": "#3a2f52",
+      "length": 0.44,
+      "flare": 0.13
+    },
+    "shoes": {
+      "type": "boots",
+      "color": "#2a2230"
+    }
+  },
+  "accessories": [
+    {
+      "type": "wizard",
+      "color": "#3a2f52",
+      "band": "#7fae3a"
+    }
+  ]
+}

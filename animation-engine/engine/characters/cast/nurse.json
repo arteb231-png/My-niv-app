@@ -1,0 +1,51 @@
+{
+  "name": "nurse",
+  "body": {
+    "torso": 0.29,
+    "torsoW": 0.9,
+    "thigh": 0.28,
+    "shin": 0.28
+  },
+  "head": {
+    "shape": "circle",
+    "skin": "#d9a27a",
+    "hair": {
+      "style": "bun",
+      "color": "#2b1b16"
+    }
+  },
+  "face": {
+    "eyes": "oval",
+    "brows": "brush",
+    "blush": 0.7,
+    "extras": []
+  },
+  "clothes": {
+    "top": {
+      "type": "tee",
+      "color": "#6fc0c4",
+      "pattern": {
+        "band": false,
+        "emblem": null,
+        "cuffs": false
+      }
+    },
+    "bottom": {
+      "type": "trousers",
+      "color": "#5aa9b0"
+    },
+    "shoes": {
+      "type": "sneakers",
+      "color": "#f6efe2"
+    }
+  },
+  "accessories": [
+    {
+      "type": "nursecap"
+    },
+    {
+      "type": "badge",
+      "color": "#e0463a"
+    }
+  ]
+}

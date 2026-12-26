@@ -1,0 +1,46 @@
+{
+  "name": "groom",
+  "body": {
+    "torso": 0.32,
+    "torsoW": 1.05,
+    "thigh": 0.29,
+    "shin": 0.285
+  },
+  "head": {
+    "shape": "egg",
+    "skin": "#eec6a0",
+    "hair": {
+      "style": "short",
+      "color": "#2a1c16"
+    }
+  },
+  "face": {
+    "eyes": "oval",
+    "brows": "brush",
+    "blush": 0.7,
+    "extras": []
+  },
+  "clothes": {
+    "top": {
+      "type": "jacket",
+      "color": "#2c3040",
+      "shirt": "#fbf6ea"
+    },
+    "bottom": {
+      "type": "trousers",
+      "color": "#2c3040"
+    },
+    "shoes": {
+      "type": "shoes",
+      "color": "#1f1d26"
+    }
+  },
+  "accessories": [
+    {
+      "type": "bowtie"
+    },
+    {
+      "type": "tophat"
+    }
+  ]
+}

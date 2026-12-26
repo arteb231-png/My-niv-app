@@ -1,0 +1,52 @@
+{
+  "name": "athlete",
+  "body": {
+    "torso": 0.31,
+    "torsoW": 0.92,
+    "thigh": 0.31,
+    "shin": 0.31
+  },
+  "head": {
+    "shape": "egg",
+    "skin": "#a06a44",
+    "hair": {
+      "style": "ponytail",
+      "color": "#1e1410"
+    }
+  },
+  "face": {
+    "eyes": "oval",
+    "brows": "brush",
+    "blush": 0.7,
+    "extras": []
+  },
+  "clothes": {
+    "top": {
+      "type": "tee",
+      "color": "#e0463a",
+      "pattern": {
+        "stripes": "#f6efe2",
+        "band": false,
+        "emblem": null,
+        "cuffs": false
+      }
+    },
+    "bottom": {
+      "type": "shorts",
+      "color": "#2a3a5a",
+      "length": 0.3
+    },
+    "shoes": {
+      "type": "sneakers",
+      "color": "#f7cf2e"
+    }
+  },
+  "accessories": [
+    {
+      "type": "headband"
+    },
+    {
+      "type": "medal"
+    }
+  ]
+}

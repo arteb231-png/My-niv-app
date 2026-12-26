@@ -1,0 +1,42 @@
+{
+  "name": "courier",
+  "body": {},
+  "head": {
+    "shape": "bean",
+    "skin": "#e8bd92",
+    "hair": {
+      "style": "short",
+      "color": "#3a2a20"
+    }
+  },
+  "face": {
+    "eyes": "oval",
+    "brows": "brush",
+    "blush": 0.7,
+    "extras": []
+  },
+  "clothes": {
+    "top": {
+      "type": "hoodie",
+      "color": "#f0a01c"
+    },
+    "bottom": {
+      "type": "trousers",
+      "color": "#3a4256"
+    },
+    "shoes": {
+      "type": "sneakers",
+      "color": "#f6efe2"
+    }
+  },
+  "accessories": [
+    {
+      "type": "sporthelmet",
+      "color": "#f0a01c"
+    },
+    {
+      "type": "backpack",
+      "color": "#f0a01c"
+    }
+  ]
+}

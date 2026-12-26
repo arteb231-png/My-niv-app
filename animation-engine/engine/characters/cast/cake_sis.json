@@ -1,0 +1,70 @@
+{
+ "name": "cake_sis",
+ "generated": {
+  "age": "kid",
+  "build": "thin",
+  "head": "circle",
+  "hair": "pigtails",
+  "headwear": "none",
+  "facial": "none",
+  "glasses": "none",
+  "top": "dress",
+  "bottom": "none",
+  "shoes": "sneakers",
+  "extras": [],
+  "hue": 121
+ },
+ "body": {
+  "torso": 0.2,
+  "upperArm": 0.15,
+  "foreArm": 0.15,
+  "thigh": 0.16,
+  "shin": 0.16,
+  "headR": 0.215,
+  "torsoW": 0.8,
+  "limbW": 0.84,
+  "taper": 0.88,
+  "handSize": 1.0
+ },
+ "head": {
+  "shape": "circle",
+  "skin": "#d9a77f",
+  "hair": {
+   "style": "pigtails",
+   "color": "#1e1410",
+   "ribbon": "#d841d5"
+  }
+ },
+ "face": {
+  "eyes": "dot",
+  "brows": "brush",
+  "browColor": "#1e1410",
+  "blush": 1.5,
+  "extras": []
+ },
+ "clothes": {
+  "top": {
+   "type": "dress",
+   "color": "#53c155"
+  },
+  "bottom": {
+   "type": "none",
+   "color": "#a46384",
+   "length": 0.24,
+   "flare": 0.12
+  },
+  "shoes": {
+   "type": "sneakers",
+   "color": "#844d9b"
+  }
+ },
+ "accessories": [],
+ "motion": {
+  "walkBounce": 1.7,
+  "lean": 0.06,
+  "energy": 1.5,
+  "idleSway": 1.4,
+  "armSwing": 1.3,
+  "stride": 0.8
+ }
+}
