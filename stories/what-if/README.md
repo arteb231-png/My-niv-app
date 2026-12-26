@@ -17,7 +17,9 @@
     xvfb-run -a python <ця папка>/common/render_film.py <ця папка>/1-moon preview
     xvfb-run -a python <ця папка>/common/check_film.py <ця папка>/1-moon
 
-Слово `missing` після якості продовжує перерваний рендер.
+    xvfb-run -a python <ця папка>/common/covers.py 1-moon obkladynka.jpg
+
+Остання команда малює обкладинку серії (1080×1920). Слово `missing` після якості продовжує перерваний рендер.
 
 ## Факт і вигадка
 
