@@ -82,7 +82,10 @@ elif cmd == "join":
     n = len(scene.frames())
     assert spans and spans[0][0] == 0 and spans[-1][1] == n and all(p[1] == q[0] for p, q in zip(spans, spans[1:])), spans
     wav = out / "mix.wav"
-    mix(scene, folder / "voice.mp3", scene.frames(), wav)
+    if (folder / "mix.py").exists():                         # the story has its own mix with sounds from the library
+        subprocess.run([sys.executable, str(folder / "mix.py")], check=True)
+    else:
+        mix(scene, folder / "voice.mp3", scene.frames(), wav)
     listing = out / "parts" / "list.txt"
     listing.write_text("".join(f"file '{p}'\n" for p in files))
     dest = out / (f"{folder.name}.mp4" if w == 1080 else f"{folder.name}-{w}.mp4")

@@ -838,6 +838,7 @@ def home_scene(m, t):
 
 def animate(m, t):
     name = m.shot if isinstance(m.shot, str) else m.shot.name
+    t = max(t, CUT[[s.name for s in shots].index(name)])      # розмиття руху не заглядає в попередню сцену
     if name.startswith("home"):
         home_scene(m, t)
     else:
