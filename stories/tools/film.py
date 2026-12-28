@@ -35,7 +35,10 @@ class Renderer(Renderer):
         fast = any(a <= now <= b for a, b in (*shot.fast, *shot.rush))
         self.todo = 1 if still else self.QUICK if fast else self.SLOW
         self.now, self.shutter = f, 0.253 if fast else 0.23
-        return super().draw(f, still=True)
+        frame = super().draw(f, still=True)
+        if overlay:
+            overlay(frame, now)
+        return frame
 
     def _exposure(self, t, weight):
         for i in range(self.todo):
@@ -43,7 +46,8 @@ class Renderer(Renderer):
 
 
 folder, cmd, *rest = Path(sys.argv[1]).resolve(), *sys.argv[2:]
-scene = runpy.run_path(str(folder / "scene.py"))["scene"]
+space = runpy.run_path(str(folder / "scene.py"))
+scene, overlay = space["scene"], space.get("overlay")          # overlay(frame, t): 2D over the picture
 words = json.loads((folder / "words.json").read_text(encoding="utf-8"))
 out = folder / "out"
 out.mkdir(exist_ok=True)
