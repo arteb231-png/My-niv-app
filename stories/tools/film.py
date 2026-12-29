@@ -2,6 +2,7 @@
 
 film.py <story> part <a> <b> [width]     render frames a..b-1 to out/parts/<width>/<a>-<b>.mp4 (kept when it exists)
 film.py <story> join [width]             put the parts together, mix the sound, write out/<story>.mp4
+film.py <story> dress <lang>             a film with LANGS is rendered without words; this paints one language (join calls it)
 film.py <story> look <step> <a> <b>      one still every <step> s as a contact sheet out/look-<a>.jpg
 film.py <story> check head|rim|feet|solid|film [i n]
 """
@@ -40,7 +41,8 @@ class Renderer(Renderer):
             self.cropped = True
         half = self.h // 4
         frame = np.vstack([self.lit(g, still)[half:half + self.h // 2] for g in (f, f + split)])
-        space["titles"](frame, f / self.scene.fps)
+        if cmd != "part" or not space.get("LANGS"):
+            space["titles"](frame, f / self.scene.fps)
         return frame
 
     def lit(self, f, still):
@@ -112,10 +114,29 @@ elif cmd == "join":
         mix(scene, folder / "voice.mp3", scene.frames(), wav)
     listing = out / "parts" / "list.txt"
     listing.write_text("".join(f"file '{p}'\n" for p in files))
+    if space.get("LANGS"):
+        jobs = [subprocess.Popen([sys.executable, __file__, str(folder), "dress", lang]) for lang in space["LANGS"]]
+        assert not any([j.wait() for j in jobs]), "dress failed"
+        sys.exit(0)
     dest = out / (f"{folder.name}.mp4" if w == 1080 else f"{folder.name}-{w}.mp4")
     subprocess.run([ffmpeg(), "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(listing), "-i", str(wav), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", str(dest)], check=True)
     from engine.review import decode
     print(dest, decode(dest))
+elif cmd == "dress":
+    lang, w, h = rest[0], 1080, 1920
+    dest = out / f"{folder.name}-{lang}.mp4"
+    read = subprocess.Popen([ffmpeg(), "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(out / "parts" / "list.txt"), "-vf", "scale=in_color_matrix=bt709", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE)
+    last = ["-c:v", "libx264", "-preset", "medium", "-threads", "2", "-crf", "20", "-maxrate", "9M", "-bufsize", "18M", "-vf", "scale=out_color_matrix=bt709,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
+    write = subprocess.Popen([ffmpeg(), "-loglevel", "error", "-y", "-f", "rawvideo", "-pixel_format", "bgr24", "-s", f"{w}x{h}", "-r", "30", "-i", "-", "-i", str(out / "mix.wav"), "-map", "0:v", "-map", "1:a", *last, "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", str(dest)], stdin=subprocess.PIPE)
+    n = 0
+    while len(raw := read.stdout.read(w * h * 3)) == w * h * 3:
+        frame = np.frombuffer(raw, "u1").reshape(h, w, 3).copy()
+        space["titles"](frame, n / 30, lang)
+        write.stdin.write(frame.tobytes())
+        n += 1
+    write.stdin.close()
+    assert write.wait() == 0 and n == split, (n, split)
+    print(dest, n, "frames")
 elif cmd == "look":
     step, a, b = map(float, rest[:3])
     r = Renderer(scene, 540, words)
