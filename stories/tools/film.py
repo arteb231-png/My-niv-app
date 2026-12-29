@@ -30,6 +30,25 @@ class Renderer(Renderer):
     SLOW, QUICK = int(os.environ.get("SLOW", 2)), int(os.environ.get("QUICK", 5))
 
     def draw(self, f, still=False):
+        """A split film ("split" in the scene) shows frame f above and frame f + split below, each the middle half of its picture."""
+        if not split or cmd == "check":
+            return self.whole(f, still)
+        if not getattr(self, "cropped", False):                # shade only the half that is seen
+            for fb in (self.img, self.shaded, self.sheet, self.final):
+                w, h = fb.size
+                fb.scissor = 0, h // 4 - 24, w, h // 2 + 48
+            self.cropped = True
+        half = self.h // 4
+        frame = np.vstack([self.lit(g, still)[half:half + self.h // 2] for g in (f, f + split)])
+        space["titles"](frame, f / self.scene.fps)
+        return frame
+
+    def lit(self, f, still):
+        frame = self.whole(f, still)
+        space["shine"](frame, f / self.scene.fps)
+        return frame
+
+    def whole(self, f, still=False):
         now = f / self.scene.fps
         shot = self.scene.shot(f)
         fast = any(a <= now <= b for a, b in (*shot.fast, *shot.rush))
@@ -47,6 +66,7 @@ class Renderer(Renderer):
 
 folder, cmd, *rest = Path(sys.argv[1]).resolve(), *sys.argv[2:]
 space = runpy.run_path(str(folder / "scene.py"))
+split = space.get("SPLIT", 0)                              # two stories at once: see Renderer.draw
 scene, overlay = space["scene"], space.get("overlay")          # overlay(frame, t): 2D over the picture
 words = json.loads((folder / "words.json").read_text(encoding="utf-8"))
 out = folder / "out"
@@ -63,7 +83,7 @@ def encoder(path, w, extra=()):
 if cmd == "part":
     a, b = int(rest[0]), int(rest[1])
     w = int(rest[2]) if len(rest) > 2 else 1080
-    b = min(b, len(scene.frames()))
+    b = min(b, split or len(scene.frames()))
     parts = out / "parts" / str(w)
     parts.mkdir(parents=True, exist_ok=True)
     path = parts / f"{a:05}-{b:05}.mp4"
@@ -83,7 +103,7 @@ elif cmd == "join":
     w = int(rest[0]) if rest else 1080
     files = sorted((out / "parts" / str(w)).glob("?????-?????.mp4"))
     spans = [tuple(map(int, p.stem.split("-"))) for p in files]
-    n = len(scene.frames())
+    n = split or len(scene.frames())
     assert spans and spans[0][0] == 0 and spans[-1][1] == n and all(p[1] == q[0] for p, q in zip(spans, spans[1:])), spans
     wav = out / "mix.wav"
     if (folder / "mix.py").exists():                         # the story has its own mix with sounds from the library
