@@ -58,11 +58,11 @@ def _before(key, at):
     """Якою була поза за мить до шва."""
     if (key, at) not in _kept:
         m = Mesh()
-        m.eye, m.shot, m.air = V(0, 2, 8), next(n for n, c in zip(NAMES[::-1], CUTS[::-1]) if at - 0.002 >= c), Air()
+        m.eye, m.shot, m.air = V(0, 2, 8), next(n for n, c in zip(NAMES[::-1], CUTS[::-1]) if at - 0.0005 >= c), Air()
         m.uniforms = {}
         _wanted.append(key)
         try:
-            animate(m, at - 0.002)
+            animate(m, at - 0.0005)
             _kept[key, at] = None
         except _Caught as e:
             _kept[key, at] = e.args[0]
@@ -103,7 +103,7 @@ def T(line, i=0, edge="s"):
     return LINES[line][i][edge]
 
 
-LENGTH = 142.6
+LENGTH = 146.5
 lips = Lips(__file__)
 SUNS["office_day"] = ((-0.34, 0.78, 0.52), 0.0, 0.0)
 SUNS["office_eve"] = ((-0.5, 0.62, 0.6), 0.34, 0.06)
@@ -1354,8 +1354,8 @@ shots = [
 scene = Scene(length=LENGTH, fps=30, shots=shots, world=world, animate=animate, cast=CAST, cues=(), music=0, max_cuts=7)
 
 # мить кожного шва знайшов seams.py: перший кадр, на якому поза стрибала
-SEAMS.update({name: [(f - 1) / 30 + 0.0025 for f in frames] for name, frames in {
-    "Артем": (1146, 1212, 1230, 3159, 3187, 3212, 3270),
-    "Батько": (541, 554, 680, 1963, 2891, 3639, 3654),
-    "Мама": (3450, 3464, 3639),
+SEAMS.update({name: [(f - 1) / 30 + 0.0003 for f in frames] for name, frames in {
+    "Артем": (1169, 1235, 1253, 3227, 3255, 3286, 3343),
+    "Батько": (557, 570, 702, 2006, 2946, 3735, 3750),
+    "Мама": (3540, 3553, 3735),
 }.items()})
