@@ -1,4 +1,6 @@
-"""The YouTube cover, 16:9. python thumb.py <out.png> <second of the pose>"""
+"""The YouTube cover, 16:9. python thumb.py <out.png> <second of the pose> [tall]
+
+With "tall" it is 9:16."""
 
 import sys
 from pathlib import Path
@@ -18,12 +20,17 @@ def wide_project(spline):
     return eye, basis, lens, np.array(vp) * np.array([81 / 256, 1, 1, 1])[:, None], focus
 
 
-base.project = wide_project
-base._code = fast._code = lambda *a, **k: _source(*a, **k).replace("vec2(.5625,1.)", "vec2(1.7778,1.)")
+TALL = "tall" in sys.argv
+if not TALL:
+    base.project = wide_project
+    base._code = fast._code = lambda *a, **k: _source(*a, **k).replace("vec2(.5625,1.)", "vec2(1.7778,1.)")
 
 seq = Seq("street")
 C, G = V(-.72, 0, -8.1), V(2.55, -.25, -9.0)
-EYE = V(.45, 2.75, -3.7)
+EYE, LOOK, FOV = V(.45, 2.75, -3.7), V(1.2, 3.02, -9), 42
+if TALL:
+    C, G = V(-.6, 0, -8.2), V(.74, -.1, -9.7)
+    EYE, LOOK, FOV = V(.9, 2.7, -1.3), V(0, 3.62, -8.2), 45
 who = {"him", "greg"}
 
 
@@ -39,7 +46,7 @@ def animate(m, t):
         act(m, t, cast.greg, [(-2, "gasp")], G, -.55, id="greg", expression="fear", react=[beat(-1, to=C + V(1.2, 3.6, 2.6), face="fear")])
 
 
-cam = [(x, EYE, V(1.2, 3.02, -9), 42, -2.0) for x in (0.0, 3.0)]
+cam = [(x, EYE, LOOK, FOV, -2.0) for x in (0.0, 3.0)]
 lamps = [(-.4, 3.8, -5.9, 5.0, 1.0, .74, .42), (3.0, 3.0, -7.0, 3.6, .8, .55, .32)] + list(street_glow())
 
 
@@ -67,10 +74,11 @@ def words(im, lines, x, y, w):
 
 
 if __name__ == "__main__":
-    size = (1920, 1080)
+    size = (1080, 1920) if TALL else (1920, 1080)
+    big = tuple(2 * x for x in size)  # drawn twice as large for smooth lines
     f = round(float(sys.argv[2]) * 30)
-    full = Fast(stage(world), [], size, size, False).draw(f).astype(float)
-    bare = Fast(stage(lambda m: None), [], size, size, False)  # no ground, so no shadows: a clean outline of the people
+    full = Fast(stage(world), [], big, size, False).draw(f).astype(float)
+    bare = Fast(stage(lambda m: None), [], big, size, False)  # no ground, so no shadows: a clean outline of the people
     near = bare.draw(f).astype(float)
     who.clear()
     near = (np.abs(near - bare.draw(f)).max(2) > 10).astype("u1")
@@ -84,6 +92,6 @@ if __name__ == "__main__":
     im = (255 * (full / 255) ** .86) * a + street * (1 - a)
     im = np.clip(im, 0, 255).astype("u1")
     cv.imwrite(sys.argv[1].replace(".png", "-plain.png"), im)
-    im = words(im, [("YOU OWE", "#ffffff"), ("1 PROMISE", "#ffc93a")], 872, 62, 990)
+    im = words(im, [("YOU OWE", "#ffffff"), ("1 PROMISE", "#ffc93a")], *((75, 190, 930) if TALL else (872, 62, 990)))
     cv.imwrite(sys.argv[1], im)
-    cv.imwrite(sys.argv[1].replace(".png", ".jpg"), cv.resize(im, (1280, 720), interpolation=cv.INTER_AREA), [cv.IMWRITE_JPEG_QUALITY, 94])
+    cv.imwrite(sys.argv[1].replace(".png", ".jpg"), im if TALL else cv.resize(im, (1280, 720), interpolation=cv.INTER_AREA), [cv.IMWRITE_JPEG_QUALITY, 94])
