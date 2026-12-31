@@ -1,0 +1,49 @@
+{
+ "name": "Юрко",
+ "body": {
+  "torso": 0.27,
+  "torsoW": 0.95,
+  "thigh": 0.24,
+  "shin": 0.235,
+  "limbW": 0.95
+ },
+ "head": {
+  "shape": "bean",
+  "skin": "#eec39c",
+  "hair": {
+   "style": "tufts",
+   "color": "#7a4a22"
+  }
+ },
+ "face": {
+  "eyes": "oval",
+  "brows": "brush",
+  "extras": [
+   "freckles"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "hoodie",
+   "color": "#b8642f"
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#3d4a3a"
+  },
+  "shoes": {
+   "type": "boots",
+   "color": "#33383f"
+  }
+ },
+ "accessories": [
+  {
+   "type": "scarf",
+   "color": "#5f8fa8"
+  },
+  {
+   "type": "backpack",
+   "color": "#54466b"
+  }
+ ]
+}
