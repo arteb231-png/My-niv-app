@@ -1,0 +1,49 @@
+{
+ "name": "кур'єр Назар",
+ "body": {
+  "torso": 0.29,
+  "torsoW": 0.88,
+  "thigh": 0.295,
+  "shin": 0.29,
+  "limbW": 0.92
+ },
+ "head": {
+  "shape": "egg",
+  "skin": "#c98f68",
+  "hair": {
+   "style": "spiky",
+   "color": "#1f1a1e"
+  }
+ },
+ "face": {
+  "eyes": "sleepy",
+  "brows": "brush",
+  "extras": [
+   "goatee"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "hoodie",
+   "color": "#4c8f6a"
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#2c2f3a"
+  },
+  "shoes": {
+   "type": "sneakers",
+   "color": "#d9dde2"
+  }
+ },
+ "accessories": [
+  {
+   "type": "headphones",
+   "color": "#e8c14a"
+  },
+  {
+   "type": "bag",
+   "color": "#e8c14a"
+  }
+ ]
+}

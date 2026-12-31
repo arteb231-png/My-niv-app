@@ -1,0 +1,50 @@
+{
+ "name": "Данило",
+ "body": {
+  "torso": 0.34,
+  "torsoW": 1.34,
+  "thigh": 0.27,
+  "shin": 0.26,
+  "limbW": 1.15
+ },
+ "head": {
+  "shape": "square",
+  "skin": "#e3b18b",
+  "hair": {
+   "style": "none",
+   "color": "#3a2a20"
+  }
+ },
+ "face": {
+  "eyes": "dot",
+  "brows": "bushy",
+  "browColor": "#4a3022",
+  "extras": [
+   "moustache"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "hoodie",
+   "color": "#5a5f3c"
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#3c3a40"
+  },
+  "shoes": {
+   "type": "boots",
+   "color": "#5b4030"
+  }
+ },
+ "accessories": [
+  {
+   "type": "beanie",
+   "color": "#3f5f7d"
+  },
+  {
+   "type": "vest",
+   "color": "#7d4030"
+  }
+ ]
+}

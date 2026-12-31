@@ -1,0 +1,51 @@
+{
+ "name": "Соля",
+ "body": {
+  "torso": 0.235,
+  "torsoW": 0.95,
+  "thigh": 0.185,
+  "shin": 0.175,
+  "upperArm": 0.165,
+  "foreArm": 0.165
+ },
+ "head": {
+  "shape": "wide",
+  "skin": "#f2cfae",
+  "hair": {
+   "style": "braid",
+   "color": "#b5532a"
+  }
+ },
+ "face": {
+  "eyes": "oval",
+  "brows": "thin",
+  "browColor": "#8d4122",
+  "extras": [
+   "freckles"
+  ]
+ },
+ "clothes": {
+  "top": {
+   "type": "hoodie",
+   "color": "#4f7f86"
+  },
+  "bottom": {
+   "type": "trousers",
+   "color": "#35424f"
+  },
+  "shoes": {
+   "type": "boots",
+   "color": "#7a4a35"
+  }
+ },
+ "accessories": [
+  {
+   "type": "beanie",
+   "color": "#d6362b"
+  },
+  {
+   "type": "scarf",
+   "color": "#d6362b"
+  }
+ ]
+}

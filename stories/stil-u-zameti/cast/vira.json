@@ -1,0 +1,50 @@
+{
+ "name": "Віра",
+ "body": {
+  "torso": 0.3,
+  "torsoW": 0.92,
+  "thigh": 0.27,
+  "shin": 0.27
+ },
+ "head": {
+  "shape": "egg",
+  "skin": "#f0d3bb",
+  "hair": {
+   "style": "bob",
+   "color": "#d9b36a"
+  }
+ },
+ "face": {
+  "eyes": "oval",
+  "brows": "thin",
+  "browColor": "#8f6b35",
+  "extras": []
+ },
+ "clothes": {
+  "top": {
+   "type": "jacket",
+   "color": "#a9573f"
+  },
+  "bottom": {
+   "type": "skirt",
+   "color": "#3f4a5c",
+   "length": 0.33,
+   "flare": 0.07
+  },
+  "shoes": {
+   "type": "boots",
+   "color": "#4a2f28"
+  }
+ },
+ "accessories": [
+  {
+   "type": "coat",
+   "color": "#a9573f",
+   "length": 0.3
+  },
+  {
+   "type": "scarf",
+   "color": "#efe3cc"
+  }
+ ]
+}

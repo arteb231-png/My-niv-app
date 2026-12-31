@@ -1,0 +1,55 @@
+{
+ "name": "пані Рома",
+ "body": {
+  "torso": 0.3,
+  "torsoW": 1.28,
+  "thigh": 0.225,
+  "shin": 0.22,
+  "limbW": 1.05
+ },
+ "head": {
+  "shape": "circle",
+  "skin": "#dcae88",
+  "hair": {
+   "style": "curls",
+   "color": "#6b2f3a"
+  }
+ },
+ "face": {
+  "eyes": "button",
+  "brows": "thin",
+  "browColor": "#4c232b",
+  "extras": []
+ },
+ "clothes": {
+  "top": {
+   "type": "jacket",
+   "color": "#6b4a72"
+  },
+  "bottom": {
+   "type": "skirt",
+   "color": "#6b4a72",
+   "length": 0.38,
+   "flare": 0.11
+  },
+  "shoes": {
+   "type": "boots",
+   "color": "#3b2b30"
+  }
+ },
+ "accessories": [
+  {
+   "type": "glasses",
+   "style": "square",
+   "color": "#2d2430"
+  },
+  {
+   "type": "apron",
+   "color": "#d9c7a3"
+  },
+  {
+   "type": "scarf",
+   "color": "#c98f9a"
+  }
+ ]
+}
