@@ -1,0 +1,27 @@
+{
+  "name": "my-niv-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render",
+    "still": "remotion still",
+    "audio": "node scripts/make-audio.mjs",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/shantell-sans": "6.0.2",
+    "@remotion/cli": "4.0.553",
+    "@remotion/media": "4.0.553",
+    "@remotion/transitions": "4.0.553",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.553"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "typescript": "5.9.3"
+  }
+}
