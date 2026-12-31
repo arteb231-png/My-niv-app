@@ -282,7 +282,7 @@ export const Celebration: FC<SceneProps> = ({ t }) => {
         <Snowman {...SPOT} s={0.66} t={t} scarf={false} mood="happy" look={[0.8, -0.7]} hop={joy.height * 80} squash={joy.squash} arms={[52, 52]} warm={lit * 0.7} />
       </Square>
       <World>
-        <Lettering lines={["З Новим", "2027 роком!"]} x={655} y={200} size={124} t={t} at={2.67} />
+        <Lettering lines={["З Новим", "2027 роком!"]} x={705} y={205} size={108} t={t} at={2.67} />
         <rect width={W} height={1080} fill="#fff6d8" opacity={0.75 * (1 - progress(t, 0, 0.45, "out"))} />
       </World>
     </>
