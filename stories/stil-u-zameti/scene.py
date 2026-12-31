@@ -685,10 +685,10 @@ BACK_HOME = Route([(S_[0], S_[2]), (2.8, -4.2), (2.8, -1.2), (1.35, 0.0)], start
 COURIER = Route([(-0.8, -8.6), (-2.6, -6.2), (-2.6, -1.4)], start=11.4, stride=0.74, pace=2.55)
 COURIER_OUT = Route([tuple(COURIER.at(99)[0][[0, 2]]), (-3.8, -4.0), (-4.1, -8.4)], start=17.0, stride=0.8, pace=2.6)
 GIRL = Route([(4.9, 4.2), (3.0, 3.0), (2.4, 2.42), (1.35, 2.4)], start=31.1, stride=0.6, pace=3.3, corner=0.5)
-ROMA_IN = Route([(-6.9, -8.6), (-3.4, -5.6), (-2.75, -3.0), (-2.7, -0.95), (-1.3, -0.8)], start=36.8, stride=0.8, pace=3.1, corner=0.5)
+ROMA_IN = Route([(-6.9, -8.6), (-4.2, -7.9), (-2.95, -5.4), (-2.85, -0.9), (-1.3, -0.78)], start=36.65, stride=0.8, pace=3.15, corner=0.5)
 NAZAR_IN = Route([(4.1, -8.6), (2.6, -6.7), (1.2, -5.7)], start=38.3, stride=0.8, pace=2.8, corner=0.6)
 DANYLO_IN = Route([(-1.0, -11.8), (-1.5, -9.0), (-2.15, -7.0)], start=38.9, stride=0.8, pace=2.8, corner=0.7)
-VIRA_IN = Route([(-7.0, 1.0), (-4.5, 0.8), (-2.7, 0.8), (-1.35, 0.8)], start=38.4, stride=0.8, pace=2.8, corner=0.5)
+VIRA_IN = Route([(-7.0, 1.0), (-4.5, 0.8), (-2.7, 0.8), (-1.35, 0.8)], start=38.65, stride=0.8, pace=2.8, corner=0.5)
 
 
 HOSTING = Stand(OSTAP, [(-2, -1, H, -1.05)], go=TO_GUEST)
@@ -806,7 +806,7 @@ def roma(m, t):
         hs = [line(t, [(s, q0 + rot(yaw1) @ V(0.4 * d, 0, -0.05)), (s + 0.5, V(-0.5, HIGH + 0.2, -1.4 + 0.1 * d)), (s + 1.0, lap[(d + 1) // 2 if d < 0 else 0] if False else (lap[0] if d < 0 else lap[1]))]) for d in (-1, 1)]
         turn, nod = gaze(t, V(-1.5, 0, -1.6), ROMA, yaw, [(s, (0, 1.7, -1.6)), (s + 0.8, (1.3, 2.8, 0)), (43.0, (1.4, 2.6, 0.8)), (47.8, (1.4, 2.8, 0.2))])
         clap = float(ease(47.9, 48.2, t)) * 0.12 * sin(18 * t)
-        seat_down(m, t, ROMA, ROMA_IN, (-1.5, -1.6), yaw, s + 0.45, hands=[hs[0] + V(0, 0, clap), hs[1] - V(0, 0, clap)], turn=turn, nod=nod, expression=mood(t, [(0, "happy"), (43.2, "neutral"), (47.6, "smile")]), id="roma")
+        seat_down(m, t, ROMA, ROMA_IN, (-1.5, -1.6), yaw, s + 0.45, hop=0.85, hands=[hs[0] + V(0, 0, clap), hs[1] - V(0, 0, clap)], turn=turn, nod=nod, expression=mood(t, [(0, "happy"), (43.2, "neutral"), (47.6, "smile")]), id="roma")
         stamp(m, "pie", pie, q, rot(pi / 2))
 
 
@@ -854,7 +854,7 @@ def strum(m, t, how, o, yaw):
     P.guitar(m, c, R=R, s=s)
 
 
-PLANTING = Stand(DANYLO, [(DANYLO_IN.end + 0.6, DANYLO_IN.end + 1.1, V(-3.55, 0, -6.95), 0.35)], come=DANYLO_IN)
+PLANTING = Stand(DANYLO, [(DANYLO_IN.end + 0.6, DANYLO_IN.end + 1.1, V(-3.85, 0, -6.95), 0.35)], come=DANYLO_IN)
 
 
 def others(m, t):
@@ -936,10 +936,10 @@ FLIGHT = [
     (5.2, (0.7, 3.8, 6.0), (0.1, 1.9, -1.6), 54),
     (6.2, (0.0, 4.4, 3.6), (-1.6, 4.6, -6.2), 52),
     (7.1, (-1.4, 5.5, 0.0), (-3.0, 6.75, -8.9), 48),
-    (8.5, (-1.7, 5.5, -1.1), (-3.0, 6.85, -8.9), 46),
+    (8.4, (-1.7, 5.5, -1.1), (-3.0, 6.85, -8.9), 46),
     (9.9, (-2.1, 3.5, -0.8), (1.0, 2.35, -4.7), 52),
-    (11.8, (-1.8, 3.1, -1.2), (0.95, 2.25, -4.7), 50),
-    (13.2, (0.8, 3.2, 4.0), (-1.4, 2.3, -2.6), 52),
+    (11.65, (-1.8, 3.1, -1.2), (0.95, 2.25, -4.7), 50),
+    (13.35, (0.8, 3.2, 4.0), (-1.4, 2.3, -2.6), 52),
     (14.9, (1.2, 3.2, 5.2), (-1.35, 2.3, -2.0), 52),
     (16.2, (1.1, 3.1, 5.0), (-1.2, 2.25, -2.2), 51),
     (17.7, (-1.3, 3.05, 3.0), (0.9, 2.2, -0.5), 53),
