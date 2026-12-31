@@ -137,7 +137,7 @@ def animate(m, t):
     sit_, up_ = 0, 2.0
     enter = 1.6
     g = act(m, t, cast.greg, [(0, "selfie"), (2.6, "gasp"), (3.4, "cross_arms"), (A("g3", -.15), "argue"), (E("g3", .2), "hips"), (A("g4", .75), "scratch_head"), (A("g5", -.1), "talk"), (W("g5", "treadmill"), "point", dict(flip=True)), (W("g5", "unavailable"), "shrug"),
-            (A("g6", .3), "facepalm"), (BOOM, "gasp"), (POWDER + .15, "panic"), (A("g8", -.1), "kneel"), (E("g8", .55), "slump"), (A("g10", -.15), "idle"), (A("g11", .35), "gasp"), (A("g11", 1.0), "slump")], G, GY + .25 * ease(2.4, 3.0, t),
+            (A("g6", .3), "cross_arms"), (BOOM, "gasp"), (POWDER + .15, "panic"), (A("g8", -.1), "kneel"), (E("g8", .55), "slump"), (A("g10", -.15), "idle"), (A("g11", .35), "gasp"), (A("g11", 1.0), "slump")], G, GY + .25 * ease(2.4, 3.0, t),
             expression=seq.say(t, "greg"), react=[beat(2.3, to=lambda q: V(1.6, 3, 2.6), face="surprised"), beat(3.6, to=C + V(0, 3, 3.6), face="smug"), beat(A("g4", .3), to=V(0, .2, 1.2), face="surprised"),
             beat(W("g5", "treadmill", -.3), to=MILL + V(0, 2, 3), face="sad"), beat(A("g6", .2), to=C + V(0, 3, 3.6), face="squint"), beat(BOOM - .1, to=TABLE + V(.6, 2.2, 5.6), face="shock"), beat(A("g8", -.2), to=TABLE + V(1.2, 2, 5.4), face="cry"),
             beat(A("g9"), to=C + V(0, 3, 3.6), face="sad"), beat(A("g11", .2), to=V(3.2, 4.6, 2.6), face="shock")])
