@@ -281,6 +281,7 @@ k3 = plans(PAGE4, [
     (W("d9", "everybody", -.05), dict(side=8, dist=5.4, eye=2.5, look=2.75), D + V(.15, 0, 0)),
     (A("d11", -.2), dict(side=-3, dist=6.6, eye=2.3, look=2.0), D + V(-.55, 0, .2)),
     (CAT, dict(side=-10, dist=4.6, eye=2.7, look=2.35), BOXCAT * V(1, 0, 1) + V(-.1, 0, 0)),
+    (W("d12", "doesnt", -.1), dict(side=-20, dist=3.2, eye=2.6, look=2.5), BOXCAT * V(1, 0, 1)),
     (END, dict(side=-8, dist=5.8, eye=2.7, look=2.55), V(2.15, 0, -.8)),
 ], fly=.8)
 LAMPS = [(x, 4.2, -.4, 4.6, .34, .27, .18) for x in (-3.4, 0, 3.4)] + [(-60, 2.6, 1.8, 5.2, .5, .36, .2), (-60, 5.0, 1.8, 4.5, .4, .18, .18), (-65.4, 3.4, 3.0, 3.2, 1.0, .7, .4)]

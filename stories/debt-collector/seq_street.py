@@ -85,7 +85,7 @@ def animate(m, t):
         for i in range(4):
             FX["dust"](m, V((-1) ** i * rr * .7, .2, z + .3), (s + .22 * i) % .9, s=1.2, colour="#e9eff9")
         for i, p in enumerate((joe, eve, bob, ann)):
-            act(m, t, p, [(CUT2 - 1, "run_scared", dict(stride=1.2, cadence=4.4 + .1 * i))], V((-1.7, 1.3, -.4, .6)[i], 0, z + (4.4, 5.2, 6.4, 3.9)[i] - 5.6 * s - 5.3), .06 * (-1) ** i, id=f"run{i}", expression="fear" if i % 2 else "shock")
+            act(m, t, p, [(CUT2 - 1, "run_scared", dict(stride=1.2, cadence=4.4 + .1 * i))], V((-2.6, 2.5, -1.5, 1.35)[i], 0, z + (4.4, 5.2, 6.4, 3.9)[i] - 5.6 * s - 5.3), .06 * (-1) ** i, id=f"run{i}", expression="fear" if i % 2 else "shock")
     else:
         no = seq.word("s7", "accepted")
         r = collector(m, t, [(CUT3, "ledger_walk", dict(stride=.8, cadence=1.8)), (CUT3 + 2.9, "ledger_shut"), (A("s8", -.75), "ledger_read"), (A("s8", -.1), "ledger_talk")], V(1.1, 0, -9.2), -.12,
@@ -125,7 +125,7 @@ keys1 = flight(CUT1, [
     (CUT2 + .3, dict(side=16, dist=7.2, eye=2.3, look=1.9), off(-.3, -.6)),
 ], on=walker, lean=.03)
 ball = lambda t: V(0, 0, -30 + 5.6 * (t - CUT2))
-keys2 = [(CUT2 + s, ball(CUT2 + s) + V(1.6 - .3 * s, 1.0 + .1 * s, 12.0 - .75 * s), ball(CUT2 + s) + V(0, 2.6, 0), 56, 3.0) for s in np.arange(-.5, 6.6, .5)]
+keys2 = [(CUT2 + s, ball(CUT2 + s) + V(1.6 - .3 * s, 1.0 + .1 * s + 5.2 * ease(2.5, 3.7, s), 13.2 - 5.0 * ease(2.7, 5.4, s)), ball(CUT2 + s) + V(0, 2.6, 0), 56, 3.0) for s in np.arange(-.5, 6.6, .5)]
 E8 = A("s8")
 last = path(cast.collector, [(CUT3, "ledger_walk", dict(stride=.8, cadence=1.8)), (CUT3 + 2.9, "ledger_shut")], V(1.1, 0, -9.2), -.12)(99) + V(-.1, 0, 0)
 keys3 = plans(CUT3, [

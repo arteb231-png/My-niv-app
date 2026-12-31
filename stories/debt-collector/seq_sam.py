@@ -139,6 +139,8 @@ k3 = plans(OFF, [
     (OFF, dict(side=16, dist=4.4, eye=2.5, look=2.35, fov=46), V(-1.05, 0, -.2)),
     (A("p6", -.2), dict(side=-13, dist=4.9, eye=2.6, look=2.6), V(.95, 0, -.2)),
     (QUIET - .1, dict(side=0, dist=7.4, eye=3.2, look=2.7, fov=50), V(0, 0, -.2)),
+    (W("p7", "town", -.1), dict(side=2, dist=5.6, eye=2.9, look=3.05, fov=48), V(0, 0, -1.6)),
+    (W("p7", "doesnt", -.45), dict(side=-12, dist=5.0, eye=2.7, look=2.45, fov=46), V(.85, 0, -.1)),
     (CLOSE - .6, dict(side=-8, dist=4.4, eye=3.1, look=1.9, fov=46), V(.45, 0, .1)),
     (MUG + .5, dict(side=6, dist=5.0, eye=2.9, look=2.1), V(-.15, 0, .0)),
     (A("p8", -.2), dict(side=-12, dist=4.9, eye=2.6, look=2.6), V(.9, 0, -.2)),

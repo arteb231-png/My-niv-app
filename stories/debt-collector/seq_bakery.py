@@ -195,7 +195,7 @@ def animate(m, t):
     table = V(-3.6, 0, .9)
     if not down:
         trayful(Kit(m, mid + fwd * (.12 + .16 * present) + V(0, .06 + .1 * present, 0), R=r.R), 4)
-        steam(m, t, mid + V(0, .9, .2), .8)
+        steam(m, t, mid + V(0, .9, .2), .3)
     else:
         q = B + V(-1.05, 0, .55)
         P.stool(m, q, s=1.0, colour="#58908a")
@@ -215,6 +215,8 @@ keys = plans(0, [
     (0.0, dict(side=6, dist=3.9, eye=4.1, look=4.35, fov=48), V(-.5, 0, -3.9)),
     (1.9, dict(side=-5, dist=8.4, eye=2.8, look=2.6), mid),
     (A("b2", .1), dict(side=9, dist=6.0, eye=2.6, look=2.25), B + V(.2, 0, 0)),
+    (W("b2", "swore", 0), dict(side=-12, dist=7.4, eye=3.1, look=2.5), mid + V(.1, 0, 0)),
+    (W("b2", "didnt", -.1), dict(side=16, dist=4.6, eye=2.5, look=2.45), B + V(.1, 0, 0)),
     (A("b4", -.15), dict(side=-10, dist=6.6, eye=2.6, look=2.5), C + V(-.1, 0, 0)),
     (W("b4", "suitcase", .1), dict(side=-10, dist=4.9, eye=2.4, look=2.35), CASE + V(-.15, 0, .4)),
     (A("b5", -.1), dict(side=6, dist=7.6, eye=2.5, look=2.2), mid),

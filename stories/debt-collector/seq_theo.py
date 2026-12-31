@@ -138,7 +138,8 @@ keys = plans(0, [
     (A("t8", -.1), dict(side=10, dist=5.4, eye=2.5, look=2.2), T + V(.2, 0, 0)),
     (A("t9", -.1), dict(side=-10, dist=5.8, eye=2.5, look=2.45), C + V(-.25, 0, 0)),
     (A("t10", -.1), dict(side=5, dist=7.6, eye=2.6, look=2.5), mid + V(-.1, 0, 0)),
-    (E("t11", -.5), dict(side=8, dist=6.4, eye=2.6, look=2.3), T + V(.45, 0, 0)),
+    (A("t11", -.1), dict(side=-12, dist=5.4, eye=2.5, look=2.45), C + V(-.3, 0, 0)),
+    (E("t11", -.7), dict(side=8, dist=6.4, eye=2.6, look=2.3), T + V(.45, 0, 0)),
 ], fly=.7)
 LAMPS = [(3.6, 3.4, -1.9, 4.6, .9, .6, .32), (.3, 3.2, -.6, 3.4, .35, .28, .2)]
 scene = seq.scene([Shot("books", 0, keys, light="indoor", shadow=((0, 0, -.5), 10), sd=.15)], world, animate, [cast.collector, cast.theo], LAMPS)

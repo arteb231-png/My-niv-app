@@ -181,6 +181,8 @@ keys = plans(0, [
     (2.6, dict(side=-14, dist=8.6, eye=2.4, look=2.0), V(.9, 0, -.6)),
     (W("g1", "twice", -.4), dict(side=30, dist=5.4, eye=3.1, look=3.2), V(-1.2, 0, -3.2)),
     (A("g2", -.1), dict(side=-10, dist=7.6, eye=2.5, look=2.05), mid),
+    (W("g2", "two", .1), dict(side=-16, dist=5.4, eye=2.5, look=2.45), C + V(-.35, 0, 0)),
+    (A("g3", -.1), dict(side=12, dist=5.2, eye=2.4, look=2.25), G + V(.3, 0, 0)),
     (A("g4", .1), dict(side=8, dist=8.2, eye=2.7, look=1.75), mid),
     (A("g5", .1), dict(side=14, dist=5.6, eye=2.4, look=2.25), G + V(-.35, 0, 0)),
     (A("g6", .15), dict(side=20, dist=7.6, eye=2.5, look=2.15), V(-2.0, 0, -.3)),

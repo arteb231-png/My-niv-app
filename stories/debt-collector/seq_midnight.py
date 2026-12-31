@@ -40,6 +40,8 @@ def animate(m, t):
     town_bell(Kit(m, BELL, 0, .72), a)
     if t < PORCH:
         confetti(m, t - .6, V(-1, TOWNY + 1, 33), area=11, height=17, n=300, pace=.9, seed=4)
+        if TOWN <= t < 9.5:
+            confetti(m, t + 1.5, V(5, TOWNY + 2, 52), area=10, height=17, n=320, pace=.9, seed=12)
         confetti(m, t - 1.0, V(0, 0, 5), area=5, height=8, n=240, pace=.6, seed=9)
     else:
         confetti(m, t - 10, V(0, TOP - 1.0, -14.5), area=6.5, height=7.5, n=330, pace=.55, seed=6)
@@ -135,7 +137,8 @@ def finale(m, t):
 
 
 H = HOME_ * V(1, 0, 1)
-k0 = [(0.0, V(-1.0, 5.2, 45.6), V(-2.45, 4.25, 36), 46, 0.0), (2.2, V(-1.1, 5.0, 44.4), V(-2.45, 4.35, 36), 46, 0.0), (TOWN - .4, V(-.2, 5.6, 44.2), V(-1.2, 4.3, 34), 48, 0.0), (TOWN + .8, V(2.6, 7.2, 42.5), V(.2, 3.6, 26), 50, 0.0), (6.8, V(3.4, 6.4, 34), V(-.4, 2.6, 14), 50, 0.0), (8.6, V(2.4, 3.9, 19.5), V(0, 2.4, 6), 50, 0.0), (11.2, V(.9, 2.7, 10.6), V(0, 2.35, 2.2), 50, 0.0), (HOUSE + .1, V(-.5, 2.6, 8.4), V(0, 2.45, 2.2), 50, 0.0)]
+k0 = [(0.0, V(-1.0, 5.2, 45.6), V(-2.45, 4.25, 36), 46, 0.0), (2.2, V(-1.1, 5.0, 44.4), V(-2.45, 4.35, 36), 46, 0.0), (TOWN + .1, V(-1.2, 5.0, 43.6), V(-2.45, 4.35, 36), 46, 0.0)]
+k0b = [(TOWN - .2, V(11.5, 5.2, 70), V(.5, -2.6, 38), 50, 0.0), (6.4, V(8.5, 3.2, 60), V(.2, -1.6, 32), 50, 0.0), (8.6, V(4.2, 3.6, 35), V(.4, .6, 10), 50, 0.0), (10.6, V(1.0, 2.8, 12.2), V(0, 2.3, 2.6), 50, 0.0), (HOUSE + .1, V(-.5, 2.6, 8.4), V(0, 2.45, 2.2), 50, 0.0)]
 k1 = plans(HOUSE, [
     (HOUSE, dict(side=6, dist=8.0, eye=3.0, look=2.35, fov=50), K0 + V(.35, 0, -.2)),
     (OVER + .1, dict(side=-6, dist=6.4, eye=2.9, look=2.35), K0 + V(.75, 0, -.2)),
@@ -154,6 +157,7 @@ k2b = plans(GREG, [
 k3 = plans(CLEAR, [
     (CLEAR, dict(side=-10, dist=5.0, eye=TOP + 2.5, look=TOP + 2.35, fov=48), AT),
     (A("z4", .3), dict(side=8, dist=6.6, eye=TOP + 2.3, look=TOP + 2.9, fov=52), AT + V(0, 0, -.3)),
+    (W("z4", "first", -.2), dict(side=-12, dist=5.4, eye=TOP + 2.6, look=TOP + 2.55, fov=50), AT),
     (GO - .3, dict(side=0, dist=8.6, eye=TOP + 1.6, look=TOP + 2.2, fov=52), AT + V(0, 0, 1.0)),
 ], fly=2.0)
 k3 = [k for k in k3 if k[0] < GO]
@@ -165,7 +169,7 @@ for tt in np.arange(GO + .4, seq.length + .5, .4):   # walks backwards before hi
     near = lerp(p[2] + 6.2, p[2] + 9.6, u)
     k3.append((float(tt), V(.5 + .5 * u, y + 2.3 + 1.9 * u, near), V(.05, y + 2.35 + 1.1 * u, p[2] - 1.5 * u), 50 + 2 * u, 0.0))
 LAMPS = RIDGE_LAMPS + [(0, TOP + 2.2, HOME_[2] + .9, 3.2, 1.0, .68, .34), (300, 3.5, .5, 4.2, .75, .5, .27)]
-scene = seq.scene([Shot("bell", 0, k0, light="moonlit", shadow=((0, 0, 4), 12), sd=.2), Shot("kitchen", HOUSE, k1, light="indoor", shadow=((300, 0, -.3), 9), sd=.15), Shot("mom", PORCH, k2, light="moonlit", shadow=((0, TOP, -17), 9), sd=.15), Shot("legday", GREG, k2b, light="moonlit", shadow=((0, TOP - 1, -13), 9), sd=.15), Shot("clear", CLEAR, k3, light="moonlit", shadow=((0, TOP - 1, -13.5), 12), sd=.2)],
+scene = seq.scene([Shot("bell", 0, k0, light="moonlit", shadow=((0, 0, 4), 12), sd=.2), Shot("roofs", TOWN, k0b, light="moonlit", shadow=((0, 0, 4), 12), sd=.2), Shot("kitchen", HOUSE, k1, light="indoor", shadow=((300, 0, -.3), 9), sd=.15), Shot("mom", PORCH, k2, light="moonlit", shadow=((0, TOP, -17), 9), sd=.15), Shot("legday", GREG, k2b, light="moonlit", shadow=((0, TOP - 1, -13), 9), sd=.15), Shot("clear", CLEAR, k3, light="moonlit", shadow=((0, TOP - 1, -13.5), 12), sd=.2)],
                   world, animate, [cast.collector, cast.sam, cast.granny, cast.baker, cast.maya, cast.greg, cast.dale, cast.iris, cast.theo, cast.fan, cast.painter, cast.merchant, *cast.folk], LAMPS)
 if __name__ == "__main__":
     print(*[round(x, 2) for x in (TOWN, HOUSE, OVER, PORCH, GREG, CLEAR, GO)], GP(GREG), GP(CLEAR), PATH(GO), PATH(seq.length), seq.length)

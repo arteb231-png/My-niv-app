@@ -225,6 +225,7 @@ a_, b_ = V(.85, 0, 3.1), V(2.0, 0, 3.0)
 GM = V(3.35, 0, 2.7)
 k1 = plans(0, [
     (0.0, dict(side=-6, dist=8.0, eye=2.3, look=2.3, fov=48), a_ + V(-.35, 0, 0)),
+    (W("m1", "promised", .1), dict(side=12, dist=5.4, eye=2.4, look=2.35), M + V(.1, 0, 0)),
     (W("m1", "thinking", -.4), dict(side=4, dist=7.0, eye=3.0, look=3.75), M + V(.2, 0, 0)),
     (W("m1", "airport", -.2), dict(side=-14, dist=6.8, eye=2.2, look=2.5), M + V(-.3, 0, 0)),
     (A("m2", -.1), dict(side=-3, dist=8.6, eye=2.6, look=3.2), a_),
@@ -237,8 +238,9 @@ k3 = plans(BACK, [
     (A("m7", -.3), dict(side=-4, dist=8.0, eye=2.6, look=2.1, fov=48), a_),
     (WHEELS - .45, dict(side=-10, dist=6.4, eye=2.0, look=1.5), V(-.4, 0, 3.4)),
     (PAN, dict(side=6, dist=7.2, eye=2.6, look=2.35), G + V(-.1, 0, 0)),
-    (A("m9", -.2), dict(side=-6, dist=8.0, eye=2.6, look=2.3), GM + V(.05, 0, 0)),
-    (A("m11", .1), dict(side=-4, dist=7.4, eye=2.1, look=2.45), GM + V(.1, 0, 0)),
+    (A("m9", -.2), dict(side=-6, dist=9.0, eye=2.6, look=2.3), GM + V(.05, 0, 0)),
+    (A("m11", .1), dict(side=-4, dist=8.6, eye=2.1, look=2.45), GM + V(.0, 0, 0)),
+    (W("m11", "nobody", -.1), dict(side=14, dist=4.7, eye=2.3, look=2.2), G + V(.25, 0, 0)),
     (A("m12", -.1), dict(side=6, dist=6.0, eye=2.5, look=2.35), G + V(-.15, 0, 0)),
     (PLATE + .75, dict(side=10, dist=6.6, eye=2.4, look=2.25), M + V(.25, 0, 0)),
     (A("m14", -.3), dict(side=2, dist=8.8, eye=2.7, look=2.3), V(1.0, 0, 3.4)),
