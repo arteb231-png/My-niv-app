@@ -38,9 +38,9 @@ def shorts(out):
         pieces = [(round(a * FPS) / FPS, round(b * FPS) / FPS) for a, b in pieces]
         f = []
         for i, (a, b) in enumerate(pieces):
-            f.append(f"[0:v]trim={a:.4f}:{b:.4f},setpts=PTS-STARTPTS[v{i}];[0:a]atrim={a:.4f}:{b:.4f},asetpts=PTS-STARTPTS,afade=t=in:d=.03,afade=t=out:st={b - a - .12:.4f}:d=.12[a{i}]")
+            f.append(f"[0:v]trim={a:.4f}:{b:.4f},setpts=PTS-STARTPTS[v{i}];[0:a]atrim={a:.4f}:{b:.4f},asetpts=PTS-STARTPTS,afade=t=in:d=0.03,afade=t=out:st={b - a - .12:.4f}:d=0.12[a{i}]")
         total = sum(b - a for a, b in pieces)
-        f.append("".join(f"[v{i}][a{i}]" for i in range(len(pieces))) + f"concat=n={len(pieces)}:v=1:a=1[v][c];[c]afade=t=out:st={total - .5:.3f}:d=.5,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]")
+        f.append("".join(f"[v{i}][a{i}]" for i in range(len(pieces))) + f"concat=n={len(pieces)}:v=1:a=1[v][c];[c]afade=t=out:st={total - .5:.3f}:d=0.5,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]")
         run("-i", out / "master.mp4", "-filter_complex", ";".join(f), "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "medium", "-crf", 19, "-pix_fmt", "yuv420p", "-r", FPS, "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", out / f"{name}.mp4")
         print(name, round(total, 1), "s")
 
