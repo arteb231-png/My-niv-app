@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style><canvas id="c" width="1920" height="1080"></canvas>
+<script type="module">
+const q=new URLSearchParams(location.search);
+if(q.get('sheet')) await import('./sheet.js'); else if(q.get('test')) await import('./test.js'); else await import('./film.js');
+</script>
