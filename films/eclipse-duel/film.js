@@ -3,6 +3,7 @@ import { W, H, TAU, D2R, Cam, setX, X, initStamps, B, clamp, lerp, seg, ss, eo, 
 import { POSE, run, pm, fighter, solve, swing, bladeAt, palMix } from './chars.js';
 import * as Wd from './world.js';
 import * as F from './fx.js';
+import { MODE, INK, PIX, g1 } from './engine.js'; import * as Ink from './ink.js'; import * as Px from './pixel.js';
 import { sheetFrame } from './refsheet.js';
 const cvs = document.getElementById('c'), ctx = cvs.getContext('2d', { willReadFrequently: false }); setX(ctx); initStamps();
 export const DUR = 45, FPS = 24, PI = Math.PI; const S = [], EV = [], SHK = [], IMP = [];
@@ -12,7 +13,7 @@ const impact = (t, n, p, st) => IMP.push({ t, n, p, st });       // experimental
 const v3 = (x, y, z) => [x, y, z], yawTo = (a, b) => Math.atan2(b[0] - a[0], b[2] - a[2]);
 const env = (m, wind = [.25, 0, -.1]) => ({ pal: palMix(m), wind });
 
-const HALO = c('#a8324e');
+const HALO = INK ? g1(255) : c('#a8324e');
 // ---- acting helpers -----------------------------------------------------------------------
 const actor = (who, f) => { const g = t => { const s = f(t); s.who = who; s.t = t; return s; }; return t => { const s = g(t); s.at = d => g(t - d); s.vel = mul(sub(f(t + .012).pos, f(t - .012).pos), 1 / .024); if (s.el === undefined) s.el = clamp((len(s.vel) - 9) / 45) * .55; return s; }; };
 const SABER = { d: nrm([-.35, -.35, -.85]), n: [0, 1, 0] }, CARRY = { d: nrm([-.45, .28, -.85]), n: nrm([.2, 1, .2]) };
@@ -36,7 +37,7 @@ function mantle(u, out) { const M = [c('#170f1b'), c('#3b2934'), c('#0b070f'), c
 function draw(sh, t) {
   const cam = sh.cam(t); let sx = 0, sy = 0, rl = 0; for (const [a, k, d] of SHK) if (t >= a && t < a + d && a >= sh.a - .05) { const q = k * Math.pow(1 - (t - a) / d, 2), n = Math.round((t - a) * 24); sx += (n % 2 ? 1 : -1) * q * (.6 + .6 * hash(n + a)); sy += (n % 3 - 1) * q * (.7 + .5 * hash(n + 9)); } cam.sx += sx; cam.sy += sy;
   const m = typeof sh.m === 'function' ? sh.m(t) : sh.m || 0, E = env(m, sh.wind || undefined), ws = sh.W && sh.W(t), bs = sh.B && sh.B(t), M = F.watPal(m), ctxo = { E, m, M, ws, bs };
-  const acts = (cm, rf) => { const L = []; for (const s of [ws, bs]) if (s) L.push([cm.v([s.pos[0], s.pos[1] + 1, s.pos[2]])[2], s]); L.sort((a, b) => b[0] - a[0]); for (const [, s] of L) { const wh = s.who === 'W', au = wh ? s.aura || 0 : 0; const J0 = au || s.fire ? solve(s) : null; if (au && !rf) F.aura(cm, J0, t, au, false); const Jat = d => solve(s.at(d)); if (s.fire && s.fireBack && !rf) F.flames(cm, Jat, t, s.fire); const J = fighter(cm, s, E, !wh && m > .6 && !rf ? { halo: s.lit || HALO } : undefined); if (wh) ctxo.JW = J; else ctxo.JB = J; if (s.fire && !s.fireBack) F.flames(cm, Jat, t, s.fire, { n: rf ? 9 : 17 }); if (au && !rf) F.aura(cm, J0, t, au, true); } };
+  const acts = (cm, rf) => { const L = []; for (const s of [ws, bs]) if (s) L.push([cm.v([s.pos[0], s.pos[1] + 1, s.pos[2]])[2], s]); L.sort((a, b) => b[0] - a[0]); for (const [, s] of L) { const wh = s.who === 'W', au = wh ? s.aura || 0 : 0; const J0 = au || s.fire ? solve(s) : null; if (au && !rf) F.aura(cm, J0, t, au, false); const Jat = d => solve(s.at(d)); if (s.fire && s.fireBack && !rf) F.flames(cm, Jat, t, s.fire); const dr = () => fighter(cm, s, E, !wh && m > .6 && !rf && !PIX ? { halo: s.lit || HALO } : undefined), J = PIX ? Px.sprite(dr, wh ? '#2a1f52' : m > .6 ? '#c8283c' : '#0b0710') : dr(); if (!rf) Px.track(cm, wh, J); if (wh) ctxo.JW = J; else ctxo.JB = J; if (s.fire && !s.fireBack) F.flames(cm, Jat, t, s.fire, { n: rf ? 9 : 17 }); if (au && !rf) F.aura(cm, J0, t, au, true); } };
   if (sh.env === 'city') { Wd.sky(cam, m); const fur = sh.noway ? [] : null; Wd.city(cam, m, sh.extra ? sh.extra(t) : [], sh.filt); if (!fur) { const L = Wd.causeway(cam, m, { hide: sh.hide }); for (const b of L) Wd.box(cam, b, m); } if (sh.set) sh.set(cam, t, ctxo); }
   else { const pool = sh.env === 'pool', mr = pool ? clamp(m + (sh.mr || 0)) : 1, kc = pool ? 1 - seg(m, .55, .8) : 0; const sc = (cm, q, rf) => { Wd.sky(cm, q); if (pool && kc > 0) { if (!rf || q < .5) Wd.city(cm, q, [], b => Math.abs(b.x) > 75 && Math.abs(b.z - cm.pos[2]) < 260); if (!rf) ; else Wd.colonnade(cm, q, 1 - seg(q, .6, .85)); } }; sc(cam, m, false); Wd.water(cam, cm => { sc(cm, mr, true); if (sh.refl) sh.refl(cm, t, ctxo); acts(cm, true); }, { m: mr, rough: sh.rough ?? .8, calm: sh.calm ?? (pool ? .5 : .72) }); if (pool && kc > 0) { X.globalAlpha = 1; Wd.poolTerrace(cam, m); Wd.colonnade(cam, m, kc); } }
   if (sh.back) sh.back(cam, t, ctxo); if (!sh.noact) acts(cam); if (sh.fx) sh.fx(cam, t, ctxo);
@@ -284,10 +285,12 @@ const paper = mk(); { const im = paper.x.createImageData(W, H), r = (() => { let
 S.sort((a, b) => a.a - b.a);
 window.DUR = DUR; window.EV = EV; window.SHOTS = S.map(s => [s.a, s.b]);
 window.render = t => {
-  const n = Math.round(t * FPS); t = n / FPS + 1e-4; B.n = n; B.amp = 1; setX(ctx); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-  if (n === 0) { sheetFrame(ctx); return; }
+  const n = Math.round(t * FPS); t = n / FPS + 1e-4; B.n = n; B.amp = 1; setX(ctx); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = INK ? '#fff' : '#000'; ctx.fillRect(0, 0, W, H); Px.reset();
+  if (n === 0) { sheetFrame(ctx); finish(t, 0); return; }
   let sh = S[0]; for (const s of S) if (t >= s.a) sh = s; const calm = sh.b - sh.a > .9 && (sh.a < 1 || sh.a === 38); B.n = calm ? Math.floor(n / 2) * 2 : n;
   if (sh.draw) sh.draw(t); else draw(sh, t);
-  ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(paper.cv, 0, 0); ctx.globalCompositeOperation = 'source-over';
+  finish(t, sh.draw ? 1 : typeof sh.m === 'function' ? sh.m(t) : sh.env === 'cos' ? 1 : sh.m || 0, sh);
 };
+function finish(t, m, sh) { if (INK) return Ink.compose(cvs, ctx, t, sh ? sh.a : 0); if (PIX) return Px.present(cvs, ctx, t, m, sh); if (!sh) return; /* the cel model sheet carries its own paper */ ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(paper.cv, 0, 0); ctx.globalCompositeOperation = 'source-over'; }
+if (PIX) Wd.SNAP.f = () => Px.snapSky(cvs);
 window.READY = true;

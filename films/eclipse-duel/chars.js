@@ -1,5 +1,5 @@
 // The two fighters: elastic IK skeleton in 3D, drawn with a brush in 2D.
-import { W, H, TAU, clamp, lerp, seg, ss, hash, h2, rng, vn, sn, add, sub, mul, mad, dot, cross, len, nrm, l3, rotAx, c, mix, css, jit, X, B, path, fill, clipTo, stroke, contour, hatch, hull, dab, cr, offAll } from './engine.js';
+import { W, H, TAU, clamp, lerp, seg, ss, hash, h2, rng, vn, sn, add, sub, mul, mad, dot, cross, len, nrm, l3, rotAx, c, mix, css, jit, X, B, path, fill, clipTo, stroke, contour, hatch, hull, dab, cr, offAll, INK, PIX, g1 } from './engine.js';
 
 // ---- poses: [pelvis, chest-from-pelvis, handR, handL, footR, footL, head(yaw,pitch,roll), chestTwist, hipTwist]
 const mkp = (pel, ch, rh, lh, rf, lf, hd = [0, 0, 0], tw = 0, hw = 0) => [...pel, ...ch, ...rh, ...lh, ...rf, ...lf, ...hd, tw, hw];
@@ -84,6 +84,10 @@ export const PAL = {
   },
 };
 PAL.dusk = { light: PAL.sun.light };
+if (INK) { // White is the paper itself; Black is the loaded brush
+  const t = (l, s, n, h) => ({ l: g1(l), s: g1(s), n: g1(n), h: g1(h) }); const W_ = { plate: t(255, 206, 38, 255), dark: t(222, 158, 38, 250), cloth: t(255, 220, 52, 255), skin: t(253, 226, 50, 255), hair: t(255, 212, 62, 255), gold: t(190, 130, 46, 230) }, K_ = { plate: t(54, 16, 6, 176), dark: t(40, 12, 5, 140), cloth: t(66, 20, 6, 128), skin: t(236, 160, 26, 255), hair: t(28, 9, 4, 120), iron: t(146, 74, 12, 240), arm: t(108, 46, 9, 200) };
+  for (const k of ['sun', 'cos']) { PAL[k].W = W_; PAL[k].K = K_; } }
+if (PIX) Object.assign(PAL.cos.K, { plate: { l: c('#4b4453'), s: c('#1b1426'), n: c('#0b0710'), h: c('#ff7a6a') }, dark: { l: c('#332748'), s: c('#1b1426'), n: c('#0b0710'), h: c('#c8485a') } });
 const mm = (a, b, t) => { const o = {}; for (const k in a) o[k] = { l: mix(a[k].l, b[k].l, t), s: mix(a[k].s, b[k].s, t), n: mix(a[k].n, b[k].n, t), h: mix(a[k].h, b[k].h, t) }; return o; };
 const pc = new Map();
 export const palMix = t => { t = Math.round(clamp(t) * 20) / 20; let p = pc.get(t); if (!p) { p = { light: nrm(l3(PAL.sun.light, PAL.cos.light, t)), W: mm(PAL.sun.W, PAL.cos.W, t), K: mm(PAL.sun.K, PAL.cos.K, t) }; pc.set(t, p); } return p; };
@@ -111,7 +115,7 @@ function limb(cam, a, b, r0, r1, r2, M, o = {}) {
   let dx = Z[0] - A[0], dy = Z[1] - A[1]; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L; const nx = -dy, ny = dx, w0 = r0 * A[2], w2 = r2 * Z[2], wm = r1 * (A[2] + Z[2]) / 2, bs = o.bias || 0;
   const at = (u, w) => [A[0] + dx * L * u + nx * w, A[1] + dy * L * u + ny * w], cap = Math.min(w0, w2) * .0;
   const P = [[A[0] - dx * w0 * .8, A[1] - dy * w0 * .8], at(0, w0), at(.3, wm * (1 + bs)), at(.65, lerp(wm, w2, .55) * (1 + bs * .6)), at(1, w2), [Z[0] + dx * w2 * .6, Z[1] + dy * w2 * .6], at(1, -w2), at(.65, -lerp(wm, w2, .55) * (1 - bs * .6)), at(.3, -wm * (1 - bs)), at(0, -w0)];
-  cel(P, M, Math.max(w0, w2) * .75, { seed: o.seed, line: o.line, in: () => {
+  cel(P, M, Math.max(w0, w2) * .75, { seed: o.seed, line: o.line, in: () => { if (INK && w0 > 5 && M.l[0] < 120) for (let i = 0; i < 7; i++) { const v = -.75 + 1.3 * hash(o.seed + i * 3), u = hash(o.seed * 2 + i) * .5; stroke([at(u, w0 * v), at(u + .22, w0 * v * .95), at(Math.min(1, u + .3 + .3 * hash(i)), w2 * v)], Math.max(.9, w0 * .07 * (.4 + hash(i + o.seed))), g1(i % 3 ? 190 : 235), { seed: o.seed + i, a: .75, in: .1, out: .8, dry: 0 }); }
     if (o.bands && w0 > 7) for (const u of o.bands) { stroke([at(u, w0 * 1.1), at(u + .04, 0), at(u, -w0 * 1.1)], LW * .7, M.n, { seed: o.seed + u * 90, in: 0, out: .2 }); }
     if (o.plate && w0 > 9) stroke([at(.12, w0 * .15), at(.5, wm * .2), at(.88, w2 * .1)], LW * 1.1, M.h, { seed: o.seed + 9 });
     if (w0 > 22) hatch(at(.25, -LT[0] * nx * w0 > 0 ? w0 * .3 : -w0 * .3), at(.8, -LT[0] * nx * w0 > 0 ? w2 * .3 : -w2 * .3), [nx * (LT[0] * nx > 0 ? -1 : 1) * .9 + dx * .4, ny * (LT[0] * nx > 0 ? -1 : 1) * .9 + dy * .4], 5, w0 * .6, LW * .5, M.n, o.seed, .7);
@@ -307,7 +311,7 @@ export function fighter(cam, st, E, o = {}) {
   const J = solve(st), memo = new Map(), past = d => { if (d <= 0 || !st.at) return J; const k = Math.round(d * 1000); let q = memo.get(k); if (!q) { q = solve(st.at(d)); memo.set(k, q); } return q; };
   const P0 = cam.p(J.chest); if (P0[3] < cam.near * 1.2) return J; if ((P0[0] < -1500 || P0[0] > W + 1500 || P0[1] < -1500 || P0[1] > H + 1500) && P0[2] < 400) return J;
   const wh = st.who === 'W', M = o.flat ? null : E.pal[st.who], MM = o.flat ? new Proxy({}, { get: () => o.flat }) : M, s = J.s, bk = J.D.bk, sd = cam.sdir(E.pal.light); LT = [sd[0], sd[1]]; if (sd[2] > .55) LT = [sd[0] * .8, sd[1] * .8];
-  LW = clamp(P0[2] * .0125 * (o.lw || 1), 1.05, 9);
+  LW = clamp(P0[2] * .0125 * (o.lw || 1), 1.05, 9) * (INK ? 1.5 : 1);
   // squash and stretch along on-screen motion
   const el = st.el || 0; cam.warp = null; if (el && st.vel) { const c0 = cam.p(J.pel), c1 = cam.p(mad(J.pel, st.vel, .02)); let ux = c1[0] - c0[0], uy = c1[1] - c0[1]; const l = Math.hypot(ux, uy); if (l > .5) cam.warp = { x: c0[0], y: c0[1], ux: ux / l, uy: uy / l, st: 1 + el, pq: 1 / Math.sqrt(1 + el) }; }
   if (o.halo) { for (const [a, r] of [[J.chest, .62], [J.pel, .6], [J.head, .42], [mid3(J.kR, J.kL), .55]]) { const q = cam.p(a), R_ = r * s * q[2]; const g = X.createRadialGradient(q[0], q[1], 0, q[0], q[1], R_ * 1.5); g.addColorStop(0, css(o.halo, .5)); g.addColorStop(.5, css(o.halo, .3)); g.addColorStop(1, css(o.halo, 0)); X.fillStyle = g; X.fillRect(q[0] - R_ * 1.5, q[1] - R_ * 1.5, R_ * 3, R_ * 3); } }

@@ -24,3 +24,15 @@ Black chases White from a sunset capital into a reflecting pool. The sky in the 
 - Frames depend only on their number. Rebuild with `./build.sh`.
 
 **Photosensitivity:** high-contrast flashing at 13.5 s, 27.9 s and 43.5–45 s.
+
+## Other pictures of the same fight
+
+Choreography, cameras, timing and sound cues are shared; `?style=` in the page (and `STYLE=` in `build.sh`) chooses who paints them. Without it the film is the original cel version.
+
+**`STYLE=pixel`, 16-bit pixel art** (`pixel.js`). The picture is 320×180, shown ×6 with hard edges. Three indexed palettes (sunset, stars arriving, eclipse); gradients only as 4×4 Bayer dither; figures sit on their own layer with a one-pixel outline, and White's hair and Black's streak keep the silhouettes apart. Lines finer than a pixel are left out. Mosaic changes at 14, 22 and 38 s. A battle HUD counts what the eye sees: every heavy swing is a MISS, only White's cuts take hit points. It leaves before the last exchange, so nobody's outcome is given away.
+
+**`STYLE=ink`, Chinese ink wash** (`ink.js`). Paper first: White is the bare sheet and a thin line, Black is the loaded brush. Columns are single strokes that run dry, towers are pagodas sinking into mist, water is blank paper, dust is a wet wash, blade trails are flying white. The only colour is vermilion: sun, eclipse, wounds and the seal. Ink blooms cover the same three cuts.
+
+**Sound** (`restyle.py`): the same synthesized foley, still no music. Pixel: 16 kHz sample-and-hold with coarse steps. Ink: darker top, brush-on-paper swishes under the blades, a wet bloom on the three cuts.
+
+Flashes at 13.5, 27.9 and 43.5–45 s remain in every version.

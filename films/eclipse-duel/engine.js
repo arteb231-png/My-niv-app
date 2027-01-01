@@ -1,4 +1,6 @@
 // Core: maths, seeded noise, travelling camera, brush line, dry-brush stamps.
+// ?style=ink  Chinese ink wash · ?style=pixel  16-bit pixel art · default: cel
+export const MODE = new URLSearchParams(location.search).get('style') || 'cel', INK = MODE === 'ink', PIX = MODE === 'pixel';
 export const W = 1920, H = 1080, TAU = Math.PI * 2, D2R = Math.PI / 180;
 export const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -38,9 +40,12 @@ export const lin = t => t;
 
 // colours: arrays 0..255
 const hc = new Map();
-export const c = h => { let v = hc.get(h); if (!v) { v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); hc.set(h, v); } return v; };
+export const VERM = [176, 46, 34], g1 = v => [v, v, v];      // ink: the one red; a tone
+const REDS = new Set(['#c90f2b', '#c4102a', '#c70f30']);      // wounds, and a single impact drawing
+const tone = a => { const [r, g, b] = a; if (r === 176 && g === 46 && b === 34) return a; if (Math.abs(r - g) < 13 && Math.abs(g - b) < 13) { const v = (r + g + b) / 3; return [v, v, v]; } const L = .3 * r + .59 * g + .11 * b, v = L > 228 ? 255 : 255 * Math.pow(L / 255, .78); return [v, v, v]; };
+export const c = h => { let v = hc.get(h); if (!v && INK && REDS.has(h)) { v = VERM; hc.set(h, v); } if (!v) { v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); hc.set(h, v); } return v; };
 export const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
-export const css = (a, o = 1) => `rgba(${a[0] | 0},${a[1] | 0},${a[2] | 0},${o})`;
+export const css = (a, o = 1) => { if (INK) a = tone(a); return `rgba(${a[0] | 0},${a[1] | 0},${a[2] | 0},${o})`; };
 export const jit = (a, k, s) => { const d = (hash(s) - .5) * k; return [clamp(a[0] + d, 0, 255), clamp(a[1] + d * .9, 0, 255), clamp(a[2] + d * .8, 0, 255)]; };
 
 // ---- camera -------------------------------------------------------------
@@ -116,7 +121,11 @@ export function cr(pts, sub_ = 5) { // open Catmull-Rom
 // tapered pressure stroke, redrawn with every drawing number
 export function stroke(pts, w, col, o = {}) {
   if (!pts || pts.length < 2) return;
-  const s = (o.seed || 1) + B.n * 13.7, amp = (o.boil ?? Math.min(2.6, .5 + w * .28)) * B.amp;
+  if (PIX) { // flat one-pixel-or-more line, no boil; anything finer than the grid is left out
+    if (w < 2.1 && !o.keep) return; const q = o.smooth === false || pts.length > 9 ? pts : cr(pts, 4), n = q.length; w = Math.max(w, 6.4); if (w < 15) { X.beginPath(); q.forEach((p, i) => i ? X.lineTo(p[0], p[1]) : X.moveTo(p[0], p[1])); X.lineWidth = w; X.lineCap = 'butt'; X.lineJoin = 'round'; X.strokeStyle = css(col, (o.a ?? 1) > .45 ? 1 : o.a); X.stroke(); return; }
+    const L = [], R = [], ti = o.in ?? .25, to = o.out ?? .35; for (let i = 0; i < n; i++) { const a = q[Math.max(0, i - 1)], b = q[Math.min(n - 1, i + 1)]; let dx = b[0] - a[0], dy = b[1] - a[1]; const l = Math.hypot(dx, dy) || 1, u = i / (n - 1), h = w * .5 * Math.min(1, ti ? .15 + u / ti : 1, to ? .1 + (1 - u) / to : 1); L.push([q[i][0] - dy / l * h, q[i][1] + dx / l * h]); R.push([q[i][0] + dy / l * h, q[i][1] - dx / l * h]); } path([...L, ...R.reverse()]); X.fillStyle = css(col, o.a ?? 1); X.fill(); return;
+  }
+  const s = (o.seed || 1) + (INK ? B.n >> 1 : B.n) * 13.7, amp = (o.boil ?? Math.min(2.6, .5 + w * .28)) * B.amp;
   let q = pts.map((p, i) => [p[0] + sn(s + i * 1.9) * amp, p[1] + sn(s + 50 + i * 2.3) * amp]);
   if (o.smooth !== false) q = cr(q, pts.length > 14 ? 2 : 5);
   const n = q.length, L = [], R = [], ti = o.in ?? .25, to = o.out ?? .35, mn = o.min ?? .08;
@@ -125,24 +134,28 @@ export function stroke(pts, w, col, o = {}) {
     const u = i / (n - 1); let pr = Math.min(1, ti ? mn + (u / ti) : 1, to ? mn + ((1 - u) / to) : 1); pr *= .72 + .5 * vn(s * .7 + u * 5); const h = w * .5 * pr;
     L.push([q[i][0] - dy * h, q[i][1] + dx * h]); R.push([q[i][0] + dy * h, q[i][1] - dx * h]);
   }
+  if (INK && w > 13 && o.dry !== 0) { // loaded brush running dry: a wet body, then bristle tracks with the paper showing (flying white)
+    const sd = (o.seed || 1) * 3.7, k = clamp(Math.round(w / 3.2), 5, 46), m = Math.max(2, Math.round(n * (o.wet ?? .62))); const P = [...L.slice(0, m), ...R.slice(0, m).reverse()]; path(P); X.fillStyle = css(col, (o.a ?? 1) * .96); X.fill(); X.strokeStyle = css(col, o.a ?? 1); X.lineCap = 'round';
+    for (let j = 0; j < k; j++) { const v = (j + .5) / k, e = Math.abs(v - .5) * 2, u0 = .02 + .1 * e * hash(sd + j), u1 = 1 - (.1 + .5 * e * e) * hash(sd + j * 1.7); X.lineWidth = Math.max(.8, w / k * (.55 + .7 * hash(sd + j * 2.3))); X.beginPath(); let on = 0; for (let i = Math.floor(u0 * n); i < n; i++) { const u = i / n; if (u > u1) break; const gap = u > .45 && vn(sd + j * 9.1 + u * 7) < (u - .45) * 1.05; if (gap) { on = 0; continue; } const x = lerp(L[i][0], R[i][0], v), y = lerp(L[i][1], R[i][1], v); on ? X.lineTo(x, y) : X.moveTo(x, y); on = 1; } X.stroke(); } return; }
   X.beginPath(); X.moveTo(L[0][0], L[0][1]); for (let i = 1; i < n; i++) X.lineTo(L[i][0], L[i][1]); for (let i = n - 1; i >= 0; i--) X.lineTo(R[i][0], R[i][1]); X.closePath();
   X.fillStyle = css(col, o.a ?? 1); X.fill();
 }
 // sketchy broken contour around a closed shape: several confident overlapping strokes
 export function contour(pts, w, col, o = {}) {
-  const n = pts.length; if (n < 3) return; const k = o.k || clamp(Math.round(n / 5), 2, 5), sd = o.seed || 1;
+  const n = pts.length; if (n < 3) return; if (PIX) { if (w < 2.1) return; path(pts); X.lineWidth = Math.max(w, 6.4); X.lineJoin = 'round'; X.strokeStyle = css(col); X.stroke(); return; } const k = o.k || clamp(Math.round(n / 5), 2, 5), sd = o.seed || 1;
   let per = 0; const acc = [0]; for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; per += Math.hypot(b[0] - a[0], b[1] - a[1]); acc.push(per); }
   if (per < 3) return;
   const at = d => { d = ((d % per) + per) % per; let i = 0; while (i < n - 1 && acc[i + 1] < d) i++; const u = (d - acc[i]) / (acc[i + 1] - acc[i] || 1), a = pts[i], b = pts[(i + 1) % n]; return [lerp(a[0], b[0], u), lerp(a[1], b[1], u)]; };
-  const st = clamp(Math.ceil(per / k / 26), 5, 18), jl = Math.floor(B.n / 2);
+  const st = clamp(Math.ceil(per / k / 26), 5, 18), jl = INK ? 0 : Math.floor(B.n / 2);
   for (let j = 0; j < k; j++) {
     const a0 = (j / k + (hash(sd + j * 3.1 + jl * .37) - .5) * .05) * per, ln = per / k * (o.gap ? 1 - o.gap * hash(sd * 2 + j + jl) : 1.06), q = [];
     for (let i = 0; i <= st; i++) q.push(at(a0 + ln * i / st));
-    stroke(q, w * (.75 + .5 * hash(sd + j * 7.7)), col, { seed: sd + j * 31, smooth: false, in: .2, out: .3, a: o.a, boil: o.boil });
+    stroke(q, w * (INK ? .45 + 1.25 * hash(sd + j * 7.7) : .75 + .5 * hash(sd + j * 7.7)), col, { seed: sd + j * 31, smooth: false, in: INK ? .12 : .2, out: INK ? .75 : .3, a: o.a, boil: o.boil });
   }
   if (o.loose) { const a0 = hash(sd + 9 + jl) * per, q = []; for (let i = 0; i <= st; i++) { const p = at(a0 + per * .3 * i / st); q.push([p[0] + o.loose * (hash(sd) - .5) * 2, p[1] + o.loose * (hash(sd + 1) - .5) * 2]); } stroke(q, w * .4, col, { seed: sd + 99, smooth: false, a: .55 }); }
 }
 export function hatch(a, b, d, n, l, w, col, seed = 1, al = .8) { // n parallel marks from a to b, direction d (unit), length l
+  if (PIX) return;
   for (let i = 0; i < n; i++) { const u = (i + .5) / n + (hash(seed + i) - .5) * .3 / n, x = lerp(a[0], b[0], u), y = lerp(a[1], b[1], u), k = l * (.6 + .6 * hash(seed + i * 3)); stroke([[x, y], [x + d[0] * k * .5 + 1, y + d[1] * k * .5], [x + d[0] * k, y + d[1] * k]], w, col, { seed: seed + i * 5, in: .1, out: .8, a: al }); }
 }
 export function hull(P) {
@@ -162,7 +175,7 @@ export function initStamps() {
   }
 }
 export function dab(x, y, L, Wd, ang, col, a = 1, v = 0) {
-  if (L < 1 || x < -L || x > W + L || y < -L || y > H + L) return; v = ((v | 0) % NV + NV) % NV;
+  if (L < 1 || x < -L || x > W + L || y < -L || y > H + L) return; if (PIX) { if (Wd < 4 || a < .16) return; const C_ = Math.cos(ang), S_ = Math.sin(ang), h = Wd * .42, l = L * .46; X.beginPath(); for (const [p, q] of [[-1, .1], [-.72, .8], [.55, 1], [1, .2], [.7, -.8], [-.5, -1]]) X.lineTo(x + C_ * p * l - S_ * q * h, y + S_ * p * l + C_ * q * h); X.closePath(); X.fillStyle = css(col, a); X.fill(); return; } v = ((v | 0) % NV + NV) % NV;
   const k = (col[0] >> 3) << 13 | (col[1] >> 3) << 8 | (col[2] >> 3) << 3 | v; let cv = tint.get(k);
   if (!cv) { if (tint.size > 2600) tint.clear(); cv = document.createElement('canvas'); cv.width = SW; cv.height = SH; const g = cv.getContext('2d'); g.drawImage(base[v], 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = css(col); g.fillRect(0, 0, SW, SH); tint.set(k, cv); }
   const cs = Math.cos(ang), s = Math.sin(ang), kx = L / SW, ky = Wd / SH; X.globalAlpha = a; X.setTransform(cs * kx, s * kx, -s * ky, cs * ky, x - cs * L / 2 + s * Wd / 2, y - s * L / 2 - cs * Wd / 2); X.drawImage(cv, 0, 0); X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1;
