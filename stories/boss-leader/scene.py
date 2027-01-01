@@ -799,7 +799,18 @@ def little(frame, x, y, q, colour, size=1.0, pale=False):
         cv.circle(frame, (round(x), round(y - 7 * q * size)), round((14 * size + grow) * q), col, -1, cv.LINE_AA)
 
 
+ASK = dict(en="Who would you follow?", uk="За ким пішли б ви?")       # the Shorts cut asks at both ends, so the loop closes
+
+
+def fit(text, size, fill, room):
+    """The line, made smaller when it is wider than the room."""
+    im = line(text, size, fill)
+    return im if im.shape[1] <= room else line(text, size * room / im.shape[1], fill)
+
+
 def titles(frame, t, lang="uk"):
+    """lang "shorts-en": the same words kept clear of the YouTube Shorts buttons (right 192 px, bottom 672 px)."""
+    shorts, lang = lang.startswith("shorts-"), lang.split("-")[-1]
     H, W = frame.shape[:2]
     q, half = W / 1080, H // 2
     gold = float(ease(FREE, FREE + 0.4, t))
@@ -807,13 +818,14 @@ def titles(frame, t, lang="uk"):
     dead = round(float(ease(LAST, LAST + 0.8, t)) * 8) / 8
     pale = tuple(round(v) for v in lerp(np.array((255, 255, 255)), np.array((168, 178, 205)), dead))
     top, low = line(NAME[lang][0], 50 * q, (30, 32, 48, 255), (*pale, 240)), line(NAME[lang][1], 50 * q, (46, 28, 8, 255), (255, 206, 84, 245))
-    paste(frame, top, 42 * q, 100 * q, left=True)
+    high, mid, low_y, room = (172, 468, 1172, 860) if shorts else (100, 540, 960 + 778, 1080)
+    paste(frame, top, 42 * q, high * q, left=True)
     paste(frame, low, 42 * q, half + 96 * q, left=True)
     for i, c in enumerate(TINTS):                             # who is still with him
         x = 42 * q + top.shape[1] + (48 + 58 * i) * q
         gone = t >= LEAVE[i]
         pop = 1 + 0.3 * float(np.exp(-7 * (t - LEAVE[i]))) if gone else 1.0
-        little(frame, x, 90 * q, q, "#8d8f9c" if gone else c, 0.8 * pop if gone else 1.0, gone)
+        little(frame, x, (high - 10) * q, q, "#8d8f9c" if gone else c, 0.8 * pop if gone else 1.0, gone)
     for i, (c, s) in enumerate((*((c, -1.0) for c in TINTS), ("#fbf4e6", JOIN[0].end + 0.2), ("#c65b86", JOIN[1].end + 0.2))):
         if t >= s:
             little(frame, 42 * q + low.shape[1] + (48 + 58 * i) * q, half + 86 * q, q, c, 1 + 0.35 * float(np.exp(-7 * (t - s))) if s > 0 else 1.0)
@@ -821,8 +833,11 @@ def titles(frame, t, lang="uk"):
         if a < t < b:
             k = float(ease(a, a + 0.2, t) * (1 - ease(b - 0.3, b, t)))
             last = a > CUTS[3]
-            for text, y, fill in ((up, 838 * q, (196, 208, 236, 255) if last else (255, 255, 255, 255)), (down, half + 778 * q, (255, 222, 122, 255) if last else (255, 255, 255, 255))):
-                paste(frame, line(text, (66 if last else 74) * q, fill), W / 2, y, 0.8 + 0.2 * float(ease(a, a + 0.25, t)), k)
+            for text, y, fill in ((up, 838 * q, (196, 208, 236, 255) if last else (255, 255, 255, 255)), (down, low_y * q, (255, 222, 122, 255) if last else (255, 255, 255, 255))):
+                paste(frame, fit(text, (66 if last else 74) * q, fill, room * q), mid * q, y, 0.8 + 0.2 * float(ease(a, a + 0.25, t)), k)
+    if shorts and (t < 2.7 or t > LEN - 2.2):
+        k = float(1 - ease(2.4, 2.7, t)) if t < 3 else float(ease(LEN - 2.2, LEN - 1.9, t))
+        paste(frame, line(ASK[lang], 62 * q, (30, 32, 48, 255), (255, 255, 255, 255)), mid * q, half, 0.85 + 0.15 * k, k)
 
 
 scene = Scene(length=2 * LEN, fps=30, shots=shots, world=world, animate=animate, cast=(boss, lead, big, olia, dan, gran, baker), cues=(), music=0, max_cuts=len(shots))

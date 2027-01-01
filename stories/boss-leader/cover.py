@@ -1,4 +1,4 @@
-"""The cover: the boss shouts from the armchair above, everybody rings the bell with the leader below. python tools/cover.py boss-leader; COVER_LANG=en for the English one."""
+"""The cover: the boss shouts from the armchair above, everybody rings the bell with the leader below. python tools/cover.py boss-leader; COVER_LANG=en for the English one, COVER_SHORTS=1 keeps both words in the middle, clear of the Shorts interface."""
 import os
 
 import cv2 as cv
@@ -24,5 +24,5 @@ def frame(g, shoot, tools):
     H = im.shape[0]
     cv.rectangle(im, (0, H // 2 - round(6 * U)), (W, H // 2 + round(6 * U)), (74, 190, 255), -1)
     tools["stick"](im, tools["plate"](name[0], 170 * U, (255, 96, 74), 0), 0.5, 0.432)
-    tools["stick"](im, tools["plate"](name[1], 170 * U, (255, 209, 46), 0), 0.5, 0.925)
+    tools["stick"](im, tools["plate"](name[1], 170 * U, (255, 209, 46), 0), 0.5, 0.568 if os.environ.get("COVER_SHORTS") else 0.925)
     return im
