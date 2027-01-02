@@ -145,6 +145,8 @@ def animate(m, t):
     hf = mood(t, [(0, "neutral"), (OPEN, "angry"), (at("month") + 0.2, "squint"), (at("bucks"), "neutral"), (at("bucks", "shakes"), "surprised"), (AGAIN, "angry"), (at("two"), "smug"), (ROBOT + 0.3, "surprised"), (TACO + 0.2, "shock"), (at("candy") - 0.1, "angry"), (at("dontwant"), "surprised"),
                   (LOOK, "surprised"), (at("still") + 0.4, "sad"), (at("still", "nobody") - 0.1, "cry"), (TEAR, "cry"), (SMILE + 0.35, "happy")])
     hf = lips(t, hf, who="hank")
+    hf["lidSad"] *= 1 + 0.6 * ease(at("still") + 0.4, at("still") + 0.8, t) * (1 - ease(SMILE, SMILE + 0.3, t))
+    hf["sweat"] = 0  # a drop of sweat on a bald head reads as a white patch
     inside = STEP - V(0, 0, 0.5)
     bill = lambda s: V(0.02, 2.0, -0.55)
     step = 0.5 / (1.68 * 1.02)
