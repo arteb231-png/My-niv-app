@@ -110,7 +110,7 @@ def mix(story, lib):
     master = f"volume={gain:.2f}dB,aresample=192000,alimiter=limit=0.80:attack=2:release=60:level=false,aresample={SR}"
     dst = story / "out" / (g["NAME"] + ".mp4")
     if (story / "out/preview.mp4").exists() and "--audio" not in sys.argv:
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(story / "out/preview.mp4"), "-i", str(wav), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", master, "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", str(dst)], check=True)
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(story / "out/preview.mp4"), "-i", str(wav), "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-maxrate", "14M", "-bufsize", "28M", "-pix_fmt", "yuv420p", "-af", master, "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", str(dst)], check=True)
     else:
         dst = story / "out/mix.m4a"
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(wav), "-af", master, "-c:a", "aac", "-b:a", "192k", str(dst)], check=True)
