@@ -33,3 +33,17 @@ def path(t, *rows):
     for (a, _), (b, q) in zip(rows, rows[1:]):
         p = lerp(p, V(*q), ease(a, b, t))
     return p
+
+
+def pivot(m, t, who, track, o, first, last, a, b, **more):
+    """Somebody who turns on the spot does it in one small hop: feet on the ground must not slide round."""
+    import numpy as np
+    from engine.core import V, ease, lerp
+    from engine.moves import act
+
+    n = len(m.contacts)
+    u = np.clip((t - a) / (b - a), 0, 1)
+    body = act(m, t, who, track, np.asarray(o, float) + V(0, 0.55 * (b - a) * np.sin(np.pi * u), 0), lerp(first, last, ease(a, b, t)), **more)
+    if 0 < u < 1:
+        del m.contacts[n:]  # both feet are in the air
+    return body

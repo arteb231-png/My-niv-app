@@ -9,7 +9,7 @@ sys.path.insert(0, str(HERE.parent / "concepts"))
 import numpy as np
 import sets as S
 from cast import BRAD, DOT, LOU, NORA, clipboard, curlers, gear, glitter, visor
-from tools import Voice, fx, path
+from tools import Voice, fx, path, pivot
 
 from engine import props as P
 from engine.animation import mood
@@ -44,7 +44,7 @@ B1 = V(1.3, 0, 2.75)
 D2, NAILED = V(-0.75, 0, -2.9), V(-1.9, 2.35, -3.93)
 B2 = V(-2.95, 0, 2.3)
 MAIL, TUFT = V(-8.05, 0, 4.75), V(-10.25, 0, 4.75)
-LOUS, MOWER = V(-14.6, 0, 1.6), V(-14.5, 0, 2.95)
+LOUS, MOWER = V(-14.6, 0, 1.34), V(-14.5, 0, 2.95)
 FENCE = V(8.0, 0, 1.7)
 BIRDS = [V(-4.05, 0, 2.6), V(-1.75, 0, 1.3), V(-3.1, 0, 0.9), V(-4.3, 0, 0.5), V(2.45, 0, 1.3), V(3.3, 0, 2.2), V(3.4, 0, 0.4), V(-1.75, 0, -0.5), V(1.85, 0, -0.5), V(-5.2, 0, 1.7)]
 TURNED = (0.6, 0.2, -0.3, 0.9, -0.6, -0.9, -0.2, 0.5, -0.5, 1.1)
@@ -103,6 +103,8 @@ def person(m, t, who, parts):
     """parts: [(from, place, yaw, track, more), ...]: off the picture a person changes place."""
     now = [p for p in parts if t >= p[0]][-1]
     _, o, yaw, track, more = now
+    if isinstance(yaw, tuple):
+        return pivot(m, t, who, track, o, *yaw, hold=False, **more)
     return act(m, t, who, track, o, yaw(t) if callable(yaw) else yaw, hold=False, **more)
 
 
@@ -141,7 +143,7 @@ def animate(m, t):
     face = lips(t, bf, who="brad")
     tuft, boxh = TUFT + V(0, 0.9, 0), MAIL + V(0.1, 2.25, 0.75)
     march = (BOX - 0.05, BOX + 0.62)
-    leap = lambda s: path(s, (LEAP, (5.4, 0, 2.6)), (LEAP + 0.5, tuple(B1))) + V(0, 1.5 * sin(pi * np.clip((s - LEAP) / 0.5, 0, 1)), 0)
+    leap = lambda s: path(s, (LEAP, (6.2, 0, 2.4)), (LEAP + 0.5, tuple(B1))) + V(0, 2.1 * sin(pi * np.clip((s - LEAP) / 0.5, 0, 1)), 0)
     bird_hit = [at("perbird") + 0.25, at("perbird", "hundred") + 0.1, at("perbird", "bird") - 0.05]
     eyes_bird = B1 + V(3.0, 2.0, 2.0)
     b = person(m, t, BRAD, [
@@ -149,13 +151,13 @@ def animate(m, t):
         (STREET + 0.45, V(-20.1, 0, 5.3), pi / 2, [(STREET + 0.1, "march"), (GRASS - 0.15, "kneel"), (BOX - 0.35, "idle"), (march[0], "march"), (march[1], "idle"), (at("grass", "ticket", 1) + 0.5, "hips")],
          dict(expression=face, reach=[(GRASS + 0.25, GRASS + 1.0, "b", tuft + V(-0.25, 0.1, 0.05), "pinch"), (at("grass", "ticket") - 0.15, at("grass", "ticket") + 0.3, "b", tuft + V(-0.15, 0, 0), "flat"), (at("grass", "ticket", 1) - 0.12, at("grass", "ticket", 1) + 0.4, "b", boxh, "flat")],
               react=[beat(STREET + 1.6, to=LOUS + V(0, 1.6, 0)), beat(GRASS, to=tuft), beat(BOX, to=MAIL + V(0, 2, 0))])),
-        (at("flamingo") + 0.3, leap(t), lambda s: lerp(-pi / 2, -0.55, ease(LEAP + 0.3, LEAP + 0.6, s)), [(0, "idle"), (LEAP, "jump"), (LEAP + 0.5, "argue"), (done("fifty") + 0.1, "write"), (TEN - 0.3, "gasp")],
+        (at("flamingo") + 0.3, leap(t), lambda s: lerp(-pi / 2, -0.55, ease(LEAP + 0.2, LEAP + 0.48, s)), [(0, "idle"), (LEAP, "jump"), (LEAP + 0.5, "argue"), (done("fifty") + 0.1, "write"), (TEN - 0.3, "gasp")],
          dict(expression=face, react=[beat(LEAP + 0.5, to=D1 + V(0, 2.2, 0.8)), beat(at("sign") + 0.1, to=V(0.0, 2.1, 2.9)), beat(at("sign", "here") + 0.2, to=V(0.9, 1.6, 3.4)), beat(TEN - 0.2, to=V(-3, 1.2, 1.6))])),
         (RUN, B1, -pi / 2, [(0, "idle"), (RUN, "run")], dict(expression=face)),
-        (RUN + 0.9, B2 + V(0, 0, 0.45), lambda s: lerp(-pi / 2, 0.1, ease(RUN + 0.9, RUN + 1.1, s)), [(0, "argue"), (bird_hit[2] + 0.25, "facepalm")],
+        (RUN + 0.9, B2 + V(0, 0, 0.45), (-pi / 2, 0.1, RUN + 0.9, RUN + 1.14), [(0, "argue"), (bird_hit[2] + 0.25, "facepalm")],
          dict(expression=face, reach=[(bird_hit[0] - 0.05, bird_hit[0] + 0.35, "a", BIRDS[0] + V(0.1, 1.95, 0.3), "flat"), (bird_hit[1] - 0.05, bird_hit[1] + 0.35, "b", BIRDS[1] + V(-0.1, 1.95, 0.4), "flat")],
               react=[beat(bird_hit[0] - 0.25, to=BIRDS[0] + V(0, 2, 1)), beat(bird_hit[1] - 0.25, to=BIRDS[1] + V(0, 2, 1)), beat(bird_hit[2] - 0.1, to="front")])),
-        (at("mind") + 0.5, B1 + V(0.15, 0, 0), lambda s: lerp(-0.95, -0.3, ease(FAST - 0.1, FAST + 0.3, s)), [(0, "write"), (at("cannon") + 0.6, "gasp"), (BOOM, "cover_ears"), (FAST - 0.05, "write"), (FOLD - 0.3, "hips"), (at("nofine") + 0.3, "idle"), (at("quit") + 0.1, "scratch_head"), (SHOW + 0.25, "gasp")],
+        (at("mind") + 0.5, B1 + V(0.15, 0, 0), (-0.95, -0.3, FAST - 0.05, FAST + 0.23), [(0, "write"), (at("cannon") + 0.6, "gasp"), (BOOM, "cover_ears"), (FAST - 0.05, "write"), (FOLD - 0.3, "hips"), (at("nofine") + 0.3, "idle"), (at("quit") + 0.1, "scratch_head"), (SHOW + 0.25, "gasp")],
          dict(expression=face, react=[beat(at("cannon") + 0.2, to=V(-2.5, 1.4, 3.6)), beat(FAST + 0.1, to=V(1.3, 1.5, 4.2)), beat(SLIP - 0.5, to=eyes_bird), beat(FOLD, to=D0 + V(0.5, 2.1, 0.8)), beat(SHOW, to=V(0.4, 2.4, 3.6))])),
     ])
     gb = gear(m, BRAD, b)
@@ -169,7 +171,7 @@ def animate(m, t):
     writing = [(-1, STREET + 0.45), (STREET + 0.45, GRASS - 0.1), (LEAP + 0.5, TEN), (at("mind") + 0.5, BOOM), (FAST - 0.05, FOLD - 0.25)]
     yb = float(b.yaw)
     if not (RUN <= t < at("mind") + 0.5) and not GRASS - 0.1 < t < BOX:
-        board = Kit(m, b.a + V(0, 0.14, 0) + rot(yb) @ V(0.05, 0, 0.1), yb, 1.0, R=rot(yb) @ tilt(-0.9))
+        board = Kit(m, b.a + V(0, 0.14, 0) + rot(yb) @ V(-0.1, 0.02, 0.27), yb, 1.0, R=rot(yb) @ tilt(-0.9))
         if t > SHOW + 0.25:  # it slips out of his hand
             u = min(1.0, (t - SHOW - 0.25) / 0.45)
             board = Kit(m, lerp(B1 + V(-0.25, 1.9, 0.75), B1 + V(0.1, 0.06, 1.15), u * u), -0.3, 1.0, R=rot(-0.3 - u) @ tilt(-0.9 - 0.67 * u))
@@ -219,13 +221,13 @@ def animate(m, t):
     shown = V(-0.42, 1.47, 3.3)
     d = person(m, t, DOT, [
         (-1, D0, 0.45, [(0, "talk")], dict(expression=df, reach=[(0.0, 1.0, "b", lambda s: B0 + V(-0.5, 1.95 + 0.06 * sin(16 * s), 0.25), "grip"), (1.35, 2.3, "b", lambda s: B0 + V(-0.5, 1.95 + 0.06 * sin(16 * s), 0.25), "grip")], react=[beat(0.0, to=B0 + V(0, 3.2, 0.5))])),
-        (STREET + 0.45, D1, lambda s: lerp(-0.45, 0.45, ease(STAB + 0.2, STAB + 0.5, s)), [(0, "idle"), (STAB - 1.2, "lift"), (STAB + 0.25, "big_wave"), (LEAP + 0.55, "gasp"), (LEAP + 1.4, "clap"), (at("sign") - 0.1, "talk"), (done("sign"), "clap")],
+        (STREET + 0.45, D1, (-0.45, 0.45, STAB + 0.2, STAB + 0.5), [(0, "idle"), (STAB - 1.2, "lift"), (STAB + 0.25, "big_wave"), (LEAP + 0.55, "gasp"), (LEAP + 1.4, "clap"), (at("sign") - 0.1, "talk"), (done("sign"), "clap")],
          dict(expression=df, reach=[(STAB - 1.0, STAB + 0.06, "a", lambda s: BIRD0 + V(0.05, 1.5 + 0.62 * (1 - ease(STAB - 0.22, STAB, s)), 0.2), "grip"), (STAB - 1.0, STAB + 0.06, "b", lambda s: BIRD0 + V(0.2, 1.25 + 0.62 * (1 - ease(STAB - 0.22, STAB, s)), 0.1), "grip"),
                                     (at("sign") + 0.35, at("sign", "here") + 0.25, "b", feather, "pinch")], react=[beat(STAB - 1.1, to=BIRD0 + V(0, 1.4, 0.3)), beat(STAB + 0.2, to=V(5, 2.8, 4)), beat(LEAP + 0.5, to=B1 + V(0, 3.2, 0.6))])),
         (at("sign", "sweetie") + 0.9, D2, -1.15, [(0, "hammer"), (NAIL + 0.9, "hips"), (at("mind"), "hammer")], dict(expression=df, react=[beat(0, to=NAILED)])),
         (at("cannon") - 0.45, V(-6.5, 0, 3.6), pi / 2, [(at("cannon") - 0.35, "push_cart"), (done("cannon") - 0.1, "cover_ears"), (BOOM + 0.5, "cheer")], dict(expression=df)),
         (done("faster") - 0.3, end, 0.5, [(0, "idle"), (SLIP - 0.6, "give"), (SIGN47 - 0.2, "idle"), (at("nofine") - 0.1, "talk"), (done("nofine"), "hips"), (at("quit") - 0.05, "idle")],
-         dict(expression=df, reach=[(SLIP - 0.25, SLIP + 0.3, "b", offer, "pinch"), (FOLD - 0.55, FOLD - 0.3, "b", offer, "pinch"), (FOLD - 0.1, SHOW - 0.25, "b", end + V(0.18, 1.5, 0.72), "flat"), (FOLD - 0.1, SHOW - 0.25, "a", end + V(-0.1, 1.42, 0.74), "flat"),
+         dict(expression=df, reach=[(SLIP - 0.25, SLIP + 0.3, "b", offer, "pinch"), (FOLD - 0.55, FOLD - 0.3, "b", offer, "pinch"), (FOLD - 0.1, SHOW - 0.25, "b", end + V(0.31, 1.5, 0.66), "pinch"), (FOLD - 0.1, SHOW - 0.25, "a", end + V(-0.23, 1.5, 0.66), "pinch"),
                                     (SHOW, LENGTH + 1, "b", shown + V(0.42, 0, 0.0), "pinch"), (SHOW, LENGTH + 1, "a", shown + V(-0.42, 0, 0.0), "pinch")],
               react=[beat(SLIP - 0.7, to=B1 + V(-0.3, 1.7, 0.8)), beat(SIGN47, to=B1 + V(0, 3.1, 0.6)), beat(FOLD, to=V(0.3, 1.5, 4)), beat(FOLD + 1.3, to="front"), beat(at("nofine"), to=B1 + V(0.1, 3.3, 0.9)), beat(SHOW + 0.5, to="front")])),
     ])
@@ -244,12 +246,12 @@ def animate(m, t):
     if t >= FOLD - 0.3:
         u = ease(SHOW - 0.3, SHOW + 0.1, t)
         fold = 1 - ease(FOLD + 0.2, FOLD + 0.9, t) + ease(SHOW - 0.1, SHOW + 0.25, t)
-        p = lerp(d.b + V(-0.12, 0.05, 0.1), (d.a + d.b) / 2 + V(0, 0.05, 0.06), u)
+        p = lerp(d.b + V(-0.12, 0.05, 0.1), (d.a + d.b) / 2 + V(0, 0.05, 0.06), ease(FOLD - 0.1, FOLD + 0.25, t))
         S.resign(Kit(m, p, 0.1, lerp(0.66, 1.2, u), R=rot(0.12) @ tilt(lerp(-0.25, -0.05, u))), open_=fold, text=t > SHOW - 0.15)
     # --- the cannon
     if at("cannon") - 0.45 < t < done("faster") - 0.3:
         kickb = 0.35 * ease(0, 0.06, t - BOOM) * (1 - ease(0.1, 0.7, t - BOOM))
-        cx = c_x(t) + 1.85 - kickb
+        cx = c_x(t) + 1.95 - kickb
         P.cannon(m, V(cx, 0, 3.6), 0.12, s=0.95, colour="#e46fa4")
         mouth = V(cx + 1.5, 1.2, 3.45)
         fx(m, "bang", mouth + V(0.6, 1.5, 0.1), t - BOOM, 1.1, text="BOOM!")
@@ -300,7 +302,7 @@ BEATS = [
     (at("faster", "and") + 0.1, "full", (b_, V(-1.8, 2.6, -3.9))),
     (at("faster", "and", 1) + 0.15, "medium", b_),
     (at("blind") + 0.1, "medium", (d_, b_)),
-    (SIGN47 - 0.1, "close", (b_, V(1.2, 1.7, 3.3))),
+    (SIGN47 - 0.1, "close", (b_, V(1.2, 2.0, 3.3)), {"side": 26}),
     (FOLD - 0.2, "medium", (d_, b_)),
     (at("noframe", "doesn") - 0.1, "close", d_),
     (at("nofine") + 0.05, "medium", (d_, b_)),

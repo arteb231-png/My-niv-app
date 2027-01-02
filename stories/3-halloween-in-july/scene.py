@@ -9,7 +9,7 @@ sys.path.insert(0, str(HERE.parent / "concepts"))
 import desert as D
 import numpy as np
 from cast import FIN, HANK, MILO, PICO, TIN, box_helmet, gear, shark_head, taco, taco_hat, tin_chest, tin_head
-from tools import Voice, fx, path
+from tools import Voice, fx, path, pivot
 
 from engine import props as P
 from engine.animation import mood
@@ -38,7 +38,7 @@ TEAR, SMILE = at("july", "october"), at("july", "so") - 0.1
 M = V(-0.95, 0, 0.75)
 STEP = V(0.55, 0.68, -1.3)
 BOWL = V(2.02, 0, -0.85)
-G, R_, S_, T_ = V(-1.95, 0, -0.35), V(-3.05, 0, -0.1), V(-2.3, 0, 1.45), V(-3.5, 0, 1.15)
+G, R_, S_, T_ = V(-1.95, 0, -0.35), V(-3.45, 0, -0.35), V(-3.3, 0, 0.95), V(-2.15, 0, 1.75)
 FAR = V(-7.6, 0, -4.4)
 SKY = V(-9, 9, -22)
 BURSTS = [(0.05, -7, "#ffd84a"), (1.1, -12, "#ff6a5a"), (2.5, -19, "#6fd0ff"), (3.0, -24, "#ff6a5a"), (3.5, -16, "#ffd84a"), (4.1, -21, "#9aff8a"), (4.7, -26, "#ff9ad0"), (8.4, -9, "#ffd84a"), (12.4, -8, "#6fd0ff"), (18.3, -10, "#ff9ad0"), (22.6, -12, "#9aff8a"),
@@ -105,7 +105,7 @@ def child(m, t, who, home, side, when, later, yaw, face, **more):
         return None
     if t < when:
         return act(m, t, who, [(when - go, "run")], home - V(side * run * 1.0, 0, 0), side * pi / 2, expression="happy", hold=False)
-    return act(m, t, who, later, home, lerp(side * pi / 2, yaw, ease(when, when + 0.3, t)), expression=face, hold=False, **more)
+    return pivot(m, t, who, later, home, side * pi / 2, yaw, when, when + 0.27, expression=face, hold=False, **more)
 
 
 def animate(m, t):
@@ -143,7 +143,7 @@ def animate(m, t):
     bucket(m, a.a + V(0, 0.02, 0.05), t, 0.4, flip=flip)
     # --- Hank
     hf = mood(t, [(0, "neutral"), (OPEN, "angry"), (at("month") + 0.2, "squint"), (at("bucks"), "neutral"), (at("bucks", "shakes"), "surprised"), (AGAIN, "angry"), (at("two"), "smug"), (ROBOT + 0.3, "surprised"), (TACO + 0.2, "shock"), (at("candy") - 0.1, "angry"), (at("dontwant"), "surprised"),
-                  (LOOK, "surprised"), (at("still") + 0.4, "sad"), (at("still", "nobody"), "sad"), (TEAR, "cry"), (SMILE + 0.35, "happy")])
+                  (LOOK, "surprised"), (at("still") + 0.4, "sad"), (at("still", "nobody") - 0.1, "cry"), (TEAR, "cry"), (SMILE + 0.35, "happy")])
     hf = lips(t, hf, who="hank")
     inside = STEP - V(0, 0, 0.5)
     bill = lambda s: V(0.02, 2.0, -0.55)
@@ -154,9 +154,9 @@ def animate(m, t):
             if t < start + step:
                 h = act(m, t, HANK, [(start, "stroll")], inside, 0.0, expression=hf, hold=False)
             else:
-                h = act(m, t, HANK, [(0, "hips"), (at("month") + 0.1, "scratch_head"), (at("month") + 1.5, "point_up"), (at("bucks") - 0.15, "idle"), (at("bucks", "shakes") + 0.5, "shrug"), (AGAIN, "cross_arms"), (ROBOT + 0.3, "idle"), (TACO + 0.2, "gasp"), (at("candy") - 0.1, "argue"), (POCKETS - 0.2, "shrug"), (at("dontwant"), "idle"),
+                h = pivot(m, t, HANK, [(0, "hips"), (at("month") + 0.1, "scratch_head"), (at("month") + 1.5, "point_up"), (at("bucks") - 0.15, "idle"), (at("bucks", "shakes") + 0.5, "shrug"), (AGAIN, "cross_arms"), (ROBOT + 0.3, "idle"), (TACO + 0.2, "gasp"), (at("candy") - 0.1, "argue"), (POCKETS - 0.2, "shrug"), (at("dontwant"), "idle"),
                                      (at("still") + 0.5, "slump"), (TEAR, "idle"), (SMILE + 0.3, "hips")],
-                        STEP, lerp(0.0, lerp(-0.12, 0.4, ease(LOOK, LOOK + 0.5, t) * (1 - ease(at("still", "nobody") + 0.9, at("july"), t))), ease(start + step, start + step + 0.3, t)), expression=hf, hold=False,
+                        STEP, *((0.0, 0.4, LOOK, LOOK + 0.27) if t < SMILE - 0.1 else (0.4, -0.12, SMILE, SMILE + 0.27)), expression=hf, hold=False,
                         reach=[(at("bucks") + 0.25, at("bucks", "shakes") + 0.45, "a", bill, "pinch"), (TEAR - 0.1, SMILE + 0.2, "b", lambda s: STEP + V(0.14, 2.28 + 0.03 * sin(9 * s), 0.52), "soft")],
                         react=[beat(OPEN + 0.7, to=M + V(0, 1.8, 0.4)), beat(at("month") + 0.3, to=V(0.4, 4.7, 0.6)), beat(at("month") + 1.3, to=M + V(0, 1.8, 0.4)), beat(at("two") - 0.2, to=G + V(0, 1.7, 0.5)), beat(at("two", "two"), to=M + V(0, 1.8, 0.4)), beat(ROBOT + 0.3, to=R_ + V(0, 1.7, 0.4)), beat(SHARK + 0.4, to=S_ + V(0, 1.7, 0.4)), beat(TACO + 0.3, to=T_ + V(0, 1.7, 0.4)),
                                beat(at("candy"), to=M + V(0, 1.8, 0.4)), beat(LOOK, to=BOWL + V(0, 1.5, 0.6)), beat(at("still", "nobody") + 0.3, to=V(0.5, 0.2, 1.0)), beat(at("july") - 0.1, to=M + V(0, 1.8, 0.4))])
@@ -229,14 +229,14 @@ BEATS = [
     (at("two", "two") - 0.1, "full", (ha, mi, G + V(0, 1.7, 0))),
     (ROBOT + 0.45, "full", (mi, R_ + V(0, 1.7, 0))),
     (SHARK + 0.4, "full", (mi, R_ + V(0, 1.7, 0), S_ + V(0, 1.7, 0))),
-    (TACO + 0.45, "full", (mi, ti, fi, pi_)),
+    (TACO + 0.4, "medium", (pi_, mi)),
     (at("candy") + 0.15, "medium", ha),
     (POCKETS + 0.25, "full", (ha, mi)),
-    (at("dontwant") + 0.3, "full", (mi, ti, fi, pi_)),
+    (at("dontwant") + 0.3, "full", (mi, ti, fi, pi_), {"side": 10}),
     (at("points") + 0.15, "medium", mi),
     (LOOK + 0.1, "medium", (ha, BOWL + V(0, 1.4, 0))),
     (at("still") + 0.05, "close", (BOWL + V(0.1, 2.95, -0.7), BOWL + V(-0.1, 1.25, 0.4)), {"side": 6, "eye": 2.2}),
-    (at("still", "nobody") + 0.1, "close", ha),
+    (at("still", "candy") + 0.1, "close", ha),
     (at("july") + 0.0, "close", mi),
     (TEAR + 0.25, "medium", (mi, ha)),
     (SMILE + 0.5, "full", (mi, ha, G + V(0, 1.7, 0))),
