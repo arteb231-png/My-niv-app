@@ -1,0 +1,309 @@
+{
+ "premise": "Milo wants an old man to have the Halloween nobody gave him, so he comes trick-or-treating in July.",
+ "contrast": {
+  "all": "every kid is watching the fireworks",
+  "hero": "Milo is trick-or-treating at one lonely trailer",
+  "why": "nobody came to the old man in October"
+ },
+ "voices": {
+  "narrator": "MFZUKuGQUsGJPQjTS4wC",
+  "milo": "loY1uopAz31XyhAEhNSa",
+  "hank": "Zh5YILCHtUnOpvRjIy9n"
+ },
+ "hooks": [
+  {
+   "f": 1,
+   "text": "Hank's candy waited nine months.",
+   "score": [
+    1,
+    2,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "f": 2,
+   "text": "It's July. He's trick-or-treating.",
+   "score": [
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  {
+   "f": 3,
+   "text": "He trick-or-treats. He refuses candy.",
+   "score": [
+    1,
+    2,
+    2,
+    2,
+    1
+   ]
+  },
+  {
+   "f": 4,
+   "text": "Kid, wait! It's the wrong month.",
+   "score": [
+    2,
+    1,
+    2,
+    1,
+    1
+   ]
+  },
+  {
+   "f": 5,
+   "text": "One door. Every night. All July.",
+   "score": [
+    1,
+    2,
+    2,
+    1,
+    1
+   ]
+  },
+  {
+   "f": 6,
+   "text": "Everyone watches fireworks. He rings a doorbell.",
+   "score": [
+    2,
+    1,
+    2,
+    2,
+    1
+   ]
+  },
+  {
+   "f": 7,
+   "text": "He picked the grumpiest door in Nevada.",
+   "score": [
+    1,
+    1,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "f": 8,
+   "text": "The kid came to give.",
+   "score": [
+    0,
+    2,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "f": 9,
+   "text": "Hank just opened the door. To July.",
+   "score": [
+    2,
+    1,
+    2,
+    1,
+    1
+   ]
+  },
+  {
+   "f": 12,
+   "text": "One astronaut. Ninety-nine degrees.",
+   "score": [
+    2,
+    2,
+    1,
+    2,
+    0
+   ]
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hook",
+   "beat": "hook",
+   "speaker": "narrator",
+   "text": "It's July. He's trick-or-treating.",
+   "action": "Frame 0: a kid in a cardboard space helmet holds up a pumpkin bucket at a trailer door; above him hangs a banner HAPPY 4TH OF JULY",
+   "show": [
+    "July",
+    "trick-or-treating"
+   ],
+   "swipe": "wrong holiday, why?",
+   "pause": 0.3,
+   "odd": "a trick-or-treating kid under a 4TH OF JULY banner"
+  },
+  {
+   "id": "others",
+   "beat": "setup",
+   "speaker": "narrator",
+   "text": "Every other kid is watching the fireworks.",
+   "action": "Fireworks burst over the red mesas; far away small kids wave sparklers, all backs to us",
+   "show": [
+    "kid",
+    "fireworks"
+   ],
+   "swipe": "everyone is there, he is here",
+   "pause": 0.25
+  },
+  {
+   "id": "door",
+   "beat": "setup",
+   "speaker": "narrator",
+   "text": "But Milo knocks on grumpy Hank's trailer.",
+   "action": "Milo's small fist knocks on the silver door; a light goes on, the door squeaks open",
+   "show": [
+    "Milo",
+    "knocks",
+    "Hank's",
+    "trailer"
+   ],
+   "swipe": "who lives there?",
+   "pause": 0.25
+  },
+  {
+   "id": "trick",
+   "beat": "setup",
+   "speaker": "milo",
+   "text": "Trick or treat!",
+   "action": "Milo lifts the bucket over his helmet; the antenna wobbles",
+   "show": [
+    "Trick or treat"
+   ],
+   "swipe": "sweet and absurd",
+   "pause": 0.25
+  },
+  {
+   "id": "month",
+   "beat": "escalation",
+   "speaker": "hank",
+   "text": "Kid... you're three months early.",
+   "action": "Hank scratches his bald head, looks at the banner; looks at the kid",
+   "show": [
+    "Kid"
+   ],
+   "swipe": "a joke, and no answer",
+   "pause": 0.3
+  },
+  {
+   "id": "bucks",
+   "beat": "escalation",
+   "speaker": "narrator",
+   "text": "Hank offers five bucks. Milo shakes his head.",
+   "action": "Hank holds out a crumpled five; the cardboard helmet swings left and right",
+   "show": [
+    "five bucks",
+    "Milo",
+    "shakes"
+   ],
+   "swipe": "wrong guess: not money",
+   "pause": 0.25
+  },
+  {
+   "id": "ghost",
+   "beat": "escalation",
+   "speaker": "narrator",
+   "text": "The next night, he brings a ghost.",
+   "action": "The sky turns once from dark to dark; a kid under a bedsheet pops out behind Milo",
+   "show": [
+    "night",
+    "ghost"
+   ],
+   "swipe": "now there are two of them",
+   "pause": 0.25
+  },
+  {
+   "id": "two",
+   "beat": "escalation",
+   "speaker": "hank",
+   "text": "Oh, good. Now there's two of you.",
+   "action": "Hank folds his arms, looks from one kid to two; the ghost waves a tiny hand under the sheet",
+   "show": [
+    "two"
+   ],
+   "swipe": "grumpy, but he opened the door again",
+   "pause": 0.25
+  },
+  {
+   "id": "robot",
+   "beat": "escalation",
+   "speaker": "narrator",
+   "text": "Then a robot, a shark, and a taco.",
+   "action": "Three more kids march in, a tin robot, a shark fin, a walking taco; Hank's jaw drops",
+   "show": [
+    "robot",
+    "shark",
+    "taco"
+   ],
+   "swipe": "it grows, and it is funny",
+   "pause": 0.25
+  },
+  {
+   "id": "candy",
+   "beat": "escalation",
+   "speaker": "hank",
+   "text": "Look, I don't have any fresh candy!",
+   "action": "Hank turns out his empty pockets; a moth flies out",
+   "show": [
+    "candy"
+   ],
+   "swipe": "wrong guess: is it candy?",
+   "pause": 0.3
+  },
+  {
+   "id": "dontwant",
+   "beat": "escalation",
+   "speaker": "narrator",
+   "text": "But nobody asked for candy.",
+   "action": "Five small heads shake together; they all turn their buckets upside down, empty",
+   "show": [
+    "candy"
+   ],
+   "swipe": "then what do they want?",
+   "pause": 0.35
+  },
+  {
+   "id": "points",
+   "beat": "twist",
+   "speaker": "narrator",
+   "text": "Milo just points past him, at a dusty bowl.",
+   "action": "Milo's finger points into the trailer; the camera flies past Hank's shoulder to a bowl full to the brim, a cobweb on it",
+   "show": [
+    "Milo",
+    "points",
+    "bowl"
+   ],
+   "swipe": "old candy, still full. Oh no.",
+   "pause": 0.35
+  },
+  {
+   "id": "still",
+   "beat": "twist",
+   "speaker": "narrator",
+   "text": "Last year's Halloween candy. Nobody touched it.",
+   "action": "Close: the bowl has a handmade sign PLEASE TAKE TWO; Hank looks down at his boots",
+   "show": [
+    "Halloween",
+    "candy"
+   ],
+   "swipe": "the throat gets tight",
+   "pause": 0.5
+  },
+  {
+   "id": "july",
+   "beat": "payoff",
+   "speaker": "milo",
+   "text": "Nobody came in October. So... July.",
+   "action": "Milo shrugs and holds out his bucket; Hank wipes his eye and smiles; a firework lights all the faces",
+   "show": [
+    "July"
+   ],
+   "swipe": "tears, a comment, a share",
+   "pause": 0.4
+  }
+ ]
+}

@@ -1,0 +1,323 @@
+{
+ "premise": "A robber wants to walk out with the money, but a teller shames him into tipping, and the tip gives her his name.",
+ "contrast": {
+  "all": "any teller would hit the alarm",
+  "hero": "Marlene asks the robber for a tip",
+  "why": "a tip needs a card, and a card has a name"
+ },
+ "voices": {
+  "narrator": "VCgLBmBjldJmfphyB8sZ",
+  "marlene": "PhMfR7GeFidQPO3z2YAq",
+  "dwayne": "n27L8GNoVt7SPUboEQb7",
+  "kayla": "hv8WzBOrsvuSUeIQGOCM",
+  "earl": "vb8RH49e0si1kbXLLYLI"
+ },
+ "hooks": [
+  {
+   "f": 1,
+   "text": "She knows his name. He's masked.",
+   "score": [
+    1,
+    2,
+    2,
+    2,
+    1
+   ]
+  },
+  {
+   "f": 2,
+   "text": "This bank robber has to tip.",
+   "score": [
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  {
+   "f": 3,
+   "text": "Guilt just stopped a bank robbery.",
+   "score": [
+    1,
+    2,
+    1,
+    2,
+    2
+   ]
+  },
+  {
+   "f": 4,
+   "text": "Wait! You forgot to tip.",
+   "score": [
+    1,
+    2,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "f": 5,
+   "text": "Two hundred grand. Zero percent tip.",
+   "score": [
+    2,
+    2,
+    1,
+    2,
+    1
+   ]
+  },
+  {
+   "f": 6,
+   "text": "Nobody hits the alarm. She hits Tip.",
+   "score": [
+    1,
+    1,
+    2,
+    2,
+    2
+   ]
+  },
+  {
+   "f": 7,
+   "text": "He picked the wrong teller.",
+   "score": [
+    1,
+    2,
+    2,
+    0,
+    2
+   ]
+  },
+  {
+   "f": 8,
+   "text": "The robber is the nervous one.",
+   "score": [
+    2,
+    2,
+    1,
+    2,
+    1
+   ]
+  },
+  {
+   "f": 10,
+   "text": "Masks allowed. Zero tips are not.",
+   "score": [
+    1,
+    2,
+    1,
+    2,
+    2
+   ]
+  },
+  {
+   "f": 12,
+   "text": "Eighteen percent. Of a robbery.",
+   "score": [
+    2,
+    2,
+    2,
+    2,
+    1
+   ]
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hook",
+   "beat": "hook",
+   "speaker": "narrator",
+   "text": "This bank robber has to tip.",
+   "action": "Frame 0: a masked robber grabs his head, a money bag at his feet; a bank screen in front of him asks ADD A TIP?",
+   "show": [
+    "bank",
+    "robber",
+    "tip"
+   ],
+   "swipe": "why on earth would a robber tip?",
+   "pause": 0.3,
+   "odd": "the screen asks a robber ADD A TIP?"
+  },
+  {
+   "id": "alarm",
+   "beat": "setup",
+   "speaker": "narrator",
+   "text": "Any other teller would hit the alarm.",
+   "action": "The camera slides to a red ALARM button; the next teller's hand trembles above it",
+   "show": [
+    "teller",
+    "alarm"
+   ],
+   "swipe": "danger: will somebody press it?",
+   "pause": 0.25
+  },
+  {
+   "id": "turns",
+   "beat": "setup",
+   "speaker": "narrator",
+   "text": "But Marlene just turns the screen around.",
+   "action": "Marlene, a tower of red hair, spins the screen with one finger; its light falls on the mask",
+   "show": [
+    "Marlene",
+    "screen"
+   ],
+   "swipe": "she is too calm, she knows something",
+   "pause": 0.25
+  },
+  {
+   "id": "question",
+   "beat": "setup",
+   "speaker": "marlene",
+   "text": "It's just gonna ask you a question.",
+   "action": "Marlene leans on the counter, looks over her glasses; the question blinks on the screen",
+   "show": [
+    "question"
+   ],
+   "swipe": "the line every American hears each day, at a robbery",
+   "pause": 0.35
+  },
+  {
+   "id": "robbing",
+   "beat": "escalation",
+   "speaker": "dwayne",
+   "text": "Lady, I'm literally robbing you!",
+   "action": "Dwayne throws his arms wide, points at the money bag; the bag coughs out a few bills",
+   "show": [
+    "robbing"
+   ],
+   "swipe": "he has to explain the robbery, role reversal",
+   "pause": 0.25
+  },
+  {
+   "id": "appreciate",
+   "beat": "escalation",
+   "speaker": "marlene",
+   "text": "And we appreciate your business, hon.",
+   "action": "Marlene does not blink; she taps the screen with a long nail, business as usual",
+   "show": [
+    "business"
+   ],
+   "swipe": "customer service wins",
+   "pause": 0.3
+  },
+  {
+   "id": "gasp",
+   "beat": "escalation",
+   "speaker": "narrator",
+   "text": "He reaches for No Tip. The whole line gasps.",
+   "action": "His finger creeps to the No Tip button; the line behind him gasps, hands on mouths",
+   "show": [
+    "reaches",
+    "No Tip",
+    "line"
+   ],
+   "swipe": "will he dare?",
+   "pause": 0.25
+  },
+  {
+   "id": "kayla",
+   "beat": "escalation",
+   "speaker": "kayla",
+   "text": "Wow. In this economy?",
+   "action": "Kayla lowers her iced coffee, slowly shakes her head; he shrinks",
+   "show": [
+    "Wow"
+   ],
+   "swipe": "the hostages are judging the robber",
+   "pause": 0.3
+  },
+  {
+   "id": "cash",
+   "beat": "escalation",
+   "speaker": "narrator",
+   "text": "So he offers cash from the bag.",
+   "action": "He pulls a fat stack of cash out of the bag; pushes it across the counter",
+   "show": [
+    "cash",
+    "bag"
+   ],
+   "swipe": "wrong guess: he pays and leaves?",
+   "pause": 0.25
+  },
+  {
+   "id": "card",
+   "beat": "escalation",
+   "speaker": "marlene",
+   "text": "Sorry, hon. Card only.",
+   "action": "Marlene pushes the cash back with a pencil; taps a small sign CARD ONLY",
+   "show": [
+    "Card"
+   ],
+   "swipe": "the trap closes, but which trap?",
+   "pause": 0.3
+  },
+  {
+   "id": "earl",
+   "beat": "escalation",
+   "speaker": "earl",
+   "text": "She's got kids, man.",
+   "action": "Big Earl steps out of the line, arms crossed; points at a photo of three kids on the counter",
+   "show": [
+    "kids"
+   ],
+   "swipe": "pressure from a man twice his size",
+   "pause": 0.3
+  },
+  {
+   "id": "sweat",
+   "beat": "escalation",
+   "speaker": "narrator",
+   "text": "He's sweating through the mask.",
+   "action": "Close: drops of sweat roll down the mask, his eyes jump to the door; the door is so near",
+   "show": [
+    "sweating",
+    "mask"
+   ],
+   "swipe": "run or tip?",
+   "pause": 0.35
+  },
+  {
+   "id": "smile",
+   "beat": "twist",
+   "speaker": "narrator",
+   "text": "And Marlene still hasn't touched that alarm.",
+   "action": "The red button stays untouched; Marlene files her nails next to it; she smiles",
+   "show": [
+    "Marlene",
+    "touched",
+    "alarm"
+   ],
+   "swipe": "the sharpest question: what is she waiting for?",
+   "pause": 0.35
+  },
+  {
+   "id": "taps",
+   "beat": "twist",
+   "speaker": "narrator",
+   "text": "Fine! Twenty percent. He slaps down a card.",
+   "action": "He slaps a card on the reader; the button 20% flashes green; the line applauds",
+   "show": [
+    "Twenty percent",
+    "slaps",
+    "card"
+   ],
+   "swipe": "everyone is happy, something is off",
+   "pause": 0.5
+  },
+  {
+   "id": "name",
+   "beat": "payoff",
+   "speaker": "marlene",
+   "text": "Thanks for the tip, Dwayne.",
+   "action": "The screen shows THANK YOU, DWAYNE P. KOWALSKI; red and blue lights sweep the wall; his mask slips",
+   "show": [
+    "tip",
+    "Dwayne"
+   ],
+   "swipe": "the name! watch it again",
+   "pause": 0.5
+  }
+ ]
+}

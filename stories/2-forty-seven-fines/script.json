@@ -1,0 +1,308 @@
+{
+ "premise": "Dot wants the HOA bully gone, so she collects his fines until he signs anything, and the last paper is his resignation.",
+ "contrast": {
+  "all": "everybody on the street fears fines",
+  "hero": "Grandma Dot begs for more",
+  "why": "she trains him to sign without reading"
+ },
+ "voices": {
+  "narrator": "VCgLBmBjldJmfphyB8sZ",
+  "dot": "0rEo3eAjssGDUCXHYENf",
+  "brad": "SDARFhQygpPvpLh7Ad1B"
+ },
+ "hooks": [
+  {
+   "f": 1,
+   "text": "Brad is about to fire himself.",
+   "score": [
+    1,
+    2,
+    2,
+    2,
+    1
+   ]
+  },
+  {
+   "f": 2,
+   "text": "Grandma is begging for another fine.",
+   "score": [
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  {
+   "f": 3,
+   "text": "The HOA fined her. She won.",
+   "score": [
+    1,
+    2,
+    2,
+    1,
+    2
+   ]
+  },
+  {
+   "f": 4,
+   "text": "Stop! That flamingo is illegal.",
+   "score": [
+    2,
+    2,
+    1,
+    2,
+    1
+   ]
+  },
+  {
+   "f": 5,
+   "text": "Forty-six fines. She needs one more.",
+   "score": [
+    2,
+    2,
+    2,
+    2,
+    1
+   ]
+  },
+  {
+   "f": 6,
+   "text": "Everyone hides from Brad. Dot waves.",
+   "score": [
+    2,
+    2,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "f": 7,
+   "text": "He fined the wrong grandma.",
+   "score": [
+    1,
+    2,
+    1,
+    1,
+    2
+   ]
+  },
+  {
+   "f": 8,
+   "text": "Grandma is hunting the HOA.",
+   "score": [
+    1,
+    2,
+    2,
+    2,
+    1
+   ]
+  },
+  {
+   "f": 10,
+   "text": "No flamingos allowed. She bought fifty.",
+   "score": [
+    2,
+    2,
+    1,
+    2,
+    1
+   ]
+  },
+  {
+   "f": 12,
+   "text": "Forty-seven fines. All in gold frames.",
+   "score": [
+    2,
+    2,
+    2,
+    2,
+    1
+   ]
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hook",
+   "beat": "hook",
+   "speaker": "narrator",
+   "text": "Grandma is begging for another fine.",
+   "action": "Frame 0: Grandma in pink curlers hugs a fine in a gold frame, the whole house behind her is covered with framed fines; she tugs the inspector's sleeve",
+   "show": [
+    "Grandma",
+    "fine"
+   ],
+   "swipe": "who begs for a fine?",
+   "pause": 0.3,
+   "odd": "the whole house is covered with framed fines"
+  },
+  {
+   "id": "fear",
+   "beat": "setup",
+   "speaker": "narrator",
+   "text": "Everybody on Maple Drive fears Brad from the HOA.",
+   "action": "Brad marches down the street with a clipboard; curtains snap shut, a man hides behind his mower",
+   "show": [
+    "Maple Drive",
+    "fears",
+    "Brad",
+    "HOA"
+   ],
+   "swipe": "a villain everyone in America knows",
+   "pause": 0.25
+  },
+  {
+   "id": "grass",
+   "beat": "setup",
+   "speaker": "narrator",
+   "text": "Tall grass? Ticket. Ugly mailbox? Ticket.",
+   "action": "Brad measures the grass with a ruler, slaps a ticket on a blade; slaps a ticket on a mailbox",
+   "show": [
+    "grass",
+    "Ticket",
+    "mailbox"
+   ],
+   "swipe": "anger: somebody stop him",
+   "pause": 0.25
+  },
+  {
+   "id": "flamingo",
+   "beat": "setup",
+   "speaker": "narrator",
+   "text": "But Dot plants a plastic flamingo.",
+   "action": "Dot stabs a pink flamingo into the perfect lawn; she waves at Brad",
+   "show": [
+    "Dot",
+    "flamingo"
+   ],
+   "swipe": "she is provoking him, why?",
+   "pause": 0.25
+  },
+  {
+   "id": "fifty",
+   "beat": "escalation",
+   "speaker": "brad",
+   "text": "That's fifty dollars, ma'am!",
+   "action": "Brad leaps over the hedge, his visor jumps; he scribbles $50",
+   "show": [
+    "fifty dollars"
+   ],
+   "swipe": "the fight starts",
+   "pause": 0.25
+  },
+  {
+   "id": "sign",
+   "beat": "escalation",
+   "speaker": "dot",
+   "text": "Lovely! Sign right here, sweetie.",
+   "action": "Dot holds out a pen with a pink feather; taps the signature line",
+   "show": [
+    "Sign"
+   ],
+   "swipe": "she is happy? a clue nobody notices",
+   "pause": 0.25
+  },
+  {
+   "id": "ten",
+   "beat": "escalation",
+   "speaker": "narrator",
+   "text": "She frames it, and plants ten more.",
+   "action": "A gold frame bangs onto the wall; ten flamingos pop up in a row; Brad's eye twitches",
+   "show": [
+    "frames",
+    "ten"
+   ],
+   "swipe": "it grows: what is she after?",
+   "pause": 0.25
+  },
+  {
+   "id": "perbird",
+   "beat": "escalation",
+   "speaker": "brad",
+   "text": "Seventy-five! A hundred! Per bird!",
+   "action": "Brad runs between the flamingos, slaps a ticket on every bird; one sticks to his own forehead",
+   "show": [
+    "bird"
+   ],
+   "swipe": "he is losing it, she is counting",
+   "pause": 0.25
+  },
+  {
+   "id": "mind",
+   "beat": "escalation",
+   "speaker": "narrator",
+   "text": "The neighbors think she's lost her mind.",
+   "action": "Two neighbors peek over the fence, one twirls a finger at his temple; Dot hums and hangs frames",
+   "show": [
+    "neighbors"
+   ],
+   "swipe": "wrong guess: she is crazy",
+   "pause": 0.25
+  },
+  {
+   "id": "cannon",
+   "beat": "escalation",
+   "speaker": "narrator",
+   "text": "So she rolls out a cannon.",
+   "action": "Dot pushes a cannon onto the lawn; it booms, pink glitter covers Brad",
+   "show": [
+    "rolls",
+    "cannon"
+   ],
+   "swipe": "absurd peak",
+   "pause": 0.3
+  },
+  {
+   "id": "faster",
+   "beat": "escalation",
+   "speaker": "narrator",
+   "text": "Brad signs faster. And faster. And faster.",
+   "action": "Pages fly off the clipboard, his hand is a blur; smoke comes from the pen",
+   "show": [
+    "Brad",
+    "signs"
+   ],
+   "swipe": "he is losing control",
+   "pause": 0.35
+  },
+  {
+   "id": "blind",
+   "beat": "twist",
+   "speaker": "narrator",
+   "text": "Number forty-seven, he signs without looking.",
+   "action": "Dot slides a different sheet on the clipboard; Brad glares at a flamingo and signs",
+   "show": [
+    "forty-seven",
+    "signs"
+   ],
+   "swipe": "wait, what was that paper?",
+   "pause": 0.35
+  },
+  {
+   "id": "noframe",
+   "beat": "twist",
+   "speaker": "narrator",
+   "text": "And that one, she doesn't frame.",
+   "action": "Dot's hammer stops in the air; she folds the paper slowly and the street goes quiet",
+   "show": [
+    "frame"
+   ],
+   "swipe": "the sharpest question: what did he sign?",
+   "pause": 0.5
+  },
+  {
+   "id": "quit",
+   "beat": "payoff",
+   "speaker": "dot",
+   "text": "That's no fine. You just resigned.",
+   "action": "Dot opens the paper: I RESIGN, signed Brad; neighbors burst out cheering, his visor slides down",
+   "show": [
+    "fine",
+    "resigned"
+   ],
+   "swipe": "so that is why she begged! watch again",
+   "pause": 0.4
+  }
+ ]
+}
