@@ -929,7 +929,5 @@ def titles(frame, t, lang="shorts"):
     if t < 2.0:
         import sys
         sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
-        from cover import plate, stick as paste_on
-        u = frame.shape[1] / 1080
-        for text, size, colour, y in (("Чому USB не лізе", 104, (255, 255, 255), 0.17), ("з першого разу?", 108, (255, 209, 46), 0.23)):
-            paste_on(frame, plate(text, size * u, colour), 0.5, y)
+        from cover import hook
+        hook(frame, ("Чому USB не лізе", 104, 0.17), ("з першого разу?", 108, 0.23))

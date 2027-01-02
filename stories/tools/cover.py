@@ -49,6 +49,13 @@ def stick(frame, im, cx, cy):
     frame[:] = np.asarray(Image.alpha_composite(base, layer).convert("RGB"))[:, :, ::-1]
 
 
+def hook(frame, *lines):
+    """Питання-гачок на перші секунди Shorts: рядки (текст, розмір, висота 0..1), останній жовтий."""
+    u = frame.shape[1] / 1080
+    for i, (text, size, y) in enumerate(lines):
+        stick(frame, plate(text, size * u, (255, 209, 46) if i == len(lines) - 1 else (255, 255, 255)), 0.5, y)
+
+
 if __name__ == "__main__":
     folder = Path(sys.argv[1]).resolve()
     width = int(sys.argv[2]) if len(sys.argv) > 2 else 1080

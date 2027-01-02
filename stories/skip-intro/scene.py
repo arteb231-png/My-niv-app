@@ -889,3 +889,12 @@ def overlay(frame, t):
 
 
 scene = Scene(length=LENGTH, fps=30, shots=shots, world=world, animate=animate, cast=CAST, cues=(), music=0, max_cuts=len(shots))
+
+
+def titles(frame, t, lang="shorts"):
+    """Версія для YouTube Shorts (film.py skip-intro dress shorts): гачок на перші дві секунди, титри вже в кадрі."""
+    if t < 2.0:
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+        from cover import hook
+        hook(frame, ("Ніколи не тисни", 108, 0.12), ("цю кнопку!", 124, 0.185))
