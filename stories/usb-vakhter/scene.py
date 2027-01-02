@@ -922,3 +922,14 @@ shots = [
 ]
 
 scene = Scene(length=LENGTH, fps=30, shots=shots, world=world, animate=animate, cast=CAST, cues=(), music=0, max_cuts=6)
+
+
+def titles(frame, t, lang="shorts"):
+    """Версія для YouTube Shorts (film.py usb-vakhter dress shorts): питання-гачок на перші дві секунди, титри вже в кадрі."""
+    if t < 2.0:
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+        from cover import plate, stick as paste_on
+        u = frame.shape[1] / 1080
+        for text, size, colour, y in (("Чому USB не лізе", 104, (255, 255, 255), 0.17), ("з першого разу?", 108, (255, 209, 46), 0.23)):
+            paste_on(frame, plate(text, size * u, colour), 0.5, y)
