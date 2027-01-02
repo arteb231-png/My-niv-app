@@ -59,6 +59,8 @@ class Renderer(Renderer):
         frame = super().draw(f, still=True)
         if overlay:
             overlay(frame, now)
+        if space.get("LANGS") and not split and cmd == "look":
+            space["titles"](frame, now, space["LANGS"][0])
         return frame
 
     def _exposure(self, t, weight):
@@ -70,7 +72,7 @@ folder, cmd, *rest = Path(sys.argv[1]).resolve(), *sys.argv[2:]
 space = runpy.run_path(str(folder / "scene.py"))
 split = space.get("SPLIT", 0)                              # two stories at once: see Renderer.draw
 scene, overlay = space["scene"], space.get("overlay")          # overlay(frame, t): 2D over the picture
-words = json.loads((folder / "words.json").read_text(encoding="utf-8"))
+words = [] if space.get("LANGS") else json.loads((folder / "words.json").read_text(encoding="utf-8"))   # LANGS: titles() paints them, see dress
 out = folder / "out"
 out.mkdir(exist_ok=True)
 start = monotonic()
@@ -135,7 +137,7 @@ elif cmd == "dress":
         write.stdin.write(frame.tobytes())
         n += 1
     write.stdin.close()
-    assert write.wait() == 0 and n == split, (n, split)
+    assert write.wait() == 0 and n == (split or len(scene.frames())), n
     print(dest, n, "frames")
 elif cmd == "look":
     step, a, b = map(float, rest[:3])
