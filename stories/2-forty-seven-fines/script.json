@@ -189,7 +189,8 @@
     "fifty dollars"
    ],
    "swipe": "the fight starts",
-   "pause": 0.25
+   "pause": 0.25,
+   "tags": "[shouting]"
   },
   {
    "id": "sign",
@@ -201,7 +202,8 @@
     "Sign"
    ],
    "swipe": "she is happy? a clue nobody notices",
-   "pause": 0.25
+   "pause": 0.25,
+   "tags": "[cheerful]"
   },
   {
    "id": "ten",
@@ -226,7 +228,8 @@
     "bird"
    ],
    "swipe": "he is losing it, she is counting",
-   "pause": 0.25
+   "pause": 0.25,
+   "tags": "[furious]"
   },
   {
    "id": "mind",
@@ -277,7 +280,8 @@
     "signs"
    ],
    "swipe": "wait, what was that paper?",
-   "pause": 0.35
+   "pause": 0.35,
+   "tags": "[slowly]"
   },
   {
    "id": "noframe",
@@ -289,20 +293,33 @@
     "frame"
    ],
    "swipe": "the sharpest question: what did he sign?",
-   "pause": 0.5
+   "pause": 0.5,
+   "tags": "[whispers]"
+  },
+  {
+   "id": "nofine",
+   "beat": "twist",
+   "speaker": "dot",
+   "text": "Oh, that one's not a fine.",
+   "action": "Dot turns to Brad, holds the folded paper to her chest; his moustache freezes",
+   "show": [
+    "fine"
+   ],
+   "swipe": "then what is it?",
+   "pause": 0.4
   },
   {
    "id": "quit",
    "beat": "payoff",
    "speaker": "dot",
-   "text": "That's no fine. You just resigned.",
+   "text": "You just resigned, sweetie.",
    "action": "Dot opens the paper: I RESIGN, signed Brad; neighbors burst out cheering, his visor slides down",
    "show": [
-    "fine",
     "resigned"
    ],
    "swipe": "so that is why she begged! watch again",
-   "pause": 0.4
+   "pause": 0.4,
+   "tags": "[sweetly]"
   }
  ]
 }

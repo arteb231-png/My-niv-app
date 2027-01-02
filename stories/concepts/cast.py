@@ -32,7 +32,7 @@ BRAD = who("Brad", dict(torso=.35, torsoW=1.05, thigh=.3, shin=.3), "tallOval", 
 MILO = who("Milo", dict(torso=.23, torsoW=.95, thigh=.18, shin=.17, upperArm=.16, foreArm=.16), "circle", "#b9794e", dict(style="curls", color="#2a1a14"),
     dict(eyes="button", brows="brush", extras=["freckles"]), dict(type="hoodie", color="#c3c8d2"), dict(type="trousers", color="#c3c8d2"), dict(type="boots", color="#e8622c"))
 HANK = who("Hank", dict(torso=.31, torsoW=1.32, thigh=.235, shin=.225, limbW=1.15), "egg", "#dfa57f", dict(style="balding", color="#f2efe8"),
-    dict(eyes="dot", brows="bushy", browColor="#f2efe8", extras=["wrinkles", "beard"]), tee("#f4efe2"), dict(type="trousers", color="#3f5878"), dict(type="boots", color="#5a3c28"))
+    dict(eyes="dot", brows="bushy", browColor="#f2efe8", extras=["wrinkles", "beard"]), tee("#b8503a"), dict(type="trousers", color="#3f5878"), dict(type="boots", color="#5a3c28"))
 
 
 def gear(m, spec, r):
@@ -133,3 +133,100 @@ def iced(k):
 
 def straps(m, r, spec, c="#b0392f"):
     pass
+LOU = who("Lou", dict(torso=.34, torsoW=1.45, thigh=.25, shin=.24, limbW=1.1), "wide", "#c98a5e", dict(style="balding", color="#3a2a22"),
+    dict(eyes="dot", brows="bushy", browColor="#3a2a22", extras=["moustache-small"]), tee("#3f8fd0", stripes="#fbf6e6"), dict(type="shorts", color="#c9a36a"), dict(type="sneakers", color="#f4f0e6"))
+NORA = who("Nora", dict(torso=.3, torsoW=.95, thigh=.29, shin=.29), "egg", "#7a4a30", dict(style="bun", color="#1f1614"),
+    dict(eyes="oval", brows="thin", extras=[]), tee("#e46fa4"), dict(type="trousers", color="#3d3d55"), dict(type="sneakers", color="#9fe0d0"))
+
+
+def glitter(k, seed=4, n=70):
+    """Pink sparkles stuck all over a head."""
+    g = np.random.default_rng(seed)
+    for i in range(n):
+        a, y = g.uniform(-2.2, 2.2), g.uniform(-0.55, 0.98)
+        r = 1.05 * np.sqrt(max(0.05, 1 - min(1, abs(y)) ** 2.4))
+        k.box(r * np.sin(a), y, r * np.cos(a), 0.085, 0.085, 0.03, ("#ff6fb5", "#ffd0e6", "#ffe27a", "#f0419a")[i % 4], SHINY, R=roll(g.uniform(0, 3)) @ tilt(g.uniform(-0.6, 0.6)))
+
+
+def kid(name, skin, hair, face, top, bottom, shoes):
+    return who(name, dict(torso=.23, torsoW=.95, thigh=.18, shin=.17, upperArm=.16, foreArm=.16), "circle", skin, hair, face, top, bottom, shoes)
+
+
+TIN = kid("Tin", "#f2c9a8", dict(style="short", color="#c98a3e"), dict(eyes="button", brows="thin", extras=["freckles"]), dict(type="hoodie", color="#9aa3b5"), dict(type="trousers", color="#7d8698"), dict(type="boots", color="#5a6274"))
+FIN = kid("Fin", "#8a5636", dict(style="curls", color="#1f1614"), dict(eyes="oval", brows="brush", extras=[]), dict(type="hoodie", color="#6f8fae"), dict(type="trousers", color="#6f8fae"), dict(type="sneakers", color="#f4f0e6"))
+PICO = kid("Pico", "#d9a070", dict(style="short", color="#2a1a14"), dict(eyes="button", brows="thin", extras=[]), tee("#c2452f"), dict(type="trousers", color="#7a4a2c"), dict(type="sneakers", color="#f2c53d"))
+
+
+def tin_head(k):
+    """A robot made of a cooking pot, bolts and a bulb."""
+    C = "#aab2c2"
+    k.turn(0, 0.28, 0, [1.12, 1.16, 1.14, 0.9, 0.001], [0, 0.1, 0.95, 1.08, 1.1], C, SHINY, n=41)
+    k.turn(0, 0.26, 0, [1.13, 1.22, 1.22, 1.13], [0, 0.02, 0.14, 0.16], "#8f98aa", SHINY, n=41)
+    for i in range(14):
+        a = 2 * pi * i / 14
+        k.ball(1.2 * np.sin(a), 0.34, 1.2 * np.cos(a), 0.06, "#e8c65a", SHINY, n=9, rows=6)
+    for s in (-1, 1):
+        k.can(1.1 * s, -0.05, 0, 0.34, 0.2, "#e0793a", SHINY, R=roll(-s * pi / 2))
+        k.can(1.28 * s, -0.05, 0, 0.14, 0.14, "#8f98aa", SHINY, R=roll(-s * pi / 2))
+    k.rod((0, 1.35, 0), (0, 1.75, 0), 0.05, "#8f98aa", SHINY)
+    k.ball(0, 1.85, 0, 0.16, "#ff5a4a", GLOW)
+    for i in range(3):
+        k.box(-0.3 + 0.3 * i, 0.82, 1.13, 0.16, 0.16, 0.06, ("#ff6a5a", "#ffd84a", "#6fd08a")[i], GLOW)
+
+
+def tin_chest(k):
+    """The box on the chest: dials, a grille, a strip of tape."""
+    k.soft(0, 0, 0, 0.78, 0.72, 0.6, "#aab2c2", SHINY, e=0.12)
+    k.box(0, 0.1, 0.305, 0.6, 0.34, 0.02, "#5a6274", SHINY)
+    for i in range(3):
+        k.can(-0.19 + 0.19 * i, 0.16, 0.31, 0.065, 0.03, ("#ffd84a", "#6fd08a", "#ff6a5a")[i], GLOW, R=tilt(pi / 2), n=17)
+    for i in range(4):
+        k.box(0, 0.05 - 0.04 * i, 0.32, 0.5, 0.014, 0.02, "#2a2d38")
+    k.box(0.05, -0.22, 0.31, 0.5, 0.09, 0.012, "#e6e9f0", R=roll(0.06))
+
+
+def shark_head(k):
+    """A hood with a fin, eyes and two rows of felt teeth."""
+    C = "#6f8fae"
+    u = np.linspace(-pi * 0.78, pi * 0.78, 41)
+    rows = [np.stack((r * np.sin(u), np.full(41, y) + 0.0 * u, -r * np.cos(u) * 1.0), 1) for y, r in ((-0.95, 0.95), (-0.5, 1.1), (0.0, 1.17), (0.5, 1.1))]
+    k.sheet(np.stack(rows), C, CLOTH)
+    k.turn(0, 0.5, 0.08, [1.12, 1.08, 0.86, 0.5, 0.001], [0, 0.3, 0.66, 0.84, 0.9], C, CLOTH, n=41)
+    k.soft(0, 0.82, 0.78, 1.7, 0.6, 0.9, C, CLOTH, e=0.7)
+    for i in range(9):
+        a = -0.95 + 1.9 * i / 8
+        k.turn(1.06 * np.sin(a), 0.62, 1.16 * np.cos(a), [0.12, 0.001], [0, 0.26], "#fbf6e6", CLOTH, R=tilt(pi), n=5)
+    for s in (-1, 1):
+        k.ball(0.66 * s, 1.0, 0.86, 0.17, "#fbf6e6", SHINY); k.ball(0.7 * s, 1.0, 1.0, 0.09, "#26242e", SHINY)
+        for i in range(3):
+            k.box(1.15 * s, 0.1 - 0.0 * i, -0.3 - 0.16 * i, 0.03, 0.4, 0.05, "#4f6f8e", R=tilt(0.3))
+    k.sheet([[(0.06 * q, 1.2 + 0.95 * v, -0.55 * v * v + 0.35 * (1 - v) * w) for w in (1, -1.6)] for q in (-1, 1) for v in np.linspace(0, 1, 5)][:5], C, CLOTH)
+    for q in (-0.07, 0.07):
+        k.sheet([[(q * (1 - v), 1.25 + 0.95 * v, 0.45 * (1 - v) - 0.65 * v), (q * (1 - v), 1.15 + 1.05 * v, -0.75 * (1 - v) - 0.75 * v)] for v in np.linspace(0, 1, 7)], C, CLOTH)
+
+
+def taco(k):
+    """The shell, the lettuce, the cheese. The kid is the filling."""
+    a = np.linspace(-0.28, pi + 0.28, 33)
+    for s in (-1, 1):
+        rows = [np.stack((1.02 * r0 * np.cos(a), 1.06 * r0 * np.sin(a), np.full(33, s * (0.26 + 0.24 * r0 ** 1.5))), 1) for r0 in np.linspace(0.02, 1, 7)]
+        k.sheet(np.stack(rows), "#e8b04a", CLOTH)
+        k.path([(1.02 * np.cos(b), 1.06 * np.sin(b), s * 0.5) for b in a], 0.04, "#d99a34", CLOTH)
+        g = np.random.default_rng(3 + s)
+        for i in range(16):
+            b, q = g.uniform(0.1, 3.0), g.uniform(0.2, 0.9)
+            k.ball(q * np.cos(b), q * np.sin(b), s * (0.275 + 0.24 * q ** 1.5), (0.045, 0.045, 0.02), "#c98a2a", n=7, rows=5)
+
+
+def taco_hat(k):
+    """Lettuce, cheese and a tomato round the head."""
+    for i in range(26):
+        a = 2 * pi * i / 26
+        k.ball(1.0 * np.sin(a), 0.62 + 0.1 * np.sin(5 * a), 1.0 * np.cos(a), (0.24, 0.13, 0.24), ("#7fb84a", "#9fd05a", "#5f9a3a")[i % 3], CLOTH, n=13, rows=7)
+    for i in range(16):
+        a = 2 * pi * i / 16 + 0.2
+        k.box(0.8 * np.sin(a), 0.86, 0.8 * np.cos(a), 0.09, 0.07, 0.6, "#f7c83a", CLOTH, R=rot(a) @ tilt(0.5))
+    for i in range(6):
+        a = 2 * pi * i / 6
+        k.ball(0.55 * np.sin(a), 1.0, 0.55 * np.cos(a), (0.22, 0.14, 0.22), "#d8402f", SHINY)
+    k.ball(0, 1.02, 0, (0.55, 0.22, 0.55), "#8a4a2c", CLOTH)

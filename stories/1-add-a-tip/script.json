@@ -176,7 +176,8 @@
     "question"
    ],
    "swipe": "the line every American hears each day, at a robbery",
-   "pause": 0.35
+   "pause": 0.35,
+   "tags": "[deadpan]"
   },
   {
    "id": "robbing",
@@ -188,7 +189,8 @@
     "robbing"
    ],
    "swipe": "he has to explain the robbery, role reversal",
-   "pause": 0.25
+   "pause": 0.25,
+   "tags": "[panicked]"
   },
   {
    "id": "appreciate",
@@ -200,7 +202,8 @@
     "business"
    ],
    "swipe": "customer service wins",
-   "pause": 0.3
+   "pause": 0.3,
+   "tags": "[sweetly]"
   },
   {
    "id": "gasp",
@@ -226,7 +229,8 @@
     "Wow"
    ],
    "swipe": "the hostages are judging the robber",
-   "pause": 0.3
+   "pause": 0.3,
+   "tags": "[judgmental]"
   },
   {
    "id": "cash",
@@ -251,7 +255,8 @@
     "Card"
    ],
    "swipe": "the trap closes, but which trap?",
-   "pause": 0.3
+   "pause": 0.3,
+   "tags": "[deadpan]"
   },
   {
    "id": "earl",
@@ -263,7 +268,8 @@
     "kids"
    ],
    "swipe": "pressure from a man twice his size",
-   "pause": 0.3
+   "pause": 0.3,
+   "tags": "[disappointed]"
   },
   {
    "id": "sweat",
@@ -276,7 +282,8 @@
     "mask"
    ],
    "swipe": "run or tip?",
-   "pause": 0.35
+   "pause": 0.35,
+   "tags": "[whispers]"
   },
   {
    "id": "smile",
@@ -304,7 +311,8 @@
     "card"
    ],
    "swipe": "everyone is happy, something is off",
-   "pause": 0.5
+   "pause": 0.5,
+   "tags": "[excited]"
   },
   {
    "id": "name",
@@ -317,7 +325,8 @@
     "Dwayne"
    ],
    "swipe": "the name! watch it again",
-   "pause": 0.5
+   "pause": 0.5,
+   "tags": "[smug]"
   }
  ]
 }

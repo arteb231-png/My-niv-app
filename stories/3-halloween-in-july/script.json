@@ -175,7 +175,8 @@
     "Trick or treat"
    ],
    "swipe": "sweet and absurd",
-   "pause": 0.25
+   "pause": 0.25,
+   "tags": "[excited]"
   },
   {
    "id": "month",
@@ -187,7 +188,8 @@
     "Kid"
    ],
    "swipe": "a joke, and no answer",
-   "pause": 0.3
+   "pause": 0.3,
+   "tags": "[grumpy]"
   },
   {
    "id": "bucks",
@@ -226,7 +228,8 @@
     "two"
    ],
    "swipe": "grumpy, but he opened the door again",
-   "pause": 0.25
+   "pause": 0.25,
+   "tags": "[sarcastic]"
   },
   {
    "id": "robot",
@@ -252,7 +255,8 @@
     "candy"
    ],
    "swipe": "wrong guess: is it candy?",
-   "pause": 0.3
+   "pause": 0.3,
+   "tags": "[frustrated]"
   },
   {
    "id": "dontwant",
@@ -278,7 +282,8 @@
     "bowl"
    ],
    "swipe": "old candy, still full. Oh no.",
-   "pause": 0.35
+   "pause": 0.35,
+   "tags": "[softly]"
   },
   {
    "id": "still",
@@ -291,19 +296,21 @@
     "candy"
    ],
    "swipe": "the throat gets tight",
-   "pause": 0.5
+   "pause": 0.5,
+   "tags": "[sadly]"
   },
   {
    "id": "july",
    "beat": "payoff",
    "speaker": "milo",
-   "text": "Nobody came in October. So... July.",
+   "text": "Nobody came in October. So, July.",
    "action": "Milo shrugs and holds out his bucket; Hank wipes his eye and smiles; a firework lights all the faces",
    "show": [
     "July"
    ],
    "swipe": "tears, a comment, a share",
-   "pause": 0.4
+   "pause": 0.28,
+   "tags": "[quickly]"
   }
  ]
 }
